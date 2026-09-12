@@ -1,6 +1,6 @@
 # ADR-0011: A separate account table for each kind of person
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 

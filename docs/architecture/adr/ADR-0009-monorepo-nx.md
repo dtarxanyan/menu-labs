@@ -1,4 +1,4 @@
-# ADR-0009: Nx as the monorepo workspace
+# ADR-0009: Nx as the monorepo workspace, on Yarn 4 workspaces
 
 - **Status:** accepted
 - **Date:** 2026-09-12
@@ -26,11 +26,25 @@ No backend or frontend code exists yet, so the choice is still cheap to make and
 expensive to revisit later.
 
 ## Decision
-Use **Nx** as the monorepo workspace for everything under `code/`.
+Use **Nx** as the monorepo workspace for everything under `code/`, on top of **Yarn 4
+(Berry) workspaces** with the `node-modules` linker.
 
 One workspace, one dependency graph. `shared/` is consumed by the other packages as a
 workspace library rather than a published one. Build, test, and lint targets are defined
 per package and run through Nx.
+
+The two tools split the job:
+
+- **Yarn** is the package manager and the linker. It resolves dependencies, writes the
+  single `yarn.lock`, and wires the packages under `code/` together as workspaces.
+- **Nx** owns the task graph on top — build, test and lint targets, caching, and
+  affected-only runs. It does not install anything.
+
+Commands are `yarn`, never `npm` or `pnpm`. **Plug'n'Play is deliberately not used**: the
+runtime stack expects a real `node_modules` — Prisma's generated client and platform
+engines ([ADR-0007](ADR-0007-orm-prisma.md)), Next.js
+([ADR-0013](ADR-0013-nextjs-guest-menu-ssr.md)), and copying installed dependencies
+between stages of a multi-stage Docker build.
 
 ## Consequences
 
@@ -44,6 +58,14 @@ per package and run through Nx.
 
 **Negative**
 - A tool to learn and keep current, on top of the framework tooling already in play.
+- **Two tools where some teams have one.** Yarn and Nx have to agree on where packages
+  live, and a misconfigured workspace shows up as a confusing resolution error rather
+  than a clear one.
+- **Yarn 4 is not the Yarn most machines have.** The version has to be pinned in the repo
+  and enabled through Corepack, or a developer silently runs Yarn 1 and produces a
+  different lockfile.
+- Choosing `node-modules` over PnP gives up PnP's strict dependency enforcement: a
+  package can import something it never declared, and nothing stops it.
 - Nx imposes its own project configuration; packages are no longer plain standalone
   projects, and moving off it later means unpicking that from all four.
 - Its cache and task graph are extra machinery to understand when a build misbehaves.
@@ -56,10 +78,20 @@ per package and run through Nx.
 
 ## Alternatives considered
 
-**npm/pnpm workspaces alone** — the smallest option, and enough to share types. Rejected
-because it stops there: no task graph, no affected-only builds, and every package ends
-up with its own hand-maintained scripts. That cost lands on CI and on the developer, and
-grows with each package.
+**Workspaces alone, without Nx** (any package manager) — the smallest option, and enough
+to share types. Rejected because it stops there: no task graph, no affected-only builds,
+and every package ends up with its own hand-maintained scripts. That cost lands on CI and
+on the developer, and grows with each package.
+
+**npm as the package manager** — the default, nothing extra to install. Not chosen;
+slower installs and weaker workspace handling than Yarn 4.
+
+**pnpm** — fast and strict about undeclared dependencies. Not chosen. Its symlinked store
+also needs extra care when dependencies are copied between Docker build stages.
+
+**Yarn 4 with Plug'n'Play** — the strictest option and no `node_modules` at all. Rejected
+on the grounds above: Prisma, Next and multi-stage Docker builds all expect a real
+`node_modules`, and the friction is paid on every one of them.
 
 **Turborepo** — comparable task running and caching, lighter than Nx and less opinionated.
 A reasonable choice; rejected because Nx's framework awareness covers NestJS and React

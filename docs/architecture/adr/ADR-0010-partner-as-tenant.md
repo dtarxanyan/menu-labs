@@ -1,6 +1,6 @@
 # ADR-0010: The Partner is the isolation root; Restaurant is a second scope level
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 

@@ -21,6 +21,7 @@ Read in this order — do not skip ahead:
 | Frontend | Guest menu: **Next.js** (SSR, container on Fargate). Admin: **React SPA** (static) — ADR-0013 |
 | Infrastructure | AWS |
 | Monorepo | Nx — one workspace for everything under `code/` (ADR-0009) |
+| Package manager | Yarn 4 (Berry), `node-modules` linker — never npm or pnpm |
 | Deployment | Terraform — `/infra/` at project root |
 | CI/CD | GitHub Actions → AWS |
 | AI Agents | AWS Agents (TBD; must be replaceable — keep behind an abstraction layer) |

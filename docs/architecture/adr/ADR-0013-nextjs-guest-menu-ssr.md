@@ -1,6 +1,6 @@
 # ADR-0013: Next.js with SSR for the guest menu; React SPA stays for the admin
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 

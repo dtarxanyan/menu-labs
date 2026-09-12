@@ -1,6 +1,6 @@
 # ADR-0012: Partner domains, restaurant addresses, and host-based context resolution
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 

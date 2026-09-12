@@ -111,10 +111,10 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | ORM | Prisma; partner filter via a Client Extension; Prisma Migrate | [ADR-0007](adr/ADR-0007-orm-prisma.md) (accepted) |
 | Partner isolation backstop | Postgres Row-Level Security on partner-owned tables (defense-in-depth) | [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md) (accepted) |
 | Multi-tenancy | Single shared database, `partner_id` on every partner-owned table, enforced by a global ORM scope | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md) (accepted) |
-| Where the scope root sits | The **Partner** is the isolation root; Restaurant is a second scope level, and restaurant-owned tables carry both keys. Amends ADR-0002 | [ADR-0010](adr/ADR-0010-partner-as-tenant.md) (proposed) |
-| Accounts | A separate account table per kind of person; restaurant staff and guests built now, partner and platform staff deferred | [ADR-0011](adr/ADR-0011-separate-account-tables.md) (proposed) |
-| Addressing | Partner owns its domain; restaurants addressed under it; host + path resolve the context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) (proposed) |
-| Frontend framework | Next.js with SSR for the guest menu; React SPA for the admin. Amends ADR-0003 | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) (proposed) |
+| Where the scope root sits | The **Partner** is the isolation root; Restaurant is a second scope level, and restaurant-owned tables carry both keys. Amends ADR-0002 | [ADR-0010](adr/ADR-0010-partner-as-tenant.md) (accepted) |
+| Accounts | A separate account table per kind of person; restaurant staff and guests built now, partner and platform staff deferred | [ADR-0011](adr/ADR-0011-separate-account-tables.md) (accepted) |
+| Addressing | Partner owns its domain; restaurants addressed under it; host + path resolve the context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) (accepted) |
+| Frontend framework | Next.js with SSR for the guest menu; React SPA for the admin. Amends ADR-0003 | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) (accepted) |
 | Backend compute | NestJS monolith on ECS Fargate + ALB; admin app static on S3/CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted) |
 | AI pipeline | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider` | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted) |
 | Realtime updates | DB-level CDC → fanout Lambda → API Gateway WebSocket; thin notify-then-fetch | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) (proposed) |

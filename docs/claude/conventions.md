@@ -14,6 +14,7 @@ _Standards Claude must follow when generating code._
 | Deployment | Terraform — configs live in `/infra/` at project root |
 | CI/CD | GitHub Actions → AWS |
 | Monorepo | Nx — one workspace for all apps under `code/` ([ADR-0009](../architecture/adr/ADR-0009-monorepo-nx.md)) |
+| Package manager | **Yarn 4 (Berry)** with the `node-modules` linker — not npm, not pnpm, not PnP |
 | AI Agents | AWS Agents (architecture TBD; must be designed as replaceable — no hard coupling to AWS-specific agent APIs) |
 
 ---
@@ -45,6 +46,9 @@ _Standards Claude must follow when generating code._
   [`nest-dev.md`](../../.claude/agents/nest-dev.md), frontend in
   [`react-dev.md`](../../.claude/agents/react-dev.md), infrastructure in
   [`devops.md`](../../.claude/agents/devops.md).
+- **Package manager:** Yarn 4 with the `node-modules` linker — Yarn links the packages,
+  Nx owns the task graph ([ADR-0009](../architecture/adr/ADR-0009-monorepo-nx.md)).
+  Commands are `yarn`, never `npm` or `pnpm`; the lockfile is `yarn.lock`.
 - **Shared code:** `code/shared/` holds **types only** — no runtime code, no helpers, no
   constants. Anything with behaviour belongs to the app that owns it.
 - **Backend layering:** module → controller → service → repository → Prisma. No layer may
