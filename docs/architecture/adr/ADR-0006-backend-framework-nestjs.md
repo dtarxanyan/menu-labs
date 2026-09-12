@@ -1,6 +1,6 @@
 # ADR-0006: Backend framework — NestJS (replacing the initial Laravel choice)
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-07-02
 - **Deciders:** <owner>
 
@@ -15,7 +15,7 @@ recorded here.
 ## Decision
 Use **NestJS (Node.js / TypeScript)** for the backend REST API, replacing Laravel. This
 updates the tech stack in `CLAUDE.md` and `docs/claude/conventions.md`, the architecture
-docs, and the backend dev agent (`docs/claude/agents/nest-dev.md`, formerly
+docs, and the backend dev agent (`.claude/agents/nest-dev.md`, formerly
 `laravel-dev.md`). All other architecture decisions are unaffected:
 
 - Compute — still a containerized monolith on ECS Fargate + ALB

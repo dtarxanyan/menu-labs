@@ -1,6 +1,6 @@
 # ADR-0004: AI pipeline runs serverless on Lambda, called directly by the client, executing through the NestJS API
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-07-02
 - **Deciders:** <owner>
 

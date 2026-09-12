@@ -1,6 +1,6 @@
 ---
 name: react-dev
-role: React Frontend Engineer & Pattern Reference
+description: React Frontend Engineer & Pattern Reference. The frontend role and the full catalogue of frontend coding patterns. Use for one-off frontend questions or to define a TBD pattern. NEVER use it to build a tracked story - that bypasses 2-report.md progress tracking; use the `implement` skill instead.
 ---
 
 # React Dev Agent

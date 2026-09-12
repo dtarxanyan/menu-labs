@@ -1,10 +1,12 @@
 ---
 name: spec
-invoke: "[spec] <free-text description of what to build>"
-output: "docs/specs/SPEC-NNNN-<title>.md"
+description: Turn a raw feature idea into a formal SPEC-NNNN contract through structured Q&A before any code is written. Use when starting a new feature that needs a written contract.
 ---
 
 # Spec Skill
+
+**Invoke:** `/spec <free-text description of what to build>`  
+**Output:** docs/specs/SPEC-NNNN-<kebab-title>.md
 
 ## Purpose
 Act as a senior product manager. Take a raw idea and turn it into a complete,
@@ -37,7 +39,7 @@ Keep questions grouped and numbered. Wait for answers before proceeding.
 Summarize what you understood in 3–5 bullet points. Ask the user to confirm or correct.
 
 ### Step 4 — Write the spec
-Only after confirmation. Use `docs/specs/spec-template.md` exactly.
+Only after confirmation. Use `.claude/templates/spec-template.md` exactly.
 - Assign the next available ID: `SPEC-NNNN` (global counter, zero-padded to 4 digits, e.g. `SPEC-0003`)
 - Check existing spec files to find the highest current number and increment by 1
 - Filename: `SPEC-NNNN-kebab-title.md` (kebab title in filename only, not in the ID)

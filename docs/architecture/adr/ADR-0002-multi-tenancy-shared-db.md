@@ -1,6 +1,6 @@
 # ADR-0002: Multi-tenancy via a single shared database with `tenant_id`
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-07-02
 - **Deciders:** <owner>
 

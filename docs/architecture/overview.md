@@ -6,7 +6,8 @@ This is the system-level High-Level Design (HLD) for the AI-native restaurant
 platform. It maps the components, how they talk, where tenant data lives, and how
 the AI interface and realtime updates plug in. Detailed design lives in the sibling docs
 ([data-model](data-model.md), [api-contracts](api-contracts.md),
-[ai-architecture](ai-architecture.md)) and per-story `1-plan.md` files.
+[ai-architecture](ai-architecture.md), [infrastructure](infrastructure.md)) and
+per-story `1-plan.md` files.
 
 Traces to: [PRD](../product/PRD.md). Hard-to-reverse choices are recorded as ADRs
 and referenced inline; they remain **proposed** until the developer accepts them.
@@ -78,7 +79,8 @@ REALTIME NOTIFY PATH  — "notify-then-fetch", carries ONLY DB write events  [AD
 | Primary DB | Managed relational (RDS) | AWS RDS | Shared DB; every tenant-owned table carries `tenant_id` |
 
 Infrastructure is provisioned with Terraform in [`/infra/`](../../infra/) (owned by
-the `devops` agent).
+the `devops` agent). How these components are hosted, provisioned, and shipped —
+and what is still undecided — is in [infrastructure](infrastructure.md).
 
 ---
 
@@ -87,13 +89,14 @@ the `devops` agent).
 | Concern | Decision | ADR |
 |---------|----------|-----|
 | Client delivery | Web app only, guest via NFC/QR | [ADR-0001](adr/ADR-0001-web-app-only.md) (accepted) |
-| Backend framework | NestJS (Node.js / TypeScript), replacing the initial Laravel choice | [ADR-0006](adr/ADR-0006-backend-framework-nestjs.md) (proposed) |
-| ORM | Prisma; tenant filter via a Client Extension; Prisma Migrate | [ADR-0007](adr/ADR-0007-orm-prisma.md) (proposed) |
-| Tenant isolation backstop | Postgres Row-Level Security on tenant-owned tables (defense-in-depth) | [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md) (proposed) |
-| Multi-tenancy | Single shared database, `tenant_id` on every tenant-owned table, enforced by a global ORM scope | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md) (proposed) |
-| Backend compute | NestJS monolith on ECS Fargate + ALB; React apps static on S3/CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (proposed) |
-| AI pipeline | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider` | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (proposed) |
+| Backend framework | NestJS (Node.js / TypeScript), replacing the initial Laravel choice | [ADR-0006](adr/ADR-0006-backend-framework-nestjs.md) (accepted) |
+| ORM | Prisma; tenant filter via a Client Extension; Prisma Migrate | [ADR-0007](adr/ADR-0007-orm-prisma.md) (accepted) |
+| Tenant isolation backstop | Postgres Row-Level Security on tenant-owned tables (defense-in-depth) | [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md) (accepted) |
+| Multi-tenancy | Single shared database, `tenant_id` on every tenant-owned table, enforced by a global ORM scope | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md) (accepted) |
+| Backend compute | NestJS monolith on ECS Fargate + ALB; React apps static on S3/CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted) |
+| AI pipeline | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider` | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted) |
 | Realtime updates | DB-level CDC → fanout Lambda → API Gateway WebSocket; thin notify-then-fetch | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) (proposed) |
+| Monorepo | Nx workspace over `code/`; `shared/` is a types-only library | [ADR-0009](adr/ADR-0009-monorepo-nx.md) (accepted) |
 
 ---
 
@@ -112,8 +115,10 @@ See [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md).
     queries (`$queryRaw`) and any future forgotten filter. The request sets
     `SET LOCAL app.current_tenant_id` per transaction so it is pooler-safe.
 - **All writes go through NestJS** (UI-driven and AI-driven alike, since the AI Lambda
-  executes through the API — §5.2). So tenant + RBAC enforcement lives in exactly **one
-  place**; there is no second trust boundary and no DB-level RLS to maintain.
+  executes through the API — §5.2). So tenant + RBAC enforcement is applied in exactly
+  **one place** in the application, and there is no second application-level trust
+  boundary to keep in sync. The database backstop above sits *below* that boundary — it
+  does not duplicate the check, it catches the case where the application never made it.
 - The `tenant_id` is resolved per request from the authenticated principal (staff
   session, or guest context derived from the scanned NFC/QR, which is bound to a tenant).
 - **Realtime is tenant-scoped too:** each WebSocket connection is bound to a `tenant_id`
@@ -178,7 +183,7 @@ This is the single most safety-critical property of the system and is called out
 
 - **AuthN/AuthZ** — token-based auth; role-based access (Owner/Admin/Cook/Accountant/Guest).
   The same token authenticates NestJS, the AI Lambda, and the WebSocket `$connect`. Per-role
-  permission matrix is a PRD open question → resolve via `[spec]`/ADR before build.
+  permission matrix is a PRD open question → resolve via `/spec`/ADR before build.
 - **AI provider abstraction** — all AI calls go through `AiProvider`; no provider SDK leaks
   into domain code ([ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)).
 - **Payments** — behind a payment-gateway abstraction; Armenian local provider first,
@@ -213,8 +218,10 @@ before it drives code:
 
 ## 8. What this HLD does not cover
 
-- Low-level design (classes, signatures, DB columns) — done per story in `[plan]`.
+- Low-level design (classes, signatures, DB columns) — done per story in `/plan`.
 - Detailed entity model — [data-model](data-model.md).
 - Endpoint contracts — [api-contracts](api-contracts.md).
 - AI pipeline internals — [ai-architecture](ai-architecture.md).
-- Infrastructure provisioning — Terraform in [`/infra/`](../../infra/), `devops` agent.
+- How the components are hosted, provisioned, and shipped — [infrastructure](infrastructure.md).
+- The Terraform itself — `/infra/`, written by the `devops` agent against the patterns
+  in [`devops.md`](../../.claude/agents/devops.md).

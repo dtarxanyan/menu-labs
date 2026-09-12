@@ -7,4 +7,4 @@ Isolation model is fixed by the HLD ([overview.md](overview.md) §4) and
 **every tenant-owned table carries `tenant_id`**, enforced by a global ORM scope.
 
 Detailed entities, fields, and relationships — **TBD**, to be defined per feature via
-`[spec]` and per story in `[plan]`.
+`/spec` and per story in `/plan`.

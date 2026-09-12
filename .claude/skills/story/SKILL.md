@@ -1,21 +1,23 @@
 ---
 name: story
-invoke: "[story] SPEC-NNNN  OR  [story] <describe the task — bug, fix, refactor, etc.>"
-output: "docs/stories/ML-NNNN-kebab-title/"
+description: Create or sync ML-NNNN story folders - derived from a spec (feature mode) or standalone for a bug, hotfix, or refactor (direct mode). Use when work needs a small, independently verifiable tracked slice.
 ---
 
 # Story Skill
 
+**Invoke:** `/story SPEC-NNNN` or `/story <describe the task - bug, fix, refactor>`  
+**Output:** docs/stories/ML-NNNN-kebab-title/0-story.md
+
 ## Purpose
 Two modes:
-- **Feature mode** (`[story] SPEC-NNNN`): derive stories from a spec, keep them in sync with it.
-- **Direct mode** (`[story] <description>`): create a standalone story with no parent spec — use for bugs, hotfixes, refactors, config changes, or any task where a spec and architecture docs are not needed.
+- **Feature mode** (`/story SPEC-NNNN`): derive stories from a spec, keep them in sync with it.
+- **Direct mode** (`/story <description>`): create a standalone story with no parent spec — use for bugs, hotfixes, refactors, config changes, or any task where a spec and architecture docs are not needed.
 
 ## Process
 
 **Mode detection:**
-- Invoked as `[story] SPEC-NNNN` → **Feature mode** — derive stories from a spec (Steps 1–2 then 3–4)
-- Invoked as `[story] <description>` → **Direct mode** — skip to Step 3
+- Invoked as `/story SPEC-NNNN` → **Feature mode** — derive stories from a spec (Steps 1–2 then 3–4)
+- Invoked as `/story <description>` → **Direct mode** — skip to Step 3
 
 ### Step 1 — Read the spec _(Feature mode only)_
 Open `docs/specs/SPEC-NNNN-*.md`. Read all sections, especially:
@@ -45,41 +47,16 @@ Each story must be:
 
 Each story is a **folder**: `docs/stories/ML-NNNN-kebab-title/`
 
-Create `0-story.md` inside the folder:
-```
----
-id: ML-NNNN
-title: <Human readable title>
-parent_spec: SPEC-NNNN   # omit for bugs/fixes with no parent spec
-depends_on: []           # other ML-NNNN ids that must be done first
-linked_stories: []       # related stories (not strict dependencies)
-created: YYYY-MM-DD
----
-
-# ML-NNNN: <Human readable title>
-
-## What to build
-<Short description of what this story delivers>
-
-## Acceptance criteria
-- [ ] AC1 — GIVEN ... WHEN ... THEN ...
-- [ ] AC2 — ...
-
-## References
-- Spec: SPEC-NNNN — <spec title>              <!-- omit if no parent spec -->
-- Depends on: ML-NNNN — <story title>         <!-- omit if none -->
-- Related: ML-NNNN — <story title>            <!-- omit if none -->
-- Architecture: <!-- relevant ADRs or architecture docs -->
-
-## Notes
-```
+Copy `.claude/templates/story-template.md` to `0-story.md` inside the folder and fill it
+in. Drop the lines the template marks as optional when they do not apply — a bug with
+no parent spec has no `parent_spec` and no Spec reference.
 
 Folder structure per story:
 ```
 docs/stories/ML-NNNN-kebab-title/
   0-story.md    # story definition (this file)
-  1-plan.md     # created by [plan] skill
-  2-report.md   # created by [plan] skill, updated throughout workflow
+  1-plan.md     # created by /plan skill
+  2-report.md   # created by /plan skill, updated throughout workflow
 ```
 
 Active stories: `docs/stories/ML-NNNN-kebab-title/`
@@ -96,6 +73,6 @@ After writing, list:
 - **NON-NEGOTIABLE: No pattern = no story structure decision.** If the story requires decisions about scope, architecture, or conventions that are not yet defined, flag them explicitly rather than assuming.
 - One story = one independently verifiable increment of work
 - Stories must never contradict their parent spec
-- **No dependency cycles.** Before writing `depends_on`, walk the chain: if adding the dependency would make two stories (directly or transitively) depend on each other, reject it and tell the developer — a cycle would deadlock `[plan]` on both stories.
+- **No dependency cycles.** Before writing `depends_on`, walk the chain: if adding the dependency would make two stories (directly or transitively) depend on each other, reject it and tell the developer — a cycle would deadlock `/plan` on both stories.
 - **Feature mode gate:** if the parent spec is not `done`, stop and tell the developer the spec must be marked `done` before stories are created. Only proceed if the developer explicitly overrides. Never create stories from a `draft` spec silently.
 - Story IDs are stable — never reuse a retired ID

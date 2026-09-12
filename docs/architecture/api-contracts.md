@@ -8,4 +8,4 @@ authority that executes and authorizes actions; AI-planned intents are submitted
 and re-validated against tenant + RBAC before execution.
 
 Concrete endpoint contracts (method, path, request, response, errors) — **TBD**, to be
-defined per feature via `[spec]`.
+defined per feature via `/spec`.

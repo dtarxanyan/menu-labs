@@ -11,4 +11,4 @@ Realtime updates from those writes flow over the CDC → WebSocket path
 ([ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)).
 
 Detailed pipeline internals (STT model, intent schema, provider wiring, branding-token
-generation) — **TBD**, to be designed via `[design]`/`[spec]` before build.
+generation) — **TBD**, to be designed via `/architecture`/`/spec` before build.

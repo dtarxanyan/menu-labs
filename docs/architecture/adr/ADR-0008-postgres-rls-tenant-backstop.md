@@ -1,6 +1,6 @@
 # ADR-0008: Postgres Row-Level Security as a tenant-isolation backstop
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-07-02
 - **Deciders:** <owner>
 

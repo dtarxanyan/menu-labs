@@ -1,21 +1,23 @@
 ---
-name: design
-invoke: "[design] <what to design or decide>"
-output: "updated docs/architecture/*.md + docs/architecture/adr/ADR-NNNN-*.md"
+name: architecture
+description: Architecture work for this project - structured Q&A, ADRs, and updates to docs/architecture. Use for hard-to-reverse or cross-cutting technical decisions, and before a spec when the architecture a feature needs is not yet defined. Not for visual or UI design.
 ---
 
 # Design Skill
+
+**Invoke:** `/architecture <what to design or decide>`  
+**Output:** updated docs/architecture/*.md + docs/architecture/adr/ADR-NNNN-*.md
 
 ## Purpose
 Act as the architect. Turn a design need into updated architecture docs — and, for
 hard-to-reverse or cross-cutting choices, ADRs — after structured Q&A. Never commit
 a silent architecture decision. This is the guided procedure for architecture work;
-it adopts the rules in [`../agents/architect.md`](../agents/architect.md).
+it adopts the rules in [`../../agents/architect.md`](../../agents/architect.md).
 
 ## Process
 
 ### Step 0 — Adopt the architect role and read current state
-Read `docs/claude/agents/architect.md` (role, boundaries, constraints), then its
+Read `.claude/agents/architect.md` (role, boundaries, constraints), then its
 "Read first" list so you design against reality, not assumptions:
 - `docs/product/PRD.md`
 - `docs/architecture/overview.md`, `data-model.md`, `api-contracts.md`, `ai-architecture.md`
@@ -48,7 +50,7 @@ Ask the user to confirm or correct before writing anything.
 
 ### Step 4 — Record decisions as ADRs
 For **each** decision that is expensive to reverse or spans multiple stories, create an
-ADR using `docs/architecture/adr/adr-template.md`:
+ADR using `.claude/templates/adr-template.md`:
 - Assign the next `ADR-NNNN` (global counter, zero-padded to 4 digits; check existing ADRs for the highest number and increment)
 - Filename: `ADR-NNNN-kebab-title.md`
 - Set **Status: proposed** — never self-accept
@@ -73,8 +75,8 @@ Present the result. ADRs stay **proposed** until the **developer** marks them
 
 ### Step 7 — Hand off
 When the design is accepted and ready to build, suggest the next step:
-- `[spec]` if a feature contract is needed first, or
-- `[story]` to create the implementation stories directly.
+- `/spec` if a feature contract is needed first, or
+- `/story` to create the implementation stories directly.
 
 ## Rules
 - **NON-NEGOTIABLE: No silent architecture decisions.** Any hard-to-reverse or

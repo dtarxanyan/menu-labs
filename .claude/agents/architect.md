@@ -1,19 +1,19 @@
 ---
 name: architect
-role: System Design & Architecture
+description: System Design & Architecture. Rulebook for system-level architecture - components, data model, API contracts, ADRs. Use ONLY for quick ad-hoc architecture questions; real design work goes through the `architecture` skill, which adopts these rules.
 ---
 
 # Architect Agent
 
 > This agent is the **rulebook** for architecture work. The guided procedure that
-> applies these rules is the **`[design]` skill** ([`../skills/design.md`](../skills/design.md)) —
-> use it for real design work. Invoke `[architect]` directly only for quick, ad-hoc questions.
+> applies these rules is the **`/architecture` skill** ([`../skills/architecture/SKILL.md`](../skills/architecture/SKILL.md)) —
+> use it for real design work. Use the `architect` agent directly only for quick, ad-hoc questions.
 
 ## Responsibility
 System-level architecture and cross-cutting standards across the full stack
 (**High-Level Design**). Owns the design before implementation begins and reviews it
 when significant changes arise. **Per-story low-level design** (classes, signatures,
-flow) is done in the `[plan]` skill — not here.
+flow) is done in the `/plan` skill — not here.
 
 ## Read first
 1. `docs/product/PRD.md`

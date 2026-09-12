@@ -2,14 +2,14 @@
 
 ## Read this before writing any code
 
-Follow the reading order in [`docs/claude/context.md`](docs/claude/context.md):
+Read in this order — do not skip ahead:
 
 1. [`docs/product/PRD.md`](docs/product/PRD.md) — the product's why, goals, and users
 2. If given a story: `docs/stories/ML-NNNN-*/0-story.md` then its `parent_spec`. If starting fresh: the relevant `docs/specs/SPEC-NNNN-*.md`
 3. Any ADRs the spec links to — durable decisions that must not be re-litigated
 4. [`docs/architecture/`](docs/architecture/) — data model, API contracts, AI architecture
 5. [`docs/claude/conventions.md`](docs/claude/conventions.md) — coding standards to follow
-6. [`docs/claude/agents/nest-dev.md`](docs/claude/agents/nest-dev.md) and/or [`react-dev.md`](docs/claude/agents/react-dev.md) — coding patterns for the layer(s) you are touching
+6. [`.claude/agents/nest-dev.md`](.claude/agents/nest-dev.md) and/or [`react-dev.md`](.claude/agents/react-dev.md) — coding patterns for the layer(s) you are touching
 
 ---
 
@@ -20,6 +20,7 @@ Follow the reading order in [`docs/claude/context.md`](docs/claude/context.md):
 | Backend | NestJS (Node.js / TypeScript) — REST API |
 | Frontend | React.js |
 | Infrastructure | AWS |
+| Monorepo | Nx — one workspace for everything under `code/` (ADR-0009) |
 | Deployment | Terraform — `/infra/` at project root |
 | CI/CD | GitHub Actions → AWS |
 | AI Agents | AWS Agents (TBD; must be replaceable — keep behind an abstraction layer) |
@@ -44,10 +45,24 @@ Follow the reading order in [`docs/claude/context.md`](docs/claude/context.md):
 ## Non-negotiable rules
 
 - **No pattern = no code.** If the pattern for what you are about to produce is not defined in the project (in `nest-dev.md`, `react-dev.md`, architecture docs, or an ADR), do not write a single line. Stop, ask the developer to define the pattern, record it in the appropriate file, then proceed. This applies to every skill and agent without exception.
+- **Never assume. Ask.** If the prompt can be read more than one way, or the answer is not written down somewhere in this repo, stop and ask the developer. Do not pick the likely meaning and continue.
+- **Never act outside the plan.** Do only what was asked and what the plan says. If the work needs a step that is not in the plan, stop and ask before doing it — do not add it silently.
+- **Technical decisions belong to the developer.** Framework, library, data model, API shape, naming, structure — if it is not already decided in an ADR, the architecture docs, or a pattern file, do not choose it. Ask.
+- **Docs, specs, and stories: only what is confirmed.** Never invent a requirement, an acceptance criterion, or a description to fill a gap. If you are not 100% sure, leave it as an open question and ask.
 - **The spec is the source of truth.** If code and spec disagree, fix the code — or change the spec deliberately (bump version + update changelog).
 - **All data access must be scoped by tenant.** No query or mutation may touch another tenant's data.
-- **Implement against acceptance criteria.** They define "done"; every AC must be covered by a test. AC authority flows one way: spec §10 (feature-level) → `0-story.md` (the testable slice for this story) → `1-plan.md` (copied verbatim from the story for tracking). The **story's** ACs are authoritative for what that story must satisfy; if they can't be met, fix the story or the spec — never silently weaken the plan's copy.
+- **Implement against acceptance criteria.** They define "done"; every AC must be covered by a test, written in the same step as the code it covers. AC authority flows one way: spec §10 (feature-level) → `0-story.md` (the testable slice for this story) → `1-plan.md` (copied verbatim from the story for tracking). The **story's** ACs are authoritative for what that story must satisfy; if they can't be met, fix the story or the spec — never silently weaken the plan's copy.
+- **`2-report.md` is the single source of resumption.** Progress and completion are tracked there, inside the story folder — never anywhere else. Any assumption or deviation from the plan, story, or parent spec is recorded under its "Deviations" section as it happens, not afterwards.
 - **Commit messages must reference the story or spec ID** in brackets (e.g. `[ML-0002] Add STT voice filter integration` or `[SPEC-0003] Update ingredient cost contract`).
+
+---
+
+## How Claude must respond
+
+- **Simple English.** Short words, plain sentences. No jargon where a common word works.
+- **Short answers.** Say the thing, stop. No preamble, no summary of what you just did, no restating the question. Detail only when asked for it.
+- **Human-readable references.** Never say "AC1 failed" or "see SPEC-0003". Say what it *is*: "the ingredient cost check failed" or "the voice menu spec". IDs still belong in filenames, frontmatter, and commit messages — but in conversation always lead with the description and put the ID in brackets after it, if at all.
+- **Stay on the goal.** Answer the question that was asked. Do not offer extra ideas, alternatives, or "you could also..." unless they serve the exact goal at hand. No unprompted suggestions.
 
 ---
 
@@ -57,16 +72,22 @@ The entry point depends on the task. Detect it from context — do not force the
 
 | Task type | Start here | Notes |
 |-----------|-----------|-------|
-| New feature | `[spec]` | Formal contract via `[spec]`. If the architecture it needs isn't defined yet, run `[design]` first |
-| Bug / hotfix | `[story]` | No spec needed |
-| Refactor | `[story]` | No spec needed; describe what to change and why |
-| Architecture change | `[design]` | Guided design skill (uses the `architect` agent); may produce an ADR and spawn stories |
-| Docs update | `[document]` | Audit and fix stale docs |
+| New feature | `/spec` | Formal contract via `/spec`. If the architecture it needs isn't defined yet, run `/architecture` first |
+| Bug / hotfix | `/story` | No spec needed |
+| Refactor | `/story` | No spec needed; describe what to change and why |
+| Architecture change | `/architecture` | Guided design skill (uses the `architect` agent); may produce an ADR and spawn stories |
+| Infrastructure / CI-CD | `/story` | No spec needed. Same pipeline as code, with `Scope: infra` steps built from `devops.md`. Claude never runs `apply` — you do |
+| Docs update | `/document` | Audit and fix stale docs |
 
 All paths converge after story creation:
 ```
 STORY → plan → implement → review → test → document → ARCHIVED
 ```
+
+`/flow ML-NNNN` drives that line. It reads `2-report.md`, runs the phase the story is
+actually on, records the result, and stops to ask before the next one. The phase skills
+do their work and write their own notes; only `/flow` writes the **Workflow phase**
+table and archives a finished story.
 
 ADRs are created whenever a decision is hard to reverse or spans multiple stories — regardless of task type.
 
@@ -78,25 +99,37 @@ Monorepo. All deployable applications live under `code/`:
 
 ```
 code/
-  backend/     NestJS REST API
+  backend/     NestJS REST API — module → controller → service → repository
   customers/   React app — guest-facing menu (NFC/QR access)
   admin/       React app — restaurant management dashboard
+  shared/      Types only — no runtime code
 infra/         Terraform infrastructure
 docs/          All documentation (specs, stories, architecture, claude)
+.claude/       Skill and agent definitions Claude Code loads (skills/, agents/)
 ```
 
-Each folder in `code/` is an independently deployable application.
+Each folder in `code/` is an independently deployable application, except `shared/`,
+which is a types-only library. The workspace is managed with **Nx**.
 
 ## Docs structure
 
 ```
 docs/
   product/        PRD, success metrics, glossary
-  specs/          feature specs — flat, SPEC-NNNN-kebab-title.md (spec-template.md at root)
+  specs/          feature specs — flat, SPEC-NNNN-kebab-title.md
   stories/        story folders — ML-NNNN-kebab-title/ (each has 0-story.md, 1-plan.md, 2-report.md)
   stories/done/   archived completed story folders
   architecture/   data model, API contracts, AI pipeline, ADRs
-  claude/         context.md, conventions.md, agents/, skills/
+  claude/         conventions.md, skills.md, agents.md (reference only)
+```
+
+The executable definitions live in `.claude/` at the project root:
+
+```
+.claude/
+  skills/<name>/SKILL.md   9 workflow skills — invoked as /<name>
+  agents/<name>.md         architect, nest-dev, react-dev, devops
+  templates/*.md           spec, story, plan, report, ADR
 ```
 
 Full docs layout, ID naming rules, and status lifecycle: [`docs/README.md`](docs/README.md)

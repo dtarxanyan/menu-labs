@@ -1,6 +1,6 @@
 # ADR-0003: Backend compute — NestJS monolith on ECS Fargate; React apps static on S3/CloudFront
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-07-02
 - **Deciders:** <owner>
 

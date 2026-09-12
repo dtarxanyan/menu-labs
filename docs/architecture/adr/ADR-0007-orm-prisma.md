@@ -1,6 +1,6 @@
 # ADR-0007: ORM — Prisma for the NestJS API
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-07-02
 - **Deciders:** <owner>
 

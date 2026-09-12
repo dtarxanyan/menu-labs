@@ -1,6 +1,6 @@
 ---
 name: nest-dev
-role: NestJS Backend Engineer & Pattern Reference
+description: NestJS Backend Engineer & Pattern Reference. The backend role and the full catalogue of backend coding patterns. Use for one-off backend questions or to define a TBD pattern. NEVER use it to build a tracked story - that bypasses 2-report.md progress tracking; use the `implement` skill instead.
 ---
 
 # NestJS Dev Agent
@@ -50,6 +50,34 @@ Identify the category below before writing anything. If the pattern is TBD — s
 
 ---
 
+### Project & Module Structure
+**Decided.** Classic Node.js layering, one chain, no shortcuts:
+
+```
+module → controller → service → repository → Prisma
+```
+
+- **Module** — the unit of grouping. A module owns its controllers, services, and
+  repositories.
+- **Controller** — HTTP only. Takes the request, hands it to a service, returns the
+  response.
+- **Service** — the business logic. **Never touches Prisma directly** — it goes through
+  a repository.
+- **Repository** — the only place Prisma is used. Owns the queries for its models.
+
+Skipping a layer is a review finding, not a shortcut: a controller must not call a
+repository, and a service must not import the Prisma client.
+
+Shared code across apps lives in `code/shared/` and is **types only** — no runtime code,
+no helpers, no constants.
+
+Still to resolve:
+- One module per domain entity, or per bounded context?
+- File and folder naming inside a module.
+- Where a cross-module call is allowed — service to service, or only via an event?
+
+---
+
 ### Request Handling & Validation
 _Pattern: TBD — ask the user._
 
@@ -70,7 +98,10 @@ Key questions to resolve:
 ---
 
 ### Services / Providers
-_Pattern: TBD — ask the user._
+**Partly decided.** A service holds the business logic, sits between the controller and
+the repository, and never touches Prisma itself (see Project & Module Structure).
+
+Remaining pattern: _TBD — ask the user._
 
 Key questions to resolve:
 - Service layer granularity — one provider per domain entity or per use case?
@@ -80,14 +111,17 @@ Key questions to resolve:
 ---
 
 ### Data Access / ORM
-ORM: **Prisma** (decided — [ADR-0007](../../architecture/adr/ADR-0007-orm-prisma.md)).
+ORM: **Prisma** (decided — [ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md)).
+**Decided:** a repository layer. Prisma is used **only** inside repositories; services
+depend on the repository, never on the client.
+
 Remaining pattern: _TBD — ask the user._
 
 Key questions to resolve:
-- Repository abstraction (interface + implementation) or use the extended Prisma client
-  directly in services?
+- Does a repository get an interface plus an implementation, or is the class enough?
+- One repository per model, or per aggregate?
 - Raw queries (`$queryRaw`) bypass the tenant Client Extension — how/where are they
-  allowed and reviewed? (Postgres RLS — [ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md) —
+  allowed and reviewed? (Postgres RLS — [ADR-0008](../../docs/architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md) —
   backstops them at the DB, but scope them explicitly anyway.)
 
 ---
@@ -97,13 +131,13 @@ _Pattern: TBD — ask the user._
 
 Key questions to resolve:
 - How is the current tenant resolved? (subdomain, header, JWT claim?)
-- The global tenant filter is a **Prisma Client Extension** ([ADR-0007](../../architecture/adr/ADR-0007-orm-prisma.md));
+- The global tenant filter is a **Prisma Client Extension** ([ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md));
   how is the request `tenant_id` supplied to it (request-scoped provider / async context)?
 - What happens if a tenant_id is missing — 403 or 404?
 
 **Non-negotiable:** every query on a tenant-owned model MUST be scoped by tenant.
 No exceptions. Any code without tenant scoping is a bug. Postgres RLS
-([ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)) is a DB-level
+([ADR-0008](../../docs/architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)) is a DB-level
 backstop, **not** a license to skip app-layer scoping — the request must set
 `SET LOCAL app.current_tenant_id` per transaction for RLS to apply.
 
@@ -113,7 +147,7 @@ backstop, **not** a license to skip app-layer scoping — the request must set
 _Pattern: TBD — ask the user._
 
 Key questions to resolve:
-- Migration tool is **Prisma Migrate** ([ADR-0007](../../architecture/adr/ADR-0007-orm-prisma.md));
+- Migration tool is **Prisma Migrate** ([ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md));
   naming convention for migrations? Roll-forward only (no down) — confirm the team workflow.
 - Do we always include `tenant_id` as a foreign key on tenant-owned tables?
 - Soft deletes — always, never, or case by case?
