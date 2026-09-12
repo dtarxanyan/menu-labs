@@ -9,7 +9,7 @@ _Standards Claude must follow when generating code._
 | Layer | Technology |
 |-------|-----------|
 | Backend | NestJS (Node.js / TypeScript) — REST API |
-| Frontend | React.js |
+| Frontend | Next.js (guest menu, SSR) · React SPA (admin) — [ADR-0013](../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md) |
 | Infrastructure | AWS |
 | Deployment | Terraform — configs live in `/infra/` at project root |
 | CI/CD | GitHub Actions → AWS |
@@ -50,5 +50,5 @@ _Standards Claude must follow when generating code._
 - **Backend layering:** module → controller → service → repository → Prisma. No layer may
   be skipped; Prisma is only ever used inside a repository. See
   [`nest-dev.md`](../../.claude/agents/nest-dev.md).
-- **Multi-tenancy:** all data access scoped by tenant — no query or mutation may touch another tenant's data.
+- **Multi-tenancy:** all data access scoped by partner **and by restaurant** — partner-owned tables carry `partner_id`, restaurant-owned tables carry `partner_id` **and** `restaurant_id`. No query or mutation may cross either boundary ([ADR-0010](../architecture/adr/ADR-0010-partner-as-tenant.md)).
 - **AI agent coupling:** agent integrations must be behind an abstraction layer so the underlying provider (AWS Agents or otherwise) can be swapped without touching business logic.

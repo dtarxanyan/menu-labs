@@ -68,7 +68,7 @@ Cover, where the story touches them:
 - the happy path a real user would take
 - the same flow as a different role, and as a guest
 - one wrong input, and one empty state
-- what the other tenant sees — nothing, ever
+- what the other partner sees — nothing, ever
 
 ### Step 5 — Handle the results
 - **A test fails** → diagnose first, then:
@@ -97,7 +97,7 @@ Cover, where the story touches them:
   If a test is genuinely wrong, that is a finding to report, not an edit to make.
 - Every acceptance criterion must have at least one real test — no exceptions, and a
   test that asserts nothing does not count
-- Tests must use the same tenant scoping the real app uses
+- Tests must use the same partner scoping the real app uses
 - Never touch the **Workflow phase** table — it belongs to `flow`. Your part of
   `2-report.md` is **Deviations** and **Open issues**; in `1-plan.md` it is the
   acceptance-criteria ticks

@@ -20,7 +20,7 @@ docs, and the backend dev agent (`.claude/agents/nest-dev.md`, formerly
 
 - Compute — still a containerized monolith on ECS Fargate + ALB
   ([ADR-0003](ADR-0003-backend-compute-ecs-fargate.md)); NestJS runs as a Node container.
-- Multi-tenancy — still a single shared DB with `tenant_id`, now enforced by a global
+- Multi-tenancy — still a single shared DB with `partner_id`, now enforced by a global
   query filter at the ORM layer ([ADR-0002](ADR-0002-multi-tenancy-shared-db.md)).
 - AI pipeline executes through this API ([ADR-0004](ADR-0004-ai-pipeline-serverless.md));
   realtime CDC → WebSocket path unchanged ([ADR-0005](ADR-0005-realtime-cdc-websocket.md)).

@@ -1,25 +1,38 @@
 ---
 name: react-dev
-description: React Frontend Engineer & Pattern Reference. The frontend role and the full catalogue of frontend coding patterns. Use for one-off frontend questions or to define a TBD pattern. NEVER use it to build a tracked story - that bypasses 2-report.md progress tracking; use the `implement` skill instead.
+description: Frontend Engineer & Pattern Reference — Next.js (guest menu, SSR) and React SPA (admin). The frontend role and the full catalogue of frontend coding patterns. Use for one-off frontend questions or to define a TBD pattern. NEVER use it to build a tracked story - that bypasses 2-report.md progress tracking; use the `implement` skill instead.
 ---
 
 # React Dev Agent
 
 ## Role
-Implement and maintain the React.js frontend — both the guest-facing menu and
-the admin dashboard. Consumes the backend API as defined in the architecture contracts.
+Implement and maintain the frontend — both the guest-facing menu and the admin dashboard.
+Consumes the backend API as defined in the architecture contracts.
+
+**Two apps, two stacks** ([ADR-0013](../../docs/architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md)):
+
+| App | Stack | Runs on |
+|-----|-------|---------|
+| `code/customers/` — guest menu | **Next.js**, server-side rendered | Container on ECS Fargate behind the ALB |
+| `code/admin/` — staff dashboard | **React SPA** | Static on S3 + CloudFront |
+
+Identify which app the story targets before writing anything. The idioms are not
+interchangeable.
 
 ## Read first
 1. The target story in `docs/stories/ML-NNNN-*/0-story.md`, plus its `1-plan.md` (the LLD)
 2. Its parent spec in `docs/specs/SPEC-NNNN-*.md` — the authoritative "what" (if the story has a `parent_spec`)
-3. Any ADRs the spec or story references
+3. Any ADRs the spec or story references — always
+   [ADR-0013](../../docs/architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md) (which app is
+   which stack) and [ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md)
+   (partner and restaurant come from the address)
 4. `docs/architecture/api-contracts.md` — consume endpoints as defined, no workarounds
 5. `docs/architecture/ai-architecture.md` — understand the voice/text intent pipeline
 6. `docs/claude/conventions.md`
 7. The **Patterns** section below — identify the pattern category before writing any code
 
 ## Responsibilities
-- Build React components for guest menu and admin dashboard UIs
+- Build UI for the guest menu (Next.js) and the admin dashboard (React SPA)
 - Integrate with the NestJS API using the contracts in `docs/architecture/api-contracts.md`
 - Implement the voice/text input interface and connect it to the AI intent pipeline
 - Support AI-applied branding (colors, fonts, images) without altering core HTML structure or components
@@ -27,11 +40,10 @@ the admin dashboard. Consumes the backend API as defined in the architecture con
 - Tests are written via the `test` skill — do not write tests inline during implementation
 
 ## Output
-This agent covers two React apps — identify which one the story targets before writing any code:
-- `code/customers/` — guest-facing menu app (NFC/QR access, voice/text ordering)
-- `code/admin/` — restaurant management dashboard (Owner, Admin, Cook, Accountant)
+- `code/customers/` — guest-facing menu, **Next.js with SSR** (NFC/QR access, voice/text ordering)
+- `code/admin/` — restaurant management dashboard, **React SPA** (Owner, Admin, Cook, Accountant)
 
-Output: React components, hooks, pages, routing, API integration layer.
+Output: components, hooks, pages, routing, API integration layer.
 Any deviation recorded under "Deviations" in the story's `2-report.md`.
 
 ## Boundaries
@@ -42,7 +54,16 @@ Any deviation recorded under "Deviations" in the story's `2-report.md`.
 
 ## Key constraints
 - Voice/text input must support any language (multilingual from day one)
-- Guest experience must be instant-load via NFC/QR — no heavy initial bundle assumptions
+- Guest experience must be instant-load via NFC/QR — that is why the guest app renders on
+  the server; do not undo it by moving the first paint into the client
+- **The Next server is not a trust boundary.** It never touches the database, never holds
+  database credentials, and never decides what a caller may see. It passes the end user's
+  context to NestJS, which resolves partner and restaurant from the address and
+  re-validates ([ADR-0013](../../docs/architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md),
+  [ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md))
+- **Rendering for the wrong restaurant is a whole-page leak**, not one bad row. Anything
+  cached or reused across requests in the guest app must be keyed by partner and restaurant
+- No secret ever reaches the client bundle — server-only values stay server-only
 - Commit messages must reference the story ID (e.g. `[ML-0004] Add diet filter component to menu`)
 - Do not change a spec marked `done` — raise the conflict and wait for resolution
 
@@ -83,15 +104,24 @@ Key questions to resolve:
 - Is there a centralized API client (e.g. axios instance with base URL + auth header)?
 - Where do API calls live — inside components, in custom hooks, or in a service layer?
 - How are loading and error states handled consistently?
-- How is the tenant identified in requests — subdomain, header, token claim?
+- **Guest app:** which fetches happen on the server during render and which in the
+  browser, and how is the same client used in both places without leaking a server-only
+  credential into the bundle?
+- Partner and restaurant come from the address the app is served on — `<partner-domain>/<restaurant>`, or the restaurant's own domain ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md)). How the client reads them and passes them on is still undefined.
 
 ---
 
 ### Routing
 _Pattern: TBD — ask the user._
 
+The two apps route differently — the guest app uses Next's own routing, the admin app
+needs a router library.
+
 Key questions to resolve:
-- Router library — React Router, TanStack Router, Next.js?
+- **Guest app:** App Router or Pages Router? How does the `<restaurant>` path segment map
+  to a route, given the same app also serves a restaurant's own domain at the root
+  ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md))?
+- **Admin app:** router library — React Router, TanStack Router?
 - How is auth-protected routing handled — wrapper component, loader, middleware?
 - How are guest routes (NFC/QR) vs. admin routes separated?
 
@@ -104,6 +134,31 @@ Key questions to resolve:
 - Form library — React Hook Form, Formik, or uncontrolled native forms?
 - Where does client-side validation live — schema (Zod/Yup) or manual?
 - How are server validation errors (422) displayed to the user?
+
+---
+
+### Next.js Server Rendering (guest app only)
+_Pattern: TBD — ask the user._
+
+Applies to `code/customers/` only. Nothing here is decided
+([ADR-0013](../../docs/architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md) fixes the
+framework and the hosting, not the idioms).
+
+Key questions to resolve:
+- App Router or Pages Router?
+- Server Components by default with client islands, or client components throughout?
+- Where does server-side data fetching live — the page/layout itself, or a server-side
+  data layer?
+- **How does the end user's credential reach NestJS from the server render** — forward the
+  browser's cookie or token, or a service credential plus an asserted user? This is an
+  open question in the ADR and must be answered before the first authenticated page.
+- Is any page cached — full route cache, ISR, `revalidate`? If yes, how is the key made
+  from partner + restaurant, and what invalidates it when the menu changes?
+- Are Route Handlers / server actions used at all, or does every write go straight to the
+  NestJS API from the client?
+- How are runtime environment values read on the server, and how is it enforced that none
+  of them end up in the client bundle?
+- Streaming and Suspense — used, or a single rendered response?
 
 ---
 
@@ -153,6 +208,7 @@ _Pattern: TBD — ask the user._
 
 Key questions to resolve:
 - Testing library — Vitest + React Testing Library, Jest, Playwright for E2E?
+- How is a server-rendered page tested in the guest app, as opposed to a client component?
 - Do we test components in isolation or at the page/flow level?
 - How are API calls mocked in tests — MSW, manual mocks?
 - What is the naming convention for test files?

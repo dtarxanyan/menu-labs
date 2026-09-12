@@ -4,6 +4,11 @@
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 
+> **Note after [ADR-0013](ADR-0013-nextjs-guest-menu-ssr.md).** The two frontend packages
+> are no longer both plain React: `customers/` is a Next.js app producing a container
+> image, `admin/` stays a static React SPA. Nx covers Next as it covers React; the
+> decision below is unaffected, only the description of the packages.
+
 ## Context
 The repository holds four packages under `code/`: the NestJS API (`backend/`), two React
 apps (`customers/`, `admin/`), and a types-only library (`shared/`). They share

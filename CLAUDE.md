@@ -18,7 +18,7 @@ Read in this order — do not skip ahead:
 | Layer | Technology |
 |-------|-----------|
 | Backend | NestJS (Node.js / TypeScript) — REST API |
-| Frontend | React.js |
+| Frontend | Guest menu: **Next.js** (SSR, container on Fargate). Admin: **React SPA** (static) — ADR-0013 |
 | Infrastructure | AWS |
 | Monorepo | Nx — one workspace for everything under `code/` (ADR-0009) |
 | Deployment | Terraform — `/infra/` at project root |
@@ -30,13 +30,14 @@ Read in this order — do not skip ahead:
 ## Project at a glance
 
 **Product:** AI-native restaurant management & menu SaaS  
-**Model:** Multi-tenant — every restaurant is an isolated tenant  
+**Model:** Multi-tenant, sold through partners — the **Partner** (reseller) is the isolation root; each **Restaurant** is a second, separately isolated level inside it  
 **Interface:** Voice and text on both guest and admin sides; web app only (no native mobile)  
 **Access:** Guests enter via NFC tap or QR code; staff use a web dashboard
 
 **User roles:** Guest · Owner · Admin · Cook · Accountant  
 **Key concepts:** see [`docs/product/glossary.md`](docs/product/glossary.md)  
-- *Tenant* — an independent restaurant account  
+- *Partner* — a reseller on its own domain that brings restaurants onto the platform. The isolation root: one `partner_id` per partner, shared by all its restaurants  
+- *Restaurant* — one restaurant inside a partner; the second scope level. Belongs to its partner permanently  
 - *Position* — a kitchen station that receives its slice of an order  
 - *Cabinet* — a registered guest's personal account area
 
@@ -50,7 +51,7 @@ Read in this order — do not skip ahead:
 - **Technical decisions belong to the developer.** Framework, library, data model, API shape, naming, structure — if it is not already decided in an ADR, the architecture docs, or a pattern file, do not choose it. Ask.
 - **Docs, specs, and stories: only what is confirmed.** Never invent a requirement, an acceptance criterion, or a description to fill a gap. If you are not 100% sure, leave it as an open question and ask.
 - **The spec is the source of truth.** If code and spec disagree, fix the code — or change the spec deliberately (bump version + update changelog).
-- **All data access must be scoped by tenant.** No query or mutation may touch another tenant's data.
+- **All data access must be scoped by partner *and* by restaurant.** Partner-owned tables carry `partner_id`; restaurant-owned tables carry `partner_id` **and** `restaurant_id`, and both are enforced in the app scope and in the database policies. No query or mutation may cross either boundary. Every new table must be classified as one or the other ([ADR-0010](docs/architecture/adr/ADR-0010-partner-as-tenant.md)).
 - **Implement against acceptance criteria.** They define "done"; every AC must be covered by a test, written in the same step as the code it covers. AC authority flows one way: spec §10 (feature-level) → `0-story.md` (the testable slice for this story) → `1-plan.md` (copied verbatim from the story for tracking). The **story's** ACs are authoritative for what that story must satisfy; if they can't be met, fix the story or the spec — never silently weaken the plan's copy.
 - **`2-report.md` is the single source of resumption.** Progress and completion are tracked there, inside the story folder — never anywhere else. Any assumption or deviation from the plan, story, or parent spec is recorded under its "Deviations" section as it happens, not afterwards.
 - **Commit messages must reference the story or spec ID** in brackets (e.g. `[ML-0002] Add STT voice filter integration` or `[SPEC-0003] Update ingredient cost contract`).
@@ -100,8 +101,8 @@ Monorepo. All deployable applications live under `code/`:
 ```
 code/
   backend/     NestJS REST API — module → controller → service → repository
-  customers/   React app — guest-facing menu (NFC/QR access)
-  admin/       React app — restaurant management dashboard
+  customers/   Next.js app (SSR) — guest-facing menu (NFC/QR access)
+  admin/       React SPA — restaurant management dashboard
   shared/      Types only — no runtime code
 infra/         Terraform infrastructure
 docs/          All documentation (specs, stories, architecture, claude)

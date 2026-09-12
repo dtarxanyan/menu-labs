@@ -21,7 +21,7 @@ architecture contracts — never invents API design independently.
 ## Responsibilities
 - Implement REST API endpoints per `docs/architecture/api-contracts.md`
 - Write migrations, entities/models, and relationships per `docs/architecture/data-model.md`
-- Scope every ORM query by tenant — never return cross-tenant data
+- Scope every ORM query by partner, and by restaurant on restaurant-owned models — never return another partner's or another restaurant's data
 - Record assumptions and deviations in the story's `2-report.md` under "Deviations"
 - Tests are written via the `test` skill — do not write tests inline during implementation
 
@@ -37,7 +37,7 @@ All backend code lives in `code/backend/` (NestJS app root).
 - If a spec is ambiguous or missing information, flag it rather than guessing
 
 ## Key constraints
-- Every query MUST be scoped by tenant — any missing `tenant_id` filter is a critical bug
+- Every query MUST be scoped by partner, and by restaurant where the model is restaurant-owned — a missing `partner_id` or `restaurant_id` filter is a critical bug
 - Commit messages must reference the story ID (e.g. `[ML-0003] Add ingredient cost calculation service`)
 - Do not change a spec marked `done` — raise the conflict and wait for resolution
 
@@ -120,7 +120,7 @@ Remaining pattern: _TBD — ask the user._
 Key questions to resolve:
 - Does a repository get an interface plus an implementation, or is the class enough?
 - One repository per model, or per aggregate?
-- Raw queries (`$queryRaw`) bypass the tenant Client Extension — how/where are they
+- Raw queries (`$queryRaw`) bypass the scope Client Extension — how/where are they
   allowed and reviewed? (Postgres RLS — [ADR-0008](../../docs/architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md) —
   backstops them at the DB, but scope them explicitly anyway.)
 
@@ -130,16 +130,22 @@ Key questions to resolve:
 _Pattern: TBD — ask the user._
 
 Key questions to resolve:
-- How is the current tenant resolved? (subdomain, header, JWT claim?)
-- The global tenant filter is a **Prisma Client Extension** ([ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md));
-  how is the request `tenant_id` supplied to it (request-scoped provider / async context)?
-- What happens if a tenant_id is missing — 403 or 404?
+- Partner and restaurant are resolved from the request address — hostname for the partner,
+  first path segment for the restaurant — and the account is then checked against that
+  context ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md)).
+  Where in the NestJS request lifecycle that happens is still undefined.
+- The global partner filter is a **Prisma Client Extension** ([ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md));
+  how are the request `partner_id` and `restaurant_id` supplied to it (request-scoped
+  provider / async context)?
+- What happens if either is missing — 403 or 404?
 
-**Non-negotiable:** every query on a tenant-owned model MUST be scoped by tenant.
-No exceptions. Any code without tenant scoping is a bug. Postgres RLS
+**Non-negotiable:** every query on a partner-owned model MUST be scoped by partner, and
+every query on a restaurant-owned model by **both** partner and restaurant
+([ADR-0010](../../docs/architecture/adr/ADR-0010-partner-as-tenant.md)). No exceptions.
+Any code without that scoping is a bug. Postgres RLS
 ([ADR-0008](../../docs/architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)) is a DB-level
 backstop, **not** a license to skip app-layer scoping — the request must set
-`SET LOCAL app.current_tenant_id` per transaction for RLS to apply.
+`SET LOCAL app.current_partner_id`, and `app.current_restaurant_id` where a restaurant is in context, per transaction for RLS to apply.
 
 ---
 
@@ -149,7 +155,7 @@ _Pattern: TBD — ask the user._
 Key questions to resolve:
 - Migration tool is **Prisma Migrate** ([ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md));
   naming convention for migrations? Roll-forward only (no down) — confirm the team workflow.
-- Do we always include `tenant_id` as a foreign key on tenant-owned tables?
+- Do we always include `partner_id` on partner-owned tables, and `partner_id` + `restaurant_id` on restaurant-owned ones? Every new table must be classified as one or the other.
 - Soft deletes — always, never, or case by case?
 
 ---

@@ -16,7 +16,7 @@ the conventions, and the workflow — so the structure can be reused on any proj
   /product                      # THE WHY
     PRD.md                      # product requirements: problem, goals, users
     success-metrics.md          # how success is measured
-    glossary.md                 # shared vocabulary (tenant, position, cabinet...)
+    glossary.md                 # shared vocabulary (partner, position, cabinet...)
 
   /specs                        # THE WHAT — source of truth
     SPEC-NNNN-kebab-title.md    # flat — no area subfolders

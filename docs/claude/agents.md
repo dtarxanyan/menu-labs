@@ -7,7 +7,7 @@ One file per agent.
 |-------|------|----------------|
 | architect | [architect.md](../../.claude/agents/architect.md) | System design, data model, API contracts, ADRs |
 | nest-dev | [nest-dev.md](../../.claude/agents/nest-dev.md) | NestJS backend — role, responsibilities, and all coding patterns |
-| react-dev | [react-dev.md](../../.claude/agents/react-dev.md) | React frontend — role, responsibilities, and all coding patterns |
+| react-dev | [react-dev.md](../../.claude/agents/react-dev.md) | Frontend — Next.js guest menu (SSR) and React SPA admin; role, responsibilities, and all coding patterns |
 | devops | [devops.md](../../.claude/agents/devops.md) | Terraform infra (`/infra/`) and GitHub Actions CI/CD |
 
 These files serve two purposes at once, and both are intended:
@@ -52,7 +52,7 @@ Use an agent directly only for work that is **not** a tracked story:
 Ask for it by name, or let Claude select it by its `description`:
 
 ```
-Ask the architect agent: how should tenant_id flow through the menu queries?
+Ask the architect agent: how should partner_id flow through the menu queries?
 
 Use the devops agent to add a staging environment to the Terraform config.
 

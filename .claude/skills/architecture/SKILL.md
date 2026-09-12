@@ -33,7 +33,7 @@ Identify:
 Do NOT design yet. Ask only what is needed. Cover these angles (adapt to what's already clear):
 
 - **Scope & boundaries** — which components/services are affected?
-- **Data** — entities, relationships, ownership; how is `tenant_id` carried?
+- **Data** — entities, relationships, ownership; how is `partner_id` carried?
 - **API** — new/changed endpoints; request/response shape; error contract
 - **Multi-tenancy** — how does isolation apply to this design specifically?
 - **AI abstraction** — if AI agents are involved, how does the swappable provider layer apply?

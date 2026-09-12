@@ -1,6 +1,6 @@
 # Infrastructure & Delivery
 
-**Status:** draft v0.1 · **Owner:** devops · **Last updated:** 2026-09-12
+**Status:** draft v0.2 · **Owner:** devops · **Last updated:** 2026-09-12
 
 How the components in the [HLD](overview.md) are hosted, provisioned, and shipped.
 This document does not make decisions — it records what the HLD and the ADRs already
@@ -24,12 +24,14 @@ the ADR instead.
 | CI/CD | GitHub Actions, deploying to AWS | [conventions](../claude/conventions.md) |
 | Build orchestration | Nx workspace over `code/`; the pipeline builds through it | [ADR-0009](adr/ADR-0009-monorepo-nx.md) |
 | Backend hosting | NestJS monolith on ECS Fargate behind an ALB | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |
-| Frontend hosting | Both React apps static on S3 + CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |
+| Frontend hosting — admin | React SPA static on S3 + CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |
+| Frontend hosting — guest menu | Next.js SSR, container on ECS Fargate behind the ALB | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) |
+| Addressing | Each partner on its own domain; restaurants at `<partner-domain>/<restaurant>`, optionally their own domain. Host + path resolve the request's context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) |
 | AI runtime | AWS Lambda, invoked directly by the client (API Gateway or Function URL) | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) |
 | Fanout runtime | AWS Lambda, triggered by database CDC | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) |
 | Realtime transport | API Gateway WebSocket + a DynamoDB connection registry | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) |
-| Database | One shared managed relational database (RDS), Postgres | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md) |
-| Object storage | S3 for branding images and tenant assets, keyed by tenant | [overview §6](overview.md) |
+| Database | One shared managed relational database (RDS), Postgres; partner-owned tables keyed by `partner_id`, restaurant-owned tables by `partner_id` + `restaurant_id` | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
+| Object storage | S3 for branding images and other assets, keyed by **partner and restaurant** — branding belongs to a restaurant | [overview §6](overview.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
 | Sizing posture | Launch scale is modest. Favor operational simplicity over premature distribution | [overview §1](overview.md) |
 
 ## 2. What infrastructure has to provide
@@ -37,19 +39,27 @@ the ADR instead.
 Read straight off the HLD — these are constraints on any infrastructure design, not
 new choices.
 
-- **NestJS is the only DB writer.** Only the Fargate service may reach the database.
-  The AI Lambda calls the API over HTTPS; it gets no database access, no credentials,
-  and no network path to RDS.
+- **NestJS is the only DB writer.** Only the NestJS Fargate service may reach the
+  database. The AI Lambda and the Next.js guest-menu service both call the API over
+  HTTPS; neither gets database access, credentials, or a network path to RDS
+  ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)).
 - **The fanout Lambda never calls NestJS.** It reads CDC and writes to the WebSocket.
   It needs no path to the API.
-- **Tenant isolation is enforced in the application and in the database**
-  ([ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md)). The database role the
-  application connects as must be one that Row-Level Security actually applies to — a
-  superuser or `BYPASSRLS` role would silently void the backstop.
+- **Isolation is enforced in the application and in the database**, on **two** keys
+  ([ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md),
+  [ADR-0010](adr/ADR-0010-partner-as-tenant.md)). The database role the application
+  connects as must be one that Row-Level Security actually applies to — a superuser or
+  `BYPASSRLS` role would silently void the backstop. Both `app.current_partner_id` and
+  `app.current_restaurant_id` are set per transaction, so the pooler mode matters twice
+  over.
+- **The domain lookup is read before any partner is known**
+  ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)) — an unauthenticated,
+  read-only path outside the partner scope on every request. Whether it is served by the
+  API or resolved at the edge is undecided.
 - **The WebSocket is not a data path.** It carries only thin change events; the client
   always fetches through NestJS.
 - **No secrets in the repository** ([devops agent](../../.claude/agents/devops.md)).
-- **Tenant isolation also applies at the infrastructure layer** — IAM policies and
+- **Partner isolation also applies at the infrastructure layer** — IAM policies and
   network boundaries must not offer a path around the application's scoping.
 
 ## 3. Open questions (do not silently resolve)
@@ -78,6 +88,24 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - Deployment strategy for the Fargate service, and how a bad deploy is rolled back.
 - How database migrations run relative to a deploy ([Prisma Migrate](adr/ADR-0007-orm-prisma.md)) —
   and what happens when a migration fails halfway.
+
+**Guest-menu rendering service** ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md))
+- Whether it shares the ALB with the API or gets its own listener and target group.
+- Task sizing and autoscaling for it, and what its floor costs when nobody is eating.
+- Whether any page caching or ISR is used, how it is keyed per partner domain and
+  restaurant, and what invalidates it when a menu changes.
+- How the end user's credential reaches NestJS through it.
+
+**Domains and certificates** — new, and the largest addition
+([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md))
+- How a partner domain and a restaurant domain are attached: DNS records, ownership
+  proof, and who does it (manual today — partners are seeded by hand).
+- How certificates are issued and renewed per custom domain, and what the limits are on
+  how many a single distribution can carry.
+- Whether the domain lookup is served by the API or resolved at the edge, and how it is
+  cached and invalidated.
+- What the partner path serves once a restaurant adds its own domain — keep serving, or
+  redirect permanently. Printed QR codes point at the old address either way.
 
 **Runtime**
 - Secrets and configuration store, and how the Fargate task and the Lambdas read from it.

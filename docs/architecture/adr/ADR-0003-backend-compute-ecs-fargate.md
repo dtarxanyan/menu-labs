@@ -4,6 +4,11 @@
 - **Date:** 2026-07-02
 - **Deciders:** <owner>
 
+> **Amended by [ADR-0013](ADR-0013-nextjs-guest-menu-ssr.md).** "Both React apps static
+> on S3 + CloudFront" now applies to the **admin** app only. The guest menu is a Next.js
+> app with server-side rendering, running as a container on ECS Fargate behind the same
+> ALB — the compute pattern this ADR chose, applied to one more service.
+
 ## Context
 We must choose how the NestJS REST API and the two React apps run on AWS. The
 choice affects deploy pipeline, scaling, cost, and operational burden. Launch scale

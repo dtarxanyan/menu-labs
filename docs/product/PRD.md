@@ -3,7 +3,7 @@
 **Product:** AI-Native Restaurant Management & Menu Platform
 **Type:** Multi-tenant SaaS
 **Document scope:** Problem · Goals · Users
-**Status:** Draft v0.1
+**Status:** Draft v0.2
 
 ---
 
@@ -12,6 +12,15 @@
 An AI-controlled, multi-tenant SaaS platform that lets restaurants run their menu, ordering, and back-office operations through natural language. On both the guest side and the restaurant-admin side, voice and text are the primary interface: users speak or type in any language, and the AI translates intent into the actions the backend API already exposes.
 
 The platform is delivered as a **web application** (no native mobile/iOS app), accessible to guests via NFC tap or QR code and to restaurants via a web dashboard.
+
+The platform is sold through **Partners** — resellers who operate on their own domain and
+bring restaurants onto the platform. A restaurant cannot sign up on its own; it joins
+through its partner's link. A partner sees only a list of its restaurants and a closed
+set of high-level fields, never their menus, orders, or money. At launch exactly one
+partner exists — **MenuLabs** — created by hand; there is no partner registration.
+Details and consequences: [ADR-0010](../architecture/adr/ADR-0010-partner-as-tenant.md),
+[ADR-0011](../architecture/adr/ADR-0011-separate-account-tables.md),
+[ADR-0012](../architecture/adr/ADR-0012-domains-and-context-resolution.md).
 
 ---
 
@@ -40,7 +49,7 @@ The core problems this platform addresses:
 - Provide guests a **frictionless, personalized ordering experience** — accessible instantly via NFC or QR, with dietary/preference filtering, ordering in-restaurant or from home, saved payment methods, and a personal account with bonuses and offers.
 - Give restaurants a **unified admin platform** covering menu/recipe/ingredient management, automated cost calculation, order routing to the kitchen, payments, and role-based access — all operable by voice or text.
 - Enable **AI-assisted branding** of the guest-facing menu: staff describe a color palette or design direction and the AI applies branding (colors, fonts, images) while keeping the underlying HTML structure and components consistent.
-- Operate as a **scalable multi-tenant SaaS**, where many independent restaurants onboard, each with isolated data, branding, and roles.
+- Operate as a **scalable multi-tenant SaaS sold through partners**, where each partner is an isolated account and its restaurants are a second, separately isolated level inside it — each restaurant with its own data, branding, and roles.
 
 ### 3.2 Non-Goals (for this phase)
 
@@ -70,7 +79,7 @@ People dining in a restaurant or ordering from home.
 
 Restaurant operators working under a **multi-role system**. Initial roles:
 
-- **Owner** — top-level access to the tenant's account, settings, and billing.
+- **Owner** — top-level access to the restaurant's account, settings, and billing.
 - **Admin** — manages menu, recipes, branding, and day-to-day operations.
 - **Cook** — kitchen-facing; sees and works orders routed to their position.
 - **Accountant** — manages payments, costs, and financial reporting.
@@ -86,16 +95,25 @@ Restaurant operators working under a **multi-role system**. Initial roles:
 
 **Representative needs:** manage the full operation without learning multiple tools; understand dish profitability automatically; brand the menu without a designer; route orders to the kitchen reliably.
 
-### 4.3 Platform Tenants (SaaS Level)
+### 4.3 Partners (SaaS Level)
 
-Each restaurant is an independent **tenant** on the shared platform.
+Each **partner** is an independent account on the shared platform — the unit of
+isolation. Restaurants live inside a partner and are isolated from each other as well.
 
-- Isolated data, menu, branding, users, and roles per tenant.
-- **Subscription-based billing:** each tenant subscribes and is charged on a recurring basis.
+- Isolated data, menu, branding, users, and roles per restaurant, inside a partner.
+- A partner operates on its own domain and brings restaurants on through its sign-up
+  link. Restaurants cannot join any other way.
+- A partner sees only its restaurant list: name, join date, city/address, active or
+  suspended, plan. Nothing internal.
+- **Billing — undecided since the partner layer was added.** Whether restaurants pay the
+  partner and the partner pays the platform a fee, or the platform bills restaurants and
+  pays the partner a commission, is an open question. The recurring-subscription-per-restaurant
+  model described below predates partners and no longer necessarily holds.
 - **AI features (Admin side)** are charged as an **add-on**, on top of the base subscription.
-- **AI features (Client/guest side)** may be **limited according to the tenant's subscription tier** — the exact boundaries and metering need deeper investigation later.
-- Shared underlying component structure across tenants, differentiated by AI-applied branding.
-- Self-service onboarding for new restaurants (flow details TBD).
+- **AI features (Client/guest side)** may be **limited according to the subscription tier** — whose tier, and who is billed for it, is part of the open billing question. The exact boundaries and metering need deeper investigation later.
+- Shared underlying component structure across all restaurants, differentiated by AI-applied branding.
+- Onboarding for new restaurants is **self-service through a partner's link** — open to
+  anyone who has the link, but never partner-less.
 
 **Target market at launch:** Armenia — payments via a **local Armenian provider**, with **Stripe** as a possible secondary option.
 
@@ -103,20 +121,39 @@ Each restaurant is an independent **tenant** on the shared platform.
 
 ## 5. Resolved Decisions
 
+- **Sold through partners:** the partner is the isolation root; restaurants live inside it
+  and are isolated from each other. One partner at launch (MenuLabs), seeded by hand, no
+  partner registration. A partner operates on its own domain; restaurants are addressed
+  under it and may add their own domain later
+  ([ADR-0010](../architecture/adr/ADR-0010-partner-as-tenant.md),
+  [ADR-0012](../architecture/adr/ADR-0012-domains-and-context-resolution.md)).
+- **Restaurant onboarding:** self-service through the partner's permanent link. Whoever
+  signs up becomes that restaurant's Owner. A restaurant never moves to another partner.
+- **Accounts:** a separate table per kind of person; one staff account belongs to exactly
+  one restaurant ([ADR-0011](../architecture/adr/ADR-0011-separate-account-tables.md)).
 - **Guest access:** NFC (tap) and QR code — confirmed. No blockchain/NFT.
 - **Admin roles (initial):** Owner, Admin, Cook, Accountant.
 - **Payments:** launching in **Armenia** with a local provider; Stripe as a possible secondary.
 - **Kitchen routing:** position-based (e.g. hot dishes, other dishes); each position gets its part of the order; configurable by the kitchen team.
-- **Billing:** subscription-based per tenant; Admin AI features are a paid add-on; guest AI features may be capped by subscription tier.
+- **Billing:** Admin AI features are a paid add-on; guest AI features may be capped by
+  subscription tier. **Who pays whom is reopened** by the partner layer — see open
+  questions.
 
 ## 6. Open Questions
 
+- **Who pays whom.** Restaurants pay the partner and the partner pays a platform fee, or
+  the platform bills restaurants and pays the partner a commission. Everything about
+  billing depends on this.
+- **How far a guest account reaches** — one restaurant, one partner, or the whole
+  platform. Blocks modelling anything a guest owns.
+- **When partners get their own app**, and when platform staff get accounts. Both are
+  deferred; until then, creating a partner and setting its domain is manual database work.
 - Which specific **local Armenian payment provider(s)** at launch?
 - Detailed **permissions matrix** per role (Owner / Admin / Cook / Accountant).
 - **AI metering model** — how Admin AI add-on usage is measured and priced.
 - **Guest AI limits per tier** — needs deeper investigation (usage caps, throttling, feature gating).
 - **Subscription tiers** — how many, and what each includes.
-- **Tenant onboarding flow** — self-service steps, verification, provisioning.
+- **Restaurant onboarding flow** — the steps of signing up through the partner link, what is verified, and what gets provisioned. This is the next thing to spec.
 
 ---
 

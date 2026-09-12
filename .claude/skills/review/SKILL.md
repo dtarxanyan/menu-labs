@@ -1,6 +1,6 @@
 ---
 name: review
-description: Deep correctness, security, tenant-scoping and pattern-compliance review of a story's code. Use after implementation is verified and before tests are written.
+description: Deep correctness, security, partner-scoping and pattern-compliance review of a story's code. Use after implementation is verified and before tests are written.
 ---
 
 # Review Skill
@@ -49,9 +49,9 @@ Run through each category. Report every finding, not just the first.
 - [ ] Are there off-by-one errors, null handling gaps, or incorrect conditionals?
 
 #### Security
-- [ ] Is all data access scoped by tenant? (any missing `where tenant_id =` is a critical bug)
+- [ ] Is all data access scoped by partner? (any missing `where partner_id =` is a critical bug)
 - [ ] Are user inputs validated before use?
-- [ ] Are authorization checks in place (role + tenant) before any mutation?
+- [ ] Are authorization checks in place (role + partner) before any mutation?
 - [ ] No secrets, credentials, or environment values hardcoded?
 
 #### Naming & Conventions
@@ -125,7 +125,7 @@ Stop there. Do not mark the phase and do not say what runs next — `flow` decid
 ## Rules
 - **NON-NEGOTIABLE: No pattern = finding.** If code exists for a category that has no defined pattern in `nest-dev.md`, `react-dev.md`, or `devops.md`, flag it as a MEDIUM finding: "Pattern not defined — developer must define it before this code can be accepted."
 - Report everything found — do not filter findings to avoid being critical
-- CRITICAL findings (tenant scoping gaps, auth bypass) must be fixed before the story can be archived
+- CRITICAL findings (partner scoping gaps, auth bypass) must be fixed before the story can be archived
 - Do not suggest stylistic changes that contradict the defined patterns
 - Never touch the **Workflow phase** table — it belongs to `flow`. Your part of
   `2-report.md` is **Deviations** and **Open issues**

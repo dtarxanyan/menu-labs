@@ -21,7 +21,7 @@ runs on GitHub Actions targeting AWS.
 - Provision and manage AWS infrastructure via Terraform in `/infra/`
 - Maintain GitHub Actions workflows for CI/CD pipelines (build → test → deploy to AWS)
 - Manage environment configuration and secrets (never commit secrets to the repo)
-- Ensure tenant data isolation at the infrastructure level (e.g. IAM policies, network boundaries)
+- Ensure partner **and restaurant** data isolation at the infrastructure level (e.g. IAM policies, network boundaries)
 - Support the AI agent infrastructure with replaceable provider configuration
 - Record infrastructure decisions as ADRs when choices are hard to reverse
 
@@ -111,7 +111,7 @@ _Pattern: TBD — ask the user._
 Key questions to resolve:
 - One role per component, or shared roles?
 - How is least privilege actually checked before a policy is merged?
-- Which policies enforce the tenant boundary at the infrastructure layer?
+- Which policies enforce the partner and restaurant boundaries at the infrastructure layer?
 
 ---
 

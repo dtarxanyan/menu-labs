@@ -25,26 +25,28 @@ the application layer:
 
 1. **CDC on the shared RDS database** captures row-level changes on the relevant tables,
    regardless of which writer made them.
-2. A **fanout Lambda** consumes CDC events, determines the owning `tenant_id` and the
-   affected resource, and looks up the matching live connections.
+2. A **fanout Lambda** consumes CDC events, determines the owning `partner_id` and
+   `restaurant_id` ([ADR-0010](ADR-0010-partner-as-tenant.md)) and the affected resource,
+   and looks up the matching live connections.
 3. **Amazon API Gateway WebSocket API** holds the client connections and delivers the
-   messages. A **DynamoDB connection registry** maps `connectionId → tenant_id → role/
-   position`, populated at `$connect` by a Lambda authorizer that validates the client's
-   token and binds the connection to its tenant.
+   messages. A **DynamoDB connection registry** maps
+   `connectionId → partner_id + restaurant_id → role/position`, populated at `$connect` by
+   a Lambda authorizer that validates the client's token and binds the connection to both.
 
 The WebSocket carries **only DB write-change events** — nothing else flows over it.
 Notifications are **thin ("notify-then-fetch")**: the message carries only *what changed*
 (table/resource type + id + change kind), never the row data. On receiving it, the client
 calls the **NestJS API** to fetch the current state, so all data reads still pass through
-the API's RBAC + global tenant scope ([ADR-0002](ADR-0002-multi-tenancy-shared-db.md)).
+the API's RBAC + global partner scope ([ADR-0002](ADR-0002-multi-tenancy-shared-db.md)).
 
 No Lambda in this pipeline calls the NestJS API: the fanout Lambda only reads CDC and
 posts to the WebSocket, and the `$connect` authorizer verifies the token offline. The
 client is the only thing that calls the API (to fetch after a notification).
 
-**Tenant isolation of the push path:** because every connection is bound to a `tenant_id`
-at `$connect`, and the fanout Lambda matches CDC events to connections by `tenant_id`, a
-client can only ever receive notifications for its own tenant. Even so, payloads stay thin,
+**Isolation of the push path:** because every connection is bound to a `partner_id` **and**
+a `restaurant_id` at `$connect`, and the fanout Lambda matches CDC events to connections by
+both, a client can only ever receive notifications for its own restaurant. Matching on
+`partner_id` alone would notify every restaurant under the partner. Even so, payloads stay thin,
 so the socket never becomes a data-read path.
 
 ## Consequences

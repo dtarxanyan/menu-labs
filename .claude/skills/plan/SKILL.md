@@ -75,7 +75,7 @@ Then break the work into numbered steps. Each step must be:
 Example step format:
 ```
 Step 1 [backend] — Create migration for `ingredients` table
-  - Fields: id, tenant_id, name, unit, cost_per_unit, timestamps
+  - Fields: id, partner_id, name, unit, cost_per_unit, timestamps
   - Verify: migration runs without error; table exists in DB
   - AC: AC1
 ```

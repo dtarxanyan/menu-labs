@@ -44,6 +44,6 @@ flow) is done in the `/plan` skill — not here.
 
 ## Key constraints
 - **NON-NEGOTIABLE: No pattern = no design decision committed.** If an architectural decision has no precedent in the existing ADRs or architecture docs, do not silently pick one. Raise it, discuss it, write an ADR, then proceed.
-- All data access must be multi-tenant scoped by design
+- All data access must be scoped by partner and by restaurant by design ([ADR-0010](../../docs/architecture/adr/ADR-0010-partner-as-tenant.md))
 - AI agent integrations must sit behind an abstraction interface
 - Web app only — no native mobile architecture

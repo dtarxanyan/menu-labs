@@ -46,7 +46,7 @@ updated: YYYY-MM-DD
 
 ## 12. Security & permissions
 - Role required: 
-- Tenant scoping: all data access must be scoped by `tenant_id`
+- Partner scoping: all data access must be scoped by `partner_id`
 
 ## 13. Dependencies
 - Specs: 
