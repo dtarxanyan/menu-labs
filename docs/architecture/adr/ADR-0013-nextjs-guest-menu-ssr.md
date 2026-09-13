@@ -65,6 +65,8 @@ Two rules survive unchanged, and the design must not bend them:
   effectively nothing; a Fargate service has a floor.
 - **Two frontend stacks** — Next for guests, plain React SPA for admin. Shared components
   must work in both, and a developer moving between them changes idiom.
+  [ADR-0014](ADR-0014-partners-signup-app.md) later added a second Next app for
+  restaurant sign-up, so it is three applications across those two stacks.
 - **A new server sits between the browser and the API**, and it is a place where the
   caller's context can be lost, cached, or confused between restaurants. Server-side
   rendering for the wrong partner is a whole-page data leak, not a single bad row.

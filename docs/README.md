@@ -39,6 +39,7 @@ the conventions, and the workflow — so the structure can be reused on any proj
 
   /claude                       # AI tooling reference (human-readable docs)
     conventions.md              # coding standards Claude must follow
+    local-development.md        # how a developer runs the project on their machine
     skills.md                   # what each skill does and when to run it
     agents.md                   # what each agent is and how it differs from a skill
 ```

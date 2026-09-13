@@ -30,7 +30,7 @@ domain, no link, no selling.
 
 | Address | Serves |
 |---------|--------|
-| `<partner-domain>/<sign-up path>` | Restaurant registration for that partner |
+| `<partner-domain>/<sign-up path>` | Restaurant registration for that partner — served by `code/partners/` ([ADR-0014](ADR-0014-partners-signup-app.md)) |
 | `<partner-domain>/<restaurant>` | That restaurant's guest menu |
 | `<partner-domain>/<restaurant>/admin` | That restaurant's staff dashboard |
 | `<restaurant-domain>/` and `/admin` | The same two, once a restaurant adds its own domain |

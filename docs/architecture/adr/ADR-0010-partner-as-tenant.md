@@ -161,7 +161,10 @@ provisioning and migration cost far beyond launch scale.
 
 ## Open questions
 - **The partner-facing surface** — a separate partner web app was the intended shape, and
-  is deferred until real partners exist. Nothing is built for it.
+  is deferred until real partners exist. Nothing is built for it. Whether it eventually
+  lives inside `code/partners/`, the package created for restaurant sign-up
+  ([ADR-0014](ADR-0014-partners-signup-app.md)), is not decided — the shared name invites
+  the assumption, so make it a decision rather than a drift.
 - **Who pays whom.** Undecided: whether restaurants pay the partner and the partner pays
   the platform a fee, or the platform bills restaurants and pays the partner a
   commission. The [PRD](../../product/PRD.md) currently describes per-restaurant

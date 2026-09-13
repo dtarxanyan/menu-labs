@@ -18,7 +18,7 @@ Read in this order — do not skip ahead:
 | Layer | Technology |
 |-------|-----------|
 | Backend | NestJS (Node.js / TypeScript) — REST API |
-| Frontend | Guest menu: **Next.js** (SSR, container on Fargate). Admin: **React SPA** (static) — ADR-0013 |
+| Frontend | Sign-up and guest menu: **Next.js** (SSR, containers on Fargate). Admin: **React SPA** (static) — ADR-0013, ADR-0014 |
 | Infrastructure | AWS |
 | Monorepo | Nx — one workspace for everything under `code/` (ADR-0009) |
 | Package manager | Yarn 4 (Berry), `node-modules` linker — never npm or pnpm |
@@ -103,6 +103,7 @@ Monorepo. All deployable applications live under `code/`:
 ```
 code/
   backend/     NestJS REST API — module → controller → service → repository
+  partners/    Next.js app (SSR) — restaurant sign-up on the partner's domain
   customers/   Next.js app (SSR) — guest-facing menu (NFC/QR access)
   admin/       React SPA — restaurant management dashboard
   shared/      Types only — no runtime code

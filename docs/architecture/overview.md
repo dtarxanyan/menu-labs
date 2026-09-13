@@ -50,11 +50,12 @@ the partner and the restaurant before authentication, and the authenticated acco
 then checked against that context ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)).
 
 ```
-CLIENTS  ── customers (Next.js SSR, guest via NFC/QR) · admin (React SPA, staff)
-            customers renders on Fargate; admin is static on S3 + CloudFront.
-            Both addressed on the partner's domain:
-              <partner-domain>/<restaurant>         guest menu
-              <partner-domain>/<restaurant>/admin   staff dashboard
+CLIENTS  ── partners (Next.js SSR) · customers (Next.js SSR) · admin (React SPA)
+            the two Next apps render on Fargate; admin is static on S3 + CloudFront.
+            All addressed on the partner's domain, split by path:
+              <partner-domain>/<sign-up path>       restaurant sign-up   [partners]
+              <partner-domain>/<restaurant>         guest menu           [customers]
+              <partner-domain>/<restaurant>/admin   staff dashboard      [admin]
               <restaurant-domain>/ and /admin       once a restaurant adds its own
 
    ┌─ REST + JSON ────────────────►  NestJS API (via ALB)      reads + UI writes
@@ -84,6 +85,7 @@ REALTIME NOTIFY PATH  — "notify-then-fetch", carries ONLY DB write events  [AD
 
 | Component | Stack | Runtime | Role |
 |-----------|-------|---------|------|
+| `code/partners/` | Next.js (SSR) | ECS Fargate behind ALB | Restaurant sign-up on the partner's domain ([ADR-0014](adr/ADR-0014-partners-signup-app.md)) |
 | `code/customers/` | Next.js (SSR) | ECS Fargate behind ALB | Guest menu, opened via NFC/QR at `<partner-domain>/<restaurant>`; renders server-side, fetching from the API ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)) |
 | `code/admin/` | React SPA | S3 + CloudFront (static) | Staff dashboard (Owner/Admin/Cook/Accountant), at `.../<restaurant>/admin` |
 | `code/backend/` | NestJS REST API | ECS Fargate behind ALB | **Sole DB writer**; auth, partner scoping, RBAC, business logic |
@@ -115,6 +117,7 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | Accounts | A separate account table per kind of person; restaurant staff and guests built now, partner and platform staff deferred | [ADR-0011](adr/ADR-0011-separate-account-tables.md) (accepted) |
 | Addressing | Partner owns its domain; restaurants addressed under it; host + path resolve the context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) (accepted) |
 | Frontend framework | Next.js with SSR for the guest menu; React SPA for the admin. Amends ADR-0003 | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) (accepted) |
+| Restaurant sign-up | Its own Next.js app, `code/partners/`; the partner domain is split by path across two Fargate services | [ADR-0014](adr/ADR-0014-partners-signup-app.md) (accepted) |
 | Backend compute | NestJS monolith on ECS Fargate + ALB; admin app static on S3/CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted) |
 | AI pipeline | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider` | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted) |
 | Realtime updates | DB-level CDC → fanout Lambda → API Gateway WebSocket; thin notify-then-fetch | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) (proposed) |

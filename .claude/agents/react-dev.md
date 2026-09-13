@@ -13,8 +13,12 @@ Consumes the backend API as defined in the architecture contracts.
 
 | App | Stack | Runs on |
 |-----|-------|---------|
+| `code/partners/` — restaurant sign-up | **Next.js**, server-side rendered | Container on ECS Fargate behind the ALB |
 | `code/customers/` — guest menu | **Next.js**, server-side rendered | Container on ECS Fargate behind the ALB |
 | `code/admin/` — staff dashboard | **React SPA** | Static on S3 + CloudFront |
+
+`partners/` and `customers/` are **separate Next.js projects**, not one app with two
+sections ([ADR-0014](../../docs/architecture/adr/ADR-0014-partners-signup-app.md)).
 
 Identify which app the story targets before writing anything. The idioms are not
 interchangeable.
@@ -40,6 +44,7 @@ interchangeable.
 - Tests are written via the `test` skill — do not write tests inline during implementation
 
 ## Output
+- `code/partners/` — restaurant sign-up, **Next.js with SSR**, on the partner's domain
 - `code/customers/` — guest-facing menu, **Next.js with SSR** (NFC/QR access, voice/text ordering)
 - `code/admin/` — restaurant management dashboard, **React SPA** (Owner, Admin, Cook, Accountant)
 
@@ -140,7 +145,7 @@ Key questions to resolve:
 ### Next.js Server Rendering (guest app only)
 _Pattern: TBD — ask the user._
 
-Applies to `code/customers/` only. Nothing here is decided
+Applies to the two Next.js apps, `code/partners/` and `code/customers/`. Nothing here is decided
 ([ADR-0013](../../docs/architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md) fixes the
 framework and the hosting, not the idioms).
 

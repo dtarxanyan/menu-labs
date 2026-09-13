@@ -9,7 +9,7 @@ _Standards Claude must follow when generating code._
 | Layer | Technology |
 |-------|-----------|
 | Backend | NestJS (Node.js / TypeScript) — REST API |
-| Frontend | Next.js (guest menu, SSR) · React SPA (admin) — [ADR-0013](../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md) |
+| Frontend | Next.js SSR (sign-up, guest menu) · React SPA (admin) — [ADR-0013](../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0014](../architecture/adr/ADR-0014-partners-signup-app.md) |
 | Infrastructure | AWS |
 | Deployment | Terraform — configs live in `/infra/` at project root |
 | CI/CD | GitHub Actions → AWS |
@@ -46,6 +46,9 @@ _Standards Claude must follow when generating code._
   [`nest-dev.md`](../../.claude/agents/nest-dev.md), frontend in
   [`react-dev.md`](../../.claude/agents/react-dev.md), infrastructure in
   [`devops.md`](../../.claude/agents/devops.md).
+- **Running it locally:** Compose runs Postgres only; the apps run on the host through
+  Nx, on `.localhost` hostnames. See
+  [`local-development.md`](local-development.md).
 - **Package manager:** Yarn 4 with the `node-modules` linker — Yarn links the packages,
   Nx owns the task graph ([ADR-0009](../architecture/adr/ADR-0009-monorepo-nx.md)).
   Commands are `yarn`, never `npm` or `pnpm`; the lockfile is `yarn.lock`.

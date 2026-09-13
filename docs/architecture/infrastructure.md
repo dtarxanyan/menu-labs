@@ -26,6 +26,7 @@ the ADR instead.
 | Backend hosting | NestJS monolith on ECS Fargate behind an ALB | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |
 | Frontend hosting — admin | React SPA static on S3 + CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |
 | Frontend hosting — guest menu | Next.js SSR, container on ECS Fargate behind the ALB | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) |
+| Frontend hosting — restaurant sign-up | Next.js SSR, container on ECS Fargate behind the ALB | [ADR-0014](adr/ADR-0014-partners-signup-app.md) |
 | Addressing | Each partner on its own domain; restaurants at `<partner-domain>/<restaurant>`, optionally their own domain. Host + path resolve the request's context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) |
 | AI runtime | AWS Lambda, invoked directly by the client (API Gateway or Function URL) | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) |
 | Fanout runtime | AWS Lambda, triggered by database CDC | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) |
@@ -89,8 +90,12 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - How database migrations run relative to a deploy ([Prisma Migrate](adr/ADR-0007-orm-prisma.md)) —
   and what happens when a migration fails halfway.
 
-**Guest-menu rendering service** ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md))
-- Whether it shares the ALB with the API or gets its own listener and target group.
+**Rendering services — guest menu and sign-up**
+([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0014](adr/ADR-0014-partners-signup-app.md))
+- ALB routing: each partner domain needs path rules splitting the sign-up path to the
+  `partners` service and `/<restaurant>` to the `customers` service. Created when? By
+  what, given domains are attached by hand?
+- Whether they share the ALB with the API or get their own listener and target groups.
 - Task sizing and autoscaling for it, and what its floor costs when nobody is eating.
 - Whether any page caching or ISR is used, how it is keyed per partner domain and
   restaurant, and what invalidates it when a menu changes.
