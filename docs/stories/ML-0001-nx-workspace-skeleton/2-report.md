@@ -36,7 +36,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 6 | `partners` Next.js app | ✅ | ✅ |
 | 7 | `customers` Next.js app | ✅ | ✅ |
 | 8 | `admin` React SPA | ✅ | ✅ |
-| 9 | Import the shared type in every app | — | — |
+| 9 | Import the shared type in every app | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -201,7 +201,23 @@ Notes: No tests written for acceptance criteria — manual pass only (see Deviat
   clean.
 
 ### Step 9 — Import the shared type in every app
-Notes:
+Notes: No tests written for acceptance criteria — manual pass only (see Deviations).
+- Added to each app's generated entry file — `code/backend/src/main.ts`,
+  `code/admin/src/main.tsx`, `code/partners/src/app/page.tsx`,
+  `code/customers/src/app/page.tsx`:
+  `export type { SharedTypeCheck } from '@menu-labs/shared';` with a comment giving the
+  reason. A type-only re-export rather than `import type` — see Deviations.
+- Checked:
+  - `yarn nx run-many -t build lint test typecheck` passes for all five projects
+    (`partners` and `customers` have no separate `typecheck` target; `next build`
+    type-checks them).
+  - Negative check: renaming the export to a type `shared` does not have
+    (`MissingSharedType`) fails all four — `backend` and `admin` typecheck with TS2305,
+    `partners` and `customers` `next build` with "has no exported member". Reverted.
+  - `yarn nx graph`: exactly five nodes; `backend`, `partners`, `customers`, `admin` each
+    depend on `shared`; `shared` depends on nothing.
+  - No `../` import reaching `shared` anywhere under `code/`.
+  - Prettier check on `code/` flags only the two `next-env.d.ts` files (Open issues).
 
 ## Deviations
 <!-- deviations from the plan, story, or (if any) parent spec -->
@@ -270,6 +286,12 @@ Notes:
   has no ESLint 10 release; `eslint-plugin-jsx-a11y` and `eslint-plugin-import` also stop at
   ESLint 9. Moved to `eslint ^9.39.5`, the version line Nx 23.2.1's generators target
   (`@eslint/js ^9`). Revisit when the React plugins support ESLint 10.
+- **Step 9 — a type re-export, not `import type`.** The plan said
+  `import type { SharedTypeCheck } from '@menu-labs/shared'`. An import nothing uses fails
+  the type check (`TS6133`, from Nx's `noUnusedLocals: true` in the base config). The
+  one-line `export type { SharedTypeCheck } from '@menu-labs/shared'` resolves the same
+  module through the same workspace path, is checked the same way (proven by the negative
+  check), and adds no runtime code or extra declaration.
 
 ## Open issues
 - **`next-env.d.ts` changes on every Next build or dev run** (found in Step 8). Next
@@ -277,6 +299,8 @@ Notes:
   the import between `./.next/types/routes.d.ts` (build) and `./.next/dev/types/routes.d.ts`
   (dev), and writes it with double quotes, which the Prettier check flags. The files are
   committed, so every run leaves a diff. Not in the plan — needs the developer's call.
+  **Developer's call (2026-09-15):** fix inside this story, after Step 9 — ignore the file
+  in `.gitignore` and `.prettierignore`, and untrack both copies.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

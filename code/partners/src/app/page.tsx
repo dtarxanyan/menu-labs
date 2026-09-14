@@ -1,6 +1,10 @@
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- the icons below
    are inline SVGs, which have no tag to swap the role for. */
 
+// Proves this app reaches `shared` through the workspace package, never a relative
+// path (ML-0001). A re-export, because an unused import fails `noUnusedLocals`.
+export type { SharedTypeCheck } from '@menu-labs/shared';
+
 export default function Index() {
   /*
    * Replace the elements below with your own.

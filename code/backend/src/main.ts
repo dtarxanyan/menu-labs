@@ -7,6 +7,10 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 
+// Proves this app reaches `shared` through the workspace package, never a relative
+// path (ML-0001). A re-export, because an unused import fails `noUnusedLocals`.
+export type { SharedTypeCheck } from '@menu-labs/shared';
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const globalPrefix = 'api';
