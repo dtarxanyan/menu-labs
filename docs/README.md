@@ -154,7 +154,7 @@ PRD → SPEC → STORY → plan → implement → review → test → document �
 Steps 5–9 below are driven by `/flow ML-NNNN`, which decides which one is next and
 keeps `2-report.md` in step. Run them by hand only to redo a single phase.
 
-5. **Plan** each story (`/plan`) — produces `1-plan.md` + `2-report.md` in the story folder.
+5. **Plan** each story (`/plan`) — produces `1-plan.md` in the story folder; `/flow` creates `2-report.md` once the plan is approved.
 6. **Implement** step by step (`/implement`) — each step brings its own tests. Track progress in `2-report.md`.
 7. **Review** (`/review`) — code correctness and pattern compliance.
 8. **Test** (`/test`) — run the suite, walk a manual pass, confirm every AC is really covered. All ACs must pass before the story can be archived.

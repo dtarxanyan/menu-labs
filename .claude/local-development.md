@@ -76,12 +76,12 @@ the apps, not a second container in Compose.
 
 ### Ports
 
-| App | Local port |
-|---|---|
-| `backend` | 3000 |
-| `partners` | 4200 |
-| `customers` | 4300 |
-| `admin` | 4400 |
+| App | Local port | Start with |
+|---|---|---|
+| `backend` | 3000 | `yarn nx serve backend` — answers under `/api` |
+| `partners` | 4200 | `yarn nx dev partners` |
+| `customers` | 4300 | `yarn nx dev customers` |
+| `admin` | 4400 | `yarn nx serve admin` |
 
 ---
 

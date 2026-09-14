@@ -121,6 +121,12 @@ Key questions to resolve:
 - `code/admin/` is built with **Vite**.
 - `code/partners/` and `code/customers/` are built by Next.js itself.
 
+**Lint rules — decided** (ML-0001 review):
+- All three frontends use Nx's `nx.configs['flat/react']` — React, React Hooks, and
+  accessibility rules — on top of the root `eslint.config.mjs`.
+- `partners` and `customers` also use `@next/eslint-plugin-next`'s `core-web-vitals` config,
+  which includes Next's recommended rules.
+
 ---
 
 ### Routing

@@ -38,33 +38,37 @@ work. Each package is the framework's own empty starting point and nothing more.
 - [ ] AC7 — GIVEN each app is started in development, WHEN it is opened, THEN `backend` answers on its port and `partners`, `customers` and `admin` each serve their default page
 
 ## References
-- Architecture: [ADR-0009](../../architecture/adr/ADR-0009-monorepo-nx.md) — Nx on Yarn 4 workspaces; `shared/` is types-only
-- Architecture: [ADR-0006](../../architecture/adr/ADR-0006-backend-framework-nestjs.md) — NestJS
-- Architecture: [ADR-0013](../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md) — Next.js SSR for the guest menu, React SPA for admin
-- Architecture: [ADR-0014](../../architecture/adr/ADR-0014-partners-signup-app.md) — `code/partners/` as its own Next.js app
-- Conventions: [CLAUDE.md](../../../CLAUDE.md) — naming, Yarn 4, `shared/` is types-only
+- Architecture: [ADR-0009](../../../architecture/adr/ADR-0009-monorepo-nx.md) — Nx on Yarn 4 workspaces; `shared/` is types-only
+- Architecture: [ADR-0006](../../../architecture/adr/ADR-0006-backend-framework-nestjs.md) — NestJS
+- Architecture: [ADR-0013](../../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md) — Next.js SSR for the guest menu, React SPA for admin
+- Architecture: [ADR-0014](../../../architecture/adr/ADR-0014-partners-signup-app.md) — `code/partners/` as its own Next.js app
+- Conventions: [CLAUDE.md](../../../../CLAUDE.md) — naming, Yarn 4, `shared/` is types-only
 - Related: ML-0002 — Container images and local Docker Compose
 
 ## Notes
 
 ### Decisions this story needs, and that nobody has made yet
+_Settled in planning on 2026-09-14 — see
+[ADR-0015](../../../architecture/adr/ADR-0015-workspace-tooling.md) and `1-plan.md`. The list
+below is kept as history._
+
 Flagged rather than assumed. Each must be settled in `/plan` and recorded in the right
 file before any of it is written.
 
 1. **Where the workspace root sits** — at the repository root with the projects under
    `code/`, or `code/` is itself the workspace root with its own `package.json`.
-   [ADR-0009](../../architecture/adr/ADR-0009-monorepo-nx.md) says "over `code/`", which
+   [ADR-0009](../../../architecture/adr/ADR-0009-monorepo-nx.md) says "over `code/`", which
    reads both ways.
 2. **Node version**, and how it is pinned so every machine and every image agrees.
 3. **Nx version and preset**, and how Yarn 4 is pinned and enabled (Corepack, and the
    committed release).
 4. **Test runner** — Jest, Vitest, something else. Both
-   [`nest-dev.md`](../../../.claude/agents/nest-dev.md) and
-   [`react-dev.md`](../../../.claude/agents/react-dev.md) list testing as TBD, so AC6 and
+   [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) and
+   [`react-dev.md`](../../../../.claude/agents/react-dev.md) list testing as TBD, so AC6 and
    any test target depend on a decision that does not exist yet.
 5. **Lint and formatting setup** — also undefined in both pattern files.
 6. **Next.js router** — App Router or Pages Router, for both Next apps
-   ([`react-dev.md`](../../../.claude/agents/react-dev.md), TBD).
+   ([`react-dev.md`](../../../../.claude/agents/react-dev.md), TBD).
 7. **Project structure inside each package** — TBD in both pattern files. This story only
    needs the frameworks' own defaults, but if the plan goes further than that, the
    pattern has to be defined first.

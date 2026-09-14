@@ -65,6 +65,9 @@ hostnames so host-based resolution is actually exercised.
 2. **Base image and Node version** — and whether the runtime stage is slim, Alpine, or
    distroless. Prisma ships platform-specific engines, so this is not cosmetic
    ([ADR-0007](../../architecture/adr/ADR-0007-orm-prisma.md)).
+   _The Node version is now settled: Node 24, pinned in `.nvmrc`
+   ([ADR-0015](../../architecture/adr/ADR-0015-workspace-tooling.md)). The base image and
+   the runtime-stage choice are still open._
 3. **Non-root user, health checks, and exposed ports** — each a pattern decision, none
    written down.
 4. **Postgres version** for local, and whether it is pinned to what RDS will run.

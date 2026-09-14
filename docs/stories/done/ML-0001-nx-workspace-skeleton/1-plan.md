@@ -85,13 +85,13 @@ These came up while planning. They are proposals, not decisions — approve or c
     root, Node 24 + pinning, Yarn via Corepack, Nx pinning, Jest/Vitest split, ESLint +
     Prettier, App Router, Vite for admin — with the reasons discussed in planning
     (including the Corepack-after-Node-25 cost)
-  - [`CLAUDE.md`](../../../CLAUDE.md) Coding standards (was `conventions.md`, merged 2026-09-14): Node version, Yarn pinning, workspace
+  - [`CLAUDE.md`](../../../../CLAUDE.md) Coding standards (was `conventions.md`, merged 2026-09-14): Node version, Yarn pinning, workspace
     root, lint and format tools, `@menu-labs/shared` import name — linking the ADR
-  - [`local-development.md`](../../../.claude/local-development.md): the four ports; close
+  - [`local-development.md`](../../../../.claude/local-development.md): the four ports; close
     that open question
-  - [`nest-dev.md`](../../../.claude/agents/nest-dev.md) Testing: runner is Jest (other
+  - [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) Testing: runner is Jest (other
     testing questions stay TBD)
-  - [`react-dev.md`](../../../.claude/agents/react-dev.md): Testing runner is Vitest;
+  - [`react-dev.md`](../../../../.claude/agents/react-dev.md): Testing runner is Vitest;
     App Router for both Next apps; Vite for admin (other questions stay TBD)
   - Both agent files: the line "Tests are written via the `test` skill — do not write
     tests inline during implementation" is changed to match CLAUDE.md (tests are written in

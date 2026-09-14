@@ -94,8 +94,11 @@ Apply to every layer. Patterns for one layer live in its agent file, not here.
     exception to "never npm": from Node 25 on, Corepack is not bundled, so it is installed
     once per machine or image with `npm i -g corepack` — never used for anything else.
   - **Nx** and every `@nx/*` plugin pinned to one exact version; upgrade with `nx migrate`.
-  - **Lint:** ESLint flat config, `eslint.config.mjs` at the root, extended by each project.
-    **Format:** Prettier, formatting only.
+  - **TypeScript 6.0**, not 7 — Nx 23.2.1 and `typescript-eslint` accept only below 6.1.
+    Revisit when both support 7.
+  - **Lint:** **ESLint 9** flat config, `eslint.config.mjs` at the root, extended by each
+    project. Not ESLint 10 — `eslint-plugin-react`, `jsx-a11y` and `import` have no ESLint 10
+    support and crash on it. Revisit when they do. **Format:** Prettier, formatting only.
 
 ---
 

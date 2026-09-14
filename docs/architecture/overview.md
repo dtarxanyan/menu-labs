@@ -122,6 +122,7 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | AI pipeline | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider` | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted) |
 | Realtime updates | DB-level CDC → fanout Lambda → API Gateway WebSocket; thin notify-then-fetch | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) (proposed) |
 | Monorepo | Nx workspace over `code/`; `shared/` is a types-only library | [ADR-0009](adr/ADR-0009-monorepo-nx.md) (accepted) |
+| Workspace tooling | Node 24, Yarn 4 via Corepack, exact Nx version; Jest (backend) and Vitest (frontends); ESLint + Prettier; App Router for the Next apps; Vite for admin | [ADR-0015](adr/ADR-0015-workspace-tooling.md) (accepted) |
 
 ---
 
