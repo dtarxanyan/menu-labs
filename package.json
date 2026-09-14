@@ -9,6 +9,7 @@
   ],
   "packageManager": "yarn@4.18.0+sha512.fcb8716fe7cd0eece141ffc18b92193a9df9204c1ba83189c288835223fc0bbe64af473bab0d5e9927a7daeb5caf2bb07eb2787cc9338ca040ea125f2a1f2f7e",
   "devDependencies": {
+    "@eslint/js": "^9.8.0",
     "@nx/eslint": "23.2.1",
     "@nx/eslint-plugin": "23.2.1",
     "@nx/jest": "23.2.1",
@@ -23,6 +24,8 @@
     "@swc/helpers": "0.5.18",
     "@types/node": "^24.0.0",
     "eslint": "^10.10.0",
+    "eslint-config-prettier": "^10.0.0",
+    "jsonc-eslint-parser": "^2.1.0",
     "nx": "23.2.1",
     "prettier": "^3.9.6",
     "tslib": "^2.3.0",

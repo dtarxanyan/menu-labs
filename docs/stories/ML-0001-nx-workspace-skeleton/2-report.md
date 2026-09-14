@@ -31,7 +31,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | Record the decisions | ✅ | ✅ |
 | 2 | Root toolchain and Yarn 4 | ✅ | ✅ |
 | 3 | Nx, TypeScript base, ESLint and Prettier | ✅ | ✅ |
-| 4 | `shared` types-only library | — | — |
+| 4 | `shared` types-only library | ✅ | ✅ |
 | 5 | `backend` NestJS app | — | — |
 | 6 | `partners` Next.js app | — | — |
 | 7 | `customers` Next.js app | — | — |
@@ -89,7 +89,26 @@ Notes: No tests — manual pass only (see Deviations).
 - Peer warnings for `next`, `react`, `react-dom`, `vite` are expected until Steps 6–8.
 
 ### Step 4 — `shared` types-only library
-Notes:
+Notes: No tests — manual pass only (see Deviations).
+- Generated with `nx g @nx/js:library code/shared --name=shared
+  --importPath=@menu-labs/shared --bundler=tsc --linter=eslint --unitTestRunner=none
+  --formatter=prettier --minimal`. `code/shared/.gitkeep` removed.
+- The generator also wrote the root `eslint.config.mjs` (Nx flat config: base, typescript,
+  javascript, module boundaries), added `@nx/eslint/plugin` to `nx.json`, the project
+  reference in the root `tsconfig.json`, and `@eslint/js`, `eslint-config-prettier`,
+  `jsonc-eslint-parser` to the root dev dependencies.
+- Changed from the generated JavaScript library to types only:
+  - removed `src/lib/shared.ts` (a runtime function); `src/index.ts` now exports only the
+    placeholder type `SharedTypeCheck`
+  - `package.json`: removed `main`, `module`, the `import`/`default` export conditions and
+    the `tslib` dependency — only `types` and the `menu-labs` source condition remain, so
+    nothing can import `shared` at runtime
+  - `tsconfig.lib.json`: removed the generator's `emitDeclarationOnly: false` override
+    (base is `true`), and set `importHelpers: false` — see Deviations
+- No unit test runner on `shared`: it holds no behaviour to test.
+- Checked: `yarn nx show projects` → `shared`; `yarn nx build shared` → `dist/` holds
+  `index.d.ts`, `index.d.ts.map`, `tsconfig.lib.tsbuildinfo`, and no `.js` file;
+  `yarn nx lint shared` passes; Prettier check passes.
 
 ### Step 5 — `backend` NestJS app
 Notes:
@@ -143,6 +162,15 @@ Notes:
   not a decision made in planning.
 - **Step 3 — `@nx/vitest` added.** Nx 23 moved Vitest into its own plugin (`@nx/vite`
   depends on it); declared directly so its generators resolve.
+- **Step 4 — root `eslint.config.mjs` created here**, by the library generator, as noted
+  under Step 3.
+- **Step 4 — `importHelpers: false` in `code/shared/tsconfig.lib.json`.** The base config
+  (Nx default) has `importHelpers: true`, which makes Nx's `@nx/dependency-checks` lint
+  rule require `tslib` as a runtime dependency. `shared` emits no JavaScript, so helpers are
+  never used; turning the option off for `shared` keeps a runtime dependency out of a
+  types-only package.
+- **Step 4 — `@eslint/js ^9.8.0` alongside `eslint ^10`.** That is the range the Nx 23.2.1
+  generator writes. Lint runs cleanly with it.
 
 ## Open issues
 _None yet._

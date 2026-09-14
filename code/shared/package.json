@@ -1,0 +1,17 @@
+{
+  "name": "@menu-labs/shared",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "menu-labs": "./src/index.ts",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "nx": {
+    "name": "shared"
+  }
+}
