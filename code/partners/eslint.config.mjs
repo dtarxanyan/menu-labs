@@ -3,8 +3,9 @@ import nx from '@nx/eslint-plugin';
 import baseConfig from '../../eslint.config.mjs';
 
 export default [
-  { plugins: { '@next/next': nextEslintPluginNext } },
-  ...nx.configs['flat/react-typescript'],
+  // `core-web-vitals` already contains Next's recommended rules; React rules match `admin`.
+  nextEslintPluginNext.configs['core-web-vitals'],
+  ...nx.configs['flat/react'],
   ...baseConfig,
   {
     ignores: ['.next/**/*', '**/out-tsc'],

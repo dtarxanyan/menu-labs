@@ -1,7 +1,7 @@
 ---
 story: ML-0001
 started: 2026-09-14
-last_updated: 2026-09-14
+last_updated: 2026-09-15
 ---
 
 # Report: ML-0001 Nx workspace on Yarn 4 with the five packages
@@ -17,9 +17,9 @@ last_updated: 2026-09-14
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
-| Test | — |
+| Implement | ✅ |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -302,6 +302,46 @@ Notes: No tests written for acceptance criteria — manual pass only (see Deviat
   in `.gitignore`, so a second entry would only duplicate it. Checked: a build recreates the
   file, `git status` stays clean after it, all five projects pass
   `build lint test typecheck`, and Prettier passes on `code/` and the root config.
+- **Review (2026-09-15) — 10 findings: 0 critical, 1 high, 4 medium, 5 low.** No partner
+  scoping, data access or secrets in scope. All seven acceptance criteria are implemented.
+  - **Developer's decisions on two findings (not fixed, by choice):**
+    - *[MEDIUM] Tests — no automated test covers an acceptance criterion; the generated
+      Next render tests assert almost nothing.* Every criterion was confirmed manually;
+      no tests are needed for this story (consistent with the manual-pass deviation above).
+    - *[MEDIUM] Pattern not defined — generated starter code (Nest controller, service,
+      module; React `nx-welcome.tsx`; Next pages) sits in categories whose patterns are
+      TBD.* Out of scope for this story; the patterns are defined when real code replaces
+      the starters.
+  - **Fixed** — code changed after Steps 5, 6, 7, 8 and 4 were verified:
+    - *[HIGH] Comments* (Steps 6, 7): removed "The corresponding styles are in the
+      ./index.none file" from `partners` and `customers` `src/app/page.tsx` — that file
+      never existed and the styles were removed.
+    - *[MEDIUM] Styling* (Step 8): removed the ~420-line inline `<style>` block from
+      `code/admin/src/app/nx-welcome.tsx`, so no styling ships, matching the Next apps.
+    - *[MEDIUM] Lint* (Steps 6, 7): `partners` and `customers` had 0 Next, 0 hooks and 0
+      accessibility rules. Developer chose to match `admin` plus Next's own rules: both
+      `eslint.config.mjs` now use `nextEslintPluginNext.configs['core-web-vitals']` (all 22
+      Next recommended rules, Core Web Vitals ones as errors) and `nx.configs['flat/react']`
+      instead of `flat/react-typescript`. Result: 22 Next, 2 hooks, 32 React, 18
+      accessibility rules, same React set as `admin`. Probed: an `<img>` triggers
+      `@next/next/no-img-element`.
+    - *[LOW] Comments* (Steps 6, 7, 8): removed the `/* oxlint-disable … */` directives from
+      both Next `page.tsx` files and `nx-welcome.tsx` — the workspace does not use oxlint.
+    - *[LOW] Dead config* (Steps 6, 7): deleted `code/partners/.swcrc` and
+      `code/customers/.swcrc` — nothing reads them; build, lint and test pass without.
+    - *[LOW] Naming* (Step 5): `getData` → `getWelcomeMessage` in `AppController`,
+      `AppService` and both generated backend specs (CLAUDE.md bans `data` in names).
+    - *[LOW] Config* (Step 4): `code/shared/tsconfig.lib.json` `types: ["node"]` → `[]`, so
+      Node-only types cannot enter a package the browser apps consume.
+    - *[LOW] Config* (Steps 6, 7): removed `vitest/globals`, `vitest/importMeta`, `vitest`
+      from the Next apps' `tsconfig.json`; they stay in `tsconfig.spec.json`, so test globals
+      no longer type-check in app code.
+    - *[LOW] Ports* (Steps 6, 7): `start` and `serve-static` now pass `--port=4200`
+      (`partners`) and `--port=4300` (`customers`), like `dev`; they defaulted to 3000,
+      clashing with `backend`.
+  - Checked after the fixes: `yarn nx run-many -t build lint test typecheck` passes for all
+    five projects; Prettier passes on `code/`; `backend` still returns
+    `{"message":"Hello API"}` on `http://localhost:3000/api`.
 
 ## Open issues
 _None open._
