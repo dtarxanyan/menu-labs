@@ -5,6 +5,9 @@
   "references": [
     {
       "path": "./code/shared"
+    },
+    {
+      "path": "./code/backend"
     }
   ],
   "compilerOptions": {}

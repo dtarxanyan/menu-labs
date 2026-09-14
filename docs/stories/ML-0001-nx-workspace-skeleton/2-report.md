@@ -32,7 +32,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 2 | Root toolchain and Yarn 4 | ✅ | ✅ |
 | 3 | Nx, TypeScript base, ESLint and Prettier | ✅ | ✅ |
 | 4 | `shared` types-only library | ✅ | ✅ |
-| 5 | `backend` NestJS app | — | — |
+| 5 | `backend` NestJS app | ✅ | ✅ |
 | 6 | `partners` Next.js app | — | — |
 | 7 | `customers` Next.js app | — | — |
 | 8 | `admin` React SPA | — | — |
@@ -111,7 +111,25 @@ Notes: No tests — manual pass only (see Deviations).
   `yarn nx lint shared` passes; Prettier check passes.
 
 ### Step 5 — `backend` NestJS app
-Notes:
+Notes: No tests written for acceptance criteria — manual pass only (see Deviations).
+- Generated with `nx g @nx/nest:application code/backend --name=backend --linter=eslint
+  --unitTestRunner=jest --e2eTestRunner=none --formatter=prettier`. `.gitkeep` removed.
+  The generator has no `--dry-run`; it ran on a clean, committed tree.
+- Nest's default starter, unchanged: `main.ts` (port `process.env.PORT || 3000`, global
+  prefix `api`), `AppModule`, `AppController`, `AppService`, and the two generated spec
+  files. Built with webpack (`@nx/webpack` plugin), tested with Jest via SWC.
+- The generator also added: Nest runtime packages to the root `dependencies` and to
+  `code/backend/package.json`; Jest, webpack and `@nx/node`/`@nx/web`/`@nx/webpack` to root
+  dev dependencies; `@nx/webpack/plugin` and `@nx/jest/plugin` in `nx.json` plus a
+  `test` → `^build` target default; root `jest.config.ts` and `jest.preset.js`;
+  `test-output` in `.gitignore`.
+- Added `"@menu-labs/shared": "workspace:*"` to `code/backend/package.json`; `yarn install`
+  links `node_modules/@menu-labs/shared` → `code/shared`. `nx sync` then added the
+  `../shared/tsconfig.lib.json` reference to `code/backend/tsconfig.app.json`.
+- Removed `.vscode/launch.json` (see Deviations).
+- Checked: `yarn nx run-many -t build lint test -p backend` passes (builds `shared` first);
+  `yarn nx serve backend` → `GET http://localhost:3000/api` returns
+  `{"message":"Hello API"}` with HTTP 200; Prettier check passes.
 
 ### Step 6 — `partners` Next.js app
 Notes:
@@ -171,6 +189,12 @@ Notes:
   types-only package.
 - **Step 4 — `@eslint/js ^9.8.0` alongside `eslint ^10`.** That is the range the Nx 23.2.1
   generator writes. Lint runs cleanly with it.
+- **Step 5 — `.vscode/launch.json` removed.** The Nest generator creates a VS Code debug
+  configuration at the repo root. Editor setup is not part of the plan or the story, so it
+  was deleted rather than committed.
+- **Step 5 — `backend` answers at `/api`, not `/`.** Nest's generated `main.ts` sets a
+  global prefix of `api`. Kept as the framework default; the acceptance criterion only asks
+  that it answers on its port.
 
 ## Open issues
 _None yet._

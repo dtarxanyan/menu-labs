@@ -24,3 +24,5 @@ dist/
 out-tsc/
 tmp/
 coverage/
+
+test-output
