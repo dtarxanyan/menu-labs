@@ -29,7 +29,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | Record the decisions | ✅ | ✅ |
-| 2 | Root toolchain and Yarn 4 | — | — |
+| 2 | Root toolchain and Yarn 4 | ✅ | ✅ |
 | 3 | Nx, TypeScript base, ESLint and Prettier | — | — |
 | 4 | `shared` types-only library | — | — |
 | 5 | `backend` NestJS app | — | — |
@@ -58,7 +58,17 @@ Notes: No acceptance criterion — docs only, so no tests.
   same step as the code", matching CLAUDE.md.
 
 ### Step 2 — Root toolchain and Yarn 4
-Notes:
+Notes: No tests — manual pass only (see Deviations).
+- Machine setup, with the developer's go-ahead: `nvm install 24` (v24.21.0), `corepack enable`
+  on it. nvm default left at v20.14.0, so a new terminal needs `nvm use` in the repo.
+- `.nvmrc` = `24`; root `package.json` (`private`, `engines.node: ^24.0.0`,
+  `workspaces: ["code/*"]`); `.yarnrc.yml` (`nodeLinker: node-modules`).
+- Yarn pinned with `corepack use yarn@stable` → `packageManager: yarn@4.18.0+sha512…`.
+- `.gitignore`: `node_modules/`, Yarn's documented `.yarn/*` exclusions, `.pnp.*`, `dist/`,
+  `.nx/cache`, `.nx/workspace-data`.
+- Checked: `yarn --version` → 4.18.0; `yarn install` succeeds and writes `yarn.lock`;
+  no `package-lock.json` / `pnpm-lock.yaml` in the repo. Empty `code/*` folders (only
+  `.gitkeep`) are skipped by Yarn without error.
 
 ### Step 3 — Nx, TypeScript base, ESLint and Prettier
 Notes:
