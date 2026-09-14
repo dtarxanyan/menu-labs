@@ -33,7 +33,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 3 | Nx, TypeScript base, ESLint and Prettier | ✅ | ✅ |
 | 4 | `shared` types-only library | ✅ | ✅ |
 | 5 | `backend` NestJS app | ✅ | ✅ |
-| 6 | `partners` Next.js app | — | — |
+| 6 | `partners` Next.js app | ✅ | ✅ |
 | 7 | `customers` Next.js app | — | — |
 | 8 | `admin` React SPA | — | — |
 | 9 | Import the shared type in every app | — | — |
@@ -132,7 +132,30 @@ Notes: No tests written for acceptance criteria — manual pass only (see Deviat
   `{"message":"Hello API"}` with HTTP 200; Prettier check passes.
 
 ### Step 6 — `partners` Next.js app
-Notes:
+Notes: No tests written for acceptance criteria — manual pass only (see Deviations).
+- Generated with `nx g @nx/next:application code/partners --name=partners --appDir=true
+  --style=none --unitTestRunner=vitest --e2eTestRunner=none --linter=eslint
+  --formatter=prettier`. `.gitkeep` removed. The generator supports Vitest directly, so the
+  `@nx/vite:vitest` fallback from the plan was not needed.
+- Next **16.1.6**, React 19, App Router, `src/` layout. Kept as generated: `layout.tsx`, the
+  Nx welcome `page.tsx`, `next.config.js`, `index.d.ts`, `next-env.d.ts`,
+  `public/favicon.ico`, `.swcrc`, the generated `specs/index.spec.tsx` render test,
+  `vitest.config.mts`, `tsconfig.json`, `tsconfig.spec.json`, `eslint.config.mjs`.
+- The generator also added: Next/React runtime packages; Next ESLint config and React
+  lint plugins, Testing Library, jsdom, Vite 8, Vitest 4.1 to root dev dependencies;
+  `@nx/next/plugin` and `@nx/vitest` in `nx.json` plus an `@nx/next` generator default
+  (`style: none`); root `vitest.config.mts`; `.next`, `out`, Vitest timestamp files in
+  `.gitignore` and the root ESLint ignores.
+- Removed after generation (see Deviations): `src/app/global.css` and its import in
+  `layout.tsx`; `src/app/page.module.none`; `src/app/api/hello/route.ts`.
+- Dev port: `nx.targets.dev.options.args: ["--port=4200"]` in `code/partners/package.json`
+  (Nx infers `dev` as `next dev`, which defaults to 3000 and would clash with `backend`).
+- Added `"@menu-labs/shared": "workspace:*"`; `nx sync` added the `../shared` reference to
+  `code/partners/tsconfig.json`.
+- Added the missing trailing newline the generator left at the end of `.gitignore`.
+- Checked: `yarn nx run-many -t build lint test -p partners` passes (builds `shared`
+  first); `yarn nx dev partners` → `http://localhost:4200/` returns HTTP 200 with
+  "Welcome partners"; `/api/hello` returns 404.
 
 ### Step 7 — `customers` Next.js app
 Notes:
@@ -195,6 +218,14 @@ Notes:
 - **Step 5 — `backend` answers at `/api`, not `/`.** Nest's generated `main.ts` sets a
   global prefix of `api`. Kept as the framework default; the acceptance criterion only asks
   that it answers on its port.
+- **Step 6 — styling files deleted by hand.** With `--style=none`, Nx 23.2.1 still writes a
+  ~600-line `global.css` (imported from `layout.tsx`) and an empty `page.module.none`.
+  Both removed as the plan says for a generator that does not honour `none`. The welcome
+  page renders unstyled; its generated comment pointing at a styles file is left as Nx
+  wrote it.
+- **Step 6 — `src/app/api/hello/route.ts` removed.** Nx adds a sample Route Handler. The
+  story allows no routes, and whether Route Handlers are used at all is still TBD in
+  `react-dev.md`, so it is not shipped.
 
 ## Open issues
 _None yet._

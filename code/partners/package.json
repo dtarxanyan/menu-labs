@@ -1,0 +1,23 @@
+{
+  "name": "partners",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "sourceRoot": "code/partners/src",
+    "targets": {
+      "dev": {
+        "options": {
+          "args": [
+            "--port=4200"
+          ]
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@menu-labs/shared": "workspace:*",
+    "next": "~16.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
