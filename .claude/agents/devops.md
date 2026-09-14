@@ -14,7 +14,7 @@ runs on GitHub Actions targeting AWS.
 1. `docs/architecture/overview.md` — understand the component map before touching infra
 2. `docs/architecture/infrastructure.md` — what is already decided, and what is still open
 3. All existing ADRs in `docs/architecture/adr/` — especially decisions about AWS services
-4. `docs/claude/conventions.md`
+4. `CLAUDE.md` — Non-negotiable rules and Coding standards
 5. `/infra/` — current Terraform state before making changes
 
 ## Responsibilities

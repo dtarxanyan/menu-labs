@@ -33,7 +33,7 @@ Open the story folder `docs/stories/ML-NNNN-*/`.
 - `.claude/agents/nest-dev.md` — if the step involves backend code
 - `.claude/agents/react-dev.md` — if the step involves frontend code
 - `.claude/agents/devops.md` — if the step involves Terraform or CI/CD
-- `docs/claude/conventions.md` — naming and commit standards
+- `CLAUDE.md` — Coding standards and the commit rule
 
 The plan is meant to be enough to build from. When it is not — a field name is
 missing, an endpoint shape is unclear, an edge case is not covered — do not invent

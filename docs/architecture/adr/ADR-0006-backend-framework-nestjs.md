@@ -14,7 +14,7 @@ recorded here.
 
 ## Decision
 Use **NestJS (Node.js / TypeScript)** for the backend REST API, replacing Laravel. This
-updates the tech stack in `CLAUDE.md` and `docs/claude/conventions.md`, the architecture
+updates the tech stack in `CLAUDE.md` and the conventions file (since merged into `CLAUDE.md`), the architecture
 docs, and the backend dev agent (`.claude/agents/nest-dev.md`, formerly
 `laravel-dev.md`). All other architecture decisions are unaffected:
 

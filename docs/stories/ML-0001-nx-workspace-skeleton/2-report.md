@@ -1,0 +1,115 @@
+---
+story: ML-0001
+started: 2026-09-14
+last_updated: 2026-09-14
+---
+
+# Report: ML-0001 Nx workspace on Yarn 4 with the five packages
+
+<!-- Who writes what:
+     Frontmatter, Workflow phase, the Plan steps rows, and the "Blocked on:" line
+       → the `flow` skill, and nobody else
+     Plan steps ticks and Step notes → `implement`
+     Deviations → whichever skill deviated
+     Open issues → whichever skill found the issue -->
+
+## Workflow phase
+
+| Phase | Status |
+|-------|--------|
+| Implement | ⏳ |
+| Review | — |
+| Test | — |
+| Document | — |
+
+_⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
+
+## Plan steps
+
+| Step | Title | Implemented | Verified |
+|------|-------|:-----------:|:-------:|
+| 1 | Record the decisions | ✅ | ✅ |
+| 2 | Root toolchain and Yarn 4 | — | — |
+| 3 | Nx, TypeScript base, ESLint and Prettier | — | — |
+| 4 | `shared` types-only library | — | — |
+| 5 | `backend` NestJS app | — | — |
+| 6 | `partners` Next.js app | — | — |
+| 7 | `customers` Next.js app | — | — |
+| 8 | `admin` React SPA | — | — |
+| 9 | Import the shared type in every app | — | — |
+
+_Implemented = Claude completed code generation for this step._
+_Verified = developer reviewed, ran checks, and confirmed the step is done._
+
+## Step notes
+
+### Step 1 — Record the decisions
+Notes: No acceptance criterion — docs only, so no tests.
+- New `docs/architecture/adr/ADR-0015-workspace-tooling.md`, status `proposed`.
+- `conventions.md`: workspace toolchain (root, Node 24, Yarn via Corepack, Nx pinning,
+  ESLint + Prettier) and the `@menu-labs/shared` import rule.
+- `local-development.md`: ports table; the "which port" open question narrowed to how
+  apps learn their neighbours' addresses.
+- `nest-dev.md`: Testing runner = Jest. `react-dev.md`: new Build Tooling section (Vite for
+  admin), App Router decided under Routing (removed from the Server Rendering questions),
+  Testing runner = Vitest.
+- ADR-0015 accepted by the developer, 2026-09-14.
+- Both agent files: "tests are written via the `test` skill" changed to "written in the
+  same step as the code", matching CLAUDE.md.
+
+### Step 2 — Root toolchain and Yarn 4
+Notes:
+
+### Step 3 — Nx, TypeScript base, ESLint and Prettier
+Notes:
+
+### Step 4 — `shared` types-only library
+Notes:
+
+### Step 5 — `backend` NestJS app
+Notes:
+
+### Step 6 — `partners` Next.js app
+Notes:
+
+### Step 7 — `customers` Next.js app
+Notes:
+
+### Step 8 — `admin` React SPA
+Notes:
+
+### Step 9 — Import the shared type in every app
+Notes:
+
+## Deviations
+<!-- deviations from the plan, story, or (if any) parent spec -->
+- **No test code for this story's acceptance criteria.** CLAUDE.md requires every
+  criterion to be covered by a test. The developer chose a manual pass during the test
+  phase instead (planning, 2026-09-14), because the story creates no application code and
+  the infrastructure testing pattern is still TBD. Steps 2–9 write no tests.
+- **Outside the plan, at the developer's request (2026-09-14, during Step 1):** removed
+  `docs/claude/`. `conventions.md` and `local-development.md` moved to `.claude/`;
+  `skills.md` and `agents.md` deleted. Every link was updated — CLAUDE.md, `docs/README.md`,
+  the implement, review and document skills, the three agent files, the architecture docs
+  and ADRs, both stories, this plan, and stale entries in `.claude/settings.local.json`.
+  Follow-up review, same day: rules repeated in CLAUDE.md and `conventions.md` were kept
+  in CLAUDE.md only (developer's choice). `conventions.md` lost its tech stack table and
+  the testing, commit, `shared`, backend layering, scoping and AI-coupling bullets; CLAUDE.md
+  gained the full `shared`-is-types-only rule, "not Plug'n'Play" and the AI swap wording.
+  Citations in `overview.md`, `infrastructure.md`, ADR-0009, `docs/README.md` and this
+  story now point at CLAUDE.md. The Corepack `npm` line was reworded as the one exception
+  to "never npm".
+  Second follow-up, same day: the two files still had no clear boundary, so
+  `.claude/conventions.md` was deleted and its remaining content (naming, comments,
+  shared import rule, workspace toolchain) became the **Coding standards** section of
+  CLAUDE.md. Its two pointer-only bullets (error handling, local run) were dropped. The
+  agent files, the implement/review/document skills, `docs/README.md`, this story, this plan,
+  and ADR-0006/ADR-0013 now refer to CLAUDE.md. File roles: CLAUDE.md = every project-wide
+  rule; agent files = per-layer patterns; `.claude/local-development.md` = local run;
+  ADRs = decisions and why.
+
+## Open issues
+_None yet._
+<!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
+     here, so a later session resumes waiting on the human instead of re-attempting
+     the work. -->

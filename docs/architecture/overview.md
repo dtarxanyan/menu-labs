@@ -180,7 +180,7 @@ wrongly is a silent hole.
   audited platform-admin operations may bypass the scope.
 
 This is the single most safety-critical property of the system and is called out in
-[conventions](../claude/conventions.md) and every spec's data section.
+[CLAUDE.md](../../CLAUDE.md) and every spec's data section.
 
 ---
 

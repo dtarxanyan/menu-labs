@@ -15,7 +15,7 @@ architecture contracts — never invents API design independently.
 3. Any ADRs the spec or story references
 4. `docs/architecture/api-contracts.md` — implement exactly what is defined here
 5. `docs/architecture/data-model.md` — use the canonical entity and field names
-6. `docs/claude/conventions.md`
+6. `CLAUDE.md` — Non-negotiable rules and Coding standards
 7. The **Patterns** section below — identify the pattern category before writing any code
 
 ## Responsibilities
@@ -23,7 +23,7 @@ architecture contracts — never invents API design independently.
 - Write migrations, entities/models, and relationships per `docs/architecture/data-model.md`
 - Scope every ORM query by partner, and by restaurant on restaurant-owned models — never return another partner's or another restaurant's data
 - Record assumptions and deviations in the story's `2-report.md` under "Deviations"
-- Tests are written via the `test` skill — do not write tests inline during implementation
+- Tests are written in the same step as the code they cover; the `test` skill runs and verifies them, it never writes them
 
 ## Output
 All backend code lives in `code/backend/` (NestJS app root).
@@ -200,10 +200,11 @@ Key questions to resolve:
 ---
 
 ### Testing
-_Pattern: TBD — ask the user._
+**Runner decided:** Jest ([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)).
+Remaining pattern: _TBD — ask the user._
 
 Key questions to resolve:
-- Jest (assumed) — unit vs e2e split via `@nestjs/testing`?
+- Unit vs e2e split via `@nestjs/testing`?
 - e2e tests hit a real DB (test container) or use mocks?
 - Where do factories/fixtures live and what is the naming convention?
 - Do we assert on response structure (JSON keys) or just status codes?

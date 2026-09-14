@@ -76,7 +76,7 @@ between stages of a multi-stage Docker build.
 - Does not change what is deployed or how ([ADR-0003](ADR-0003-backend-compute-ecs-fargate.md)
   still governs that). It changes how artifacts are produced, not where they run.
 - The `shared/`-is-types-only rule is a separate convention, not enforced by Nx. It is
-  recorded in [conventions](../../claude/conventions.md) and checked at review.
+  recorded in [CLAUDE.md](../../../CLAUDE.md) and checked at review.
 
 ## Alternatives considered
 

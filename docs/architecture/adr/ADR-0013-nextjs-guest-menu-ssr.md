@@ -7,7 +7,7 @@
 ## Context
 The frontend framework was never given an ADR of its own. The backend got one
 ([ADR-0006](ADR-0006-backend-framework-nestjs.md)); the frontend was simply recorded as
-"React.js" in `CLAUDE.md` and [conventions](../../claude/conventions.md), and
+"React.js" in `CLAUDE.md` and the conventions file (since merged into `CLAUDE.md`), and
 [ADR-0003](ADR-0003-backend-compute-ecs-fargate.md) then assumed it — "both React apps
 static on S3 + CloudFront". That assumption is what rules out server rendering, and it
 was never argued.

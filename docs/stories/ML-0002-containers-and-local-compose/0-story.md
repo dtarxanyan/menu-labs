@@ -23,7 +23,7 @@ brings the stack up on a developer's machine.
 | `code/shared/` | no | A library, never deployed on its own |
 
 Plus a local Postgres in Compose — **and only Postgres**; the apps run on the host
-through Nx ([`local-development.md`](../../claude/local-development.md)). It is the
+through Nx ([`local-development.md`](../../../.claude/local-development.md)). It is the
 database the platform runs on
 ([ADR-0002](../../architecture/adr/ADR-0002-multi-tenancy-shared-db.md),
 [ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)).
@@ -43,7 +43,7 @@ database the platform runs on
 - Architecture: [ADR-0013](../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0014](../../architecture/adr/ADR-0014-partners-signup-app.md) — the two Next.js services
 - Architecture: [infrastructure.md](../../architecture/infrastructure.md) — what is decided and what is still open
 - Patterns: [`devops.md`](../../../.claude/agents/devops.md) — container images
-- Local setup: [`local-development.md`](../../claude/local-development.md)
+- Local setup: [`local-development.md`](../../../.claude/local-development.md)
 
 ## Notes
 
@@ -54,7 +54,7 @@ written until that section exists. Writing it is part of the plan, not something
 improvise while building.
 
 Local development is **not** a devops concern and is not blocked by that: it is settled
-in [`local-development.md`](../../claude/local-development.md) — Compose runs Postgres
+in [`local-development.md`](../../../.claude/local-development.md) — Compose runs Postgres
 only, the apps run on the host through Nx, and local addressing uses `.localhost`
 hostnames so host-based resolution is actually exercised.
 

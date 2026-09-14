@@ -2,8 +2,8 @@
 
 _How a developer runs this project on their own machine. Not infrastructure — nothing
 here is deployed. Deployment and container images for AWS live with the
-[devops agent](../../.claude/agents/devops.md) and
-[infrastructure.md](../architecture/infrastructure.md)._
+[devops agent](agents/devops.md) and
+[infrastructure.md](../docs/architecture/infrastructure.md)._
 
 ---
 
@@ -28,7 +28,7 @@ is not proven until it runs on AWS.
 ## Addressing
 
 Partner and restaurant are resolved from the request address
-([ADR-0012](../architecture/adr/ADR-0012-domains-and-context-resolution.md)), and
+([ADR-0012](../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md)), and
 `localhost` carries no partner. So local work uses **real hostnames under `.localhost`**
 — for example `menulabs.localhost` — added to the machine's `hosts` file where the
 operating system does not resolve them on its own.
@@ -40,7 +40,7 @@ never run until production.
 ### Apps are told apart by port locally, by path in production
 
 In production one partner domain is split across three services by path
-([ADR-0014](../architecture/adr/ADR-0014-partners-signup-app.md)):
+([ADR-0014](../docs/architecture/adr/ADR-0014-partners-signup-app.md)):
 
 ```
 menulabs.com/signup              → partners
@@ -67,19 +67,28 @@ What that costs, stated plainly:
 - A cross-app link is one of the few things that genuinely cannot be proven locally.
   The obvious case: after sign-up, sending the new Owner to the restaurant's dashboard.
 - The reserved-path rule from
-  [ADR-0014](../architecture/adr/ADR-0014-partners-signup-app.md) — a restaurant slug
+  [ADR-0014](../docs/architecture/adr/ADR-0014-partners-signup-app.md) — a restaurant slug
   must not collide with the sign-up path — is enforced by ALB routing, which does not
   exist locally. A collision will not show up on a developer's machine.
 
 If this starts biting, the fix is a reverse proxy run as another host process alongside
 the apps, not a second container in Compose.
 
+### Ports
+
+| App | Local port |
+|---|---|
+| `backend` | 3000 |
+| `partners` | 4200 |
+| `customers` | 4300 |
+| `admin` | 4400 |
+
 ---
 
 ## Open questions
 
-- Which port each app listens on, and where those ports are written down so every app
-  can find its neighbours.
+- How each app is told its neighbours' base addresses (the ports are fixed above; the
+  configuration mechanism is not).
 - Postgres version, and whether it is pinned to whatever RDS will run.
 - How environment values are supplied locally, and what is committed versus what is not.
 - Seed data — the MenuLabs partner and its domain have to exist for anything to resolve.

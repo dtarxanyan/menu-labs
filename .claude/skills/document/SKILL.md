@@ -64,8 +64,8 @@ code, and this skill never edits code. Report, do not fix.
 Everything else about comments — style, whether one is needed, whether it says why
 instead of what — belongs to `review`, which sees the code as it is written and can fix it.
 
-#### Claude docs (`docs/claude/`)
-- `conventions.md` — are there TBD sections where patterns have since been established?
+#### Claude docs (`.claude/`)
+- `CLAUDE.md` (Coding standards), `.claude/local-development.md` — are there TBD sections where patterns have since been established?
 - `.claude/agents/nest-dev.md` / `react-dev.md` / `devops.md` — are there TBD patterns that have been decided in code?
 
 ### Step 3 — Report findings

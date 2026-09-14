@@ -19,9 +19,9 @@ the ADR instead.
 
 | Concern | Decision | Source |
 |---------|----------|--------|
-| Cloud | AWS | [PRD](../product/PRD.md), [conventions](../claude/conventions.md) |
-| Provisioning | Terraform, in `/infra/` at the repo root | [conventions](../claude/conventions.md), [overview §2](overview.md) |
-| CI/CD | GitHub Actions, deploying to AWS | [conventions](../claude/conventions.md) |
+| Cloud | AWS | [PRD](../product/PRD.md), [CLAUDE.md](../../CLAUDE.md) |
+| Provisioning | Terraform, in `/infra/` at the repo root | [CLAUDE.md](../../CLAUDE.md), [overview §2](overview.md) |
+| CI/CD | GitHub Actions, deploying to AWS | [CLAUDE.md](../../CLAUDE.md) |
 | Build orchestration | Nx workspace over `code/`; the pipeline builds through it | [ADR-0009](adr/ADR-0009-monorepo-nx.md) |
 | Backend hosting | NestJS monolith on ECS Fargate behind an ALB | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |
 | Frontend hosting — admin | React SPA static on S3 + CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |

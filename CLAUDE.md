@@ -8,7 +8,7 @@ Read in this order — do not skip ahead:
 2. If given a story: `docs/stories/ML-NNNN-*/0-story.md` then its `parent_spec`. If starting fresh: the relevant `docs/specs/SPEC-NNNN-*.md`
 3. Any ADRs the spec links to — durable decisions that must not be re-litigated
 4. [`docs/architecture/`](docs/architecture/) — data model, API contracts, AI architecture
-5. [`docs/claude/conventions.md`](docs/claude/conventions.md) — coding standards to follow
+5. The **Coding standards** section of this file
 6. [`.claude/agents/nest-dev.md`](.claude/agents/nest-dev.md) and/or [`react-dev.md`](.claude/agents/react-dev.md) — coding patterns for the layer(s) you are touching
 
 ---
@@ -21,10 +21,10 @@ Read in this order — do not skip ahead:
 | Frontend | Sign-up and guest menu: **Next.js** (SSR, containers on Fargate). Admin: **React SPA** (static) — ADR-0013, ADR-0014 |
 | Infrastructure | AWS |
 | Monorepo | Nx — one workspace for everything under `code/` (ADR-0009) |
-| Package manager | Yarn 4 (Berry), `node-modules` linker — never npm or pnpm |
+| Package manager | Yarn 4 (Berry), `node-modules` linker — never npm, pnpm, or Plug'n'Play |
 | Deployment | Terraform — `/infra/` at project root |
 | CI/CD | GitHub Actions → AWS |
-| AI Agents | AWS Agents (TBD; must be replaceable — keep behind an abstraction layer) |
+| AI Agents | AWS Agents (TBD; must be replaceable — keep behind an abstraction layer so the provider can be swapped without touching business logic) |
 
 ---
 
@@ -54,9 +54,48 @@ Read in this order — do not skip ahead:
 - **The glossary names things, it does not rule them.** [`docs/product/glossary.md`](docs/product/glossary.md) holds one short definition per term — what the word means, and how it differs from a neighbouring word. No requirements, no rules, no counts, no column names, no "this is deferred", no current state. Those live in the spec, the PRD, or an ADR. If a glossary entry runs past two sentences, it has stopped being a definition.
 - **The spec is the source of truth.** If code and spec disagree, fix the code — or change the spec deliberately (bump version + update changelog).
 - **All data access must be scoped by partner *and* by restaurant.** Partner-owned tables carry `partner_id`; restaurant-owned tables carry `partner_id` **and** `restaurant_id`, and both are enforced in the app scope and in the database policies. No query or mutation may cross either boundary. Every new table must be classified as one or the other ([ADR-0010](docs/architecture/adr/ADR-0010-partner-as-tenant.md)).
+- **`code/shared/` holds types only.** No runtime code, no helpers, no constants. Anything with behaviour belongs to the app that owns it. Not enforced by Nx — checked at review.
 - **Implement against acceptance criteria.** They define "done"; every AC must be covered by a test, written in the same step as the code it covers. AC authority flows one way: spec §10 (feature-level) → `0-story.md` (the testable slice for this story) → `1-plan.md` (copied verbatim from the story for tracking). The **story's** ACs are authoritative for what that story must satisfy; if they can't be met, fix the story or the spec — never silently weaken the plan's copy.
 - **`2-report.md` is the single source of resumption.** Progress and completion are tracked there, inside the story folder — never anywhere else. Any assumption or deviation from the plan, story, or parent spec is recorded under its "Deviations" section as it happens, not afterwards.
 - **Commit messages must reference the story or spec ID** in brackets (e.g. `[ML-0002] Add STT voice filter integration` or `[SPEC-0003] Update ingredient cost contract`).
+
+---
+
+## Coding standards
+
+Apply to every layer. Patterns for one layer live in its agent file, not here.
+
+- **Naming:** `camelCase` everywhere — variables, functions, methods, properties,
+  across NestJS and React alike. The only exception is where the language or framework
+  forces otherwise: classes, types, interfaces, and React components are `PascalCase`
+  (React treats a lowercase JSX tag as an HTML element, so a component cannot be
+  camelCase).
+
+  **Names must be descriptive.** A name says what the thing is, in words a new reader
+  understands without context. No abbreviations, no single letters outside a tight loop
+  index, no `data`, `info`, `temp`, `res`, `val`, `obj`. `ingredientCostPerUnit`, not
+  `icpu` or `cost2`. A name that needs a comment to explain it is the wrong name.
+
+  Layer-specific naming — how a controller, a DTO, or a test file is named — is decided
+  in that layer's agent file.
+- **Comments:** comments explain **why**, not what. The code already says what it does;
+  a comment that restates it is noise and goes stale. Write one when the reason is not
+  obvious from the code — a business rule, a trade-off, a workaround, an edge case that
+  looks wrong but is not. Reference the story or spec ID when the reason lives there.
+  A wrong or outdated comment is worse than none: if the code changes, its comments
+  change with it in the same step. Commented-out code is deleted, not left behind.
+- **Importing shared types:** always `from '@menu-labs/shared'`, never a relative `../`
+  path. Each app lists `"@menu-labs/shared": "workspace:*"` as a dependency.
+- **Workspace toolchain** ([ADR-0015](docs/architecture/adr/ADR-0015-workspace-tooling.md)):
+  - The workspace root is the **repository root**; projects live under `code/`.
+  - **Node 24 LTS**, pinned in `.nvmrc` and `engines` in the root `package.json`.
+  - **Yarn 4** pinned by the `packageManager` field and enabled with `corepack enable`.
+    Yarn links the packages, Nx owns the task graph; the lockfile is `yarn.lock`. The one
+    exception to "never npm": from Node 25 on, Corepack is not bundled, so it is installed
+    once per machine or image with `npm i -g corepack` — never used for anything else.
+  - **Nx** and every `@nx/*` plugin pinned to one exact version; upgrade with `nx migrate`.
+  - **Lint:** ESLint flat config, `eslint.config.mjs` at the root, extended by each project.
+    **Format:** Prettier, formatting only.
 
 ---
 
@@ -108,8 +147,8 @@ code/
   admin/       React SPA — restaurant management dashboard
   shared/      Types only — no runtime code
 infra/         Terraform infrastructure
-docs/          All documentation (specs, stories, architecture, claude)
-.claude/       Skill and agent definitions Claude Code loads (skills/, agents/)
+docs/          All documentation (product, specs, stories, architecture)
+.claude/       What Claude Code loads (skills/, agents/, templates/, local development)
 ```
 
 Each folder in `code/` is an independently deployable application, except `shared/`,
@@ -124,7 +163,6 @@ docs/
   stories/        story folders — ML-NNNN-kebab-title/ (each has 0-story.md, 1-plan.md, 2-report.md)
   stories/done/   archived completed story folders
   architecture/   data model, API contracts, AI pipeline, ADRs
-  claude/         conventions.md, skills.md, agents.md (reference only)
 ```
 
 The executable definitions live in `.claude/` at the project root:
@@ -134,6 +172,7 @@ The executable definitions live in `.claude/` at the project root:
   skills/<name>/SKILL.md   9 workflow skills — invoked as /<name>
   agents/<name>.md         architect, nest-dev, react-dev, devops
   templates/*.md           spec, story, plan, report, ADR
+  local-development.md     how the project runs on a developer's machine
 ```
 
 Full docs layout, ID naming rules, and status lifecycle: [`docs/README.md`](docs/README.md)

@@ -42,7 +42,7 @@ work. Each package is the framework's own empty starting point and nothing more.
 - Architecture: [ADR-0006](../../architecture/adr/ADR-0006-backend-framework-nestjs.md) — NestJS
 - Architecture: [ADR-0013](../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md) — Next.js SSR for the guest menu, React SPA for admin
 - Architecture: [ADR-0014](../../architecture/adr/ADR-0014-partners-signup-app.md) — `code/partners/` as its own Next.js app
-- Conventions: [conventions.md](../../claude/conventions.md) — naming, Yarn 4, `shared/` is types-only
+- Conventions: [CLAUDE.md](../../../CLAUDE.md) — naming, Yarn 4, `shared/` is types-only
 - Related: ML-0002 — Container images and local Docker Compose
 
 ## Notes

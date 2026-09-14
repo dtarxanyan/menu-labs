@@ -36,12 +36,6 @@ the conventions, and the workflow — so the structure can be reused on any proj
     ai-architecture.md          # speech → intent → API pipeline, branding gen
     infrastructure.md           # hosting, provisioning, delivery; what is still open
     /adr                        # Architecture Decision Records (dated, immutable)
-
-  /claude                       # AI tooling reference (human-readable docs)
-    conventions.md              # coding standards Claude must follow
-    local-development.md        # how a developer runs the project on their machine
-    skills.md                   # what each skill does and when to run it
-    agents.md                   # what each agent is and how it differs from a skill
 ```
 
 The **executable** definitions live outside `/docs`, where Claude Code loads them:
@@ -51,6 +45,7 @@ The **executable** definitions live outside `/docs`, where Claude Code loads the
   /skills/<name>/SKILL.md       # 9 workflow skills — invoked as /<name>
   /agents/<name>.md             # 4 role definitions — architect, nest-dev, react-dev, devops
   /templates/*.md               # the standard every spec, story, plan, report, ADR follows
+  local-development.md          # how a developer runs the project on their machine
   settings.local.json           # permissions
 ```
 
@@ -78,15 +73,15 @@ System-wide concerns that span multiple specs. **ADRs** are the key artifact:
 short, dated, immutable records of a decision and its rationale, so choices
 aren't silently re-litigated and Claude has durable context.
 
-### Claude (`/claude` + `/.claude`)
-- **conventions.md** — coding standards, naming, testing expectations.
+### Claude (`/.claude`)
+- **`/CLAUDE.md`** — every project-wide rule: non-negotiables, coding standards, workflow.
   The reading order an agent follows before writing code (PRD → relevant spec →
-  ADRs → architecture → conventions → patterns) lives in `/CLAUDE.md`, which
+  ADRs → architecture → coding standards → patterns) lives in `/CLAUDE.md` too, which
   Claude Code loads automatically every session — it is deliberately kept in one
   place so it cannot drift.
-- **skills.md**, **agents.md** — the human-readable map of the workflow.
+- **`/.claude/local-development.md`** — how the project runs on a developer's machine.
 - **`/.claude/skills/`**, **`/.claude/agents/`** — the definitions Claude Code
-  actually loads. `/docs/claude/*.md` explains them; `/.claude/**` executes them.
+  actually loads.
   Skills are invoked with a slash (`/plan ML-0001`); agents are roles the skills
   adopt, referenced by name.
 
@@ -176,8 +171,8 @@ code, or change the spec deliberately (and bump its version + changelog).
 2. Replace `PRD.md` with the new product's PRD.
 3. Reset ID counters; keep the same ID ranges/conventions.
 4. Copy `/.claude/skills/` and `/.claude/agents/` as-is (they are stack-agnostic
-   except the two dev agents), then update `/CLAUDE.md` and
-   `/docs/claude/conventions.md` for the new stack.
+   except the two dev agents), then update `/CLAUDE.md`
+   for the new stack.
 5. Start writing specs from the template.
 
 The method is stack-agnostic — only the PRD and conventions change per project.

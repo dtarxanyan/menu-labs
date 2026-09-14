@@ -32,7 +32,7 @@ interchangeable.
    (partner and restaurant come from the address)
 4. `docs/architecture/api-contracts.md` — consume endpoints as defined, no workarounds
 5. `docs/architecture/ai-architecture.md` — understand the voice/text intent pipeline
-6. `docs/claude/conventions.md`
+6. `CLAUDE.md` — Non-negotiable rules and Coding standards
 7. The **Patterns** section below — identify the pattern category before writing any code
 
 ## Responsibilities
@@ -41,7 +41,7 @@ interchangeable.
 - Implement the voice/text input interface and connect it to the AI intent pipeline
 - Support AI-applied branding (colors, fonts, images) without altering core HTML structure or components
 - Record assumptions and deviations in the story's `2-report.md` under "Deviations"
-- Tests are written via the `test` skill — do not write tests inline during implementation
+- Tests are written in the same step as the code they cover; the `test` skill runs and verifies them, it never writes them
 
 ## Output
 - `code/partners/` — restaurant sign-up, **Next.js with SSR**, on the partner's domain
@@ -116,14 +116,23 @@ Key questions to resolve:
 
 ---
 
+### Build Tooling
+**Decided** ([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)):
+- `code/admin/` is built with **Vite**.
+- `code/partners/` and `code/customers/` are built by Next.js itself.
+
+---
+
 ### Routing
-_Pattern: TBD — ask the user._
+**Decided:** both Next apps (`partners`, `customers`) use the **App Router**
+([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)).
+Remaining pattern: _TBD — ask the user._
 
 The two apps route differently — the guest app uses Next's own routing, the admin app
 needs a router library.
 
 Key questions to resolve:
-- **Guest app:** App Router or Pages Router? How does the `<restaurant>` path segment map
+- **Guest app:** How does the `<restaurant>` path segment map
   to a route, given the same app also serves a restaurant's own domain at the root
   ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md))?
 - **Admin app:** router library — React Router, TanStack Router?
@@ -150,7 +159,6 @@ Applies to the two Next.js apps, `code/partners/` and `code/customers/`. Nothing
 framework and the hosting, not the idioms).
 
 Key questions to resolve:
-- App Router or Pages Router?
 - Server Components by default with client islands, or client components throughout?
 - Where does server-side data fetching live — the page/layout itself, or a server-side
   data layer?
@@ -209,10 +217,12 @@ Key questions to resolve:
 ---
 
 ### Testing
-_Pattern: TBD — ask the user._
+**Runner decided:** Vitest, for `partners`, `customers` and `admin`
+([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)).
+Remaining pattern: _TBD — ask the user._
 
 Key questions to resolve:
-- Testing library — Vitest + React Testing Library, Jest, Playwright for E2E?
+- Component testing library (React Testing Library?) and E2E tool (Playwright?)
 - How is a server-rendered page tested in the guest app, as opposed to a client component?
 - Do we test components in isolation or at the page/flow level?
 - How are API calls mocked in tests — MSW, manual mocks?

@@ -30,7 +30,7 @@ Before reviewing, read:
 - `.claude/agents/nest-dev.md` — backend patterns
 - `.claude/agents/react-dev.md` — frontend patterns
 - `.claude/agents/devops.md` — Terraform and CI/CD patterns, if the story touches them
-- `docs/claude/conventions.md` — naming and commit standards
+- `CLAUDE.md` — Coding standards and the commit rule
 - `docs/product/glossary.md` — the domain words names must match
 - Any decision record in `docs/architecture/adr/` that this story's code touches —
   code that contradicts an accepted decision is a finding, not a style choice
