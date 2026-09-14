@@ -19,8 +19,8 @@ last_updated: 2026-09-15
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -342,6 +342,31 @@ Notes: No tests written for acceptance criteria — manual pass only (see Deviat
   - Checked after the fixes: `yarn nx run-many -t build lint test typecheck` passes for all
     five projects; Prettier passes on `code/`; `backend` still returns
     `{"message":"Hello API"}` on `http://localhost:3000/api`.
+- **Test (2026-09-15) — two lint warnings fixed.** The full run on a fresh clone passed but
+  printed two ESLint warnings:
+  - `code/admin/src/app/nx-welcome.tsx` (Step 8) — `react/jsx-no-useless-fragment`. Caused by
+    the review fix that removed the `<style>` block, which left a `<>…</>` around a single
+    `<div>`. Fragment removed.
+  - `code/backend/jest.config.cts` (Step 5) — "Unused eslint-disable directive" on the
+    generated `/* eslint-disable */`. Removed.
+  After the fix: `build lint typecheck test` for all five projects passes with no warnings.
+- **Test result (2026-09-15).** No automated test maps to any acceptance criterion, by the
+  developer's decision (see above); each was checked by command on a fresh clone and by
+  the developer's manual pass:
+  - AC1 — `yarn install --immutable` on Node 24 / Yarn 4.18.0: exit 0, one `yarn.lock`, no
+    `package-lock.json` or `pnpm-lock.yaml`.
+  - AC2 — `yarn nx show projects`: exactly `backend`, `partners`, `customers`, `admin`,
+    `shared`.
+  - AC3, AC6 — `yarn nx run-many -t build lint typecheck test`: all five pass, no warnings.
+  - AC4 — all four apps type-check the `@menu-labs/shared` re-export; no `../` import
+    reaches `shared`; the Step 9 negative check failed all four as expected.
+  - AC5 — `code/shared/dist` holds `index.d.ts`, `index.d.ts.map`,
+    `tsconfig.lib.tsbuildinfo`; no JavaScript file.
+  - AC7 — all four dev servers up at once: `:3000/api`, `:4200`, `:4300`, `:4400` each
+    HTTP 200 with the expected page. Confirmed by the developer by hand, with a clean
+    `git status` afterwards.
+  - Existing generated tests: 6 passing (backend 2, admin 2, partners 1, customers 1).
+  All seven criteria ticked in `1-plan.md`.
 
 ## Open issues
 _None open._

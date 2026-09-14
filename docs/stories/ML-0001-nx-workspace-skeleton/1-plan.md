@@ -2,13 +2,13 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN a clean checkout, WHEN `yarn install` is run, THEN it completes on Yarn 4 and produces a single `yarn.lock`, and no `package-lock.json` or `pnpm-lock.yaml` exists anywhere in the repo
-- [ ] AC2 — GIVEN the workspace, WHEN the Nx project graph is listed, THEN exactly five projects are present: `backend`, `partners`, `customers`, `admin`, `shared`
-- [ ] AC3 — GIVEN the workspace, WHEN the build target is run for every project, THEN all five build with no errors
-- [ ] AC4 — GIVEN a type exported from `shared`, WHEN it is imported by `backend`, `partners`, `customers` and `admin` through its workspace path, THEN every one of them type-checks, and no import uses a relative `../` path to reach it
-- [ ] AC5 — GIVEN `shared` is built, WHEN its output is inspected, THEN it contains type declarations only and no executable runtime module
-- [ ] AC6 — GIVEN the workspace, WHEN the lint target is run for every project, THEN all five pass
-- [ ] AC7 — GIVEN each app is started in development, WHEN it is opened, THEN `backend` answers on its port and `partners`, `customers` and `admin` each serve their default page
+- [x] AC1 — GIVEN a clean checkout, WHEN `yarn install` is run, THEN it completes on Yarn 4 and produces a single `yarn.lock`, and no `package-lock.json` or `pnpm-lock.yaml` exists anywhere in the repo
+- [x] AC2 — GIVEN the workspace, WHEN the Nx project graph is listed, THEN exactly five projects are present: `backend`, `partners`, `customers`, `admin`, `shared`
+- [x] AC3 — GIVEN the workspace, WHEN the build target is run for every project, THEN all five build with no errors
+- [x] AC4 — GIVEN a type exported from `shared`, WHEN it is imported by `backend`, `partners`, `customers` and `admin` through its workspace path, THEN every one of them type-checks, and no import uses a relative `../` path to reach it
+- [x] AC5 — GIVEN `shared` is built, WHEN its output is inspected, THEN it contains type declarations only and no executable runtime module
+- [x] AC6 — GIVEN the workspace, WHEN the lint target is run for every project, THEN all five pass
+- [x] AC7 — GIVEN each app is started in development, WHEN it is opened, THEN `backend` answers on its port and `partners`, `customers` and `admin` each serve their default page
 
 ## Decisions made in planning
 
