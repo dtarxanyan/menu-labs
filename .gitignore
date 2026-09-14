@@ -34,3 +34,6 @@ out
 vitest.config.*.timestamp*
 
 vite.config.*.timestamp*
+
+# Next.js regenerates this on every build and dev run
+next-env.d.ts

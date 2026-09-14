@@ -292,15 +292,19 @@ Notes: No tests written for acceptance criteria — manual pass only (see Deviat
   one-line `export type { SharedTypeCheck } from '@menu-labs/shared'` resolves the same
   module through the same workspace path, is checked the same way (proven by the negative
   check), and adds no runtime code or extra declaration.
+- **After Step 9 — `next-env.d.ts` untracked** (outside the plan, developer's call,
+  2026-09-15). Found in Step 8: Next regenerates `code/partners/next-env.d.ts` and
+  `code/customers/next-env.d.ts` on every run, switching the import between
+  `./.next/types/routes.d.ts` (build) and `./.next/dev/types/routes.d.ts` (dev) and writing
+  double quotes the Prettier check flags, so every run left a diff. Fix: `next-env.d.ts`
+  added to `.gitignore` and both copies removed from git with `git rm --cached`. The
+  approved `.prettierignore` entry was **not** added: Prettier 3 already skips files listed
+  in `.gitignore`, so a second entry would only duplicate it. Checked: a build recreates the
+  file, `git status` stays clean after it, all five projects pass
+  `build lint test typecheck`, and Prettier passes on `code/` and the root config.
 
 ## Open issues
-- **`next-env.d.ts` changes on every Next build or dev run** (found in Step 8). Next
-  regenerates `code/partners/next-env.d.ts` and `code/customers/next-env.d.ts`, switching
-  the import between `./.next/types/routes.d.ts` (build) and `./.next/dev/types/routes.d.ts`
-  (dev), and writes it with double quotes, which the Prettier check flags. The files are
-  committed, so every run leaves a diff. Not in the plan — needs the developer's call.
-  **Developer's call (2026-09-15):** fix inside this story, after Step 9 — ignore the file
-  in `.gitignore` and `.prettierignore`, and untrack both copies.
+_None open._
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->
