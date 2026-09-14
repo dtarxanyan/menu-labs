@@ -11,6 +11,9 @@
     },
     {
       "path": "./code/partners"
+    },
+    {
+      "path": "./code/customers"
     }
   ],
   "compilerOptions": {}

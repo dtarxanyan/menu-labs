@@ -34,7 +34,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 4 | `shared` types-only library | ✅ | ✅ |
 | 5 | `backend` NestJS app | ✅ | ✅ |
 | 6 | `partners` Next.js app | ✅ | ✅ |
-| 7 | `customers` Next.js app | — | — |
+| 7 | `customers` Next.js app | ✅ | ✅ |
 | 8 | `admin` React SPA | — | — |
 | 9 | Import the shared type in every app | — | — |
 
@@ -158,7 +158,19 @@ Notes: No tests written for acceptance criteria — manual pass only (see Deviat
   "Welcome partners"; `/api/hello` returns 404.
 
 ### Step 7 — `customers` Next.js app
-Notes:
+Notes: No tests written for acceptance criteria — manual pass only (see Deviations).
+- Same generator command and options as Step 6, for `code/customers --name=customers`.
+  `.gitkeep` removed. The workspace-level packages and `nx.json` plugins were already in
+  place from Step 6, so only the project files and a root `tsconfig.json` reference were
+  added.
+- Same removals as Step 6 (see Deviations there): `global.css` and its import,
+  `page.module.none`, `src/app/api/hello/route.ts`. The generator again stripped the final
+  newline of `.gitignore`; restored.
+- Dev port: `nx.targets.dev.options.args: ["--port=4300"]` in `code/customers/package.json`.
+- Added `"@menu-labs/shared": "workspace:*"`; `nx sync` added the `../shared` reference.
+- Checked: `yarn nx run-many -t build lint test -p customers` passes (builds `shared`
+  first); `yarn nx dev customers` → `http://localhost:4300/` returns HTTP 200 with
+  "Welcome customers"; `/api/hello` returns 404.
 
 ### Step 8 — `admin` React SPA
 Notes:
