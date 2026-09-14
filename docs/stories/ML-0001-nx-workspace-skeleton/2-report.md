@@ -35,7 +35,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 5 | `backend` NestJS app | ✅ | ✅ |
 | 6 | `partners` Next.js app | ✅ | ✅ |
 | 7 | `customers` Next.js app | ✅ | ✅ |
-| 8 | `admin` React SPA | — | — |
+| 8 | `admin` React SPA | ✅ | ✅ |
 | 9 | Import the shared type in every app | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -173,7 +173,32 @@ Notes: No tests written for acceptance criteria — manual pass only (see Deviat
   "Welcome customers"; `/api/hello` returns 404.
 
 ### Step 8 — `admin` React SPA
-Notes:
+Notes: No tests written for acceptance criteria — manual pass only (see Deviations).
+- Generated with `nx g @nx/react:application code/admin --name=admin --bundler=vite
+  --unitTestRunner=vitest --e2eTestRunner=none --style=none --routing=false
+  --useReactRouter=false --linter=eslint --formatter=prettier --port=4400`. `.gitkeep`
+  removed.
+- `--style=none` was honoured here — no stylesheet created. Kept as generated: `index.html`,
+  `src/main.tsx`, `src/app/app.tsx`, the Nx welcome component `nx-welcome.tsx`,
+  `src/app/app.spec.tsx`, `public/favicon.ico`, `vite.config.mts` (dev and preview on
+  `localhost:4400`, build to `code/admin/dist`, Vitest in jsdom), tsconfig files,
+  `eslint.config.mjs` (`nx.configs['flat/react']`).
+- The generator also added: `@nx/vite/plugin` in `nx.json` and `@nx/react` generator
+  defaults (Babel, `style: none`, ESLint, Vite); `jiti` to root dev dependencies; Vite
+  timestamp files to `.gitignore` and the root ESLint ignores. `.gitignore` final newline
+  restored again.
+- Added `"@menu-labs/shared": "workspace:*"` to `code/admin/package.json`; `nx sync` added
+  the `../shared/tsconfig.lib.json` reference to `tsconfig.app.json`.
+- **ESLint moved from 10 to 9** (`eslint ^9.39.5`), by the developer's decision — see
+  Deviations. `eslint-plugin-react-hooks` briefly upgraded to 7.1.1 and returned to the
+  5.0.0 that Nx installs.
+- Checked: `yarn nx run-many -t build lint test` passes for **all five** projects;
+  `yarn nx build admin` writes a static `code/admin/dist` (`index.html`, `favicon.ico`,
+  `assets/index-*.js`); `yarn nx serve admin` → `http://localhost:4400/` returns HTTP 200
+  with the `Admin` page shell.
+- Found, not changed (see Open issues): building or running the Next apps rewrites their
+  `next-env.d.ts`. The rewrites were reverted with `git checkout` so this step's diff stays
+  clean.
 
 ### Step 9 — Import the shared type in every app
 Notes:
@@ -238,9 +263,20 @@ Notes:
 - **Step 6 — `src/app/api/hello/route.ts` removed.** Nx adds a sample Route Handler. The
   story allows no routes, and whether Route Handlers are used at all is still TBD in
   `react-dev.md`, so it is not shipped.
+- **Step 8 — ESLint is 9, not 10** (developer's decision, 2026-09-15). `admin`'s lint crashed
+  on ESLint 10: `eslint-plugin-react-hooks` 5.0.0 calls the removed `context.getSourceCode`.
+  First tried, at the developer's choice, staying on 10 with `eslint-plugin-react-hooks`
+  7.1.1 — lint then crashed in `eslint-plugin-react` 7.37.5 (`getFilename` removed), which
+  has no ESLint 10 release; `eslint-plugin-jsx-a11y` and `eslint-plugin-import` also stop at
+  ESLint 9. Moved to `eslint ^9.39.5`, the version line Nx 23.2.1's generators target
+  (`@eslint/js ^9`). Revisit when the React plugins support ESLint 10.
 
 ## Open issues
-_None yet._
+- **`next-env.d.ts` changes on every Next build or dev run** (found in Step 8). Next
+  regenerates `code/partners/next-env.d.ts` and `code/customers/next-env.d.ts`, switching
+  the import between `./.next/types/routes.d.ts` (build) and `./.next/dev/types/routes.d.ts`
+  (dev), and writes it with double quotes, which the Prettier check flags. The files are
+  committed, so every run leaves a diff. Not in the plan — needs the developer's call.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

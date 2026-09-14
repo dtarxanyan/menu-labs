@@ -32,3 +32,5 @@ test-output
 out
 
 vitest.config.*.timestamp*
+
+vite.config.*.timestamp*
