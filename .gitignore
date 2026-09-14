@@ -16,3 +16,11 @@ dist/
 # Nx
 .nx/cache
 .nx/workspace-data
+.nx/polygraph
+.nx/self-healing
+.nx/migrate-runs
+
+# Build and test by-products (Nx defaults)
+out-tsc/
+tmp/
+coverage/

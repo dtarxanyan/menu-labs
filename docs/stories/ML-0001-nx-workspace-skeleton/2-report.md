@@ -30,7 +30,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | Record the decisions | ✅ | ✅ |
 | 2 | Root toolchain and Yarn 4 | ✅ | ✅ |
-| 3 | Nx, TypeScript base, ESLint and Prettier | — | — |
+| 3 | Nx, TypeScript base, ESLint and Prettier | ✅ | ✅ |
 | 4 | `shared` types-only library | — | — |
 | 5 | `backend` NestJS app | — | — |
 | 6 | `partners` Next.js app | — | — |
@@ -71,7 +71,22 @@ Notes: No tests — manual pass only (see Deviations).
   `.gitkeep`) are skipped by Yarn without error.
 
 ### Step 3 — Nx, TypeScript base, ESLint and Prettier
-Notes:
+Notes: No tests — manual pass only (see Deviations).
+- Nx **23.2.1** (latest stable), exact, for `nx` and `@nx/js`, `@nx/nest`, `@nx/next`,
+  `@nx/react`, `@nx/vite`, `@nx/vitest`, `@nx/jest`, `@nx/eslint`, `@nx/eslint-plugin`.
+- `typescript ~6.0.3`, `eslint ^10.10.0`, `typescript-eslint ^8.70.0`, `prettier ^3.9.6`.
+- Nx's workspace dev dependencies, as `create-nx-workspace@23.2.1` adds them:
+  `@swc-node/register`, `@swc/core`, `@swc/helpers`, `@types/node ^24`, `tslib`.
+- Root config copied from a throwaway `create-nx-workspace@23.2.1 --preset=apps` workspace
+  generated in the scratchpad (not in the repo): `nx.json` (`@nx/js/typescript` plugin),
+  `tsconfig.base.json` (Nx's TypeScript project-references setup, `customConditions`
+  set to our root package name `menu-labs`), `tsconfig.json`, `.prettierrc`,
+  `.prettierignore`. Nx's AI-agent and editor files from that workspace were not copied.
+- `.gitignore`: added Nx's `.nx/polygraph`, `.nx/self-healing`, `.nx/migrate-runs`,
+  `out-tsc/`, `tmp/`, `coverage/`.
+- Checked: `yarn nx --version` → local v23.2.1; `yarn nx show projects` → empty, no error;
+  Prettier check passes on the root config.
+- Peer warnings for `next`, `react`, `react-dom`, `vite` are expected until Steps 6–8.
 
 ### Step 4 — `shared` types-only library
 Notes:
@@ -117,6 +132,17 @@ Notes:
   and ADR-0006/ADR-0013 now refer to CLAUDE.md. File roles: CLAUDE.md = every project-wide
   rule; agent files = per-layer patterns; `.claude/local-development.md` = local run;
   ADRs = decisions and why.
+- **Step 3 — TypeScript is 6.0, not the latest 7.0** (2026-09-15). Nx 23.2.1's
+  `@nx/eslint` depends on `typescript ~6.0.3` and `typescript-eslint` supports only
+  `<6.1.0`, so 6.0.3 is the newest version the toolchain accepts.
+- **Step 3 — root `eslint.config.mjs` moved to Step 4.** Nx 23 does not create a root
+  ESLint config in an empty workspace; its generator writes it when the first project
+  with a lint target is created. Letting the generator write it in Step 4 keeps Nx's own
+  default instead of a hand-written file.
+- **Step 3 — `.prettierrc` is `{ "singleQuote": true }`.** That is Nx's generated default,
+  not a decision made in planning.
+- **Step 3 — `@nx/vitest` added.** Nx 23 moved Vitest into its own plugin (`@nx/vite`
+  depends on it); declared directly so its generators resolve.
 
 ## Open issues
 _None yet._
