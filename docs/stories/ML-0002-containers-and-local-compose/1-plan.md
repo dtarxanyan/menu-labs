@@ -2,13 +2,13 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN the workspace builds, WHEN the `backend` image is built from a clean cache, THEN the build succeeds and the container starts and answers on its port
-- [ ] AC2 — GIVEN the workspace builds, WHEN the `partners` image is built, THEN the build succeeds and the container serves its default page
-- [ ] AC3 — GIVEN the workspace builds, WHEN the `customers` image is built, THEN the build succeeds and the container serves its default page
-- [ ] AC4 — GIVEN a built image, WHEN its contents are inspected, THEN no build tooling, no source tree and no development-only dependencies are present in the final layer
-- [ ] AC5 — GIVEN the repository, WHEN Compose is brought up, THEN Postgres starts, accepts a connection, and its data survives a restart of the stack
-- [ ] AC6 — GIVEN Compose is up, WHEN it is brought down and up again, THEN it needs no manual step in between
-- [ ] AC7 — GIVEN a code file (not a `package.json` or `yarn.lock`) is changed in a package that is not part of an image's own dependencies, WHEN that image is rebuilt, THEN the dependency-install layer is reused from cache rather than rebuilt
+- [x] AC1 — GIVEN the workspace builds, WHEN the `backend` image is built from a clean cache, THEN the build succeeds and the container starts and answers on its port
+- [x] AC2 — GIVEN the workspace builds, WHEN the `partners` image is built, THEN the build succeeds and the container serves its default page
+- [x] AC3 — GIVEN the workspace builds, WHEN the `customers` image is built, THEN the build succeeds and the container serves its default page
+- [x] AC4 — GIVEN a built image, WHEN its contents are inspected, THEN no build tooling, no source tree and no development-only dependencies are present in the final layer
+- [x] AC5 — GIVEN the repository, WHEN Compose is brought up, THEN Postgres starts, accepts a connection, and its data survives a restart of the stack
+- [x] AC6 — GIVEN Compose is up, WHEN it is brought down and up again, THEN it needs no manual step in between
+- [x] AC7 — GIVEN a code file (not a `package.json` or `yarn.lock`) is changed in a package that is not part of an image's own dependencies, WHEN that image is rebuilt, THEN the dependency-install layer is reused from cache rather than rebuilt
 
 ## Decisions made in planning
 
