@@ -78,6 +78,17 @@ Still to resolve:
 
 ---
 
+### Application Shutdown
+**Decided** (2026-10-25, ML-0002). `main.ts` calls `app.enableShutdownHooks()`, so the
+API stops cleanly on `SIGTERM` — the signal ECS sends before it replaces or removes a
+task. Without it, Node running as the container's first process ignores the signal:
+ECS waits out its stop timeout and kills the task, cutting off requests in flight.
+
+Any provider holding something that must be released — a database connection, a queue
+consumer — releases it in `onApplicationShutdown`, which this call makes Nest run.
+
+---
+
 ### Request Handling & Validation
 _Pattern: TBD — ask the user._
 

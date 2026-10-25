@@ -85,11 +85,35 @@ the apps, not a second container in Compose.
 
 ---
 
+## Postgres
+
+`compose.yaml` at the repository root runs one service, `postgres`.
+
+- **Version: Postgres 18**, pinned to the major only (`postgres:18`). It matches what RDS
+  will run; minor updates arrive the same way RDS applies them. When the platform moves
+  to a new major, Compose and RDS move together.
+- **Reachable from this machine only** — bound to `127.0.0.1:5432`, never to the network.
+- **Credentials are committed:** user, password and database are all `menulabs`. This is
+  not a secret — the port is local-only and the data is throwaway — and it means a fresh
+  clone needs no setup before `docker compose up`. Real credentials for AWS never live
+  here.
+- **Data lives in the named volume `postgres-data`**, so it survives a restart of the
+  stack.
+
+```bash
+docker compose up -d      # start
+docker compose down       # stop — data is kept
+docker compose down -v    # stop and delete the data
+```
+
+Connection string: `postgresql://menulabs:menulabs@localhost:5432/menulabs`
+
+---
+
 ## Open questions
 
 - How each app is told its neighbours' base addresses (the ports are fixed above; the
   configuration mechanism is not).
-- Postgres version, and whether it is pinned to whatever RDS will run.
 - How environment values are supplied locally, and what is committed versus what is not.
 - Seed data — the MenuLabs partner and its domain have to exist for anything to resolve.
   Needs Prisma, so it belongs to a later story.

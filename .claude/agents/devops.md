@@ -28,6 +28,7 @@ runs on GitHub Actions targeting AWS.
 ## Output
 - Terraform modules and configurations in `/infra/`
 - GitHub Actions workflow files in `.github/workflows/`
+- Container images — a `Dockerfile` per deployed service in `code/<app>/`
 - ADRs for significant infra decisions (AWS service choices, network topology, etc.)
 
 ## Boundaries
@@ -122,6 +123,104 @@ Key questions to resolve:
 - VPC and subnet layout; which components are public and which are private.
 - How security groups are named and scoped.
 - How the database is kept unreachable from anything but the API.
+
+---
+
+### Container Images
+_Pattern: decided 2026-10-25 (ML-0002)._
+
+**Which packages get an image:** `backend`, `partners`, `customers` — each its own Fargate
+service. `admin` is static files on S3 + CloudFront; `shared` is a library. Neither gets
+one.
+
+**Build outside the image.** Nx builds the app on the host or the CI runner; the
+Dockerfile only copies the build output in. Images that reach AWS are built by CI only —
+one built on a laptop is for checking and is never pushed — so the image depending on
+the machine that built it is not a concern, and the Nx cache does the build work once.
+
+**Base image:** `node:24-trixie-slim` (Debian slim), for every stage. The Node major
+matches `.nvmrc`; change both together. Not Alpine — Prisma's engines and musl have a
+history of trouble ([ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md)). Not
+distroless — a shell is kept for debugging a running container.
+
+**User and port:** every image runs as the base image's built-in `node` user, never root,
+and listens on **3000** inside the container, set through `PORT`, with `EXPOSE 3000`.
+Each service is its own container, so the ports need not differ; port 3000 needs no root,
+and the ALB maps 443 to it. The local dev-server ports in
+[`local-development.md`](../local-development.md) are a separate thing and unchanged.
+
+**The final stage removes the base image's package managers** — `npm`, `npx`,
+`corepack` and Yarn 1. The app never needs them; an attacker inside the container
+cannot use them to fetch and install code, and image scanners stop flagging the
+libraries bundled in `npm`. The files stay in the base layer, so the image is no
+smaller — they are only gone from the running container.
+
+**No `HEALTHCHECK` in a Dockerfile.** ECS ignores it. Health checks are set on the ECS
+task definition and the ALB target group, in Terraform.
+
+**`backend` (NestJS) — two stages:**
+1. `yarn nx build backend` on the host produces `code/backend/dist/main.js`.
+2. Stage `dependencies` installs the backend's production dependencies from the
+   workspace's own `yarn.lock`.
+3. Stage `runtime` copies `node_modules` from `dependencies` and `main.js` from `dist`,
+   and runs `node main.js`.
+
+Nx's `prune` targets (`prune-lockfile`, `copy-workspace-modules`) are **not used**, and
+were removed from `code/backend/package.json` — do not add them back. On Nx 23.2.1 with
+Yarn 4 the trimmed `yarn.lock` they write is broken — Yarn rejects it — and they copy the
+whole `shared` package, source included, into `dist/` (ML-0002).
+
+**Yarn inside a build** — only ever in an install stage, never in the final one:
+- The install stage copies the root `package.json`, `yarn.lock` and `.yarnrc.yml`, and
+  the `package.json` of **every** package under `code/` — manifests only, no source.
+  Yarn needs the whole workspace to read the lockfile. Without `.yarnrc.yml`, Yarn 4
+  falls back to Plug'n'Play.
+- Enabled through **Corepack**, which reads the version from the root `packageManager`
+  field — the one place it is pinned
+  ([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)).
+- Production dependencies of the one app only: `yarn workspaces focus <app> --production`.
+- Because only manifests are copied before the install, a code change anywhere reuses
+  the install layer from cache. A change to **any** package's `package.json`, or to
+  `yarn.lock`, re-runs it.
+- The Yarn download cache sits on a BuildKit cache mount (`RUN --mount=type=cache`), so
+  a re-run install does not re-download everything.
+- **The image install does not check `yarn.lock` — CI does.** `workspaces focus` ignores
+  immutable mode, so a `package.json` out of step with `yarn.lock` installs whatever
+  versions resolve, silently; Yarn's other check (`--mode=update-lockfile`) refuses to run
+  with `--immutable`. So CI runs `yarn install --immutable` before any image is built,
+  and fails there (ML-0002).
+
+**`partners`, `customers` (Next.js) — one stage:** the app's `next.config.js` sets
+`output: 'standalone'`, and Next copies only the libraries it actually uses into
+`.next/standalone/`. No install stage and no Yarn. Next also traces `typescript` (20 MB)
+into it though the server never loads it, so the config excludes it with
+`outputFileTracingExcludes`. The image copies `.next/standalone`,
+then `.next/static` and `public` to where the standalone server expects them, sets
+`HOSTNAME=0.0.0.0` (otherwise the server listens on the container's name only), and runs
+the standalone `server.js`.
+
+**Images for AWS are built on Linux, on the same CPU architecture as Fargate.** Standalone
+copies libraries exactly as they are installed on the build machine, including ones
+with native binaries — `sharp`, which Next uses to resize images, is one. Built on a
+Mac, the image holds the macOS `sharp` and image resizing fails in the container. A
+Next image built on a laptop is good for checking pages, not images (ML-0002).
+
+**Files:** `code/<app>/Dockerfile` beside its app. One `.dockerignore` at the repository
+root, written as an **allow-list** — it ignores everything (`*`) and lets back in only the
+build outputs and root files the images need, so source code never reaches an image and
+a new file is excluded until someone lets it in. Images are always built from the
+repository root.
+
+**Building an image** — two plain commands from the repository root, no Nx target:
+
+```bash
+yarn nx build backend                      # or: partners / customers
+docker build -f code/backend/Dockerfile -t menu-labs/backend .
+```
+
+Not covered here, still open in
+[infrastructure.md](../../docs/architecture/infrastructure.md): the registry, image
+tags, and the pipeline that builds and pushes.
 
 ---
 

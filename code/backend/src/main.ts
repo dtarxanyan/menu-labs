@@ -13,6 +13,8 @@ export type { SharedTypeCheck } from '@menu-labs/shared';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  // ECS stops a task with SIGTERM; without this the API ignores it and is killed mid-request.
+  app.enableShutdownHooks();
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
   const port = process.env.PORT || 3000;

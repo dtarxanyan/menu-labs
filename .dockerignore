@@ -1,0 +1,18 @@
+# Allow-list: nothing reaches an image unless it is let back in below, so source code
+# never does (.claude/agents/devops.md, Container Images).
+*
+
+!package.json
+!yarn.lock
+!.yarnrc.yml
+!code/*/package.json
+
+!code/backend/dist/main.js
+
+!code/partners/.next/standalone
+!code/partners/.next/static
+!code/partners/public
+
+!code/customers/.next/standalone
+!code/customers/.next/static
+!code/customers/public

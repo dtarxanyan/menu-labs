@@ -35,7 +35,7 @@ database the platform runs on
 - [ ] AC4 — GIVEN a built image, WHEN its contents are inspected, THEN no build tooling, no source tree and no development-only dependencies are present in the final layer
 - [ ] AC5 — GIVEN the repository, WHEN Compose is brought up, THEN Postgres starts, accepts a connection, and its data survives a restart of the stack
 - [ ] AC6 — GIVEN Compose is up, WHEN it is brought down and up again, THEN it needs no manual step in between
-- [ ] AC7 — GIVEN a file is changed in a package that is not part of an image's own dependencies, WHEN that image is rebuilt, THEN the dependency-install layer is reused from cache rather than rebuilt
+- [ ] AC7 — GIVEN a code file (not a `package.json` or `yarn.lock`) is changed in a package that is not part of an image's own dependencies, WHEN that image is rebuilt, THEN the dependency-install layer is reused from cache rather than rebuilt
 
 ## References
 - Depends on: ML-0001 — Nx workspace on Yarn 4 with the five packages
@@ -73,6 +73,12 @@ hostnames so host-based resolution is actually exercised.
 4. **Postgres version** for local, and whether it is pinned to what RDS will run.
 5. **Yarn 4 inside a Docker build** — how the pinned release and the cache are handled so
    AC7 holds.
+
+### AC7 narrowed to code changes (2026-10-25)
+The backend's dependencies install from the workspace `yarn.lock`, because Nx's trimmed
+lockfile is broken on Yarn 4. That install needs every package's `package.json`, so a
+dependency change in any package re-runs it; a code change does not. The developer chose
+to narrow AC7 to code changes. Details in `2-report.md`, Deviations.
 
 ### Explicitly out of scope
 - The container registry, image tagging, and the CI/CD pipeline. Both are open questions
