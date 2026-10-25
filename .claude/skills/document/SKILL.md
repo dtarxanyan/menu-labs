@@ -29,6 +29,9 @@ is missing — do not silently update anything without user confirmation.
 #### Product docs (`docs/product/`)
 - `PRD.md` — does it still reflect the current product goals and user roles?
 - `glossary.md` — are all domain terms used in recent specs/code defined here?
+- `roadmap.md` — does each item's status and links match the specs, stories and ADRs
+  that exist? Is a story or spec in flight missing from its item's Links? Is a finished
+  item still not marked Done?
 - `success-metrics.md` — still TBD or has content been agreed?
 
 #### Specs (`docs/specs/`)

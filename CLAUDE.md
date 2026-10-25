@@ -161,7 +161,7 @@ which is a types-only library. The workspace is managed with **Nx**.
 
 ```
 docs/
-  product/        PRD, success metrics, glossary
+  product/        PRD, roadmap, success metrics, glossary
   specs/          feature specs — flat, SPEC-NNNN-kebab-title.md
   stories/        story folders — ML-NNNN-kebab-title/ (each has 0-story.md, 1-plan.md, 2-report.md)
   stories/done/   archived completed story folders

@@ -15,6 +15,7 @@ the conventions, and the workflow — so the structure can be reused on any proj
 
   /product                      # THE WHY
     PRD.md                      # product requirements: problem, goals, users
+    roadmap.md                  # the current goal and the order of work towards it
     success-metrics.md          # how success is measured
     glossary.md                 # shared vocabulary (partner, position, cabinet...)
 
@@ -56,6 +57,10 @@ The **executable** definitions live outside `/docs`, where Claude Code loads the
 ### Product (`/product`)
 The "why". The PRD defines the problem, goals, and users. Slow-changing.
 Everything downstream should be justifiable by pointing here.
+
+The roadmap says what comes next: the current goal, its items in order, each item's
+status, and links to the specs, stories and ADRs that carry it. It holds no requirements
+of its own — those stay in the PRD and the specs.
 
 ### Specs (`/specs`) — the heart of the method
 Each spec is a self-contained contract for ONE feature: scope, requirements,

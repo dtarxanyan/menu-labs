@@ -1,0 +1,39 @@
+# Roadmap
+
+_The order of work towards the current goal. What each item means in detail lives in
+its spec, story or ADR — this page only says what comes next and where it stands._
+
+**Last updated:** 2026-10-25
+
+## Current goal: start selling
+
+Restaurants can join through the MenuLabs partner, manage their menu, and guests can open
+that menu by QR code or NFC tap ([PRD](PRD.md)).
+
+## Order of work
+
+Agreed with the developer on 2026-10-25.
+
+| # | Item | What it delivers | Starts with | Status | Links |
+|---|------|------------------|-------------|--------|-------|
+| 1 | Data foundation and the MenuLabs partner | Prisma connected to Postgres, migrations, partner and restaurant scoping in the app and in the database, the partner and domain tables, the request address resolved to a partner, MenuLabs seeded with its local domain | `/story` | Not started | — |
+| 2 | Guest menu | The menu model and the guest menu page in `customers`, opened from a QR or NFC link | `/spec` | Not started | — |
+| 3 | Sign-in (authentication) | How staff accounts log in — the main blocker to selling: without it a restaurant can neither sign up nor edit its menu | `/architecture` | Not started | — |
+| 4 | Restaurant sign-up through the partner link | Restaurants join the platform on their own | `/spec` | Not started | — |
+| 5 | Menu editing in the admin app | A restaurant manages its own menu | `/spec` | Not started | — |
+
+_Status: Not started · In progress · Done. When a spec, story or ADR is created for an
+item, its link goes in the last column; the item is Done when all of them are finished._
+
+## Open decisions
+
+- **A demo restaurant before sign-up exists.** Until items 3–5 are built, nothing creates
+  a restaurant. Seeding one by hand, with a menu, alongside MenuLabs would let the guest
+  menu (item 2) be shown before sign-in exists. Not decided.
+
+## Done
+
+| Item | Links |
+|------|-------|
+| Nx workspace with the five packages | [ML-0001](../stories/done/ML-0001-nx-workspace-skeleton/0-story.md) |
+| Container images and local Postgres | [ML-0002](../stories/done/ML-0002-containers-and-local-compose/0-story.md) |
