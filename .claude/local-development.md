@@ -93,12 +93,21 @@ the apps, not a second container in Compose.
   will run; minor updates arrive the same way RDS applies them. When the platform moves
   to a new major, Compose and RDS move together.
 - **Reachable from this machine only** — bound to `127.0.0.1:5432`, never to the network.
-- **Credentials are committed:** user, password and database are all `menulabs`. This is
-  not a secret — the port is local-only and the data is throwaway — and it means a fresh
-  clone needs no setup before `docker compose up`. Real credentials for AWS never live
-  here.
 - **Data lives in the named volume `postgres-data`**, so it survives a restart of the
   stack.
+
+**Two database roles** — the API must not connect as one that bypasses Row-Level Security
+([ADR-0008](../docs/architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)):
+
+| Role | Used by | Rights |
+|---|---|---|
+| `menulabs` | migrations and the seed | owner of the tables |
+| `menulabs_app` | the API | only the grants its migrations give; not superuser, no `BYPASSRLS` |
+
+`menulabs_app` is created by `compose/postgres/create-app-role.sh`, which Postgres runs on
+its **first start only** — on an empty data folder. A database created before that script
+existed needs one `docker compose down -v`. Integration tests create the role with the same
+script.
 
 ```bash
 docker compose up -d      # start
@@ -106,7 +115,21 @@ docker compose down       # stop — data is kept
 docker compose down -v    # stop and delete the data
 ```
 
-Connection string: `postgresql://menulabs:menulabs@localhost:5432/menulabs`
+## Configuration — `code/backend/.env`
+
+**All database credentials live in `code/backend/.env`, and it is committed.** Compose
+reads it (`env_file`) to set up Postgres; the API reads it through `@nestjs/config`;
+Prisma's migrations and seed read it through `prisma.config.ts`. Its values are local
+only — the port is bound to this machine and the data is throwaway — so a fresh clone
+runs with no setup.
+
+**Every other `.env.*` file is git-ignored.** Real values for an AWS environment never go
+into a committed file; on AWS the values are given to the container directly.
+
+```bash
+yarn workspace backend prisma migrate dev   # apply migrations to the local database
+yarn workspace backend prisma db seed       # MenuLabs, menulabs.localhost, Demo Restaurant
+```
 
 ---
 
@@ -114,6 +137,3 @@ Connection string: `postgresql://menulabs:menulabs@localhost:5432/menulabs`
 
 - How each app is told its neighbours' base addresses (the ports are fixed above; the
   configuration mechanism is not).
-- How environment values are supplied locally, and what is committed versus what is not.
-- Seed data — the MenuLabs partner and its domain have to exist for anything to resolve.
-  Needs Prisma, so it belongs to a later story.

@@ -71,9 +71,30 @@ repository, and a service must not import the Prisma client.
 Shared code across apps lives in `code/shared/` and is **types only** — no runtime code,
 no helpers, no constants.
 
+**Modules and files** (decided 2026-10-25, ML-0003):
+- **One Nest module per table**, plus infrastructure modules (`DatabaseModule`). A module
+  is created when something needs it, not ahead of time.
+- **One folder per module under `src/`**, named after the table in the singular:
+  `src/restaurant/`, `src/domain/`, `src/database/`.
+- **Files are `kebab-case`, with their role as the suffix**, as Nest names them:
+  `restaurant.module.ts`, `restaurant.repository.ts`, `prisma-restaurant.repository.ts`,
+  `scope-context.service.ts`.
+- "Domain" in `src/domain/` means a web address (the `domains` table), never the
+  business-logic sense of the word.
+- **Every module is described in its own folder**, `docs/architecture/modules/<name>/README.md`,
+  written from [`module-template.md`](../templates/module-template.md), and listed in
+  [`docs/architecture/modules/README.md`](../../docs/architecture/modules/README.md). The
+  description is written in the same step as the module and changed in the same step as
+  the module changes.
+
+```
+src/restaurant/
+  restaurant.module.ts
+  restaurant.repository.ts          interface + injection token
+  prisma-restaurant.repository.ts   the Prisma implementation
+```
+
 Still to resolve:
-- One module per domain entity, or per bounded context?
-- File and folder naming inside a module.
 - Where a cross-module call is allowed — service to service, or only via an event?
 
 ---
@@ -126,29 +147,75 @@ ORM: **Prisma** (decided — [ADR-0007](../../docs/architecture/adr/ADR-0007-orm
 **Decided:** a repository layer. Prisma is used **only** inside repositories; services
 depend on the repository, never on the client.
 
-Remaining pattern: _TBD — ask the user._
+**Decided** (2026-10-25, ML-0003):
+- **One repository per table.**
+- **Interface + injection token + Prisma class.** TypeScript interfaces vanish at runtime,
+  so Nest injects by a token. The token is a `Symbol`, named in `camelCase` like any
+  other constant (CLAUDE.md):
+  ```ts
+  // restaurant.repository.ts
+  export interface RestaurantRepository {
+    listRestaurants(): Promise<Restaurant[]>;
+  }
+  export const restaurantRepositoryToken = Symbol('RestaurantRepository');
 
-Key questions to resolve:
-- Does a repository get an interface plus an implementation, or is the class enough?
-- One repository per model, or per aggregate?
-- Raw queries (`$queryRaw`) bypass the scope Client Extension — how/where are they
-  allowed and reviewed? (Postgres RLS — [ADR-0008](../../docs/architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md) —
-  backstops them at the DB, but scope them explicitly anyway.)
+  // prisma-restaurant.repository.ts
+  @Injectable()
+  export class PrismaRestaurantRepository implements RestaurantRepository { … }
+
+  // restaurant.module.ts
+  providers: [{ provide: restaurantRepositoryToken, useClass: PrismaRestaurantRepository }]
+
+  // a consumer
+  constructor(@Inject(restaurantRepositoryToken) private readonly restaurants: RestaurantRepository) {}
+  ```
+- **Raw SQL** (`$queryRaw`, `$executeRaw`) bypasses the scoping Client Extension, so it is
+  allowed **only inside repositories and the scoping mechanism itself**
+  (`src/database/`). Each one names the partner, and the restaurant where the table is
+  restaurant-owned, explicitly; carries a comment saying why Prisma's own methods were not
+  enough; and is checked at review. Postgres RLS
+  ([ADR-0008](../../docs/architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md))
+  backstops it, but is no reason to skip the scoping.
+- **Outside the app, Prisma is used directly.** The seed and the tests' setup run as the
+  owner role, not through Nest; the repository rule is for application code.
 
 ---
 
 ### Multi-Tenancy Scoping
-_Pattern: TBD — ask the user._
+**Partly decided** (2026-10-25, ML-0003).
 
-Key questions to resolve:
+**How the scope reaches the Client Extension:** Node's built-in **`AsyncLocalStorage`**,
+wrapped in one service, `ScopeContextService` (`src/database/scope-context.service.ts`).
+No library, no request-scoped providers — those make every dependent request-scoped too.
+
+```ts
+type Scope = { partnerId: string; restaurantId?: string };
+
+scopeContext.runWithScope({ partnerId, restaurantId }, () => work());
+scopeContext.currentScope(); // the scope, or undefined outside runWithScope
+```
+
+**The Client Extension** (`src/database/scope.extension.ts`, ADR-0007) reads that scope on
+every operation on a scoped model, and:
+- **throws** if there is none — a query with no scope is a bug, and an error shows it
+  where silence would hide it. The database would return no rows anyway (ADR-0008);
+- adds `partnerId` to `where` on reads, and sets it on creates; for restaurant-owned
+  models adds `restaurantId` too; for the restaurant table itself, narrows to the
+  restaurant's own row when one is in scope (ADR-0010);
+- runs the operation in a transaction that first sets
+  `set_config('app.current_partner_id', …, true)` and
+  `set_config('app.current_restaurant_id', …, true)` — `true` makes it `SET LOCAL`, so
+  it is safe under a transaction-mode pooler.
+
+Which models are scoped, and how, is one list: `src/database/scoped-models.ts`. Every new
+model is added there in the same step as its migration.
+
+Key questions still to resolve (ML-0004):
 - Partner and restaurant are resolved from the request address — hostname for the partner,
   first path segment for the restaurant — and the account is then checked against that
   context ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md)).
   Where in the NestJS request lifecycle that happens is still undefined.
-- The global partner filter is a **Prisma Client Extension** ([ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md));
-  how are the request `partner_id` and `restaurant_id` supplied to it (request-scoped
-  provider / async context)?
-- What happens if either is missing — 403 or 404?
+- What the HTTP response is when the address resolves no partner — 403 or 404?
 
 **Non-negotiable:** every query on a partner-owned model MUST be scoped by partner, and
 every query on a restaurant-owned model by **both** partner and restaurant
@@ -161,13 +228,35 @@ backstop, **not** a license to skip app-layer scoping — the request must set
 ---
 
 ### Migrations
-_Pattern: TBD — ask the user._
+**Decided** (2026-10-25, ML-0003). Tool: **Prisma Migrate 7.10.1**
+([ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md)) — pinned exactly; npm's
+`latest` tag is Prisma 8's release candidate, which no longer reads `schema.prisma`.
 
-Key questions to resolve:
-- Migration tool is **Prisma Migrate** ([ADR-0007](../../docs/architecture/adr/ADR-0007-orm-prisma.md));
-  naming convention for migrations? Roll-forward only (no down) — confirm the team workflow.
-- Do we always include `partner_id` on partner-owned tables, and `partner_id` + `restaurant_id` on restaurant-owned ones? Every new table must be classified as one or the other.
-- Soft deletes — always, never, or case by case?
+**Files:** `code/backend/prisma.config.ts`; `code/backend/prisma/schema.prisma`,
+`prisma/migrations/`, `prisma/seed.ts`.
+
+**Names:**
+- Tables plural `snake_case` (`restaurants`), columns `snake_case` (`partner_id`), mapped
+  to `camelCase` in code with `@@map` / `@map` (CLAUDE.md).
+- A migration is Prisma's timestamp plus a short `snake_case` description of the change:
+  `20261025120000_create_partners_domains_restaurants`.
+
+**Every table:**
+- Classified in the [data model](../../docs/architecture/data-model.md) before it is
+  written — partner-owned carries `partner_id`; restaurant-owned carries `partner_id`
+  **and** `restaurant_id`; platform-level carries neither.
+- Id is a **UUID v7**, generated by Postgres: `@default(dbgenerated("uuidv7()")) @db.Uuid`.
+- Has `created_at` and `updated_at`.
+- Its migration also holds, hand-written (`migrate dev --create-only`, then edit): RLS
+  `ENABLE` + `FORCE` and the policy for its class, and the **grants** to the API's role
+  `menulabs_app` — only the rights it needs.
+
+**Roll forward only.** No down migrations. Every migration must leave the **previous**
+app version working — expand, then contract: add the new thing, move the app over, remove
+the old thing in a later migration. A bad deploy is undone by redeploying the previous
+image; a bad migration by a new one.
+
+**Soft deletes:** decided per table, in its spec.
 
 ---
 
@@ -212,10 +301,25 @@ Key questions to resolve:
 
 ### Testing
 **Runner decided:** Jest ([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)).
-Remaining pattern: _TBD — ask the user._
 
-Key questions to resolve:
-- Unit vs e2e split via `@nestjs/testing`?
-- e2e tests hit a real DB (test container) or use mocks?
-- Where do factories/fixtures live and what is the naming convention?
-- Do we assert on response structure (JSON keys) or just status codes?
+**Decided** (2026-10-25, ML-0003):
+
+```
+code/backend/tests/
+  unit/          no database; folders mirror src/      → yarn nx test backend
+  integration/   a real Postgres; folders mirror src/  → yarn nx integration-test backend
+  support/       helpers shared by tests
+```
+
+- Files are `*.spec.ts` in both folders; the folder says which kind it is.
+- **Integration tests run against a real Postgres**, never a mock — isolation is enforced
+  by database policies a mock cannot test. **Testcontainers** starts one clean
+  `postgres:18` per run (Jest global setup), creates `menulabs_app` with the same script
+  Compose uses, and applies the migrations with `prisma migrate deploy`. Needs Docker.
+- **Each test creates its own data and removes it after**, with helpers in
+  `tests/support/` (`createTestPartner`, `createTestRestaurant`). No shared fixtures, so
+  tests cannot depend on each other.
+- Every acceptance criterion's test carries the criterion in a comment (`// AC4`).
+
+Key questions still to resolve:
+- Do API tests assert on response structure (JSON keys) or just status codes?

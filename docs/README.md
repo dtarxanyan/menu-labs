@@ -36,6 +36,7 @@ the conventions, and the workflow — so the structure can be reused on any proj
     api-contracts.md            # endpoint contracts
     ai-architecture.md          # speech → intent → API pipeline, branding gen
     infrastructure.md           # hosting, provisioning, delivery; what is still open
+    /modules                    # one folder per backend module, each with a README.md
     /adr                        # Architecture Decision Records (dated, immutable)
 ```
 
@@ -45,7 +46,7 @@ The **executable** definitions live outside `/docs`, where Claude Code loads the
 /.claude
   /skills/<name>/SKILL.md       # 9 workflow skills — invoked as /<name>
   /agents/<name>.md             # 4 role definitions — architect, nest-dev, react-dev, devops
-  /templates/*.md               # the standard every spec, story, plan, report, ADR follows
+  /templates/*.md               # the standard every spec, story, plan, report, ADR, module description follows
   local-development.md          # how a developer runs the project on their machine
   settings.local.json           # permissions
 ```

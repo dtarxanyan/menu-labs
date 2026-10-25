@@ -37,6 +37,8 @@ Before reviewing, read:
 - `docs/architecture/data-model.md` and `api-contracts.md` — the entity, field, and
   endpoint shapes the code is supposed to match
 - `docs/architecture/infrastructure.md` — for any step that touches `/infra/` or CI/CD
+- `docs/architecture/modules/` and `.claude/templates/module-template.md` — the
+  description of every backend module the story touches, and the rules it must keep to
 
 ### Step 3 — Review checklist
 
@@ -53,6 +55,18 @@ Run through each category. Report every finding, not just the first.
 - [ ] Are user inputs validated before use?
 - [ ] Are authorization checks in place (role + partner) before any mutation?
 - [ ] No secrets, credentials, or environment values hardcoded?
+
+#### Docs written with the code
+Docs that describe code are written in the same step as the code. A gap here is a
+finding like any other — MEDIUM, or HIGH when the doc now says something false.
+- [ ] **Modules** — does every backend module the story adds have `docs/architecture/modules/<name>/README.md`, and a row in `docs/architecture/modules/README.md`? Does every module it changes still match its description — tables, what it provides, what it depends on, its rules?
+- [ ] **Module descriptions keep to the template** — the rules at the top of `.claude/templates/module-template.md`: five sections, no retold code, no decision without a source, fits on one screen?
+- [ ] **Tables** — is every table the story adds or changes in `docs/architecture/data-model.md`, with its class, and does the migration match it — columns, unique rules, policy, grants?
+- [ ] **Endpoints** — is every endpoint the story adds or changes in `docs/architecture/api-contracts.md`, matching the controller?
+- [ ] **Running it locally** — is every new setting, command, service or port in `.claude/local-development.md`?
+- [ ] **Patterns** — is every pattern the code follows written in `nest-dev.md`, `react-dev.md` or `devops.md`, and does the code follow what is written there?
+- [ ] **Every doc the story changed** — do its links resolve, and does any line now contradict the code?
+- [ ] **Roadmap** — is the story linked from its item in `docs/product/roadmap.md`?
 
 #### Naming & Conventions
 - [ ] `camelCase` for variables, functions, methods, properties — `PascalCase` only where the language forces it (classes, types, React components)?

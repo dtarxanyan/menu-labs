@@ -89,7 +89,9 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - Fargate's CPU architecture — x86_64 or ARM64 (Graviton). CI must build the images on
   the same one: the Next images carry native binaries from the build machine
   ([devops agent](../../.claude/agents/devops.md), Container Images).
-- Pipeline stages, and which branch deploys to which environment.
+- Pipeline stages, and which branch deploys to which environment. The backend's
+  integration tests need **Docker** on the runner — they start Postgres with
+  Testcontainers ([nest-dev](../../.claude/agents/nest-dev.md), Testing).
 - Deployment strategy for the Fargate service, and how a bad deploy is rolled back.
 - How database migrations run relative to a deploy ([Prisma Migrate](adr/ADR-0007-orm-prisma.md)) —
   and what happens when a migration fails halfway.
@@ -118,6 +120,10 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Runtime**
 - Secrets and configuration store, and how the Fargate task and the Lambdas read from it.
+- How the API's database role is created on RDS, with its password kept out of git. Its
+  name is fixed — **`menulabs_app`** — because the migrations grant to it by name; it must
+  be neither superuser nor `BYPASSRLS`
+  ([local-development](../../.claude/local-development.md), Postgres).
 - Autoscaling rules and task sizing for the API; concurrency limits for the Lambdas.
 - Custom domains and TLS certificates for the apps, the API, and the WebSocket.
 

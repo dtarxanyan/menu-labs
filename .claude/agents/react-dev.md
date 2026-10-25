@@ -225,6 +225,11 @@ Key questions to resolve:
 ### Testing
 **Runner decided:** Vitest, for `partners`, `customers` and `admin`
 ([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)).
+
+**Where tests live** (decided 2026-10-25, ML-0003): `tests/unit/` in each app, folders
+mirroring `src/`, files `*.spec.ts`. The frontends have no integration tests. The specs
+Nx generated in `specs/` move there in the first story that touches each app.
+
 Remaining pattern: _TBD — ask the user._
 
 Key questions to resolve:
@@ -232,4 +237,3 @@ Key questions to resolve:
 - How is a server-rendered page tested in the guest app, as opposed to a client component?
 - Do we test components in isolation or at the page/flow level?
 - How are API calls mocked in tests — MSW, manual mocks?
-- What is the naming convention for test files?

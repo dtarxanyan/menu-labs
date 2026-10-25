@@ -71,6 +71,12 @@ Apply to every layer. Patterns for one layer live in its agent file, not here.
   (React treats a lowercase JSX tag as an HTML element, so a component cannot be
   camelCase).
 
+  **The database is the other exception:** tables and columns are `snake_case`
+  (`restaurants.partner_id`), because Postgres folds unquoted names to lower case and
+  `camelCase` would need quotes in every hand-written SQL statement. Code still sees
+  `camelCase` (`restaurant.partnerId`); Prisma maps between the two with `@map` /
+  `@@map`.
+
   **Names must be descriptive.** A name says what the thing is, in words a new reader
   understands without context. No abbreviations, no single letters outside a tight loop
   index, no `data`, `info`, `temp`, `res`, `val`, `obj`. `ingredientCostPerUnit`, not
@@ -165,7 +171,7 @@ docs/
   specs/          feature specs — flat, SPEC-NNNN-kebab-title.md
   stories/        story folders — ML-NNNN-kebab-title/ (each has 0-story.md, 1-plan.md, 2-report.md)
   stories/done/   archived completed story folders
-  architecture/   data model, API contracts, AI pipeline, ADRs
+  architecture/   data model, API contracts, AI pipeline, backend modules, ADRs
 ```
 
 The executable definitions live in `.claude/` at the project root:
@@ -174,7 +180,7 @@ The executable definitions live in `.claude/` at the project root:
 .claude/
   skills/<name>/SKILL.md   9 workflow skills — invoked as /<name>
   agents/<name>.md         architect, nest-dev, react-dev, devops
-  templates/*.md           spec, story, plan, report, ADR
+  templates/*.md           spec, story, plan, report, ADR, module
   local-development.md     how the project runs on a developer's machine
 ```
 

@@ -52,6 +52,13 @@ is missing — do not silently update anything without user confirmation.
 - `ai-architecture.md` — does it reflect the current AI pipeline design?
 - `infrastructure.md` — do the hosting and delivery notes match `/infra/` and the workflows? Have any of its open questions been settled without being recorded?
 - `overview.md` — does the component map reflect the current system?
+- `modules/` — does every module in `code/backend/src/` have a folder with a `README.md`,
+  and a row in `modules/README.md`? Does each description still match its code —
+  responsibility, tables, what it provides, what it depends on, its rules? Does each keep
+  to the rules at the top of `.claude/templates/module-template.md`? Is there a folder for
+  a module that no longer exists? A missing description is written from the template; a
+  stale one is brought up to date with the code — both once the developer agrees, like
+  any other fix here.
 - ADRs — are there decisions that were made but never recorded as ADRs?
 
 #### Comments in the code
@@ -95,7 +102,7 @@ project's rules treat as authoritative, and let the developer choose.
 | Document | Who is authoritative | So a mismatch usually means |
 |---|---|---|
 | Spec, acceptance criteria, an accepted ADR | **The document.** It is a contract | The code is wrong |
-| `data-model.md`, `api-contracts.md`, `infrastructure.md`, `overview.md` | **The code.** These describe what was built | The document is stale |
+| `data-model.md`, `api-contracts.md`, `infrastructure.md`, `overview.md`, `modules/` | **The code.** These describe what was built | The document is stale |
 | `nest-dev.md`, `react-dev.md`, `devops.md` | **The document**, once a pattern is written down | Either: an unrecorded decision, or code that ignored the pattern |
 
 "Usually" is not "always" — present it, do not act on it:
