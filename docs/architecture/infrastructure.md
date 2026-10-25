@@ -1,6 +1,6 @@
 # Infrastructure & Delivery
 
-**Status:** draft v0.2 · **Owner:** devops · **Last updated:** 2026-09-12
+**Status:** draft v0.3 · **Owner:** devops · **Last updated:** 2026-10-25
 
 How the components in the [HLD](overview.md) are hosted, provisioned, and shipped.
 This document does not make decisions — it records what the HLD and the ADRs already
@@ -31,7 +31,7 @@ the ADR instead.
 | AI runtime | AWS Lambda, invoked directly by the client (API Gateway or Function URL) | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) |
 | Fanout runtime | AWS Lambda, triggered by database CDC | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) |
 | Realtime transport | API Gateway WebSocket + a DynamoDB connection registry | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) |
-| Database | One shared managed relational database (RDS), Postgres; partner-owned tables keyed by `partner_id`, restaurant-owned tables by `partner_id` + `restaurant_id` | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
+| Database | One shared managed relational database (RDS), Postgres **18** — the same major as local Compose ([local-development](../../.claude/local-development.md)); partner-owned tables keyed by `partner_id`, restaurant-owned tables by `partner_id` + `restaurant_id` | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
 | Object storage | S3 for branding images and other assets, keyed by **partner and restaurant** — branding belongs to a restaurant | [overview §6](overview.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
 | Sizing posture | Launch scale is modest. Favor operational simplicity over premature distribution | [overview §1](overview.md) |
 
@@ -84,7 +84,11 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - How environments are separated: workspaces, directories, or something else.
 
 **Delivery**
-- Which container registry holds the backend image, and how images are tagged.
+- Which container registry holds the `backend`, `partners` and `customers` images, and
+  how images are tagged.
+- Fargate's CPU architecture — x86_64 or ARM64 (Graviton). CI must build the images on
+  the same one: the Next images carry native binaries from the build machine
+  ([devops agent](../../.claude/agents/devops.md), Container Images).
 - Pipeline stages, and which branch deploys to which environment.
 - Deployment strategy for the Fargate service, and how a bad deploy is rolled back.
 - How database migrations run relative to a deploy ([Prisma Migrate](adr/ADR-0007-orm-prisma.md)) —

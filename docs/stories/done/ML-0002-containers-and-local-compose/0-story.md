@@ -16,17 +16,17 @@ brings the stack up on a developer's machine.
 
 | Package | Image? | Why |
 |---|---|---|
-| `code/backend/` | yes | NestJS on ECS Fargate ([ADR-0003](../../architecture/adr/ADR-0003-backend-compute-ecs-fargate.md)) |
-| `code/partners/` | yes | Next.js SSR on Fargate ([ADR-0014](../../architecture/adr/ADR-0014-partners-signup-app.md)) |
-| `code/customers/` | yes | Next.js SSR on Fargate ([ADR-0013](../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md)) |
+| `code/backend/` | yes | NestJS on ECS Fargate ([ADR-0003](../../../architecture/adr/ADR-0003-backend-compute-ecs-fargate.md)) |
+| `code/partners/` | yes | Next.js SSR on Fargate ([ADR-0014](../../../architecture/adr/ADR-0014-partners-signup-app.md)) |
+| `code/customers/` | yes | Next.js SSR on Fargate ([ADR-0013](../../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md)) |
 | `code/admin/` | no | Static on S3 + CloudFront — the deployable is a folder of files, not an image |
 | `code/shared/` | no | A library, never deployed on its own |
 
 Plus a local Postgres in Compose — **and only Postgres**; the apps run on the host
-through Nx ([`local-development.md`](../../../.claude/local-development.md)). It is the
+through Nx ([`local-development.md`](../../../../.claude/local-development.md)). It is the
 database the platform runs on
-([ADR-0002](../../architecture/adr/ADR-0002-multi-tenancy-shared-db.md),
-[ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)).
+([ADR-0002](../../../architecture/adr/ADR-0002-multi-tenancy-shared-db.md),
+[ADR-0008](../../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)).
 
 ## Acceptance criteria
 - [ ] AC1 — GIVEN the workspace builds, WHEN the `backend` image is built from a clean cache, THEN the build succeeds and the container starts and answers on its port
@@ -39,34 +39,42 @@ database the platform runs on
 
 ## References
 - Depends on: ML-0001 — Nx workspace on Yarn 4 with the five packages
-- Architecture: [ADR-0003](../../architecture/adr/ADR-0003-backend-compute-ecs-fargate.md) — Fargate for the API, static hosting for the admin app
-- Architecture: [ADR-0013](../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0014](../../architecture/adr/ADR-0014-partners-signup-app.md) — the two Next.js services
-- Architecture: [infrastructure.md](../../architecture/infrastructure.md) — what is decided and what is still open
-- Patterns: [`devops.md`](../../../.claude/agents/devops.md) — container images
-- Local setup: [`local-development.md`](../../../.claude/local-development.md)
+- Architecture: [ADR-0003](../../../architecture/adr/ADR-0003-backend-compute-ecs-fargate.md) — Fargate for the API, static hosting for the admin app
+- Architecture: [ADR-0013](../../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0014](../../../architecture/adr/ADR-0014-partners-signup-app.md) — the two Next.js services
+- Architecture: [infrastructure.md](../../../architecture/infrastructure.md) — what is decided and what is still open
+- Patterns: [`devops.md`](../../../../.claude/agents/devops.md) — container images
+- Local setup: [`local-development.md`](../../../../.claude/local-development.md)
 
 ## Notes
 
 ### Blocking: there is no container-image pattern in this project
-[`devops.md`](../../../.claude/agents/devops.md) has no section on container images.
+_Resolved on 2026-10-25 — the pattern is the **Container Images** section of
+[`devops.md`](../../../../.claude/agents/devops.md). Kept as history._
+
+[`devops.md`](../../../../.claude/agents/devops.md) has no section on container images.
 Under the project's own rule — no pattern, no infra code — the Dockerfiles cannot be
 written until that section exists. Writing it is part of the plan, not something to
 improvise while building.
 
 Local development is **not** a devops concern and is not blocked by that: it is settled
-in [`local-development.md`](../../../.claude/local-development.md) — Compose runs Postgres
+in [`local-development.md`](../../../../.claude/local-development.md) — Compose runs Postgres
 only, the apps run on the host through Nx, and local addressing uses `.localhost`
 hostnames so host-based resolution is actually exercised.
 
 ### Decisions this story needs, and that nobody has made yet
+_Settled in planning on 2026-10-25 — see the **Container Images** section of
+[`devops.md`](../../../../.claude/agents/devops.md), the **Postgres** section of
+[`local-development.md`](../../../../.claude/local-development.md), and `1-plan.md`. The list
+below is kept as history._
+
 1. **Build inside the image or outside it.** Multi-stage, building in a builder stage, or
    Nx builds on the runner and the Dockerfile copies `dist`. Discussed, not recorded.
    Reproducibility versus CI speed.
 2. **Base image and Node version** — and whether the runtime stage is slim, Alpine, or
    distroless. Prisma ships platform-specific engines, so this is not cosmetic
-   ([ADR-0007](../../architecture/adr/ADR-0007-orm-prisma.md)).
+   ([ADR-0007](../../../architecture/adr/ADR-0007-orm-prisma.md)).
    _The Node version is now settled: Node 24, pinned in `.nvmrc`
-   ([ADR-0015](../../architecture/adr/ADR-0015-workspace-tooling.md)). The base image and
+   ([ADR-0015](../../../architecture/adr/ADR-0015-workspace-tooling.md)). The base image and
    the runtime-stage choice are still open._
 3. **Non-root user, health checks, and exposed ports** — each a pattern decision, none
    written down.
@@ -82,7 +90,7 @@ to narrow AC7 to code changes. Details in `2-report.md`, Deviations.
 
 ### Explicitly out of scope
 - The container registry, image tagging, and the CI/CD pipeline. Both are open questions
-  in [infrastructure.md](../../architecture/infrastructure.md), and neither is needed to
+  in [infrastructure.md](../../../architecture/infrastructure.md), and neither is needed to
   build an image locally.
 - Terraform and anything that runs on AWS.
 - An image for `code/admin/`.

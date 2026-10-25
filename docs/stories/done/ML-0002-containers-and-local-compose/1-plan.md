@@ -32,9 +32,9 @@ Dockerfile is written.
 These came up while planning. They are proposals, not decisions — approve or change them.
 
 1. **Where the decisions are recorded: no new ADR.** The image rules go into a new
-   **Container Images** section in [`devops.md`](../../../.claude/agents/devops.md); the
+   **Container Images** section in [`devops.md`](../../../../.claude/agents/devops.md); the
    Postgres and Compose rules into
-   [`local-development.md`](../../../.claude/local-development.md). Reason: a Dockerfile is
+   [`local-development.md`](../../../../.claude/local-development.md). Reason: a Dockerfile is
    cheap to change, and none of these choices is hard to reverse. Say if you want an ADR
    anyway.
 2. **How the criteria are checked: a manual pass, no test code** — the same as the
@@ -109,11 +109,11 @@ These came up while planning. They are proposals, not decisions — approve or c
 ### Step 1 — Record the decisions
 - Scope: docs
 - What:
-  - [`devops.md`](../../../.claude/agents/devops.md): new **Container Images** pattern
+  - [`devops.md`](../../../../.claude/agents/devops.md): new **Container Images** pattern
     section — build outside the image, base image, `node` user, port 3000, no
     `HEALTHCHECK`, Yarn via Corepack with a separate install layer and cache mount, Next
     standalone, file locations, `.dockerignore` allow-list, how to build an image
-  - [`local-development.md`](../../../.claude/local-development.md): Postgres 18 pinned to
+  - [`local-development.md`](../../../../.claude/local-development.md): Postgres 18 pinned to
     the major, `compose.yaml` at the root, committed local credentials, named volume, how
     to wipe it; close the Postgres-version open question
 - Verify: developer reads the changes
