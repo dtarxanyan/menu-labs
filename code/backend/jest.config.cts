@@ -16,5 +16,7 @@ module.exports = {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
+  // Unit tests only; tests/integration needs Docker and has its own config.
+  testMatch: ['<rootDir>/tests/unit/**/*.spec.ts'],
   coverageDirectory: 'test-output/jest/coverage',
 };

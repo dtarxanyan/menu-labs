@@ -29,8 +29,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | Record the decisions | ✅ | ✅ |
-| 2 | Credentials in `.env`, and the app role | — | — |
-| 3 | Test layout and the integration-test runner | — | — |
+| 2 | Credentials in `.env`, and the app role | ✅ | ✅ |
+| 3 | Test layout and the integration-test runner | ✅ | ✅ |
 | 4 | Prisma, schema, and the first migration | — | — |
 | 5 | The seed | — | — |
 | 6 | Config, scope context, and the scoping extension | — | — |
@@ -59,10 +59,52 @@ Notes: No acceptance criterion — docs only, so no tests.
   integration tests in CI.
 
 ### Step 2 — Credentials in `.env`, and the app role
-Notes:
+Notes: Covers the local half of AC3 — checked by command; the automated test for AC3
+comes in Step 4, with the migration's grants.
+- New `code/backend/.env` (all database credentials, local values, committed);
+  `compose.yaml` reads it with `env_file`, and mounts the new
+  `compose/postgres/create-app-role.sh` (executable) into the first-start folder;
+  `.gitignore` ignores `.env.*`.
+- The script passes the role name and password to `psql` as variables (`:"appUser"`,
+  `:'appPassword'`), so they are quoted by `psql` rather than pasted into SQL.
+- Checked by Claude, 2026-10-25: `docker compose config` valid; `down -v` then `up`; the
+  entrypoint ran the script (`CREATE ROLE`); `menulabs_app` — superuser `f`, bypassrls
+  `f`, createdb `f`, createrole `f`, login `t`; logs in over TCP with its password; cannot
+  create a table (`permission denied for schema public`) — its rights come only from
+  grants; `.env.dev` and `code/backend/.env.stage` ignored, `code/backend/.env` not.
 
 ### Step 3 — Test layout and the integration-test runner
-Notes:
+Notes: The runner for AC1–AC7. Also covers AC3, earlier than planned (see below).
+- The two generated specs moved to `tests/unit/app/` (`git mv`), imports pointing at
+  `../../../src/app/…`. `jest.config.cts` matches `tests/unit/` only; new
+  `jest.integration.config.cts` matches `tests/integration/`, with a global setup and
+  teardown and a 30 s test timeout. `tsconfig.spec.json` includes `tests/**/*.ts`. New
+  `integration-test` target in `code/backend/package.json`: `nx:run-commands` running
+  `jest --config jest.integration.config.cts` in the project folder, not cached. First
+  written with `@nx/jest:jest`, which Nx reported as deprecated (removed in Nx 24) when
+  the developer ran it; switched the same day.
+- `tests/support/test-database.ts` starts `postgres:18` with Testcontainers, copies in
+  `compose/postgres/create-app-role.sh`, and sets `DATABASE_URL` and
+  `MIGRATION_DATABASE_URL` for the test workers. Credentials are **parsed** from
+  `code/backend/.env` (`util.parseEnv`), not loaded, so nothing can point a test at the
+  local database; a missing setting throws.
+- Added: root dev dependencies `testcontainers` and `@testcontainers/postgresql`
+  `^12.2.1`, `@types/pg` `^8.23.1`; `pg` `^8.23.1` as a backend dependency — planned for
+  Step 4, needed now by the role test. Yarn also added `@types/pg` to the backend's
+  devDependencies on its own; removed, it lives at the root.
+- **AC3's test is written here, not in Step 4**: `tests/integration/database/app-role.spec.ts`
+  — `menulabs_app` is neither superuser nor `BYPASSRLS`; `DATABASE_URL` connects as it;
+  it cannot create a table. The plan had no integration test in this step, and Jest does
+  not run a global setup when there is nothing to run.
+- Checked by Claude, 2026-10-25: `nx test backend` — 2 suites, 2 tests pass;
+  `nx integration-test backend` — 1 suite, 3 tests pass, the container is stopped after;
+  `lint`, `typecheck`, `build` pass; a deliberate type error in `tests/unit/` fails
+  `typecheck`, so tests are type-checked.
+- Seen once, not reproduced in six runs after: `typecheck` failed with TS6305 ("output
+  file has not been built from source") for the moved specs. Likely cause: `tsc --build`
+  (typecheck) and webpack (`build`, `output.clean: true`) both write to
+  `code/backend/dist/`, so a build can delete declarations a typecheck relies on. Set up
+  that way since ML-0001; not changed here.
 
 ### Step 4 — Prisma, schema, and the first migration
 Notes:

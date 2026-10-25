@@ -2,17 +2,16 @@
 services:
   postgres:
     image: postgres:18
-    environment:
-      # Local-only and throwaway, so committed on purpose (ML-0002).
-      POSTGRES_USER: menulabs
-      POSTGRES_PASSWORD: menulabs
-      POSTGRES_DB: menulabs
+    # Every database credential lives in this one file (ML-0003).
+    env_file: code/backend/.env
     ports:
       - '127.0.0.1:5432:5432'
     volumes:
       # From Postgres 18 the image keeps its data in a version-named folder under
       # /var/lib/postgresql, and refuses to start with a volume on the old .../data path.
       - postgres-data:/var/lib/postgresql
+      # Run once, on an empty data folder: creates the API's role.
+      - ./compose/postgres/create-app-role.sh:/docker-entrypoint-initdb.d/create-app-role.sh:ro
     restart: unless-stopped
 
 volumes:
