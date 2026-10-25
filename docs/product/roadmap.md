@@ -16,7 +16,7 @@ Agreed with the developer on 2026-10-25.
 
 | # | Item | What it delivers | Starts with | Status | Links |
 |---|------|------------------|-------------|--------|-------|
-| 1 | Data foundation and the MenuLabs partner | Prisma connected to Postgres, migrations, partner and restaurant scoping in the app and in the database, the partner and domain tables, the request address resolved to a partner, MenuLabs seeded with its local domain | `/story` | Not started | — |
+| 1 | Data foundation and the MenuLabs partner | Prisma connected to Postgres, migrations, partner and restaurant scoping in the app and in the database, the partner and domain tables, the request address resolved to a partner, MenuLabs seeded with its local domain | `/story` | Not started | [ML-0003](../stories/ML-0003-database-foundation-and-seed/0-story.md), [ML-0004](../stories/ML-0004-request-context-from-address/0-story.md) |
 | 2 | Guest menu | The menu model and the guest menu page in `customers`, opened from a QR or NFC link | `/spec` | Not started | — |
 | 3 | Sign-in (authentication) | How staff accounts log in — the main blocker to selling: without it a restaurant can neither sign up nor edit its menu | `/architecture` | Not started | — |
 | 4 | Restaurant sign-up through the partner link | Restaurants join the platform on their own | `/spec` | Not started | — |
@@ -27,9 +27,15 @@ item, its link goes in the last column; the item is Done when all of them are fi
 
 ## Open decisions
 
-- **A demo restaurant before sign-up exists.** Until items 3–5 are built, nothing creates
-  a restaurant. Seeding one by hand, with a menu, alongside MenuLabs would let the guest
-  menu (item 2) be shown before sign-in exists. Not decided.
+- **How an API request names its restaurant.** The address a guest opens puts the
+  restaurant in the first path segment, but the API answers under `/api`, and nothing
+  says where the restaurant goes on an API call. Blocks ML-0004; needs `/architecture`.
+
+## Decided along the way
+
+- **A demo restaurant before sign-up exists** (2026-10-25): "Demo Restaurant" at
+  `menulabs.localhost/demo`, seeded by hand with MenuLabs in ML-0003. Its menu comes with
+  item 2.
 
 ## Done
 
