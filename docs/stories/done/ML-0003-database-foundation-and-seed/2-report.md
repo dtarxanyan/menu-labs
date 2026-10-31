@@ -20,7 +20,7 @@ last_updated: 2026-10-31
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -301,8 +301,20 @@ Notes: Covers AC4, AC5, AC7.
   available" banner pointing at `prisma@latest`, which is Prisma 8's release candidate;
   ignored — the version stays pinned at 7.10.1 (`nest-dev.md`, Migrations).
 
+- **Document (2026-10-31) — three docs gaps, all fixed at the developer's request.**
+  1. `data-model.md` said the restaurant staff table was "Built"; no such table exists.
+     Now "Not built yet". The error predates this story.
+  2. ADR-0012 still listed "whether a partner may have more than one domain" as open;
+     this story settled it (several). Marked settled, linked to the data model; the
+     decision itself is unchanged.
+  3. `code/backend/tests/support/test-data.ts:4` said unique names keep "test files
+     running at the same time" apart, but integration files run one at a time since
+     Step 7. The comment now gives the reason that still holds — rows left by a failed
+     test never clash with the next one. A code change the document phase may not make;
+     the developer allowed it directly (one comment line, no new step).
+
 ## Open issues
-_None yet._
+_None._
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

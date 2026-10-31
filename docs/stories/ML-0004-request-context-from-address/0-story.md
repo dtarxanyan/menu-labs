@@ -13,7 +13,7 @@ created: 2026-10-25
 ## What to build
 Every API request finds out which partner, and which restaurant, it belongs to from its
 address, before anything else runs, and hands that context to the database scoping
-built in [ML-0003](../ML-0003-database-foundation-and-seed/0-story.md)
+built in [ML-0003](../done/ML-0003-database-foundation-and-seed/0-story.md)
 ([ADR-0012](../../architecture/adr/ADR-0012-domains-and-context-resolution.md)):
 
 1. The **hostname** is looked up in the domain table. A partner domain resolves the

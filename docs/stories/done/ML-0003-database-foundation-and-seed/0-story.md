@@ -15,27 +15,27 @@ The backend's database layer, and the first three tables the platform runs on �
 partner and restaurant isolation enforced in the application and in the database.
 
 - **Prisma** in `code/backend/`, connected to the local Postgres from ML-0002, with
-  **Prisma Migrate** ([ADR-0007](../../architecture/adr/ADR-0007-orm-prisma.md)).
+  **Prisma Migrate** ([ADR-0007](../../../architecture/adr/ADR-0007-orm-prisma.md)).
 - **Three tables**, each classified as the data model requires
-  ([data-model](../../architecture/data-model.md)):
+  ([data-model](../../../architecture/data-model.md)):
 
   | Table | Class |
   |---|---|
   | Partner | The isolation root |
-  | Domain lookup | Platform-level — read before any partner is known ([ADR-0012](../../architecture/adr/ADR-0012-domains-and-context-resolution.md)) |
-  | Restaurant | Partner-owned and **self-scoping** — a partner sees all its restaurants, a restaurant sees only itself ([ADR-0010](../../architecture/adr/ADR-0010-partner-as-tenant.md)) |
+  | Domain lookup | Platform-level — read before any partner is known ([ADR-0012](../../../architecture/adr/ADR-0012-domains-and-context-resolution.md)) |
+  | Restaurant | Partner-owned and **self-scoping** — a partner sees all its restaurants, a restaurant sees only itself ([ADR-0010](../../../architecture/adr/ADR-0010-partner-as-tenant.md)) |
 
 - **Isolation in both layers:**
   - *Application* — a Prisma Client Extension that scopes every operation by the
     partner, and by the restaurant where one is in context
-    ([ADR-0007](../../architecture/adr/ADR-0007-orm-prisma.md)). In this story the context
+    ([ADR-0007](../../../architecture/adr/ADR-0007-orm-prisma.md)). In this story the context
     is handed to it directly; filling it from the request address is
-    [ML-0004](../ML-0004-request-context-from-address/0-story.md).
+    [ML-0004](../../ML-0004-request-context-from-address/0-story.md).
   - *Database* — Row-Level Security policies, set per transaction with `SET LOCAL`, and
     an application role that is neither a superuser nor `BYPASSRLS`
-    ([ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)).
+    ([ADR-0008](../../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)).
 - **Seed:** the partner **MenuLabs** with its local domain `menulabs.localhost`
-  ([local-development](../../../.claude/local-development.md)), and **one demo restaurant**
+  ([local-development](../../../../.claude/local-development.md)), and **one demo restaurant**
   under it — **"Demo Restaurant" at `menulabs.localhost/demo`** — with no menu yet.
   Decided by the developer on 2026-10-25 so the guest menu (roadmap item 2) has a
   restaurant to show before sign-up exists.
@@ -52,20 +52,20 @@ partner and restaurant isolation enforced in the application and in the database
 ## References
 - Depends on: ML-0002 — Container images and local Docker Compose (the local Postgres 18)
 - Related: ML-0004 — Request context resolved from the address
-- Architecture: [ADR-0002](../../architecture/adr/ADR-0002-multi-tenancy-shared-db.md),
-  [ADR-0007](../../architecture/adr/ADR-0007-orm-prisma.md),
-  [ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md),
-  [ADR-0010](../../architecture/adr/ADR-0010-partner-as-tenant.md),
-  [ADR-0012](../../architecture/adr/ADR-0012-domains-and-context-resolution.md),
-  [data-model](../../architecture/data-model.md)
-- Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Data Access / ORM,
+- Architecture: [ADR-0002](../../../architecture/adr/ADR-0002-multi-tenancy-shared-db.md),
+  [ADR-0007](../../../architecture/adr/ADR-0007-orm-prisma.md),
+  [ADR-0008](../../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md),
+  [ADR-0010](../../../architecture/adr/ADR-0010-partner-as-tenant.md),
+  [ADR-0012](../../../architecture/adr/ADR-0012-domains-and-context-resolution.md),
+  [data-model](../../../architecture/data-model.md)
+- Patterns: [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) — Data Access / ORM,
   Multi-Tenancy Scoping, Migrations, Testing
-- Roadmap: item 1, [roadmap](../../product/roadmap.md)
+- Roadmap: item 1, [roadmap](../../../product/roadmap.md)
 
 ## Notes
 
 ### Blocking: three backend patterns are TBD
-[`nest-dev.md`](../../../.claude/agents/nest-dev.md) leaves these open, and no code can be
+[`nest-dev.md`](../../../../.claude/agents/nest-dev.md) leaves these open, and no code can be
 written until they are recorded. Settling them is part of the plan:
 - **Data Access / ORM** — repository with an interface or the class alone; one per model
   or per aggregate; how raw queries are allowed and reviewed.
@@ -81,11 +81,11 @@ written until they are recorded. Settling them is part of the plan:
 1. **Database roles locally.** Who owns the tables and runs migrations, and how the
    API's restricted role is created — by a migration, or when Compose first starts.
 2. **How the connection settings reach the API locally** — still an open question in
-   [local-development](../../../.claude/local-development.md).
+   [local-development](../../../../.claude/local-development.md).
 3. **The fields of each table** beyond the obvious — partner name; the restaurant's name
    and its path; anything else.
 4. **One domain per partner, or several** — open in
-   [ADR-0012](../../architecture/adr/ADR-0012-domains-and-context-resolution.md). The
+   [ADR-0012](../../../architecture/adr/ADR-0012-domains-and-context-resolution.md). The
    lookup table's shape depends on it.
 5. **The partner's sign-up link.** ADR-0010 says MenuLabs is seeded "together with its
    sign-up link", and ADR-0012 makes that link the partner domain plus a sign-up path.

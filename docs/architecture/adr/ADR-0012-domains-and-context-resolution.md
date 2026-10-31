@@ -116,7 +116,7 @@ for the same reason — the guest has no token when the QR code is scanned.
   from the hostname the way a normal API call does
   ([ADR-0004](ADR-0004-ai-pipeline-serverless.md),
   [ADR-0005](ADR-0005-realtime-cdc-websocket.md)). Unresolved, and it blocks both paths.
-- Whether a partner may have more than one domain.
+- ~~Whether a partner may have more than one domain.~~ Settled in ML-0003: a partner may have several ([data model](../data-model.md)).
 - How domain ownership is proved and how certificates are issued and renewed — the whole
   mechanism is undecided and belongs with the [infrastructure](../infrastructure.md) open
   questions.

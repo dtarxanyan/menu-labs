@@ -38,7 +38,7 @@ One table per kind of person, no shared `users` table
 
 | Table | Class | Status |
 |-------|-------|--------|
-| Restaurant staff | Restaurant-owned | Built. One account = one restaurant. Email unique within a partner; a repeat invite under the same partner is refused. The person who registers the restaurant becomes its Owner. |
+| Restaurant staff | Restaurant-owned | Not built yet. One account = one restaurant. Email unique within a partner; a repeat invite under the same partner is refused. The person who registers the restaurant becomes its Owner. |
 | Guest | **Scope undecided** | Blocked — see open questions |
 | Partner staff | Partner-owned, one login per partner | Deferred with the partner app |
 | Platform staff | Not partner-owned | Deferred; platform work is seeder and manual |

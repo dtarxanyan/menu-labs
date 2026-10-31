@@ -174,18 +174,18 @@ These came up while planning. They are proposals, not decisions — approve or c
 ### Step 1 — Record the decisions
 - Scope: docs
 - What:
-  - [`nest-dev.md`](../../../.claude/agents/nest-dev.md): Project & Module Structure
+  - [`nest-dev.md`](../../../../.claude/agents/nest-dev.md): Project & Module Structure
     (approval 1), Data Access / ORM, Multi-Tenancy Scoping (the `AsyncLocalStorage` half;
     the request-lifecycle half stays open for ML-0004), Migrations, Testing
-  - [`react-dev.md`](../../../.claude/agents/react-dev.md): Testing — `tests/unit/`
-  - [`CLAUDE.md`](../../../CLAUDE.md) Coding standards: database names in `snake_case`,
+  - [`react-dev.md`](../../../../.claude/agents/react-dev.md): Testing — `tests/unit/`
+  - [`CLAUDE.md`](../../../../CLAUDE.md) Coding standards: database names in `snake_case`,
     mapped to `camelCase` in code
-  - [`local-development.md`](../../../.claude/local-development.md): credentials in
+  - [`local-development.md`](../../../../.claude/local-development.md): credentials in
     `code/backend/.env`, the two roles, migrate and seed commands, the one-time
     `down -v`; close the "environment values locally" open question
-  - [`data-model.md`](../../../docs/architecture/data-model.md): the three tables and
+  - [`data-model.md`](../../../../docs/architecture/data-model.md): the three tables and
     their classes, several domains per partner
-  - [`infrastructure.md`](../../../docs/architecture/infrastructure.md): open — creating
+  - [`infrastructure.md`](../../../../docs/architecture/infrastructure.md): open — creating
     `menulabs_app` on RDS, and Docker in CI for integration tests
 - Verify: developer reads the changes
 - AC: none directly — unblocks every later step

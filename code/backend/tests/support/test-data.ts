@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { PrismaClient } from '../../src/generated/prisma/client';
 
-// Every name is unique per call, so test files running at the same time never collide.
+// Every name is unique per call, so rows left behind by a failed test never clash with the next one.
 
 export async function createTestPartner(
   owner: PrismaClient,
