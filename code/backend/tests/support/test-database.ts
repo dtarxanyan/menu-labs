@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
@@ -24,8 +25,9 @@ const containerHolder = globalThis as {
 
 /**
  * Starts a clean Postgres 18 with the same database, roles and passwords as
- * code/backend/.env, and points DATABASE_URL and MIGRATION_DATABASE_URL at it, so
- * every test worker — and anything that reads those settings — uses it.
+ * code/backend/.env, applies the migrations, and points DATABASE_URL and
+ * MIGRATION_DATABASE_URL at it, so every test worker — and anything that reads those
+ * settings — uses it.
  */
 export async function startTestDatabase(): Promise<void> {
   // Parsed, not loaded: loading would point process.env at the local database.
@@ -66,8 +68,14 @@ export async function startTestDatabase(): Promise<void> {
   const address = `${container.getHost()}:${container.getPort()}/${databaseName}`;
   process.env.MIGRATION_DATABASE_URL = `postgresql://${ownerUser}:${ownerPassword}@${address}`;
   process.env.DATABASE_URL = `postgresql://${appUser}:${appPassword}@${address}`;
-
   containerHolder.testDatabaseContainer = container;
+
+  // The same command a deploy runs, so the tests see exactly the migrations' result.
+  execFileSync(
+    process.execPath,
+    [require.resolve('prisma/build/index.js'), 'migrate', 'deploy'],
+    { cwd: backendRoot, env: process.env, stdio: 'pipe' },
+  );
 }
 
 export async function stopTestDatabase(): Promise<void> {

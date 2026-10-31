@@ -11,6 +11,8 @@
     "jest.config.cts",
     "jest.integration.config.cts",
     "tests/**/*.ts",
+    "prisma/**/*.ts",
+    "prisma.config.ts",
     "src/**/*.d.ts"
   ],
   "references": [

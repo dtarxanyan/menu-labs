@@ -56,7 +56,6 @@
     "jsonc-eslint-parser": "^2.1.0",
     "nx": "23.2.1",
     "prettier": "^3.9.6",
-    "prisma": "7.10.1",
     "testcontainers": "^12.2.1",
     "ts-jest": "^29.4.7",
     "ts-node": "10.9.1",

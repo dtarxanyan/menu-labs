@@ -1,7 +1,7 @@
 ---
 story: ML-0003
 started: 2026-10-25
-last_updated: 2026-10-25
+last_updated: 2026-10-31
 ---
 
 # Report: ML-0003 Database foundation, isolation policies and the MenuLabs seed
@@ -17,10 +17,10 @@ last_updated: 2026-10-25
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
-| Test | — |
-| Document | — |
+| Implement | ✅ |
+| Review | ✅ |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -31,10 +31,10 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | Record the decisions | ✅ | ✅ |
 | 2 | Credentials in `.env`, and the app role | ✅ | ✅ |
 | 3 | Test layout and the integration-test runner | ✅ | ✅ |
-| 4 | Prisma, schema, and the first migration | — | — |
-| 5 | The seed | — | — |
-| 6 | Config, scope context, and the scoping extension | — | — |
-| 7 | Domain and restaurant repositories | — | — |
+| 4 | Prisma, schema, and the first migration | ✅ | ✅ |
+| 5 | The seed | ✅ | ✅ |
+| 6 | Config, scope context, and the scoping extension | ✅ | ✅ |
+| 7 | Domain and restaurant repositories | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -107,16 +107,124 @@ Notes: The runner for AC1–AC7. Also covers AC3, earlier than planned (see belo
   that way since ML-0001; not changed here.
 
 ### Step 4 — Prisma, schema, and the first migration
-Notes:
+Notes: Covers AC1 (AC3's test came in Step 3).
+- Added, pinned exactly: `@prisma/client` and `@prisma/adapter-pg` `7.10.1` (backend
+  dependencies); `prisma` `7.10.1` (backend devDependency — first added at the root, but
+  Yarn 4 runs a workspace's commands only from its own dependencies, so
+  `yarn workspace backend prisma …` failed until it moved).
+- `code/backend/prisma.config.ts` — loads `code/backend/.env` with
+  `process.loadEnvFile`, which never overrides a setting already set (checked), so the
+  tests' own `MIGRATION_DATABASE_URL` wins; the datasource is the owner's URL.
+- `prisma/schema.prisma` — the three models; generator `prisma-client`, CommonJS, output
+  `src/generated/prisma` (git-, Prettier- and ESLint-ignored). Timestamps are
+  `timestamptz`.
+- Migration `20261025180001_create_partners_domains_restaurants` — generated with
+  `--create-only`, then the hand-written part appended: RLS enabled and forced on
+  `partners` and `restaurants`; `partners_own_partner`; the self-scoping
+  `restaurants_own_partner_and_restaurant` from ADR-0010; grants. Settings are read with
+  `current_setting(…, true)` and `NULLIF(…, '')`, so an unset setting matches no row
+  rather than raising — the fail-closed behaviour AC6 asks for.
+- New Nx target `prisma-generate` (cached on `schema.prisma`); `build`, `typecheck`,
+  `test` and `integration-test` depend on it. The test database's global setup runs
+  `prisma migrate deploy`.
+- Tests (`tests/integration/database/schema.spec.ts`): the three tables exist; RLS
+  enabled and forced on `partners` and `restaurants`, off on `domains`; one policy on each
+  of the two; the API's role can read `domains` with no partner set; it is refused any
+  insert into `domains` and `partners`.
+- Checked by Claude, 2026-10-25: `lint`, `typecheck`, `build`, `test` pass, with the
+  generated client deleted first (Nx regenerates it); `nx integration-test backend` — 2
+  suites, 9 tests pass; `prisma migrate dev` applied the migration to the local database,
+  `migrate status` up to date; the local policies and grants match the tests'.
+- Generated imports end in `.js` (`./enums.js`). Nothing imports the client yet; whether
+  webpack resolves them is checked in Step 6, where the app first imports it.
 
 ### Step 5 — The seed
-Notes:
+Notes: Covers AC2.
+- **`tsx`** `^4.23.15` added as a backend devDependency (developer's choice, 2026-10-25):
+  Node 24 runs TypeScript itself but not the generated client — its imports name `./x.js`
+  files that are `.ts` on disk (tried; it fails to resolve). Recorded in `nest-dev.md`,
+  Migrations.
+- `prisma/seed.ts` exports `seedDatabase(prisma)` and runs it only when started directly
+  (`require.main === module`). MenuLabs is found by its domain — `partners` has no unique
+  column — and created with the domain if missing; Demo Restaurant is upserted on
+  `(partner_id, slug)`. `prisma.config.ts` runs it with `tsx prisma/seed.ts`.
+- Both Jest configs map `./x.js` imports to `./x` (`moduleNameMapper`), for the same
+  reason as `tsx`. `tsconfig.spec.json` now includes `prisma/**/*.ts` and
+  `prisma.config.ts`, which the type check requires once a test imports the seed.
+- New `tests/support/owner-prisma.ts` — a Prisma client as the owner, for test setup.
+- Tests (`tests/integration/prisma/seed.spec.ts`): after one run, MenuLabs has exactly
+  `menulabs.localhost` and Demo Restaurant at `demo`; after a second run, still one
+  partner, one domain, one restaurant. The test removes its rows after.
+- Checked by Claude, 2026-10-25: `yarn workspace backend prisma db seed` twice on the
+  local database — one row each in `partners`, `domains`, `restaurants`;
+  `nx integration-test backend` — 3 suites, 11 tests pass; with the slug broken on
+  purpose, both seed tests fail; `lint`, `typecheck`, `build`, `test` pass.
+- Found: on RDS the role that runs the seed cannot be a plain owner — the forced policy on
+  `partners` would refuse it. Added to the open questions in `infrastructure.md`.
 
 ### Step 6 — Config, scope context, and the scoping extension
-Notes:
+Notes: Covers AC6.
+- `@nestjs/config` **`^4.0.4`**, not 12: 12.0.1 was installed first, but it is ESM-only
+  and made for NestJS 12; Jest could not load it ("Unexpected token 'export'"). 4.x is
+  the line for NestJS 11, which this project runs.
+- `src/config/configuration.ts` — `validateSettings` requires `DATABASE_URL`;
+  `localSettingsFiles` are `code/backend/.env` and `./.env` from the working directory,
+  so `.env` is found whether the API starts at the repository root or in
+  `code/backend`. A value already in the environment wins.
+- `src/database/` — `ScopeContextService` (`AsyncLocalStorage`); `scoped-models.ts`, typed
+  over every Prisma model so a new one does not compile unclassified; `scope.extension.ts`
+  — `addScopeToArguments` ANDs the scope onto the caller's `where` (never overwrites it),
+  sets ownership on creates, scopes both halves of an upsert, and refuses an operation it
+  does not know; the extension throws `MissingScopeError` without a scope and runs each
+  scoped query in a batch transaction after two `set_config(…, true)` calls;
+  `prisma.service.ts`; `database.module.ts`. `AppModule` imports `ConfigModule` (global)
+  and `DatabaseModule`.
+- **Bug found by the integration test, fixed:** a Prisma query is lazy — it runs when
+  awaited — so `runWithScope(scope, () => prisma…findMany())` ran it after the scope had
+  ended, and the extension refused it. `runWithScope` now awaits the work inside the scope.
+  A unit test with a lazy "thenable" fails on the old code and passes on the new.
+- Tests — unit: `validateSettings` (present, missing, empty); `ScopeContextService` (no
+  scope outside, scope after an await, lazy work, two concurrent scopes kept apart);
+  `addScopeToArguments` (11 cases). Integration (`tests/integration/database/scope.extension.spec.ts`):
+  the API's role reads no restaurant with no partner set although the row exists (AC6);
+  application code reading `restaurants` with no scope gets `MissingScopeError`; a scoped
+  read returns the partner's own restaurant through the transaction and the policy; the
+  domain lookup reads with no scope. New helpers: `tests/support/test-data.ts`
+  (`createTestPartner`, `createTestRestaurant`, `removeTestPartner` — unique names per
+  call) and `tests/support/database-module.ts` (the real `DatabaseModule` with
+  `ignoreEnvFile`, so a test can never read `.env`).
+- `docs/architecture/modules/database/README.md` written and listed in the index;
+  `devops.md` says the backend container needs `DATABASE_URL`.
+- Checked by Claude, 2026-10-30: `lint`, `typecheck`, `build`, `test` (20),
+  `integration-test` (15) pass; the built API answers `/api` with settings from `.env`,
+  and stops with "Missing required settings: DATABASE_URL" without one; the image builds,
+  stops the same way without `DATABASE_URL`, answers with it, resolves the Prisma
+  runtime, and reaches the local database as `menulabs_app`. No endpoint queries through
+  Prisma yet, so a scoped query inside the container is first exercised by ML-0004.
 
 ### Step 7 — Domain and restaurant repositories
-Notes:
+Notes: Covers AC4, AC5, AC7.
+- `src/domain/` — `DomainRepository` + `domainRepositoryToken`, `PrismaDomainRepository`
+  (`findPartnerIdByHostname`), `DomainModule`. `src/restaurant/` — `RestaurantRepository`
+  + `restaurantRepositoryToken`, `PrismaRestaurantRepository` (`listRestaurants`, ordered
+  by name, no filter of its own), `RestaurantModule`. Neither module is imported by
+  `AppModule` yet — nothing uses them until ML-0004.
+- Module descriptions `modules/domain/README.md` and `modules/restaurant/README.md`,
+  listed in the index; their links checked.
+- New helper `tests/support/api-role-sql.ts` — plain `pg` as `menulabs_app`, the two
+  settings set per transaction like the extension does, so only the policy decides.
+- Tests — `tests/integration/restaurant/prisma-restaurant.repository.spec.ts` (partner A
+  with two restaurants, partner B with one): AC4 through the repository and through raw
+  SQL; AC5 through the repository and through raw SQL; naming partner B's restaurant
+  while scoped to partner A returns nothing, both ways; a restaurant created in B's scope
+  is stored with B's `partner_id` even when the caller passes A's.
+  `tests/integration/domain/prisma-domain.repository.spec.ts`: AC7 — `menulabs.localhost`
+  resolves to the seeded MenuLabs with no scope set; an unknown host returns `null`.
+- Each "through the repository" test passes through both layers at once, so on its own
+  it cannot show which layer did the work. The application layer alone is proven by the
+  `addScopeToArguments` unit tests; the database layer alone by the raw-SQL tests.
+- Checked by Claude, 2026-10-30: `lint`, `typecheck`, `build`, `test` (20),
+  `integration-test` (6 suites, 23 tests) pass.
 
 ## Deviations
 <!-- deviations from the plan, story, or (if any) parent spec -->
@@ -136,6 +244,62 @@ Notes:
   description or updates a stale one (with the developer's agreement), and treats
   `modules/` like the other docs that describe what was built: the code is
   authoritative.
+- **Step 4 — `domains` has `updated_at` too.** The planning answer listed `created_at`
+  only for `domains`, while the rule accepted with it says every table has both; the rule
+  was followed.
+- **Step 4 — no separate index on `restaurants.partner_id`.** The plan listed one; the
+  unique index on `(partner_id, slug)` starts with `partner_id` and already serves every
+  lookup by partner, so a second index would only cost writes.
+- **Step 6 — `Partner` is in `scoped-models.ts`.** The plan listed only `Restaurant` and
+  `Domain`. But `partners` has its own policy (approval 2), so a read of it outside the
+  scoped transaction would always return nothing; it is scoped like the rest, narrowed to
+  `id = partnerId`.
+- **Step 7 — integration test files run one at a time** (`maxWorkers: 1`). Planning
+  approval 7 relied on each test making its own data, but AC7 needs the fixed row
+  `menulabs.localhost`, which the seed test also creates and removes; run together the two
+  files would collide on it. The whole run still takes a few seconds.
+- **Step 7 — the "create stores the scope's partner" test calls `prisma.client` directly**,
+  not a repository: the plan's repository has no create method, and none is needed by
+  this story's criteria. The test checks the scoping extension, which is what it is
+  about.
+
+- **Review (2026-10-31) — nine findings, all fixed at the developer's request.** No
+  critical findings. Code changed after Steps 2–7 were verified:
+  1. HIGH — `.gitignore` said only `code/backend/.env` is committed, but ignored only
+     `.env.*`; a `.env` anywhere else would have been committed. Now `**/.env`,
+     `!code/backend/.env`, `.env.*`; checked with `git check-ignore`. (Step 2)
+  2. MEDIUM — an update could set `partnerId` at the application layer; only the policy
+     stopped it. The extension now refuses `update`, `updateMany`, `updateManyAndReturn`
+     and the update half of `upsert` when they set `partnerId`, `partner`,
+     `restaurantId` or `restaurant`. Five unit tests. (Step 6)
+  3. MEDIUM — hostnames were case-sensitive: `MenuLabs.localhost` missed MenuLabs and
+     could be stored beside `menulabs.localhost`. New migration
+     `20261031071401_require_lowercase_domain_hostnames` (a `CHECK`, written by hand —
+     `schema.prisma` cannot express it); `findPartnerIdByHostname` lowercases its input.
+     Two integration tests. Data model and the domain module's description updated.
+     (Steps 4, 7)
+  4. MEDIUM — the application filter covers top-level operations only; nested relation
+     reads and writes and a caller's `$transaction` rely on the policy alone, and nothing
+     said so. Written as limits in `nest-dev.md` (Multi-Tenancy Scoping) and the database
+     module's description: not used in application code until a pattern exists. Docs only.
+  5. MEDIUM — `nest-dev.md` Testing did not say integration files run one at a time, or
+     why. Added. Docs only.
+  6. LOW — the roadmap still showed item 1 as Not started. Now In progress.
+  7. LOW — the glossary had no "Domain", the name of a module. Added, one sentence.
+  8. LOW — `CLAUDE.md`'s project structure did not list the new root `compose/`. Added.
+  9. MEDIUM — found while checking the fixes: the TS6305 type-check failure seen once in
+     Step 3 came back. Cause confirmed: `tsconfig.app.json` wrote `tsc`'s output to
+     `dist/`, which webpack empties on every build, so a build running beside a type check
+     deleted its declarations. `outDir` and `tsBuildInfoFile` now point at
+     `out-tsc/app/` (git-ignored); `dist/` holds only webpack's output. Three full
+     `lint typecheck build test` runs after: no type errors. (Step 3)
+
+  Checked by Claude, 2026-10-31, after all nine: `lint`, `typecheck`, `build`, `test`
+  (25) pass; the new migration applied to the local database with `prisma migrate dev`
+  (the `domains_hostname_lowercase` constraint is there, `migrate status` up to date);
+  `integration-test` — 6 suites, 25 tests pass. Prisma's CLI prints an "update
+  available" banner pointing at `prisma@latest`, which is Prisma 8's release candidate;
+  ignored — the version stays pinned at 7.10.1 (`nest-dev.md`, Migrations).
 
 ## Open issues
 _None yet._

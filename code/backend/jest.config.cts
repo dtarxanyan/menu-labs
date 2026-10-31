@@ -16,6 +16,8 @@ module.exports = {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
+  // The generated Prisma client imports its own files as `.js`; on disk they are `.ts`.
+  moduleNameMapper: { '^(\\.{1,2}/.*)\\.js$': '$1' },
   // Unit tests only; tests/integration needs Docker and has its own config.
   testMatch: ['<rootDir>/tests/unit/**/*.spec.ts'],
   coverageDirectory: 'test-output/jest/coverage',

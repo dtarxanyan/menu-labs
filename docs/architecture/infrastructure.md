@@ -124,6 +124,10 @@ hard to reverse, an ADR — before any Terraform is written against it.
   name is fixed — **`menulabs_app`** — because the migrations grant to it by name; it must
   be neither superuser nor `BYPASSRLS`
   ([local-development](../../.claude/local-development.md), Postgres).
+- Which role runs migrations and the seed on RDS. Locally it is the owner, a superuser, so
+  Row-Level Security does not stop it; on RDS a non-superuser owner is held by the forced
+  policies, and the seed could not write `partners`. ADR-0008's separate, audited role is
+  the likely answer.
 - Autoscaling rules and task sizing for the API; concurrency limits for the Lambdas.
 - Custom domains and TLS certificates for the apps, the API, and the WebSocket.
 

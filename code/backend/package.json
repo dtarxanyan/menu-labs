@@ -27,20 +27,54 @@
       "test": {
         "options": {
           "passWithNoTests": true
-        }
+        },
+        "dependsOn": [
+          "prisma-generate",
+          "^build"
+        ]
       },
       "integration-test": {
         "executor": "nx:run-commands",
         "options": {
           "command": "jest --config jest.integration.config.cts",
           "cwd": "{projectRoot}"
+        },
+        "dependsOn": [
+          "prisma-generate"
+        ]
+      },
+      "prisma-generate": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "inputs": [
+          "{projectRoot}/prisma/schema.prisma"
+        ],
+        "outputs": [
+          "{projectRoot}/src/generated/prisma"
+        ],
+        "options": {
+          "command": "prisma generate",
+          "cwd": "{projectRoot}"
         }
+      },
+      "build": {
+        "dependsOn": [
+          "prisma-generate",
+          "^build"
+        ]
+      },
+      "typecheck": {
+        "dependsOn": [
+          "prisma-generate",
+          "^typecheck"
+        ]
       }
     }
   },
   "dependencies": {
     "@menu-labs/shared": "workspace:*",
     "@nestjs/common": "^11.0.0",
+    "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
     "@prisma/adapter-pg": "7.10.1",
@@ -51,6 +85,8 @@
     "tslib": "^2.3.0"
   },
   "devDependencies": {
-    "@nestjs/testing": "^11.0.0"
+    "@nestjs/testing": "^11.0.0",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.15"
   }
 }

@@ -155,6 +155,7 @@ code/
   customers/   Next.js app (SSR) — guest-facing menu (NFC/QR access)
   admin/       React SPA — restaurant management dashboard
   shared/      Types only — no runtime code
+compose/       Files the local Docker Compose mounts (the Postgres first-start script)
 infra/         Terraform infrastructure
 docs/          All documentation (product, specs, stories, architecture)
 .claude/       What Claude Code loads (skills/, agents/, templates/, local development)

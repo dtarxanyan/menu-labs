@@ -210,6 +210,20 @@ every operation on a scoped model, and:
 Which models are scoped, and how, is one list: `src/database/scoped-models.ts`. Every new
 model is added there in the same step as its migration.
 
+**Updates never move a row.** An update, or the update half of an upsert, that sets
+`partnerId`, `partner`, `restaurantId` or `restaurant` is refused by the extension
+(ADR-0010: a restaurant never moves to another partner).
+
+**What the application filter does not cover** — only Row-Level Security does, so these are
+not used in application code until a pattern for them is written here:
+- **Nested relations.** The extension sees the top-level operation only. An `include` or
+  `select` of a relation, or a nested write (`data: { restaurants: { create: … } }`), is not
+  narrowed by it — the policy still applies, because it runs inside the same transaction.
+  A repository reads and writes its own table only.
+- **`$transaction`.** Each scoped call already runs in its own transaction to set the scope;
+  a caller's `$transaction` would not contain it, so the calls would not be atomic together.
+  A pattern for work that spans several statements is decided when it is first needed.
+
 Key questions still to resolve (ML-0004):
 - Partner and restaurant are resolved from the request address — hostname for the partner,
   first path segment for the restaurant — and the account is then checked against that
@@ -234,6 +248,14 @@ backstop, **not** a license to skip app-layer scoping — the request must set
 
 **Files:** `code/backend/prisma.config.ts`; `code/backend/prisma/schema.prisma`,
 `prisma/migrations/`, `prisma/seed.ts`.
+
+**The seed** (`prisma/seed.ts`) holds only what the platform needs before anything can be
+resolved — partners, their domains, and rows a developer decided on (Demo Restaurant). It
+runs as the owner, through Prisma, with **`tsx`** (`yarn workspace backend prisma db seed`):
+Node 24 runs TypeScript itself, but not the generated client, whose imports name `.js`
+files that are `.ts` on disk. It is safe to run again — every row is found by a unique
+key before it is created. It exports its work as a function, so the integration tests
+call it on the test database.
 
 **Names:**
 - Tables plural `snake_case` (`restaurants`), columns `snake_case` (`partner_id`), mapped
@@ -319,6 +341,10 @@ code/backend/tests/
 - **Each test creates its own data and removes it after**, with helpers in
   `tests/support/` (`createTestPartner`, `createTestRestaurant`). No shared fixtures, so
   tests cannot depend on each other.
+- **Integration files run one at a time** (`maxWorkers: 1`): they share one database, and a
+  few rows are fixed — `menulabs.localhost` can exist only once — so files running
+  together would collide. A test that needs a fixed row creates it (e.g. with the seed)
+  and removes it.
 - Every acceptance criterion's test carries the criterion in a comment (`// AC4`).
 
 Key questions still to resolve:

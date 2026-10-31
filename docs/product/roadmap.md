@@ -16,7 +16,7 @@ Agreed with the developer on 2026-10-25.
 
 | # | Item | What it delivers | Starts with | Status | Links |
 |---|------|------------------|-------------|--------|-------|
-| 1 | Data foundation and the MenuLabs partner | Prisma connected to Postgres, migrations, partner and restaurant scoping in the app and in the database, the partner and domain tables, the request address resolved to a partner, MenuLabs seeded with its local domain | `/story` | Not started | [ML-0003](../stories/ML-0003-database-foundation-and-seed/0-story.md), [ML-0004](../stories/ML-0004-request-context-from-address/0-story.md) |
+| 1 | Data foundation and the MenuLabs partner | Prisma connected to Postgres, migrations, partner and restaurant scoping in the app and in the database, the partner and domain tables, the request address resolved to a partner, MenuLabs seeded with its local domain | `/story` | In progress | [ML-0003](../stories/ML-0003-database-foundation-and-seed/0-story.md), [ML-0004](../stories/ML-0004-request-context-from-address/0-story.md) |
 | 2 | Guest menu | The menu model and the guest menu page in `customers`, opened from a QR or NFC link | `/spec` | Not started | — |
 | 3 | Sign-in (authentication) | How staff accounts log in — the main blocker to selling: without it a restaurant can neither sign up nor edit its menu | `/architecture` | Not started | — |
 | 4 | Restaurant sign-up through the partner link | Restaurants join the platform on their own | `/spec` | Not started | — |

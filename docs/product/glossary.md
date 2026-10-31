@@ -4,6 +4,7 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 
 - **Partner** — a reseller that sells the platform to restaurants, on its own domain. The unit of isolation on the platform.
 - **Restaurant** — one restaurant, inside a Partner. The second level of isolation.
+- **Domain** — a web address (hostname), such as `menulabs.com`, that a Partner is reached on. Not the business-logic sense of the word.
 - **Position** — a kitchen station (e.g. hot dishes) that receives its part of an order.
 - **Cabinet** — a registered guest's personal account area.
 - **User** — a staff member with an account on one Restaurant. A User always holds a Role, and works in the Admin Interface. A Guest is not a User, and neither is a Partner.

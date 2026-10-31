@@ -2,13 +2,13 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN the local Postgres is up and empty, WHEN the migrations are applied, THEN they complete and the partner, domain lookup and restaurant tables exist with their isolation policies enabled
-- [ ] AC2 — GIVEN a migrated database, WHEN the seed is run, THEN the partner MenuLabs exists with the domain `menulabs.localhost`, and "Demo Restaurant" exists under MenuLabs at the path `demo`
-- [ ] AC3 — GIVEN the role the API connects as, WHEN its attributes are inspected, THEN it is not a superuser and does not have `BYPASSRLS`
-- [ ] AC4 — GIVEN two partners, each with a restaurant, WHEN restaurants are read in the first partner's context, THEN only that partner's restaurants come back — both through the application's scoping and through raw SQL that bypasses it
-- [ ] AC5 — GIVEN two restaurants under one partner, WHEN the restaurant table is read with one restaurant in context, THEN only that restaurant's row comes back; and WHEN it is read with only the partner in context, THEN both rows come back
-- [ ] AC6 — GIVEN no partner is set in the transaction, WHEN the restaurant table is read as the API's role, THEN no rows come back
-- [ ] AC7 — GIVEN no partner is in context, WHEN the domain lookup is read for `menulabs.localhost`, THEN it returns MenuLabs
+- [x] AC1 — GIVEN the local Postgres is up and empty, WHEN the migrations are applied, THEN they complete and the partner, domain lookup and restaurant tables exist with their isolation policies enabled
+- [x] AC2 — GIVEN a migrated database, WHEN the seed is run, THEN the partner MenuLabs exists with the domain `menulabs.localhost`, and "Demo Restaurant" exists under MenuLabs at the path `demo`
+- [x] AC3 — GIVEN the role the API connects as, WHEN its attributes are inspected, THEN it is not a superuser and does not have `BYPASSRLS`
+- [x] AC4 — GIVEN two partners, each with a restaurant, WHEN restaurants are read in the first partner's context, THEN only that partner's restaurants come back — both through the application's scoping and through raw SQL that bypasses it
+- [x] AC5 — GIVEN two restaurants under one partner, WHEN the restaurant table is read with one restaurant in context, THEN only that restaurant's row comes back; and WHEN it is read with only the partner in context, THEN both rows come back
+- [x] AC6 — GIVEN no partner is set in the transaction, WHEN the restaurant table is read as the API's role, THEN no rows come back
+- [x] AC7 — GIVEN no partner is in context, WHEN the domain lookup is read for `menulabs.localhost`, THEN it returns MenuLabs
 
 ## Decisions made in planning
 

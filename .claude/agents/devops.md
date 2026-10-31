@@ -159,11 +159,16 @@ smaller — they are only gone from the running container.
 task definition and the ALB target group, in Terraform.
 
 **`backend` (NestJS) — two stages:**
-1. `yarn nx build backend` on the host produces `code/backend/dist/main.js`.
+1. `yarn nx build backend` on the host produces `code/backend/dist/main.js`. The build
+   runs `prisma generate` first, and the generated client is bundled into `main.js`.
 2. Stage `dependencies` installs the backend's production dependencies from the
    workspace's own `yarn.lock`.
 3. Stage `runtime` copies `node_modules` from `dependencies` and `main.js` from `dist`,
    and runs `node main.js`.
+
+The backend container needs **`DATABASE_URL`** — the API's role, never the owner — and
+stops at startup with "Missing required settings" without it. There is no `.env` in the
+image; `.dockerignore` keeps it out.
 
 Nx's `prune` targets (`prune-lockfile`, `copy-workspace-modules`) are **not used**, and
 were removed from `code/backend/package.json` — do not add them back. On Nx 23.2.1 with
