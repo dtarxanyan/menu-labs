@@ -27,7 +27,7 @@ the ADR instead.
 | Frontend hosting — admin | React SPA static on S3 + CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |
 | Frontend hosting — guest menu | Next.js SSR, container on ECS Fargate behind the ALB | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) |
 | Frontend hosting — restaurant sign-up | Next.js SSR, container on ECS Fargate behind the ALB | [ADR-0014](adr/ADR-0014-partners-signup-app.md) |
-| Addressing | Each partner on its own domain; restaurants at `<partner-domain>/<restaurant>`, optionally their own domain. Host + path resolve the request's context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) |
+| Addressing | Each partner on its own domain; restaurants at `<slug>.<partner-domain>`, optionally their own domain; the API only on the internal network, reached through a proxy at `/api` on every host. The `X-Request-Host` header every caller sends resolves the request's context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted) |
 | AI runtime | AWS Lambda, invoked directly by the client (API Gateway or Function URL) | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) |
 | Fanout runtime | AWS Lambda, triggered by database CDC | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) |
 | Realtime transport | API Gateway WebSocket + a DynamoDB connection registry | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) |
@@ -98,9 +98,12 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Rendering services — guest menu and sign-up**
 ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0014](adr/ADR-0014-partners-signup-app.md))
-- ALB routing: each partner domain needs path rules splitting the sign-up path to the
-  `partners` service and `/<restaurant>` to the `customers` service. Created when? By
-  what, given domains are attached by hand?
+- Routing by host: the partner domain to the `partners` service, each
+  `*.<partner-domain>` to the `customers` service, and `/admin` to the static admin app;
+  and the proxy that passes `/api` on every host to the API over the internal network —
+  the load balancer, CloudFront in front of it, or both. The API itself is never
+  reachable from the internet ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
+  Created when? By what, given domains are attached by hand?
 - Whether they share the ALB with the API or get their own listener and target groups.
 - Task sizing and autoscaling for it, and what its floor costs when nobody is eating.
 - Whether any page caching or ISR is used, how it is keyed per partner domain and
@@ -110,13 +113,16 @@ hard to reverse, an ADR — before any Terraform is written against it.
 **Domains and certificates** — new, and the largest addition
 ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md))
 - How a partner domain and a restaurant domain are attached: DNS records, ownership
-  proof, and who does it (manual today — partners are seeded by hand).
+  proof, and who does it (manual today — partners are seeded by hand). Each partner domain
+  needs a wildcard record `*.<partner-domain>` and a wildcard certificate for its
+  restaurants' subdomains; automating that is done before the first deploy
+  ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 - How certificates are issued and renewed per custom domain, and what the limits are on
   how many a single distribution can carry.
 - Whether the domain lookup is served by the API or resolved at the edge, and how it is
   cached and invalidated.
-- What the partner path serves once a restaurant adds its own domain — keep serving, or
-  redirect permanently. Printed QR codes point at the old address either way.
+- What a restaurant's subdomain serves once the restaurant adds its own domain — keep
+  serving, or redirect permanently. Printed QR codes point at the subdomain either way.
 
 **Runtime**
 - Secrets and configuration store, and how the Fargate task and the Lambdas read from it.

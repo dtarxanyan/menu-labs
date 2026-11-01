@@ -225,9 +225,11 @@ not used in application code until a pattern for them is written here:
   A pattern for work that spans several statements is decided when it is first needed.
 
 Key questions still to resolve (ML-0004):
-- Partner and restaurant are resolved from the request address — hostname for the partner,
-  first path segment for the restaurant — and the account is then checked against that
-  context ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md)).
+- Partner and restaurant are resolved from the address in the `X-Request-Host` header
+  alone — the partner domain, a restaurant's `<slug>.<partner-domain>`, or a restaurant's
+  own domain — and the account is then checked against that context
+  ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md),
+  [ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)).
   Where in the NestJS request lifecycle that happens is still undefined.
 - What the HTTP response is when the address resolves no partner — 403 or 404?
 

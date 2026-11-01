@@ -11,25 +11,36 @@ created: 2026-10-25
 **Scope:** backend
 
 ## What to build
-Every API request finds out which partner, and which restaurant, it belongs to from its
-address, before anything else runs, and hands that context to the database scoping
+Every API request finds out which partner, and which restaurant, it belongs to from the
+**address it names in the `X-Request-Host` header**, before anything else runs, and hands that context to the database scoping
 built in [ML-0003](../done/ML-0003-database-foundation-and-seed/0-story.md)
-([ADR-0012](../../architecture/adr/ADR-0012-domains-and-context-resolution.md)):
+([ADR-0012](../../architecture/adr/ADR-0012-domains-and-context-resolution.md),
+[ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md)). Every caller
+sends that header — browser apps the domain their page is on, server apps the domain the
+guest opened — and the API does not read the request's own host. Nothing in the path
+names the partner or the restaurant:
 
-1. The **hostname** is looked up in the domain table. A partner domain resolves the
-   partner.
-2. If the host resolved only a partner, the **path** names the restaurant.
-3. The resolved partner and restaurant become the request's context, and every database
+1. The header's value is taken without its port and in lower case. No header resolves
+   nothing.
+2. A host in the domain lookup that is a **partner domain** resolves the partner, with no
+   restaurant — `menulabs.localhost`.
+3. Otherwise the first label is split off: if the rest is a partner domain, the first
+   label is the **slug** of a restaurant under that partner — `demo.menulabs.localhost`.
+4. Anything else resolves nothing, and the request is rejected.
+5. The resolved partner and restaurant become the request's context, and every database
    transaction in that request sets them with `SET LOCAL`
    ([ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)).
 
-A restaurant's own domain (resolving the restaurant from the hostname) is not part of
-this story — no restaurant has one yet.
+The header's name is a setting, not a constant in code, so the infrastructure chosen
+before the first deploy changes a value, not the logic (ADR-0016).
+
+A restaurant's own domain (resolving the restaurant from a domain it owns) is not part
+of this story — no restaurant has one yet.
 
 ## Acceptance criteria
-- [ ] AC1 — GIVEN a request whose host is `menulabs.localhost` and whose address names no restaurant, WHEN its context is resolved, THEN the partner is MenuLabs and no restaurant is in context
-- [ ] AC2 — GIVEN a request whose host is `menulabs.localhost` and whose address names the demo restaurant, WHEN its context is resolved, THEN the partner is MenuLabs and the restaurant is the demo restaurant
-- [ ] AC3 — GIVEN a request whose host matches no domain, WHEN it arrives, THEN it is rejected and nothing partner-owned or restaurant-owned is read
+- [ ] AC1 — GIVEN a request whose `X-Request-Host` is `menulabs.localhost`, WHEN its context is resolved, THEN the partner is MenuLabs and no restaurant is in context
+- [ ] AC2 — GIVEN a request whose `X-Request-Host` is `demo.menulabs.localhost`, WHEN its context is resolved, THEN the partner is MenuLabs and the restaurant is the demo restaurant
+- [ ] AC3 — GIVEN a request with no `X-Request-Host`, or whose `X-Request-Host` matches no domain, or is a subdomain of a partner domain that names none of that partner's restaurants, WHEN it arrives, THEN it is rejected and nothing partner-owned or restaurant-owned is read
 - [ ] AC4 — GIVEN two requests in flight at once for two different restaurants, WHEN each reads the restaurant table, THEN each sees only its own restaurant
 
 ## References
@@ -37,33 +48,33 @@ this story — no restaurant has one yet.
 - Architecture: [ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md),
   [ADR-0010](../../architecture/adr/ADR-0010-partner-as-tenant.md),
   [ADR-0012](../../architecture/adr/ADR-0012-domains-and-context-resolution.md),
+  [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md),
   [api-contracts](../../architecture/api-contracts.md)
 - Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Multi-Tenancy Scoping
 - Local setup: [local-development](../../../.claude/local-development.md) — `.localhost`
-  hostnames
+  hostnames, and the `/etc/hosts` lines Node and curl need for them
 - Roadmap: item 1, [roadmap](../../product/roadmap.md)
 
 ## Notes
 
-### Blocking: how an API request names its restaurant
-ADR-0012 says the first path segment names the restaurant — `menulabs.com/burger-house`.
-That is the address a person opens. But the API answers under `/api`, so for an API call
-the first segment is `api`, and nothing written down says where the restaurant goes:
-`/api/<restaurant>/...`, a header set by the calling app, or something else. The same
-gap covers how the `customers` app, rendering a page on the server, passes the guest's
-original host on to the API. This is a system-level question — it shapes every endpoint
-— and needs `/architecture` before this story is planned.
+### Resolved: how an API request names its restaurant
+By the address in its `X-Request-Host` header. Settled by
+[ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md), accepted
+2026-10-31 and revised 2026-11-01: each restaurant is on `<slug>.<partner-domain>`, the
+API is reached only over the internal network, and every caller names the address in
+the header. This was the blocker that kept the story from being planned.
 
 ### Decisions this story needs, and that nobody has made yet
 1. **Where in the NestJS request lifecycle the context is resolved** — middleware, guard,
    or interceptor (the open half of the Multi-Tenancy Scoping pattern in `nest-dev.md`).
-2. **What an unknown host gets back** — 403 or 404, also open in that pattern.
-3. **A known host with a path that names no restaurant** — a partner-level request, or
-   rejected. ADR-0012 does not say.
-4. **Caching the domain lookup.** ADR-0012 says the lookup "must stay narrow, read-only,
+2. **What a rejected host gets back** — 403 or 404, also open in that pattern.
+3. **Caching the domain lookup.** ADR-0012 says the lookup "must stay narrow, read-only,
    and cached". Whether caching is built now, and how it is invalidated, is undecided.
 
 ### Explicitly out of scope
 - Restaurant domains (a restaurant on its own hostname).
 - Checking a signed-in account against the context — there is no sign-in yet.
 - How the AI Lambda and the WebSocket carry context — open in ADR-0012, not needed yet.
+- Sending the header from the apps, and the dev-server proxies for `/api` — with the first
+  app that calls the API.
+- The proxy and network on AWS — before the first deploy.

@@ -27,49 +27,68 @@ is not proven until it runs on AWS.
 
 ## Addressing
 
-Partner and restaurant are resolved from the request address
-([ADR-0012](../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md)), and
-`localhost` carries no partner. So local work uses **real hostnames under `.localhost`**
-— for example `menulabs.localhost` — added to the machine's `hosts` file where the
-operating system does not resolve them on its own.
+Partner and restaurant are resolved from the address every API call names in the
+`X-Request-Host` header
+([ADR-0012](../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md),
+[ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)), and `localhost`
+carries no partner. So local work uses **real hostnames under `.localhost`**: the partner
+is `menulabs.localhost`, and each restaurant is a subdomain of it —
+`demo.menulabs.localhost`.
 
-This is deliberate: it exercises host-based resolution instead of bypassing it. A
+This is deliberate: it exercises address-based resolution instead of bypassing it. A
 partner resolved from an environment variable locally would mean the resolution path is
 never run until production.
 
-### Apps are told apart by port locally, by path in production
-
-In production one partner domain is split across three services by path
-([ADR-0014](../docs/architecture/adr/ADR-0014-partners-signup-app.md)):
+**Browsers resolve any `*.localhost` name on their own**, and that is all the apps need:
+a server app reaches the API at `localhost:3000` with the header, and a browser app's dev
+server proxies `/api` there. **Node and curl on macOS do not resolve `*.localhost`**
+(`ENOTFOUND`), and a `hosts` file has no wildcards, so a tool that opens such an address
+itself needs a line in `/etc/hosts`:
 
 ```
-menulabs.com/signup              → partners
-menulabs.com/burger-house        → customers
-menulabs.com/burger-house/admin  → admin
+127.0.0.1 menulabs.localhost
+127.0.0.1 demo.menulabs.localhost
+```
+
+Calling the API by hand needs none — send the header:
+
+```bash
+curl -H 'X-Request-Host: demo.menulabs.localhost' http://localhost:3000/api
+```
+
+### Apps are told apart by port locally, by host and path in production
+
+In production the apps are split by host, and on a restaurant's host by path; `/api` on
+any host goes through a proxy to the API on the internal network
+([ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)):
+
+```
+menulabs.com/signup          → partners
+demo.menulabs.com/           → customers
+demo.menulabs.com/admin      → admin
+<any of these hosts>/api     → proxy → backend
 ```
 
 Locally each app is its own dev server, and two servers cannot share a port, so they are
-told apart by port instead:
+told apart by port instead. Each browser app's dev server is its own proxy for `/api`:
 
 ```
-menulabs.localhost:PORT/signup         → partners
-menulabs.localhost:PORT/burger-house   → customers
-menulabs.localhost:PORT/.../admin      → admin
+menulabs.localhost:PORT/signup        → partners
+demo.menulabs.localhost:PORT/         → customers
+demo.menulabs.localhost:PORT/admin    → admin
+<any app's port>/api                  → that dev server's proxy → localhost:3000
 ```
 
-**This difference is accepted, not solved.** No reverse proxy is run locally. Each app
-reads its neighbours' base addresses from configuration — ports locally, paths in
-production — so any link crossing from one app to another goes through that
-configuration and never through a hardcoded path.
+**This difference is accepted, not solved.** No reverse proxy is run in front of the
+apps locally. Each app reads its neighbours' base addresses, the API's address and the
+header's name from configuration — ports locally, hosts and paths in production — so any
+link crossing from one app to another goes through that configuration and never through
+a hardcoded address.
 
 What that costs, stated plainly:
 
 - A cross-app link is one of the few things that genuinely cannot be proven locally.
   The obvious case: after sign-up, sending the new Owner to the restaurant's dashboard.
-- The reserved-path rule from
-  [ADR-0014](../docs/architecture/adr/ADR-0014-partners-signup-app.md) — a restaurant slug
-  must not collide with the sign-up path — is enforced by ALB routing, which does not
-  exist locally. A collision will not show up on a developer's machine.
 
 If this starts biting, the fix is a reverse proxy run as another host process alongside
 the apps, not a second container in Compose.

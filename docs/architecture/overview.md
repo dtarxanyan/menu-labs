@@ -26,9 +26,10 @@ Driven by the [PRD](../product/PRD.md):
   request may cross a partner boundary, and no request may cross a restaurant boundary
   inside a partner ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)).
 - **Web app only** — no native mobile ([ADR-0001](adr/ADR-0001-web-app-only.md)).
-- **White-label by domain** — each partner operates on its own domain; restaurants are
-  addressed under it, and the address resolves the partner and restaurant before the
-  request is authenticated ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)).
+- **White-label by domain** — each partner operates on its own domain; each restaurant
+  is a subdomain of it, and the address resolves the partner and restaurant before the
+  request is authenticated ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
+  [ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 - **Swappable AI provider** — the AI backend (AWS Agents / Bedrock or other) must
   sit behind an abstraction so it can be replaced ([ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)).
 - **Live where it matters** — kitchen displays and order status update in near-realtime
@@ -45,18 +46,24 @@ The system has three ways clients interact with the backend, plus one realtime p
 NestJS is the **single DB writer and the single partner/RBAC trust boundary** — every
 write, whether typed in the UI or spoken to the AI, is executed by NestJS.
 
-Every request arrives on a partner's domain (or a restaurant's own). The address resolves
-the partner and the restaurant before authentication, and the authenticated account is
-then checked against that context ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)).
+Every request arrives on a partner's domain, a restaurant's subdomain of it, or a
+restaurant's own domain. Every call to the API names that address in the
+`X-Request-Host` header, which resolves the partner and the restaurant before
+authentication; the authenticated account is then checked against that context. The
+API is reached only over the internal network — server apps call it directly, browser
+apps call `/api` on their own domain through a proxy
+([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
+[ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 
 ```
 CLIENTS  ── partners (Next.js SSR) · customers (Next.js SSR) · admin (React SPA)
             the two Next apps render on Fargate; admin is static on S3 + CloudFront.
-            All addressed on the partner's domain, split by path:
+            Addressed by host:
               <partner-domain>/<sign-up path>       restaurant sign-up   [partners]
-              <partner-domain>/<restaurant>         guest menu           [customers]
-              <partner-domain>/<restaurant>/admin   staff dashboard      [admin]
+              <slug>.<partner-domain>/              guest menu           [customers]
+              <slug>.<partner-domain>/admin         staff dashboard      [admin]
               <restaurant-domain>/ and /admin       once a restaurant adds its own
+              /api on any of these hosts            the NestJS API, via a proxy
 
    ┌─ REST + JSON ────────────────►  NestJS API (via ALB)      reads + UI writes
    ├─ voice / text (direct) ───────►  AI Lambda                 speech → intent
@@ -86,8 +93,8 @@ REALTIME NOTIFY PATH  — "notify-then-fetch", carries ONLY DB write events  [AD
 | Component | Stack | Runtime | Role |
 |-----------|-------|---------|------|
 | `code/partners/` | Next.js (SSR) | ECS Fargate behind ALB | Restaurant sign-up on the partner's domain ([ADR-0014](adr/ADR-0014-partners-signup-app.md)) |
-| `code/customers/` | Next.js (SSR) | ECS Fargate behind ALB | Guest menu, opened via NFC/QR at `<partner-domain>/<restaurant>`; renders server-side, fetching from the API ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)) |
-| `code/admin/` | React SPA | S3 + CloudFront (static) | Staff dashboard (Owner/Admin/Cook/Accountant), at `.../<restaurant>/admin` |
+| `code/customers/` | Next.js (SSR) | ECS Fargate behind ALB | Guest menu, opened via NFC/QR at `<slug>.<partner-domain>`; renders server-side, fetching from the API ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)) |
+| `code/admin/` | React SPA | S3 + CloudFront (static) | Staff dashboard (Owner/Admin/Cook/Accountant), at `<slug>.<partner-domain>/admin` |
 | `code/backend/` | NestJS REST API | ECS Fargate behind ALB | **Sole DB writer**; auth, partner scoping, RBAC, business logic |
 | AI Lambda | AWS Agents/Bedrock or minimal Node.js | AWS Lambda (client-invoked) | Speech→intent; executes by calling the NestJS API ([ai-architecture](ai-architecture.md)) |
 | Fanout Lambda | Node.js | AWS Lambda (CDC-triggered) | Maps CDC events → partner + restaurant → live connections; pushes change notifications |
@@ -116,8 +123,9 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | Where the scope root sits | The **Partner** is the isolation root; Restaurant is a second scope level, and restaurant-owned tables carry both keys. Amends ADR-0002 | [ADR-0010](adr/ADR-0010-partner-as-tenant.md) (accepted) |
 | Accounts | A separate account table per kind of person; restaurant staff and guests built now, partner and platform staff deferred | [ADR-0011](adr/ADR-0011-separate-account-tables.md) (accepted) |
 | Addressing | Partner owns its domain; restaurants addressed under it; host + path resolve the context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) (accepted) |
+| Restaurant addresses | Each restaurant on `<slug>.<partner-domain>`; the API only on the internal network, `/api` on every host through a proxy; the `X-Request-Host` header every caller sends resolves the context. Amends ADR-0012 and ADR-0014 | [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted) |
 | Frontend framework | Next.js with SSR for the guest menu; React SPA for the admin. Amends ADR-0003 | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) (accepted) |
-| Restaurant sign-up | Its own Next.js app, `code/partners/`; the partner domain is split by path across two Fargate services | [ADR-0014](adr/ADR-0014-partners-signup-app.md) (accepted) |
+| Restaurant sign-up | Its own Next.js app, `code/partners/`, on the partner domain; restaurants are on their own subdomains (ADR-0016) | [ADR-0014](adr/ADR-0014-partners-signup-app.md) (accepted) |
 | Backend compute | NestJS monolith on ECS Fargate + ALB; admin app static on S3/CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted) |
 | AI pipeline | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider` | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted) |
 | Realtime updates | DB-level CDC → fanout Lambda → API Gateway WebSocket; thin notify-then-fetch | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) (proposed) |
@@ -163,9 +171,12 @@ wrongly is a silent hole.
   boundary to keep in sync. The database backstop above sits *below* that boundary — it
   does not duplicate the check, it catches the case where the application never made it.
 - **Context is resolved from the address first, then checked against the account**
-  ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)): the hostname resolves the
-  partner (or, on a restaurant's own domain, the restaurant), the first path segment
-  resolves the restaurant, and the authenticated principal must agree with both. A guest
+  ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
+  [ADR-0016](adr/ADR-0016-restaurant-subdomains.md)): the address the caller names in
+  the `X-Request-Host` header — a restaurant's subdomain or its own domain — resolves the
+  partner and the restaurant, and the authenticated principal must agree with both. The
+  header is a claim, not a credential: anything not public is protected by that account
+  check. A guest
   arriving by NFC/QR has no account, so the address is the only thing placing them. The
   domain lookup that does this is the one table read outside the partner scope on a normal
   request path — narrow, read-only, and unauthenticated.
@@ -189,9 +200,11 @@ This is the single most safety-critical property of the system and is called out
 
 ### 5.1 Standard API request (staff or guest, UI-driven)
 1. React app calls the NestJS API over HTTPS with a bearer token.
-2. ALB routes to a Fargate task; NestJS resolves the partner and restaurant from the
-   address, then authenticates and checks the account against that context
-   ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)).
+2. A proxy passes `/api` on the app's own domain to a Fargate task over the internal
+   network; NestJS resolves the partner and restaurant from the `X-Request-Host` header,
+   then authenticates and checks the account against that context
+   ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
+   [ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 3. Global scope (`partner_id`, and `restaurant_id` on restaurant-owned models) + RBAC gate
    the operation.
 4. Domain service reads/writes the shared DB (always partner-scoped) and returns JSON.
@@ -269,11 +282,12 @@ before it drives code:
   platform. Blocks modelling anything a guest owns
   ([ADR-0011](adr/ADR-0011-separate-account-tables.md)).
 - **Domain ownership proof and certificate issuance** per partner and per restaurant
-  domain ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)).
-- Whether a partner may hold more than one domain, and what the partner path does once a
-  restaurant adds its own.
-- The reserved-name list for restaurant slugs, which share a namespace with the partner's
-  own paths.
+  domain, and automating each partner's wildcard DNS record and certificate — before the
+  first deploy ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
+  [ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
+- What a restaurant's subdomain does once the restaurant adds its own domain.
+- The reserved-name list for restaurant slugs, which are subdomain labels of the
+  partner's domain ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 - **When the partner app and platform-staff accounts arrive.** Until then, creating a
   partner, setting its domain, and any cross-partner fix is manual database work with no
   audit trail in the product.

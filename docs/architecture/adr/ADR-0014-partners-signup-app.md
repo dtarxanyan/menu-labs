@@ -4,6 +4,10 @@
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 
+> **Amended by [ADR-0016](ADR-0016-restaurant-subdomains.md).** Restaurants are
+> on their own subdomains, so the partner domain is no longer split by path between
+> `partners` and `customers`, and the reserved names are subdomain labels, not paths.
+
 ## Context
 [ADR-0012](ADR-0012-domains-and-context-resolution.md) gave restaurant sign-up an
 address — a path on the partner's own domain — but never said **which application serves

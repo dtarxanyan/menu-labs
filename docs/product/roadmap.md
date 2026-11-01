@@ -3,7 +3,7 @@
 _The order of work towards the current goal. What each item means in detail lives in
 its spec, story or ADR — this page only says what comes next and where it stands._
 
-**Last updated:** 2026-10-25
+**Last updated:** 2026-10-31
 
 ## Current goal: start selling
 
@@ -27,15 +27,16 @@ item, its link goes in the last column; the item is Done when all of them are fi
 
 ## Open decisions
 
-- **How an API request names its restaurant.** The address a guest opens puts the
-  restaurant in the first path segment, but the API answers under `/api`, and nothing
-  says where the restaurant goes on an API call. Blocks ML-0004; needs `/architecture`.
+_None._
 
 ## Decided along the way
 
-- **A demo restaurant before sign-up exists** (2026-10-25): "Demo Restaurant" at
-  `menulabs.localhost/demo`, seeded by hand with MenuLabs in ML-0003. Its menu comes with
-  item 2.
+- **A demo restaurant before sign-up exists** (2026-10-25): "Demo Restaurant" with the
+  slug `demo`, seeded by hand with MenuLabs in ML-0003. Its menu comes with item 2.
+- **Each restaurant on its own subdomain** (2026-10-31): `demo.menulabs.localhost`, the
+  API only on the internal network, and the address every caller names in the
+  `X-Request-Host` header gives the partner and the restaurant (revised 2026-11-01) — this answers how an API request names its restaurant, which blocked
+  ML-0004 ([ADR-0016](../architecture/adr/ADR-0016-restaurant-subdomains.md)).
 
 ## Done
 

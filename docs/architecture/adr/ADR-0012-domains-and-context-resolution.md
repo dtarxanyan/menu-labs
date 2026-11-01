@@ -4,6 +4,11 @@
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 
+> **Amended by [ADR-0016](ADR-0016-restaurant-subdomains.md).** Restaurants move
+> from a path on the partner domain to their own subdomain, `<slug>.<partner-domain>`, and
+> the API resolves the context from the address every caller names in the
+> `X-Request-Host` header — the addressing table and steps 1–2 below are replaced. The rest of this decision stands.
+
 ## Context
 A partner is an independent seller of the platform ([ADR-0010](ADR-0010-partner-as-tenant.md)).
 It does not resell under a MenuLabs address — it operates under **its own domain**. The

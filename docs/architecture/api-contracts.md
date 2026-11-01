@@ -10,9 +10,16 @@ and re-validated against partner + RBAC before execution.
 Two constraints now bind every endpoint, before any contract is written:
 
 - **Context comes from the address, then the account**
-  ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)). The hostname resolves the
-  partner and the path resolves the restaurant; the authenticated account is checked
-  against both. Host and account must agree — a mismatch is rejected, not reconciled.
+  ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
+  [ADR-0016](adr/ADR-0016-restaurant-subdomains.md)). Every call carries the
+  `X-Request-Host` header, naming the address the person has open — the partner domain,
+  a restaurant's `<slug>.<partner-domain>`, or a restaurant's own domain — and that header
+  alone resolves the partner and the restaurant. No header, or an address that resolves
+  nothing, is rejected. No path or body names either. The API is reached only over the
+  internal network: browser apps call `/api` on their own domain through a proxy, server
+  apps call it directly. The header is a claim, not a credential — the authenticated
+  account is checked against both; address and account must agree, a mismatch is
+  rejected, not reconciled.
 - **Restaurant-owned resources are scoped by both keys**
   ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)), not by `partner_id` alone.
 
