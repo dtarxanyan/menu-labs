@@ -130,8 +130,12 @@ consumer — releases it in `onApplicationShutdown`, which this call makes Nest 
   - `transform: true` — the handler receives the DTO class, and `@Transform` runs (e.g.
     an email trimmed and lower-cased before `@IsEmail`);
   - failures become a `ValidationFailedError` with a code per field (Error Handling).
-- **Limits are constants in the decorators** (`@Length(8, 128)`, `@MaxLength(120)`),
-  not settings: a decorator runs when the file loads, before any setting is read.
+- **Limits are constants in the decorators** (`@MinLength(8)`, `@MaxLength(128)`), not
+  settings: a decorator runs when the file loads, before any setting is read. Not
+  `@Length`: it fails with one constraint name for both ends, so the code could not say
+  whether the value is too short or too long.
+- **A required field has `@IsNotEmpty()`.** When it is missing, its only code is
+  `required`, not every other check it also fails.
 - **Reused groups of fields are their own DTO** and extended:
   `SignUpRequest extends PasswordFields`. Common ones used across modules — `IdParams`
   with `@IsUUID('7') id` and the like — go in `src/common/dto/` when the first endpoint

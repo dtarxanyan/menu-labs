@@ -1,9 +1,10 @@
-import { UnauthorizedException, type ExecutionContext } from '@nestjs/common';
+import type { ExecutionContext } from '@nestjs/common';
 import {
   publicEndpoint,
   type PublicEndpoint,
 } from '../../../src/auth/public-endpoints';
 import { SignedInGuard } from '../../../src/auth/signed-in.guard';
+import { UnauthorizedError } from '../../../src/common/errors/unauthorized.error';
 import {
   ScopeContextService,
   type Scope,
@@ -65,21 +66,21 @@ describe('SignedInGuard', () => {
   it('refuses a public endpoint on the other kind of address', async () => {
     await expect(
       canActivate([showMenuOnRestaurants], partnerDomain, 'showMenu'),
-    ).rejects.toThrow(UnauthorizedException);
+    ).rejects.toThrow(UnauthorizedError);
   });
 
   // AC1
   it('refuses another method of the same controller', async () => {
     await expect(
       canActivate([showMenuOnRestaurants], restaurantAddress, 'editMenu'),
-    ).rejects.toThrow(UnauthorizedException);
+    ).rejects.toThrow(UnauthorizedError);
   });
 
   // AC1
   it('refuses an endpoint that is not on the list', async () => {
     await expect(
       canActivate([], restaurantAddress, 'showMenu'),
-    ).rejects.toThrow(UnauthorizedException);
+    ).rejects.toThrow(UnauthorizedError);
   });
 
   it('takes a list of kinds of address', async () => {
@@ -110,6 +111,6 @@ describe('SignedInGuard', () => {
   it('refuses a request with no scope at all', async () => {
     await expect(
       canActivate([showMenuOnRestaurants], undefined, 'showMenu'),
-    ).rejects.toThrow(UnauthorizedException);
+    ).rejects.toThrow(UnauthorizedError);
   });
 });

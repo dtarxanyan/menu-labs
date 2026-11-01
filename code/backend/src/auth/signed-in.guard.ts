@@ -1,10 +1,10 @@
 import {
   Inject,
   Injectable,
-  UnauthorizedException,
   type CanActivate,
   type ExecutionContext,
 } from '@nestjs/common';
+import { UnauthorizedError } from '../common/errors/unauthorized.error';
 import { ScopeContextService } from '../database/scope-context.service';
 import {
   publicEndpointsToken,
@@ -27,7 +27,7 @@ export class SignedInGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const scope = this.scopeContext.currentScope();
     if (!scope) {
-      throw new UnauthorizedException();
+      throw new UnauthorizedError();
     }
     const addressKind: AddressKind = scope.restaurantId
       ? 'restaurantAddress'
@@ -45,6 +45,6 @@ export class SignedInGuard implements CanActivate {
       return true;
     }
     // Nobody can be signed in yet: tokens come with ML-0007.
-    throw new UnauthorizedException();
+    throw new UnauthorizedError();
   }
 }

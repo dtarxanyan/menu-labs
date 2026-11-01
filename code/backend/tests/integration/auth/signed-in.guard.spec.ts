@@ -14,6 +14,8 @@ import { removeTestPartner } from '../../support/test-data';
 // The global setup copies it from code/backend/.env.
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 
+const unauthorizedBody = { statusCode: 401, message: 'unauthorized' };
+
 /** Stands in for real endpoints: one open on partner domains, one closed. */
 @Controller('guard-check')
 class GuardCheckController {
@@ -73,12 +75,15 @@ describe('SignedInGuard, on the real application', () => {
 
   // AC1
   it('answers 401 to a public endpoint on the other kind of address', async () => {
-    await call('open', 'demo.menulabs.localhost').expect(401);
+    await call('open', 'demo.menulabs.localhost').expect(401, unauthorizedBody);
   });
 
   // AC1
   it('answers 401 to an endpoint off the list, on both kinds of address', async () => {
-    await call('closed', 'menulabs.localhost').expect(401);
-    await call('closed', 'demo.menulabs.localhost').expect(401);
+    await call('closed', 'menulabs.localhost').expect(401, unauthorizedBody);
+    await call('closed', 'demo.menulabs.localhost').expect(
+      401,
+      unauthorizedBody,
+    );
   });
 });

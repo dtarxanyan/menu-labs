@@ -22,6 +22,8 @@ import { removeTestPartner } from '../../support/test-data';
 // The global setup copies it from code/backend/.env.
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 
+const notFoundBody = { statusCode: 404, message: 'notFound' };
+
 /**
  * Stands in for a real endpoint, which this story does not add: it reports the scope the
  * request runs in and the restaurants that scope sees.
@@ -160,7 +162,7 @@ describe('RequestContextMiddleware, on the real application', () => {
         requestHost === undefined
           ? scopeCheck
           : scopeCheck.set(requestHostHeader, requestHost)
-      ).expect(404);
+      ).expect(404, notFoundBody);
 
       expect(ScopeCheckController.calls).toBe(callsBefore);
     },
@@ -170,11 +172,11 @@ describe('RequestContextMiddleware, on the real application', () => {
     await request(app.getHttpServer())
       .get('/api/scope-check')
       .set('Host', 'demo.menulabs.localhost')
-      .expect(404);
+      .expect(404, notFoundBody);
   });
 
   it('covers the bare /api route as well', async () => {
-    await request(app.getHttpServer()).get('/api').expect(404);
+    await request(app.getHttpServer()).get('/api').expect(404, notFoundBody);
     await request(app.getHttpServer())
       .get('/api')
       .set(requestHostHeader, 'menulabs.localhost')

@@ -29,8 +29,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | Record the patterns | ✅ | — |
-| 2 | One shape for every answer | — | — |
+| 1 | Record the patterns | ✅ | ✅ |
+| 2 | One shape for every answer | ✅ | — |
 | 3 | Unit of work | — | — |
 | 4 | Migration: identities, restaurant staff, one-time codes | — | — |
 | 5 | Slug and `RestaurantService.createRestaurant` | — | — |
@@ -52,6 +52,19 @@ tests — the step's `AC:` line is empty.
 
 ### Step 2 — One shape for every answer
 Notes:
+- **Added:**
+  - `class-validator` 0.15.1 and `class-transformer` 0.5.1, pinned exactly;
+  - in `src/common/`: `SuccessResponse`, `ErrorResponse`, `ApiError` with `NotFoundError`,
+    `UnauthorizedError` and `ValidationFailedError`, `ApiErrorFilter`,
+    `createValidationPipe`, and `@MatchesProperty`;
+  - the filter and the pipe are registered as `APP_FILTER` and `APP_PIPE` in `AppModule`.
+- **Changed:** the middleware and the guard throw the new errors. The existing 404 and
+  401 tests now check the body as well.
+- **The filter replies through `HttpAdapterHost`**, so it does not depend on Express.
+- **Tests:**
+  - unit: `validation.pipe.spec.ts` (7) and `matches-property.decorator.spec.ts` (5);
+  - integration: `api-error.filter.spec.ts` (5).
+  - Unit 83 and integration 50, all green. Lint, typecheck, build and Prettier are clean.
 
 ### Step 3 — Unit of work
 Notes:
@@ -72,7 +85,10 @@ Notes:
 Notes:
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 2 — `@MinLength` + `@MaxLength` instead of `@Length(8, 128)`.** The plan named
+  `@Length`, but it fails with one constraint name (`isLength`) for both ends, so the
+  code could not tell `tooShort` from `tooLong`. Recorded in `nest-dev.md`, together with
+  "a missing field gives only `required`". <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

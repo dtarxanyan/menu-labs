@@ -1,12 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import {
-  Injectable,
-  NotFoundException,
-  type NestMiddleware,
-} from '@nestjs/common';
+import { Injectable, type NestMiddleware } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ScopeContextService } from '../database/scope-context.service';
 import { DomainService } from '../domain/domain.service';
+import { NotFoundError } from './errors/not-found.error';
 
 /**
  * Gives every request its partner and restaurant before anything else runs, from the
@@ -41,7 +38,7 @@ export class RequestContextMiddleware implements NestMiddleware {
     if (!scope) {
       // 404, not 403: an address that resolves nothing must not hint that something is
       // there (nest-dev.md, Error Handling).
-      throw new NotFoundException();
+      throw new NotFoundError();
     }
     // `next` starts the rest of the request inside the scope, so everything it calls —
     // however much later — runs in it. Nothing here waits for the request to finish.

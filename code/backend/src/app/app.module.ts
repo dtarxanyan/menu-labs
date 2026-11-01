@@ -5,8 +5,11 @@ import {
   type NestModule,
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AuthModule } from '../auth/auth.module';
+import { ApiErrorFilter } from '../common/api-error.filter';
 import { RequestContextMiddleware } from '../common/request-context.middleware';
+import { createValidationPipe } from '../common/validation.pipe';
 import { localSettingsFiles, validateSettings } from '../config/configuration';
 import { DatabaseModule } from '../database/database.module';
 import { DomainModule } from '../domain/domain.module';
@@ -21,6 +24,11 @@ import { DomainModule } from '../domain/domain.module';
     DatabaseModule,
     DomainModule,
     AuthModule,
+  ],
+  // Registered here rather than in main.ts, so the tests' application gets them too.
+  providers: [
+    { provide: APP_FILTER, useClass: ApiErrorFilter },
+    { provide: APP_PIPE, useFactory: createValidationPipe },
   ],
 })
 export class AppModule implements NestModule {
