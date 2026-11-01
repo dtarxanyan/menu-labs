@@ -2,9 +2,9 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.3
+version: 1.4
 created: 2026-11-01
-updated: 2026-11-01
+updated: 2026-11-02
 ---
 
 # SPEC-0001: Restaurant sign-up and staff sign-in
@@ -58,13 +58,14 @@ person who signs up becoming the Owner ([PRD](../product/PRD.md) §4.3, §5).
 ([ADR-0014](../architecture/adr/ADR-0014-partners-signup-app.md)).
 - FR1: The form has four fields, all required: restaurant name, email, password, password
   confirmation. Nothing else is asked.
-- FR2: Email must be a valid address; the password 8 to 128 characters, any characters,
-  with no other rule; the confirmation equal to the password. Each failing field is
-  named in the response.
+- FR2: The restaurant name 1 to 120 characters, spaces at either end removed; email a
+  valid address; the password 8 to 128 characters, any characters, with no other rule;
+  the confirmation equal to the password. Each failing field is named in the response.
 - FR3: An email that already belongs to an identity anywhere on the platform is refused
   with "This email is already registered". Emails are compared in lower case.
 - FR4: The restaurant's slug is generated from its name:
-  - transliterated into Latin letters — Armenian and Cyrillic included;
+  - transliterated into Latin letters — Russian by ICAO Doc 9303, Armenian by BGN/PCGN
+    without apostrophes; accented Latin letters lose their accents;
   - lower case; anything not a letter or a digit becomes a hyphen; repeated hyphens become
     one; hyphens at either end are removed;
   - at most 63 characters, cut at a word boundary;
@@ -249,13 +250,13 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
   [ADR-0016](../architecture/adr/ADR-0016-restaurant-subdomains.md),
   [ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md).
 - Patterns still TBD that building this needs, decided in planning: in `nest-dev.md` —
-  request validation, controllers, serialization, permissions, and work that spans
-  several statements in one transaction (sign-up creates three rows in two scopes); in
-  `react-dev.md` — routing, forms, translations, how the apps call the API.
+  permissions per role; in `react-dev.md` — routing, forms, translations, how the apps
+  call the API. Request validation, controllers, serialization, errors and work across
+  several statements were decided while planning ML-0006.
 
 ## 14. Open questions
-- The longest restaurant name accepted.
-- Which transliteration tables are used for Armenian and Cyrillic.
+None. The longest restaurant name and the transliteration tables were settled while
+planning ML-0006 (FR2, FR4).
 
 ## 15. References
 
@@ -276,3 +277,4 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
 | 1.1 | 2026-11-01 | FR20: cross-origin calls allowed from any origin when `APP_ENV` is `local`, instead of a list of origins (developer's decision while planning ML-0005) |
 | 1.2 | 2026-11-01 | FR6, FR7, FR19, AC16: the redirect after sign-in is one platform-wide setting instead of a table of rules per partner; the sign-in redirects table and the open question about a partner without a rule are removed (developer's decision while planning ML-0006; ADR-0017 revised) |
 | 1.3 | 2026-11-01 | §9: success bodies are `{ data, meta? }`, error bodies `{ statusCode, message?, fields? }` with codes; §11: two sign-ups with the same name at once — the second gets 409 `restaurantAddressTaken` instead of a distinct slug (developer's decisions while planning ML-0006) |
+| 1.4 | 2026-11-02 | FR2: the restaurant name is 1–120 characters, trimmed; FR4: the transliteration tables (ICAO Doc 9303, BGN/PCGN); §13: the backend patterns decided in ML-0006; §14: both open questions closed (documentation audit of ML-0006) |

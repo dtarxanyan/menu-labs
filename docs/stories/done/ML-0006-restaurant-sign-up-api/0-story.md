@@ -16,7 +16,7 @@ created: 2026-11-01
 Owner's identity, created all at once, answered with the restaurant's admin address
 carrying a one-time code (FR1–FR6).
 
-- **Tables** ([data-model](../../architecture/data-model.md), Accounts and Sign-in):
+- **Tables** ([data-model](../../../architecture/data-model.md), Accounts and Sign-in):
   identities (platform-level, `auth` only), restaurant staff (restaurant-owned, linked to
   an identity, role Owner), and one-time codes (platform-level, `auth` only).
   Migrations with their policies and
@@ -45,11 +45,11 @@ carrying a one-time code (FR1–FR6).
 - Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR1–FR6, FR18, FR19; AC1–AC4, AC16)
 - Depends on: ML-0005 — The API closed by default, and the auth module
 - Related: ML-0007 — exchanges the code this story issues; ML-0009 — the sign-up page
-- Architecture: [ADR-0011](../../architecture/adr/ADR-0011-separate-account-tables.md),
-  [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md),
-  [ADR-0017](../../architecture/adr/ADR-0017-single-sign-on-identity.md),
-  [data-model](../../architecture/data-model.md)
-- Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Migrations,
+- Architecture: [ADR-0011](../../../architecture/adr/ADR-0011-separate-account-tables.md),
+  [ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md),
+  [ADR-0017](../../../architecture/adr/ADR-0017-single-sign-on-identity.md),
+  [data-model](../../../architecture/data-model.md)
+- Patterns: [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) — Migrations,
   Multi-Tenancy Scoping, Request Handling & Validation (TBD), Controllers (TBD),
   Serialization (TBD)
 

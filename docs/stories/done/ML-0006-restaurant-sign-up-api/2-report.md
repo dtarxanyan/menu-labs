@@ -21,7 +21,7 @@ last_updated: 2026-11-02
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -286,7 +286,14 @@ Notes:
   - 413 `payloadTooLarge`;
   - the Owner row under MenuLabs in the database.
   The first manual run got no answer at all, because the API was not running; once it
-  was started, every check passed. <!-- deviations from the plan, story, or (if any) parent spec -->
+  was started, every check passed.
+- **Document — 4 gaps, all fixed with the developer's agreement:**
+  - SPEC-0001 1.4 — the 1–120 name length in FR2, the transliteration tables in FR4,
+    the patterns in §13, and the open questions in §14 closed;
+  - the glossary — "One-time code" added, and User named as a restaurant staff account;
+  - `infrastructure.md` — the API's settings on AWS, under the configuration-store open
+    question.
+  No code changed. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

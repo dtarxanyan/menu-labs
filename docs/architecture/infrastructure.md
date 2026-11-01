@@ -126,6 +126,9 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Runtime**
 - Secrets and configuration store, and how the Fargate task and the Lambdas read from it.
+  The API needs every setting `.claude/local-development.md` lists; on AWS
+  `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` is `https://{restaurantAddress}/admin`, with no
+  port (ML-0006).
 - How the API's database role is created on RDS, with its password kept out of git. Its
   name is fixed — **`menulabs_app`** — because the migrations grant to it by name; it must
   be neither superuser nor `BYPASSRLS`
