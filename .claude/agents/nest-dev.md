@@ -94,8 +94,16 @@ src/restaurant/
   prisma-restaurant.repository.ts   the Prisma implementation
 ```
 
-Still to resolve:
-- Where a cross-module call is allowed — service to service, or only via an event?
+**Shared code: `src/common/`** (decided 2026-11-01, ML-0004). Code that several modules
+use and that has **no table, no repository and no business logic** — middleware and plain
+helpers. It is not a Nest module and has no module description.
+- A business rule never goes there; it stays in the module it belongs to, and code in
+  `common` calls that module. A controller gets a module of its own.
+- Files follow the same names: `request-context.middleware.ts`, `hostname.ts`.
+
+**Calls across modules** (decided 2026-11-01, ML-0004): a module uses only what another
+module **exports**, through ordinary Nest injection — it imports that module and injects
+the exported provider. No events for this.
 
 ---
 
@@ -130,15 +138,14 @@ Key questions to resolve:
 ---
 
 ### Services / Providers
-**Partly decided.** A service holds the business logic, sits between the controller and
+**Decided.** A service holds the business logic, sits between the controller and
 the repository, and never touches Prisma itself (see Project & Module Structure).
 
-Remaining pattern: _TBD — ask the user._
-
-Key questions to resolve:
-- Service layer granularity — one provider per domain entity or per use case?
-- Module boundaries — one Nest module per bounded context?
-- How are providers injected — standard constructor DI (assumed) with what token style?
+**One service per module, named after it** (decided 2026-11-01, ML-0004):
+`DomainService` in `src/domain/domain.service.ts`. It is split only when it grows too
+large, and that split is decided then. Module boundaries are one module per table
+(Project & Module Structure); injection is constructor injection, with a `Symbol` token
+only for an interface (Data Access).
 
 ---
 
@@ -182,7 +189,7 @@ depend on the repository, never on the client.
 ---
 
 ### Multi-Tenancy Scoping
-**Partly decided** (2026-10-25, ML-0003).
+**Decided** (2026-10-25, ML-0003; how a request gets its scope, 2026-11-01, ML-0004).
 
 **How the scope reaches the Client Extension:** Node's built-in **`AsyncLocalStorage`**,
 wrapped in one service, `ScopeContextService` (`src/database/scope-context.service.ts`).
@@ -224,14 +231,20 @@ not used in application code until a pattern for them is written here:
   a caller's `$transaction` would not contain it, so the calls would not be atomic together.
   A pattern for work that spans several statements is decided when it is first needed.
 
-Key questions still to resolve (ML-0004):
-- Partner and restaurant are resolved from the address in the `X-Request-Host` header
-  alone — the partner domain, a restaurant's `<slug>.<partner-domain>`, or a restaurant's
-  own domain — and the account is then checked against that context
-  ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md),
-  [ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)).
-  Where in the NestJS request lifecycle that happens is still undefined.
-- What the HTTP response is when the address resolves no partner — 403 or 404?
+**How a request gets its scope** (ML-0004,
+[ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)):
+- **A middleware, on every route** — `RequestContextMiddleware`
+  (`src/common/request-context.middleware.ts`), applied in `AppModule`. It runs before
+  anything else and wraps the rest of the request in `runWithScope`, so every query the
+  request makes is scoped.
+- The scope comes **only from the address in the request-host header** — its name is the
+  `REQUEST_HOST_HEADER` setting (`x-request-host`). The request's own host is never read:
+  a server app calls the API over the internal network. The rule that turns an address
+  into a partner and a restaurant is `DomainService.resolveScope` (`src/domain/`).
+- **No header, or an address that resolves nothing → 404** (`NotFoundException`), and the
+  route never runs.
+- The address is a claim, not a credential. Anything not public must also check the
+  signed-in account against the scope (ADR-0012).
 
 **Non-negotiable:** every query on a partner-owned model MUST be scoped by partner, and
 every query on a restaurant-owned model by **both** partner and restaurant
@@ -305,12 +318,15 @@ Key questions to resolve:
 ---
 
 ### Error Handling
-_Pattern: TBD — ask the user._
+**Partly decided** (2026-11-01, ML-0004). Errors are NestJS's **built-in exceptions**
+(`NotFoundException` and the rest), with Nest's default response body. There is no
+global exception filter and no custom error format yet.
+- An address that resolves no partner or restaurant is **404**, not 403 — 403 would
+  confirm something exists there.
 
-Key questions to resolve:
-- Built-in `HttpException` filters, or a global exception filter with a custom format?
-- How are 404s handled — throw `NotFoundException` or explicit check?
-- Is there a global exception filter that formats all errors consistently?
+Key questions to resolve (with the first real endpoints):
+- A global exception filter with a custom format, or Nest's default body?
+- How are 404s for a missing record handled — throw `NotFoundException` or explicit check?
 
 ---
 
@@ -349,5 +365,8 @@ code/backend/tests/
   and removes it.
 - Every acceptance criterion's test carries the criterion in a comment (`// AC4`).
 
-Key questions still to resolve:
-- Do API tests assert on response structure (JSON keys) or just status codes?
+- **HTTP tests** (decided 2026-11-01, ML-0004) are integration tests with **supertest**,
+  on the real `AppModule` and the real Postgres. Until real endpoints exist, a
+  **test-only controller**, defined in the test file and never in `src/`, stands in for
+  one. They check the **status code and the body**. Each request names its address in the
+  request-host header — supertest sets any header, so no `hosts` file is involved.

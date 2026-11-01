@@ -27,7 +27,7 @@ const containerHolder = globalThis as {
  * Starts a clean Postgres 18 with the same database, roles and passwords as
  * code/backend/.env, applies the migrations, and points DATABASE_URL and
  * MIGRATION_DATABASE_URL at it, so every test worker — and anything that reads those
- * settings — uses it.
+ * settings — uses it. The API's other settings are taken from code/backend/.env too.
  */
 export async function startTestDatabase(): Promise<void> {
   // Parsed, not loaded: loading would point process.env at the local database.
@@ -68,6 +68,7 @@ export async function startTestDatabase(): Promise<void> {
   const address = `${container.getHost()}:${container.getPort()}/${databaseName}`;
   process.env.MIGRATION_DATABASE_URL = `postgresql://${ownerUser}:${ownerPassword}@${address}`;
   process.env.DATABASE_URL = `postgresql://${appUser}:${appPassword}@${address}`;
+  process.env.REQUEST_HOST_HEADER = setting('REQUEST_HOST_HEADER');
   containerHolder.testDatabaseContainer = container;
 
   // The same command a deploy runs, so the tests see exactly the migrations' result.

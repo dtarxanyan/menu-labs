@@ -167,7 +167,8 @@ task definition and the ALB target group, in Terraform.
    and runs `node main.js`.
 
 The backend container needs **`DATABASE_URL`** — the API's role, never the owner — and
-stops at startup with "Missing required settings" without it. There is no `.env` in the
+**`REQUEST_HOST_HEADER`** (`x-request-host`, ADR-0016), and stops at startup with
+"Missing required settings" without either. There is no `.env` in the
 image; `.dockerignore` keeps it out.
 
 Nx's `prune` targets (`prune-lockfile`, `copy-workspace-modules`) are **not used**, and

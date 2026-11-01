@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-const requiredSettings = ['DATABASE_URL'] as const;
+const requiredSettings = ['DATABASE_URL', 'REQUEST_HOST_HEADER'] as const;
 
 /**
  * Checked once at startup, so a missing setting stops the API with a clear message

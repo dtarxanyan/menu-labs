@@ -135,6 +135,12 @@ hard to reverse, an ADR — before any Terraform is written against it.
   policies, and the seed could not write `partners`. ADR-0008's separate, audited role is
   the likely answer.
 - Autoscaling rules and task sizing for the API; concurrency limits for the Lambdas.
+- The load balancer's health check. It calls the API without the `X-Request-Host` header,
+  and every route answers such a call with 404 (ML-0004) — a health route must be
+  excluded from that, or the check must send the header.
+- Caching the domain lookup. ADR-0012 asks for it; it is not built yet (ML-0004) — one
+  partner, a lookup on a unique index. Needed, and its invalidation decided, before the
+  first deploy.
 - Custom domains and TLS certificates for the apps, the API, and the WebSocket.
 
 **Data**

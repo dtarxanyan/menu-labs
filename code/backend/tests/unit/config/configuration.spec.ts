@@ -1,18 +1,34 @@
 import { validateSettings } from '../../../src/config/configuration';
 
 describe('validateSettings', () => {
-  it('accepts the settings when DATABASE_URL is there', () => {
-    const settings = { DATABASE_URL: 'postgresql://somewhere/menulabs' };
+  const completeSettings = {
+    DATABASE_URL: 'postgresql://somewhere/menulabs',
+    REQUEST_HOST_HEADER: 'x-request-host',
+  };
 
-    expect(validateSettings(settings)).toBe(settings);
+  it('accepts the settings when every required one is there', () => {
+    expect(validateSettings(completeSettings)).toBe(completeSettings);
   });
 
-  it.each([
-    ['missing', {}],
-    ['empty', { DATABASE_URL: '' }],
-  ])('stops the API when DATABASE_URL is %s', (_case, settings) => {
-    expect(() => validateSettings(settings)).toThrow(
-      'Missing required settings: DATABASE_URL',
+  it.each([['DATABASE_URL'], ['REQUEST_HOST_HEADER']])(
+    'stops the API when %s is missing or empty',
+    (name) => {
+      const missing: Record<string, unknown> = { ...completeSettings };
+      delete missing[name];
+      const empty = { ...completeSettings, [name]: '' };
+
+      expect(() => validateSettings(missing)).toThrow(
+        `Missing required settings: ${name}`,
+      );
+      expect(() => validateSettings(empty)).toThrow(
+        `Missing required settings: ${name}`,
+      );
+    },
+  );
+
+  it('names every missing setting at once', () => {
+    expect(() => validateSettings({})).toThrow(
+      'Missing required settings: DATABASE_URL, REQUEST_HOST_HEADER',
     );
   });
 });
