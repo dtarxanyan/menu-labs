@@ -136,6 +136,13 @@ describe('ApiErrorFilter and the validation pipe, on the real application', () =
     });
   });
 
+  it("answers a body too large for Express's parser with 413, not as an unexpected error", async () => {
+    await postEcho({ name: 'x'.repeat(200_000) }).expect(413, {
+      statusCode: 413,
+      message: 'payloadTooLarge',
+    });
+  });
+
   // AC6
   it('drops a body field the DTO does not name', async () => {
     await postEcho({

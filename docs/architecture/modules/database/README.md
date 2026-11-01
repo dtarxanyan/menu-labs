@@ -21,6 +21,8 @@ the classes in the [data model](../../data-model.md).
 - `ScopeContextService` — `runWithScope(scope, work)` sets the partner, and optionally the
   restaurant, for everything `work` calls; `currentScope()` reads it.
 - `MissingScopeError` — thrown when a scoped table is queried with no scope.
+- `isUniqueViolation(error, indexName)` — for a repository to turn a broken unique rule
+  into its module's own error (ML-0006).
 
 ## Depends on
 - `ConfigModule` (global) — `DATABASE_URL`.

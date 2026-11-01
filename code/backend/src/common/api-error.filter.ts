@@ -18,9 +18,29 @@ const codesByStatus: Partial<Record<number, string>> = {
   [HttpStatus.FORBIDDEN]: 'forbidden',
   [HttpStatus.NOT_FOUND]: 'notFound',
   [HttpStatus.CONFLICT]: 'conflict',
+  [HttpStatus.PAYLOAD_TOO_LARGE]: 'payloadTooLarge',
   [HttpStatus.TOO_MANY_REQUESTS]: 'tooManyRequests',
   [HttpStatus.INTERNAL_SERVER_ERROR]: 'internalError',
 };
+
+// Express's own middleware — the body parser refusing a body too large — throws errors
+// that are not Nest's but carry their status, and `expose` when they are the caller's
+// fault and safe to answer.
+function exposedClientErrorStatus(exception: unknown): number | null {
+  if (typeof exception !== 'object' || exception === null) {
+    return null;
+  }
+  const { expose, status } = exception as {
+    expose?: unknown;
+    status?: unknown;
+  };
+  return expose === true &&
+    typeof status === 'number' &&
+    status >= 400 &&
+    status < 500
+    ? status
+    : null;
+}
 
 /** Writes every error in one shape (nest-dev.md, Error Handling). */
 @Catch()
@@ -45,6 +65,13 @@ export class ApiErrorFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const statusCode = exception.getStatus();
       return new ErrorResponse(statusCode, codesByStatus[statusCode]);
+    }
+    const clientErrorStatus = exposedClientErrorStatus(exception);
+    if (clientErrorStatus !== null) {
+      return new ErrorResponse(
+        clientErrorStatus,
+        codesByStatus[clientErrorStatus],
+      );
     }
     // An error nobody expected: its text may name tables or values, so it goes to the
     // log and never into the answer.

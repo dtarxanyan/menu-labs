@@ -135,7 +135,8 @@ consumer — releases it in `onApplicationShutdown`, which this call makes Nest 
   `@Length`: it fails with one constraint name for both ends, so the code could not say
   whether the value is too short or too long.
 - **A required field has `@IsNotEmpty()`.** When it is missing, its only code is
-  `required`, not every other check it also fails.
+  `required`, not every other check it also fails. In the same way a value of the wrong
+  type gets only `notText`.
 - **Reused groups of fields are their own DTO** and extended:
   `SignUpRequest extends PasswordFields`. Common ones used across modules — `IdParams`
   with `@IsUUID('7') id` and the like — go in `src/common/dto/` when the first endpoint
@@ -447,7 +448,10 @@ Key questions to resolve (with staff invites):
   in `AppModule`), writes the body:
   - an `ApiError` → its own body;
   - any other `HttpException` (Nest's own — an unknown route) → the code for its status:
-    `badRequest`, `unauthorized`, `forbidden`, `notFound`, `conflict`, `tooManyRequests`;
+    `badRequest`, `unauthorized`, `forbidden`, `notFound`, `conflict`, `payloadTooLarge`,
+    `tooManyRequests`;
+  - an error from Express's own middleware that carries a 4xx `status` and
+    `expose: true` — a body too large for the parser → the same, by its status;
   - anything else → **500 `internalError`**. The error goes to the log; its text never
     reaches the answer.
 - **Validation codes** come from the constraint that failed: `isNotEmpty`→`required`,

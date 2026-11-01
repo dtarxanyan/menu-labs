@@ -19,8 +19,8 @@ last_updated: 2026-11-02
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -257,7 +257,24 @@ Notes:
   `nest-dev.md`.
 - **Step 5 — the local database.** `migrate dev --create-only` also applied Step 4's
   pending migration to the developer's local database. Step 5's own migration is not
-  applied there. <!-- deviations from the plan, story, or (if any) parent spec -->
+  applied there.
+- **Review — 6 findings, all fixed** (the developer chose "fix all"):
+  - **HIGH, Step 2** — a body too large for Express's parser answered `500
+    internalError` and was logged as a failure. `ApiErrorFilter` now answers errors that
+    carry a 4xx `status` and `expose: true` with their own status, and code 413 is
+    `payloadTooLarge`. Added a test to `api-error.filter.spec.ts`.
+  - **HIGH, docs** — `.claude/local-development.md` said `REQUEST_HOST_HEADER` was the
+    only setting. It now lists all three, and the "Invalid settings" stop.
+  - **MEDIUM, Step 8** — added a test for SPEC-0001 §11, two sign-ups with one email at
+    the same moment: one 201, one 409, one identity and one restaurant left.
+  - **MEDIUM, docs** — `api-contracts.md` still said endpoint contracts were TBD. It now
+    has an Endpoints list pointing at the spec.
+  - **LOW, Step 2** — a value of the wrong type also got `tooLong`. Now only `notText`,
+    as `required` already does for a missing value. The unit test changed with it, and
+    `nest-dev.md` records both.
+  - **LOW, docs** — the `database` module description now names `isUniqueViolation`.
+  - After the fixes: unit 119 and integration 98, all green. Lint, typecheck and build are
+    clean. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

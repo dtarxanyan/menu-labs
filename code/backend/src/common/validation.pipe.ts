@@ -12,6 +12,17 @@ const codesByConstraint: Record<string, string> = {
   matchesProperty: 'doesNotMatch',
 };
 
+// A missing value, or one of the wrong type, also fails every other check on it — a
+// number is "too long" for MaxLength. Only the first code says why.
+function codesFor(constraintNames: string[]): string[] {
+  for (const decisiveConstraint of ['isNotEmpty', 'isString']) {
+    if (constraintNames.includes(decisiveConstraint)) {
+      return [codesByConstraint[decisiveConstraint]];
+    }
+  }
+  return constraintNames.map((name) => codesByConstraint[name] ?? name);
+}
+
 /** Each failing field, by its path, with the codes of the checks it failed. */
 export function fieldCodesFrom(
   validationErrors: ValidationError[],
@@ -24,10 +35,7 @@ export function fieldCodesFrom(
       : validationError.property;
     const constraintNames = Object.keys(validationError.constraints ?? {});
     if (constraintNames.length > 0) {
-      // A missing value also fails every other check on it; only "required" says why.
-      fieldCodes[path] = constraintNames.includes('isNotEmpty')
-        ? [codesByConstraint.isNotEmpty]
-        : constraintNames.map((name) => codesByConstraint[name] ?? name);
+      fieldCodes[path] = codesFor(constraintNames);
     }
     Object.assign(
       fieldCodes,

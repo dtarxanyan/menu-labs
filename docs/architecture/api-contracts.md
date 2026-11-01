@@ -42,5 +42,13 @@ When the partner surface is built, partner endpoints may expose only a closed li
 each restaurant — name, join date, city/address, active-or-suspended, plan — by selecting
 those fields explicitly, never by returning a restaurant record.
 
-Concrete endpoint contracts (method, path, request, response, errors) — **TBD**, to be
-defined per feature via `/spec`.
+## Endpoints
+
+Each contract — request, response and errors — is written in its feature's spec; this
+list says where.
+
+| Method and path | Public on | Spec |
+|---|---|---|
+| `POST /api/auth/sign-up` | partner domain | [SPEC-0001](../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9 — built in ML-0006 |
+
+The other endpoints of SPEC-0001 §9 are added here as their stories build them.

@@ -113,12 +113,10 @@ describe('createValidationPipe', () => {
     });
   });
 
-  it('gives a value of the wrong type the "notText" code', async () => {
-    const fields = await failingFields({ ...validRequest, wordAgain: 42 });
-
-    // The order of the codes is class-validator's, and not part of the contract.
-    expect(Object.keys(fields)).toEqual(['wordAgain']);
-    expect([...fields.wordAgain].sort()).toEqual(['doesNotMatch', 'notText']);
+  it('says only "notText" for a value of the wrong type, whatever else it fails', async () => {
+    await expect(
+      failingFields({ ...validRequest, word: 12345, wordAgain: 12345 }),
+    ).resolves.toEqual({ word: ['notText'], wordAgain: ['notText'] });
   });
 
   it('names a nested field by its path', async () => {

@@ -208,6 +208,27 @@ describe('POST /api/auth/sign-up, on the real application', () => {
     await expect(countRows()).resolves.toEqual(rowsBefore);
   });
 
+  // SPEC-0001 §11 — the second insert waits for the first and then breaks the unique rule
+  it('lets only one of two sign-ups with the same email at the same moment through', async () => {
+    const statuses = await Promise.all([
+      signUp({ ...validBody('race-1'), email: `race@${emailDomain}` }),
+      signUp({ ...validBody('race-2'), email: `race@${emailDomain}` }),
+    ]).then((responses) => responses.map((response) => response.status));
+
+    expect(statuses.sort()).toEqual([201, 409]);
+    await expect(
+      owner.identity.count({ where: { email: `race@${emailDomain}` } }),
+    ).resolves.toBe(1);
+    await expect(
+      owner.restaurant.count({
+        where: {
+          partnerId: menuLabsPartnerId,
+          slug: { startsWith: 'restaurant-race' },
+        },
+      }),
+    ).resolves.toBe(1);
+  });
+
   // AC4
   it('numbers the slug of a name the partner already has', async () => {
     const first = await signUp({
