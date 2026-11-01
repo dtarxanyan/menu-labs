@@ -25,11 +25,26 @@ export async function createTestRestaurant(
   return { restaurantId: restaurant.id };
 }
 
-/** Removes a test partner with everything under it. */
+/**
+ * Removes a test partner with everything under it, and the identities of its staff —
+ * test identities belong to no other partner.
+ */
 export async function removeTestPartner(
   owner: PrismaClient,
   partnerId: string,
 ): Promise<void> {
+  const staff = await owner.restaurantStaff.findMany({
+    where: { partnerId },
+    select: { identityId: true },
+  });
+  const identityIds = staff.map((staffAccount) => staffAccount.identityId);
+  await owner.oneTimeCode.deleteMany({
+    where: {
+      OR: [{ restaurant: { partnerId } }, { identityId: { in: identityIds } }],
+    },
+  });
+  await owner.restaurantStaff.deleteMany({ where: { partnerId } });
+  await owner.identity.deleteMany({ where: { id: { in: identityIds } } });
   await owner.restaurant.deleteMany({ where: { partnerId } });
   await owner.domain.deleteMany({ where: { partnerId } });
   await owner.partner.delete({ where: { id: partnerId } });

@@ -15,12 +15,13 @@ datasource db {
 
 /// The isolation root. A request sees only its own partner's row.
 model Partner {
-  id          String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  name        String
-  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  domains     Domain[]
-  restaurants Restaurant[]
+  id              String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name            String
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  domains         Domain[]
+  restaurants     Restaurant[]
+  restaurantStaff RestaurantStaff[]
 
   @@map("partners")
 }
@@ -41,16 +42,86 @@ model Domain {
 /// Self-scoping: a partner sees all its restaurants, a restaurant sees only itself
 /// (ADR-0010).
 model Restaurant {
-  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  partnerId String   @map("partner_id") @db.Uuid
-  name      String
-  /// This restaurant's part of the address: `demo` in menulabs.localhost/demo.
-  slug      String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  partner   Partner  @relation(fields: [partnerId], references: [id])
+  id           String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String            @map("partner_id") @db.Uuid
+  name         String
+  /// This restaurant's part of the address: `demo` in demo.menulabs.localhost (ADR-0016).
+  slug         String
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  partner      Partner           @relation(fields: [partnerId], references: [id])
+  staff        RestaurantStaff[]
+  oneTimeCodes OneTimeCode[]
 
   // Also serves every lookup by partner, so partner_id needs no index of its own.
   @@unique([partnerId, slug])
   @@map("restaurants")
+}
+
+/// Platform-level: a person's sign-in for the whole platform, read before anything is
+/// known about where they belong (ADR-0017). Only the `auth` module touches it.
+model Identity {
+  id           String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  /// Unique on the whole platform; stored in lower case only.
+  email        String            @unique
+  /// `scrypt$N$r$p$<salt>$<hash>`, so stronger parameters later still check old ones.
+  passwordHash String            @map("password_hash")
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  staff        RestaurantStaff[]
+  oneTimeCodes OneTimeCode[]
+
+  @@map("identities")
+}
+
+enum RestaurantStaffRole {
+  owner
+  admin
+  cook
+  accountant
+
+  @@map("restaurant_staff_role")
+}
+
+/// Restaurant-owned: one person's account at one restaurant, linked to their identity
+/// (ADR-0011, ADR-0017).
+model RestaurantStaff {
+  id           String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String              @map("partner_id") @db.Uuid
+  restaurantId String              @map("restaurant_id") @db.Uuid
+  identityId   String              @map("identity_id") @db.Uuid
+  role         RestaurantStaffRole
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  partner      Partner             @relation(fields: [partnerId], references: [id])
+  restaurant   Restaurant          @relation(fields: [restaurantId], references: [id])
+  identity     Identity            @relation(fields: [identityId], references: [id])
+
+  // At most one staff account per identity within a partner (data-model.md, Accounts).
+  // Also serves every lookup by partner.
+  @@unique([partnerId, identityId])
+  @@index([restaurantId])
+  @@index([identityId])
+  @@map("restaurant_staff")
+}
+
+/// Platform-level: a code that moves a person from the partner's domain to their
+/// restaurant's address, once, within a minute (ADR-0017). Only `auth` touches it.
+model OneTimeCode {
+  id           String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  /// SHA-256 of the code; the code itself is never stored.
+  codeHash     String     @unique @map("code_hash")
+  identityId   String     @map("identity_id") @db.Uuid
+  /// The only restaurant the code signs in to.
+  restaurantId String     @map("restaurant_id") @db.Uuid
+  expiresAt    DateTime   @map("expires_at") @db.Timestamptz
+  /// Empty until the code is exchanged.
+  usedAt       DateTime?  @map("used_at") @db.Timestamptz
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  identity     Identity   @relation(fields: [identityId], references: [id])
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@index([identityId])
+  @@index([restaurantId])
+  @@map("one_time_codes")
 }

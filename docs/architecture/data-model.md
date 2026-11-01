@@ -26,7 +26,7 @@ Fixed by the HLD ([overview.md](overview.md) §4),
 | **Partner-owned** — the partner's own data (partner settings) | `partner_id` | Global ORM scope + RLS policy on `partner_id` |
 | **The restaurant table** — self-scoping, the only one of its kind | `partner_id`, and its own `id` | Partner policy, narrowed to the single row when a restaurant is in context ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)) |
 | **Restaurant-owned** — everything a restaurant owns (menu, orders, staff, …) | `partner_id` **and** `restaurant_id` | Global ORM scope + RLS policy on **both** keys |
-| **Platform-level** — the domain lookup, and nothing else so far | neither | Read-only, outside the partner scope ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)) |
+| **Platform-level** — the domain lookup, and the `auth` module's identities and one-time codes | neither | Outside the partner scope ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0017](adr/ADR-0017-single-sign-on-identity.md)); domains are read-only to the API |
 
 A table put in the wrong class is a silent isolation hole. This classification is part of
 every spec's data section and is checked at review.
@@ -40,7 +40,7 @@ One table per kind of person, no shared `users` table
 
 | Table | Class | Status |
 |-------|-------|--------|
-| Restaurant staff | Restaurant-owned | Not built yet. One account = one restaurant, linked to an identity. At most one staff account per identity within a partner; a repeat invite under the same partner is refused. The person who registers the restaurant becomes its Owner. |
+| Restaurant staff — `restaurant_staff` | Restaurant-owned | Built (ML-0006). One account = one restaurant, linked to an identity; `role` is the enum `restaurant_staff_role` (`owner`, `admin`, `cook`, `accountant`). At most one staff account per identity within a partner — unique (`partner_id`, `identity_id`); a repeat invite under the same partner is refused. The person who registers the restaurant becomes its Owner. |
 | Guest | **Scope undecided** | Blocked — see open questions |
 | Partner staff | Partner-owned, one login per partner | Deferred with the partner app |
 | Platform staff | Not partner-owned | Deferred; platform work is seeder and manual |
@@ -49,14 +49,15 @@ Restaurant roles are unchanged: Owner, Admin, Cook, Accountant.
 
 ### Sign-in
 
-The `auth` module's own tables ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)). Not
-built yet; columns are decided in the spec and the plan.
+The `auth` module's own tables ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)).
+Identities and one-time codes are built (ML-0006); tokens and failed sign-ins come with
+ML-0007.
 
 | Table | Class | Holds |
 |-------|-------|-------|
-| Identities | **Platform-level** — read before anything is known about where the person belongs; only the `auth` module touches it | Email, unique across the platform; the scrypt hash of the password |
+| Identities — `identities` | **Platform-level** — read before anything is known about where the person belongs; only the `auth` module touches it | `email`, unique across the platform and stored only in lower case (a CHECK); `password_hash`, the scrypt hash with its parameters |
 | Access and refresh tokens | Platform-level, `auth` only | Hashes of the tokens, which identity they belong to, when they expire, which sign-in they come from (to revoke all of it when a replaced refresh token is reused) |
-| One-time codes | Platform-level, `auth` only | Hash of the code, its identity, expiry, whether used |
+| One-time codes — `one_time_codes` | Platform-level, `auth` only | `code_hash` (SHA-256, unique), `identity_id`, `restaurant_id` — the only restaurant it signs in to, `expires_at`, `used_at` (empty until exchanged) |
 | Failed sign-ins | Platform-level, `auth` only | Failures per email, for the block after 5 |
 
 ## Addressing

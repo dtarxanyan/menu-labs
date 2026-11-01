@@ -7,7 +7,7 @@ import type { Prisma } from '../generated/prisma/client';
  *   restaurants, narrowed to one when a restaurant is in scope.
  * - `partnerOwned` — carries partner_id.
  * - `restaurantOwned` — carries partner_id and restaurant_id; needs a restaurant in scope.
- * - `platform` — read before any partner is known; not scoped (ADR-0012).
+ * - `platform` — read before any partner is known; not scoped (ADR-0012, ADR-0017).
  */
 export type ScopeRule =
   'partner' | 'restaurant' | 'partnerOwned' | 'restaurantOwned' | 'platform';
@@ -17,4 +17,7 @@ export const scopeRules: Record<Prisma.ModelName, ScopeRule> = {
   Partner: 'partner',
   Domain: 'platform',
   Restaurant: 'restaurant',
+  Identity: 'platform',
+  RestaurantStaff: 'restaurantOwned',
+  OneTimeCode: 'platform',
 };

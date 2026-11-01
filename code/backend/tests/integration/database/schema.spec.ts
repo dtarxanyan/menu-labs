@@ -26,11 +26,10 @@ describe('the first migration', () => {
       "select table_name from information_schema.tables where table_schema = 'public' and table_name <> '_prisma_migrations' order by table_name",
     );
 
-    expect(rows.map((row) => row.table_name)).toEqual([
-      'domains',
-      'partners',
-      'restaurants',
-    ]);
+    // The tables of later migrations are checked in their own files.
+    expect(rows.map((row) => row.table_name)).toEqual(
+      expect.arrayContaining(['domains', 'partners', 'restaurants']),
+    );
   });
 
   // AC1 — policies on and forced; none on the platform-level domain lookup
@@ -57,7 +56,7 @@ describe('the first migration', () => {
   // AC1
   it('gives partners and restaurants a policy each', async () => {
     const { rows } = await owner.query<{ tablename: string }>(
-      "select tablename from pg_policies where schemaname = 'public' order by tablename",
+      "select tablename from pg_policies where schemaname = 'public' and tablename in ('partners', 'domains', 'restaurants') order by tablename",
     );
 
     expect(rows.map((row) => row.tablename)).toEqual([

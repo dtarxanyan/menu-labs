@@ -31,8 +31,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | Record the patterns | ✅ | ✅ |
 | 2 | One shape for every answer | ✅ | ✅ |
-| 3 | Unit of work | ✅ | — |
-| 4 | Migration: identities, restaurant staff, one-time codes | — | — |
+| 3 | Unit of work | ✅ | ✅ |
+| 4 | Migration: identities, restaurant staff, one-time codes | ✅ | — |
 | 5 | Slug and `RestaurantService.createRestaurant` | — | — |
 | 6 | Staff module | — | — |
 | 7 | Auth building blocks | — | — |
@@ -95,6 +95,33 @@ Notes:
 
 ### Step 4 — Migration: identities, restaurant staff, one-time codes
 Notes:
+- **Migration** `20261101193019_create_identities_restaurant_staff_one_time_codes`.
+  Generated with `migrate dev --create-only` and not applied to the local database; the
+  hand-written part follows it:
+  - the CHECK that `identities.email` is in lower case;
+  - RLS `ENABLE` + `FORCE` on `restaurant_staff`, with a policy on both settings;
+  - `SELECT` and `INSERT` on the three tables for `menulabs_app`.
+- **`schema.prisma`:**
+  - models `Identity`, `RestaurantStaff` and `OneTimeCode`, and the enum
+    `RestaurantStaffRole`;
+  - back-relations on `Partner` and `Restaurant`;
+  - the `slug` comment fixed to `demo.menulabs.localhost`.
+- **Indexes the plan did not list:** on the foreign keys `restaurant_staff.restaurant_id`
+  and `.identity_id`, and on `one_time_codes.identity_id` and `.restaurant_id`, so a
+  lookup or a delete through them does not scan the table.
+- **`scopeRules`:** `Identity` and `OneTimeCode` are `platform`, `RestaurantStaff` is
+  `restaurantOwned`.
+- **`removeTestPartner`** also removes the partner's codes, its staff, and their
+  identities.
+- **`data-model.md`:** the built tables, with their columns.
+- **Tests:**
+  - new `tests/integration/database/sign-up-tables.spec.ts` (9) — the tables and enum;
+    RLS only on staff; grants exactly `SELECT`/`INSERT`; no staff without both settings;
+    only the restaurant's own staff; a write for another restaurant refused by RLS; one
+    account per identity per partner; the lower-case CHECK; unique email;
+  - `schema.spec.ts` now checks the first migration's tables and policies, not the whole
+    list.
+  - Integration 66, all green.
 
 ### Step 5 — Slug and `RestaurantService.createRestaurant`
 Notes:
