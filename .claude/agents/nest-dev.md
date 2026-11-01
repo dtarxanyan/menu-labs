@@ -398,6 +398,9 @@ code/backend/tests/
   **test-only controller**, defined in the test file and never in `src/`, stands in for
   one. They check the **status code and the body**. Each request names its address in the
   request-host header — supertest sets any header, so no `hosts` file is involved.
+  The app is started with **`startTestApp`** (`tests/support/test-app.ts`), which shapes it
+  as `main.ts` shapes the real one — the `/api` prefix from `src/app/global-prefix.ts` —
+  and listens once.
 - **Every route is closed unless public** — proven by
   `tests/integration/auth/closed-by-default.spec.ts`. It lists every route with
   `listRoutes` (`tests/support/routes.ts`, built on Nest's `DiscoveryService`, never on

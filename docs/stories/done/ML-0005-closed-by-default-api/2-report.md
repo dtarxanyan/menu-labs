@@ -21,7 +21,7 @@ last_updated: 2026-11-01
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -145,6 +145,12 @@ Notes: Covers AC1 and AC2.
 
   Checked by Claude, 2026-11-01, after all three: `lint`, `typecheck`, `build`, `test`
   (71) pass; `integration-test` (10 suites, 45) pass; Prettier clean.
+- **Document (2026-11-01) — two docs gaps, both fixed at the developer's request.** No
+  code changed.
+  1. This story's notes still called the guard's pattern and the fate of `GET /api`
+     open; now "settled in planning", with the answers and a link to the plan.
+  2. `nest-dev.md`'s HTTP-test rule did not mention `startTestApp`, added in review; it
+     does now.
 
 ## Open issues
 _None yet._
