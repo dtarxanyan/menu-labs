@@ -1,5 +1,6 @@
 import {
   Module,
+  RequestMethod,
   type MiddlewareConsumer,
   type NestModule,
 } from '@nestjs/common';
@@ -26,6 +27,13 @@ import { AppService } from './app.service';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(RequestContextMiddleware).forRoutes('*');
+    // Every route, root included. Under the `/api` prefix, Nest 11 matches `/api/...`
+    // with `{*path}` and the bare `/api` only with `/`; `*` alone misses deeper routes.
+    consumer
+      .apply(RequestContextMiddleware)
+      .forRoutes(
+        { path: '/', method: RequestMethod.ALL },
+        { path: '{*path}', method: RequestMethod.ALL },
+      );
   }
 }

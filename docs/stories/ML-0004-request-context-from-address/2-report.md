@@ -17,8 +17,8 @@ last_updated: 2026-11-01
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -30,8 +30,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | Record the decisions | ✅ | ✅ |
 | 2 | The header setting and the hostname helpers | ✅ | ✅ |
-| 3 | Resolving a scope from an address | ✅ | — |
-| 4 | The middleware, on every route | — | — |
+| 3 | Resolving a scope from an address | ✅ | ✅ |
+| 4 | The middleware, on every route | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -97,10 +97,45 @@ Notes: Covers AC1 and AC2 at the service level; the request level is Step 4.
   `integration-test` (7 suites, 30) pass; Prettier clean.
 
 ### Step 4 — The middleware, on every route
-Notes:
+Notes: Covers AC1, AC2, AC3, AC4 at the request level.
+- Root dev dependencies `supertest` `^7.3.1` and `@types/supertest` `^7.2.1`.
+- `src/common/request-context.middleware.ts` — `RequestContextMiddleware`: reads the header
+  named by `REQUEST_HOST_HEADER` (lower-cased, as Node gives header names); no header or
+  no scope → `NotFoundException`; otherwise `runWithScope(scope, async () => next())`,
+  so the rest of the request runs in the scope. Plain Node request and response types —
+  nothing from Express is needed.
+- `AppModule` imports `DomainModule` and applies the middleware to every route.
+- **Found by the tests, fixed:** `forRoutes('*')` — the first version — did not cover the
+  bare `/api` under the global prefix, so `GET /api` answered without the header. A
+  probe of Nest 11's matching: `'*'` matched only the bare prefix and not
+  `/api/x/y`; `'{*path}'` matched `/api/x/y` and not `/api`; `'/'` plus `'{*path}'`
+  matched both. The middleware is applied with those two; a comment says why.
+- Tests — integration (`tests/integration/common/request-context.middleware.spec.ts`): the
+  real `AppModule` plus a test-only `ScopeCheckController` that reports the scope and the
+  restaurants it sees after a 20 ms pause; the seed plus a second MenuLabs restaurant,
+  `second`. AC1 — `menulabs.localhost` → MenuLabs alone, both restaurants seen. AC2 —
+  `demo.menulabs.localhost` → MenuLabs + Demo Restaurant, only it seen. Port and letter
+  case ignored. AC3 — no header, `nobody.localhost`, `nobody.menulabs.localhost` → 404,
+  and the controller never ran. The request's own `Host` is ignored. The starter's
+  `GET /api` → 404 without the header, 200 with it. AC4 — 20 requests at once,
+  alternating `demo` and `second` → each sees only its own restaurant. The app listens
+  once in setup; given a server that is not listening, supertest starts it per request,
+  and twenty at once set off Node's too-many-listeners warning.
+- AC4's test proven to catch mixing: with the middleware broken on purpose (one scope
+  shared across requests, plus a 5 ms wait) it failed; restored, it passed.
+- Checked by Claude, 2026-11-01: `lint`, `typecheck`, `build`, `test` (46) pass;
+  `integration-test` (8 suites, 39) pass, no warnings; Prettier clean. The built API on
+  the local database: no header → 404; `menulabs.localhost` and
+  `demo.menulabs.localhost` → 200; `nobody.menulabs.localhost` → 404.
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+<!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 1 — the Services / Providers pattern was recorded too** (developer's go-ahead,
+  2026-11-01). Not in the plan's list for Step 1, but Step 3 adds the first service and
+  the pattern was still TBD: one service per module, named after it.
+- **Step 4 — two tests beyond the plan's list**: the request's own `Host` is ignored, and
+  the starter's `GET /api` answers 404 without the header and 200 with it. The second
+  is what caught the `forRoutes('*')` bug.
 
 ## Open issues
 _None yet._

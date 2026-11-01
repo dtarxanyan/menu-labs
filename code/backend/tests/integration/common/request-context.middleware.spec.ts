@@ -1,0 +1,184 @@
+import { setTimeout as wait } from 'node:timers/promises';
+import { Controller, Get, Inject, type INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { seedDatabase } from '../../../prisma/seed';
+import { AppModule } from '../../../src/app/app.module';
+import { DatabaseModule } from '../../../src/database/database.module';
+import { ScopeContextService } from '../../../src/database/scope-context.service';
+import { RestaurantModule } from '../../../src/restaurant/restaurant.module';
+import {
+  restaurantRepositoryToken,
+  type RestaurantRepository,
+} from '../../../src/restaurant/restaurant.repository';
+import { createOwnerPrisma } from '../../support/owner-prisma';
+import { removeTestPartner } from '../../support/test-data';
+
+// The global setup copies it from code/backend/.env.
+const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
+
+/**
+ * Stands in for a real endpoint, which this story does not add: it reports the scope the
+ * request runs in and the restaurants that scope sees.
+ */
+@Controller('scope-check')
+class ScopeCheckController {
+  static calls = 0;
+
+  constructor(
+    private readonly scopeContext: ScopeContextService,
+    @Inject(restaurantRepositoryToken)
+    private readonly restaurants: RestaurantRepository,
+  ) {}
+
+  @Get()
+  async check() {
+    ScopeCheckController.calls += 1;
+    const scope = this.scopeContext.currentScope();
+    // A pause between reading the scope and querying, so requests sent together overlap.
+    await wait(20);
+    const restaurants = await this.restaurants.listRestaurants();
+    return {
+      scope,
+      restaurantIds: restaurants.map((restaurant) => restaurant.id).sort(),
+    };
+  }
+}
+
+describe('RequestContextMiddleware, on the real application', () => {
+  const owner = createOwnerPrisma();
+  let app: INestApplication;
+  let menuLabsPartnerId: string;
+  let demoRestaurantId: string;
+  let secondRestaurantId: string;
+
+  beforeAll(async () => {
+    const testingModule = await Test.createTestingModule({
+      imports: [AppModule, DatabaseModule, RestaurantModule],
+      controllers: [ScopeCheckController],
+    }).compile();
+    app = testingModule.createNestApplication();
+    app.setGlobalPrefix('api'); // as main.ts does
+    // Listening once: given a server that is not, supertest starts it again for every
+    // request, and twenty at once overload its listeners.
+    await app.listen(0);
+
+    await seedDatabase(owner);
+    ({ partnerId: menuLabsPartnerId } = await owner.domain.findUniqueOrThrow({
+      where: { hostname: 'menulabs.localhost' },
+    }));
+    ({ id: demoRestaurantId } = await owner.restaurant.findUniqueOrThrow({
+      where: {
+        partnerId_slug: { partnerId: menuLabsPartnerId, slug: 'demo' },
+      },
+    }));
+    ({ id: secondRestaurantId } = await owner.restaurant.create({
+      data: {
+        partnerId: menuLabsPartnerId,
+        name: 'Second Restaurant',
+        slug: 'second',
+      },
+    }));
+  });
+
+  afterAll(async () => {
+    await removeTestPartner(owner, menuLabsPartnerId);
+    await owner.$disconnect();
+    await app.close();
+  });
+
+  const checkScope = (requestHost: string) =>
+    request(app.getHttpServer())
+      .get('/api/scope-check')
+      .set(requestHostHeader, requestHost);
+
+  // AC1
+  it('gives menulabs.localhost the partner alone, which sees all its restaurants', async () => {
+    const response = await checkScope('menulabs.localhost').expect(200);
+
+    expect(response.body).toEqual({
+      scope: { partnerId: menuLabsPartnerId },
+      restaurantIds: [demoRestaurantId, secondRestaurantId].sort(),
+    });
+  });
+
+  // AC2
+  it('gives demo.menulabs.localhost the partner and Demo Restaurant, which sees only itself', async () => {
+    const response = await checkScope('demo.menulabs.localhost').expect(200);
+
+    expect(response.body).toEqual({
+      scope: { partnerId: menuLabsPartnerId, restaurantId: demoRestaurantId },
+      restaurantIds: [demoRestaurantId],
+    });
+  });
+
+  it('ignores the port and the letter case of the address', async () => {
+    const response = await checkScope('Demo.MenuLabs.localhost:4300').expect(
+      200,
+    );
+
+    expect(response.body.restaurantIds).toEqual([demoRestaurantId]);
+  });
+
+  // AC3
+  it.each([
+    ['no request-host header', undefined],
+    ['an address no partner has', 'nobody.localhost'],
+    ['a slug MenuLabs does not have', 'nobody.menulabs.localhost'],
+  ])(
+    'answers 404 to %s, and the route never runs',
+    async (_case, requestHost) => {
+      const callsBefore = ScopeCheckController.calls;
+      const scopeCheck = request(app.getHttpServer()).get('/api/scope-check');
+
+      await (
+        requestHost === undefined
+          ? scopeCheck
+          : scopeCheck.set(requestHostHeader, requestHost)
+      ).expect(404);
+
+      expect(ScopeCheckController.calls).toBe(callsBefore);
+    },
+  );
+
+  it("ignores the request's own host", async () => {
+    await request(app.getHttpServer())
+      .get('/api/scope-check')
+      .set('Host', 'demo.menulabs.localhost')
+      .expect(404);
+  });
+
+  it('covers the routes the application already has', async () => {
+    await request(app.getHttpServer()).get('/api').expect(404);
+    await request(app.getHttpServer())
+      .get('/api')
+      .set(requestHostHeader, 'menulabs.localhost')
+      .expect(200, { message: 'Hello API' });
+  });
+
+  // AC4
+  it('keeps requests in flight at the same time in their own restaurants', async () => {
+    const restaurantsByAddress = {
+      'demo.menulabs.localhost': demoRestaurantId,
+      'second.menulabs.localhost': secondRestaurantId,
+    };
+    const addresses = Array.from({ length: 20 }, (_, index) =>
+      index % 2 === 0 ? 'demo.menulabs.localhost' : 'second.menulabs.localhost',
+    );
+
+    const responses = await Promise.all(
+      addresses.map((address) => checkScope(address).expect(200)),
+    );
+
+    responses.forEach((response, index) => {
+      const ownRestaurantId =
+        restaurantsByAddress[
+          addresses[index] as keyof typeof restaurantsByAddress
+        ];
+      expect(response.body).toEqual({
+        scope: { partnerId: menuLabsPartnerId, restaurantId: ownRestaurantId },
+        restaurantIds: [ownRestaurantId],
+      });
+    });
+  });
+});
