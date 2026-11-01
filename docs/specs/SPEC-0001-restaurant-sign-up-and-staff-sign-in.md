@@ -2,7 +2,7 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.0
+version: 1.1
 created: 2026-11-01
 updated: 2026-11-01
 ---
@@ -134,8 +134,9 @@ person who signs up becoming the Owner ([PRD](../product/PRD.md) §4.3, §5).
 - FR20: A browser app reaches the API at a template from its settings — the page's own
   host, with a port when one is set: locally `demo.menulabs.localhost:3000/api`, on AWS
   `/api` on the same address. No proxy runs locally. Because locally the port differs,
-  the API answers cross-origin requests only from the origins in a setting — the local
-  dev servers — and that list is empty on AWS. Every call carries `X-Request-Host`
+  the API answers cross-origin requests from any origin, with credentials, only when the
+  `APP_ENV` setting is `local`; with any other environment cross-origin calls are
+  refused. Every call carries `X-Request-Host`
   ([ADR-0016](../architecture/adr/ADR-0016-restaurant-subdomains.md)).
 
 ## 7. UX flow
@@ -232,7 +233,8 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
   `X-Request-Host`, which a cross-site form cannot send.
 - Redirects only to addresses built from the partner's rules — never to one taken from
   the request.
-- Cross-origin requests are allowed only from the origins in a setting; none on AWS.
+- Cross-origin requests are allowed only when `APP_ENV` is `local` — a developer's
+  machine; never on AWS.
 - The same answer for every sign-in failure; 5 failures per email block sign-in for 15
   minutes.
 
@@ -271,3 +273,4 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-11-01 | Initial draft |
+| 1.1 | 2026-11-01 | FR20: cross-origin calls allowed from any origin when `APP_ENV` is `local`, instead of a list of origins (developer's decision while planning ML-0005) |

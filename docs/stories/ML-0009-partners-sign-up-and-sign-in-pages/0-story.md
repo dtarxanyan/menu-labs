@@ -9,7 +9,7 @@ created: 2026-11-01
 
 # ML-0009: Sign-up and sign-in pages on the partner's domain
 
-**Scope:** frontend — `code/partners/`
+**Scope:** frontend — `code/partners/`; backend — the environment setting and cross-origin calls
 
 ## What to build
 The two pages a restaurateur sees on `menulabs.com`, served by `code/partners/`
@@ -27,6 +27,13 @@ The two pages a restaurateur sees on `menulabs.com`, served by `code/partners/`
   on; the API's address is built from a setting — the page's own host plus a port
   locally, `/api` on AWS (FR20, [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md)).
   The first app to call the API, so this is where that is built.
+- **Cross-origin calls, locally only** (moved here from ML-0005; decided by the developer
+  on 2026-11-01). On AWS a page and the API share one domain, so no call is cross-origin;
+  locally only the port differs. A required setting **`APP_ENV`** names the environment —
+  `local`, `dev`, `stage` or `prod`; `code/backend/.env` has `local`. With `local`, the
+  API's built-in CORS answers any origin, with credentials (it reflects the calling
+  origin, since `*` is not allowed with cookies); with any other value CORS is off. Not
+  `NODE_ENV`, whose values change how libraries and Jest behave (FR20).
 
 ## Acceptance criteria
 - [ ] AC1 — GIVEN `menulabs.localhost:4200/signup`, WHEN a restaurant name, a new email and a valid password twice are submitted, THEN the browser ends up on the new restaurant's admin address with a code (spec AC1)
@@ -34,6 +41,7 @@ The two pages a restaurateur sees on `menulabs.com`, served by `code/partners/`
 - [ ] AC3 — GIVEN `menulabs.localhost:4200/login`, WHEN the right email and password are submitted, THEN the browser ends up on the restaurant's admin address with a code; AND WHEN they are wrong, THEN "Wrong email or password" is shown; AND after 5 failures, "Too many attempts" (spec AC5, AC6, AC7)
 - [ ] AC4 — GIVEN either page opened for the first time, WHEN it renders, THEN it is in Armenian; AND WHEN English or Russian is chosen, THEN the page switches and stays in that language on the next visit (spec AC15)
 - [ ] AC5 — GIVEN any call these pages make to the API, WHEN it is sent, THEN it carries `X-Request-Host` with the page's domain, and goes to the address built from the setting (spec FR20)
+- [ ] AC6 — GIVEN `APP_ENV=local`, WHEN a browser call comes from `http://demo.menulabs.localhost:4400`, THEN it is allowed with credentials; AND GIVEN any other `APP_ENV`, WHEN the same call comes, THEN it is not allowed; AND GIVEN no `APP_ENV`, THEN the API does not start (spec FR20)
 
 ## References
 - Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR1–FR3, FR6–FR9, FR17, FR20; AC1–AC3, AC5–AC7, AC15)

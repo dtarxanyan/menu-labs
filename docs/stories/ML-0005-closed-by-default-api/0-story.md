@@ -23,19 +23,15 @@ answers without a sign-in unless it is on the public list**
   list is refused.
 - A **test that walks every route** of the application on a partner domain and on a
   restaurant's address, and fails if one off the list answers without a sign-in (FR13).
-- The API's **cross-origin allow-list** setting: cross-origin calls are answered only
-  from the origins it names — the local dev servers locally, none on AWS (FR20,
-  [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md)).
 
 No table, no sign-in yet.
 
 ## Acceptance criteria
 - [ ] AC1 — GIVEN every route of the API, WHEN each is called with no sign-in on `menulabs.localhost` and on `demo.menulabs.localhost`, THEN only the routes on the public list, on the kind of address it names, answer without 401 (spec AC9)
 - [ ] AC2 — GIVEN a route added to the application and not to the public list, WHEN the route-walking test runs, THEN it fails, naming that route (spec FR13)
-- [ ] AC3 — GIVEN the cross-origin setting lists `http://demo.menulabs.localhost:4400`, WHEN a browser call comes from that origin, THEN it is allowed with credentials; AND WHEN it comes from an origin not in the list, or the list is empty, THEN it is not allowed (spec FR20)
 
 ## References
-- Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR11, FR13, FR20; AC9)
+- Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR11, FR13; AC9)
 - Related: ML-0006 — Restaurant sign-up in the API; ML-0007 — Staff sign-in and tokens in the API
 - Architecture: [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md),
   [ADR-0017](../../architecture/adr/ADR-0017-single-sign-on-identity.md),
@@ -54,5 +50,7 @@ No table, no sign-in yet.
 
 ### Explicitly out of scope
 - Tokens, cookies and accounts — ML-0006, ML-0007.
+- Cross-origin calls — moved to ML-0009, the first story with a browser calling the API
+  (developer's decision, 2026-11-01).
 - The starter's `GET /api` welcome route: whether it is put on the public list or removed
   is decided in planning — it is not a product endpoint.

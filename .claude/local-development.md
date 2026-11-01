@@ -83,7 +83,8 @@ demo.menulabs.localhost:4400/admin    → admin
 
 The host stays the page's own, so the sign-in cookies — set on the host, blind to ports —
 work as on AWS. The different port makes the call cross-origin, so the API accepts
-cross-origin calls from the local dev servers only; on AWS that setting is empty.
+cross-origin calls from any origin when `APP_ENV=local` — the value in
+`code/backend/.env` — and from none in any other environment.
 
 **This difference is accepted, not solved.** No reverse proxy is run in front of the
 apps locally. Each app reads its neighbours' base addresses, the API's address and the

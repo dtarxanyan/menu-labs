@@ -48,8 +48,9 @@ internet directly:
   API's port** — `demo.menulabs.localhost:3000/api` from a page on
   `demo.menulabs.localhost:4400`. The host is the same, so the sign-in cookies, set on the
   host and blind to ports, reach both. Only the port differs, which makes the call
-  cross-origin, so the API allows cross-origin calls from the origins in a setting —
-  the local dev servers — and from none on AWS.
+  cross-origin, so the API allows cross-origin calls only when its `APP_ENV` setting is
+  `local` — from any origin then, since a developer's machine holds only test data —
+  and never in any other environment.
 
 **Every caller names the address in a header, `X-Request-Host`, and the API resolves the
 context from that header alone.** The API does not read the request's own host: a server
@@ -79,8 +80,8 @@ non-public endpoint must make that check.
 
 **The wiring is configuration, not code.** The header's name, the address a server app
 uses to reach the API, the template a browser app builds the API's address from (its
-own host, plus a port when one is set), and the origins the API accepts cross-origin
-calls from are settings, so the infrastructure chosen before the first deploy changes
+own host, plus a port when one is set), and the environment's name (`APP_ENV`), which
+alone turns cross-origin calls on, are settings, so the infrastructure chosen before the first deploy changes
 values, not application logic.
 
 **The slug is generated from the restaurant's name** at registration:
@@ -125,7 +126,7 @@ such an address needs a `hosts` line.
   the caller is. The API needs no restaurant in its paths, and ML-0004 is unblocked.
 - The API is never on the internet directly; the only way in from outside is the proxy.
 - A browser app calls its own domain, so there are no cross-origin requests to allow in
-  production; locally only the port differs, and the allowed origins are one setting.
+  production; locally only the port differs, and `APP_ENV=local` allows them.
 - A restaurant slug can no longer steal the sign-up page or any other path on the
   partner domain — they live on different hosts.
 - Cookies are scoped to a restaurant's own host by default, so a session for one
@@ -144,8 +145,8 @@ such an address needs a `hosts` line.
   host — never was a credential, but with a header that is easier to forget; every
   non-public endpoint must check the account against the context.
 - **A proxy in front of the apps** is now part of the design on AWS. Locally there is
-  none, so the API's cross-origin setting must stay empty everywhere but on a
-  developer's machine.
+  none, so cross-origin calls are allowed only with `APP_ENV=local` — a value that must
+  never reach an environment on AWS.
 - **Slugs are permanent.** A renamed restaurant keeps its old slug in its address.
 
 **Neutral**

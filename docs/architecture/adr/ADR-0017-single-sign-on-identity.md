@@ -78,8 +78,10 @@ staff on a partner domain, their restaurant's address and `/admin`. The same tab
 the **allow-list of redirect targets**: nothing outside it is ever redirected to.
 
 **Closed by default.** Every endpoint requires a signed-in account, except those in **one
-list of public endpoints in the `auth` module**. Each entry names the method, the path,
-and the kind of address it is public on — the partner domain (staff sign-in, restaurant
+list of public endpoints in the `auth` module**. Each entry names the endpoint — the
+controller method that serves it, so a renamed method fails to compile and a changed path
+needs no change here (refined 2026-11-01, planning ML-0005) — and the kind of address it
+is public on — the partner domain (staff sign-in, restaurant
 sign-up) or a restaurant's address (exchanging a code, refreshing, the guest menu). A
 test walks every route of the application on both kinds of address and fails if one
 that is not on the list answers without a sign-in.
