@@ -30,7 +30,7 @@ partner and restaurant isolation enforced in the application and in the database
     partner, and by the restaurant where one is in context
     ([ADR-0007](../../../architecture/adr/ADR-0007-orm-prisma.md)). In this story the context
     is handed to it directly; filling it from the request address is
-    [ML-0004](../../ML-0004-request-context-from-address/0-story.md).
+    [ML-0004](../ML-0004-request-context-from-address/0-story.md).
   - *Database* — Row-Level Security policies, set per transaction with `SET LOCAL`, and
     an application role that is neither a superuser nor `BYPASSRLS`
     ([ADR-0008](../../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)).

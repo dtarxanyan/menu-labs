@@ -20,7 +20,7 @@ last_updated: 2026-11-01
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -158,6 +158,16 @@ Notes: Covers AC1, AC2, AC3, AC4 at the request level.
 
   Checked by Claude, 2026-11-01, after all four: `lint`, `typecheck`, `build`, `test`
   (66) pass; `integration-test` (8 suites, 39) pass; Prettier clean.
+
+- **Document (2026-11-01) — three docs gaps, all fixed at the developer's request.** No
+  code changed.
+  1. The roadmap's item 1 is done with this story: moved to Done, linked to both
+     archived stories, and its wording now says the address resolves to a partner and a
+     restaurant.
+  2. This story's notes still called the three planning decisions "made by nobody";
+     now "settled in planning", with the answers and a link to the plan.
+  3. The glossary had no "Slug", a word now used across ADR-0016, the data model, the
+     roadmap and the module descriptions. Added, one sentence.
 
 ## Open issues
 _None yet._

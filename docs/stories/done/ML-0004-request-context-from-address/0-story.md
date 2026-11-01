@@ -13,9 +13,9 @@ created: 2026-10-25
 ## What to build
 Every API request finds out which partner, and which restaurant, it belongs to from the
 **address it names in the `X-Request-Host` header**, before anything else runs, and hands that context to the database scoping
-built in [ML-0003](../done/ML-0003-database-foundation-and-seed/0-story.md)
-([ADR-0012](../../architecture/adr/ADR-0012-domains-and-context-resolution.md),
-[ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md)). Every caller
+built in [ML-0003](../ML-0003-database-foundation-and-seed/0-story.md)
+([ADR-0012](../../../architecture/adr/ADR-0012-domains-and-context-resolution.md),
+[ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md)). Every caller
 sends that header — browser apps the domain their page is on, server apps the domain the
 guest opened — and the API does not read the request's own host. Nothing in the path
 names the partner or the restaurant:
@@ -29,7 +29,7 @@ names the partner or the restaurant:
 4. Anything else resolves nothing, and the request is rejected.
 5. The resolved partner and restaurant become the request's context, and every database
    transaction in that request sets them with `SET LOCAL`
-   ([ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)).
+   ([ADR-0008](../../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md)).
 
 The header's name is a setting, not a constant in code, so the infrastructure chosen
 before the first deploy changes a value, not the logic (ADR-0016).
@@ -45,31 +45,33 @@ of this story — no restaurant has one yet.
 
 ## References
 - Depends on: ML-0003 — Database foundation, isolation policies and the MenuLabs seed
-- Architecture: [ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md),
-  [ADR-0010](../../architecture/adr/ADR-0010-partner-as-tenant.md),
-  [ADR-0012](../../architecture/adr/ADR-0012-domains-and-context-resolution.md),
-  [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md),
-  [api-contracts](../../architecture/api-contracts.md)
-- Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Multi-Tenancy Scoping
-- Local setup: [local-development](../../../.claude/local-development.md) — `.localhost`
+- Architecture: [ADR-0008](../../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md),
+  [ADR-0010](../../../architecture/adr/ADR-0010-partner-as-tenant.md),
+  [ADR-0012](../../../architecture/adr/ADR-0012-domains-and-context-resolution.md),
+  [ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md),
+  [api-contracts](../../../architecture/api-contracts.md)
+- Patterns: [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) — Multi-Tenancy Scoping
+- Local setup: [local-development](../../../../.claude/local-development.md) — `.localhost`
   hostnames, and the `/etc/hosts` lines Node and curl need for them
-- Roadmap: item 1, [roadmap](../../product/roadmap.md)
+- Roadmap: item 1, [roadmap](../../../product/roadmap.md)
 
 ## Notes
 
 ### Resolved: how an API request names its restaurant
 By the address in its `X-Request-Host` header. Settled by
-[ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md), accepted
+[ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md), accepted
 2026-10-31 and revised 2026-11-01: each restaurant is on `<slug>.<partner-domain>`, the
 API is reached only over the internal network, and every caller names the address in
 the header. This was the blocker that kept the story from being planned.
 
-### Decisions this story needs, and that nobody has made yet
-1. **Where in the NestJS request lifecycle the context is resolved** — middleware, guard,
-   or interceptor (the open half of the Multi-Tenancy Scoping pattern in `nest-dev.md`).
-2. **What a rejected host gets back** — 403 or 404, also open in that pattern.
-3. **Caching the domain lookup.** ADR-0012 says the lookup "must stay narrow, read-only,
-   and cached". Whether caching is built now, and how it is invalidated, is undecided.
+### Decisions this story needed — settled in planning
+Answered by the developer on 2026-11-01; the answers are in
+[the plan](1-plan.md#decisions-made-in-planning) and in `nest-dev.md`.
+1. **Where in the NestJS request lifecycle the context is resolved** — a middleware, on
+   every route.
+2. **What a rejected address gets back** — 404.
+3. **Caching the domain lookup** — not now; an open question for before the first deploy
+   ([infrastructure](../../../architecture/infrastructure.md)).
 
 ### Explicitly out of scope
 - Restaurant domains (a restaurant on its own hostname).

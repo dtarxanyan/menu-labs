@@ -3,7 +3,7 @@
 _The order of work towards the current goal. What each item means in detail lives in
 its spec, story or ADR — this page only says what comes next and where it stands._
 
-**Last updated:** 2026-10-31
+**Last updated:** 2026-11-01
 
 ## Current goal: start selling
 
@@ -16,7 +16,6 @@ Agreed with the developer on 2026-10-25.
 
 | # | Item | What it delivers | Starts with | Status | Links |
 |---|------|------------------|-------------|--------|-------|
-| 1 | Data foundation and the MenuLabs partner | Prisma connected to Postgres, migrations, partner and restaurant scoping in the app and in the database, the partner and domain tables, the request address resolved to a partner, MenuLabs seeded with its local domain | `/story` | In progress | [ML-0003](../stories/done/ML-0003-database-foundation-and-seed/0-story.md), [ML-0004](../stories/ML-0004-request-context-from-address/0-story.md) |
 | 2 | Guest menu | The menu model and the guest menu page in `customers`, opened from a QR or NFC link | `/spec` | Not started | — |
 | 3 | Sign-in (authentication) | How staff accounts log in — the main blocker to selling: without it a restaurant can neither sign up nor edit its menu | `/architecture` | Not started | — |
 | 4 | Restaurant sign-up through the partner link | Restaurants join the platform on their own | `/spec` | Not started | — |
@@ -44,3 +43,4 @@ _None._
 |------|-------|
 | Nx workspace with the five packages | [ML-0001](../stories/done/ML-0001-nx-workspace-skeleton/0-story.md) |
 | Container images and local Postgres | [ML-0002](../stories/done/ML-0002-containers-and-local-compose/0-story.md) |
+| Data foundation and the MenuLabs partner — Prisma and migrations, partner and restaurant scoping in the app and in the database, the partner, domain and restaurant tables, MenuLabs and Demo Restaurant seeded, and every API request resolved to its partner and restaurant from its address | [ML-0003](../stories/done/ML-0003-database-foundation-and-seed/0-story.md), [ML-0004](../stories/done/ML-0004-request-context-from-address/0-story.md), [ADR-0016](../architecture/adr/ADR-0016-restaurant-subdomains.md) |
