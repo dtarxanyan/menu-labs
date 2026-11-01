@@ -2,10 +2,10 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN a request whose `X-Request-Host` is `menulabs.localhost`, WHEN its context is resolved, THEN the partner is MenuLabs and no restaurant is in context
-- [ ] AC2 — GIVEN a request whose `X-Request-Host` is `demo.menulabs.localhost`, WHEN its context is resolved, THEN the partner is MenuLabs and the restaurant is the demo restaurant
-- [ ] AC3 — GIVEN a request with no `X-Request-Host`, or whose `X-Request-Host` matches no domain, or is a subdomain of a partner domain that names none of that partner's restaurants, WHEN it arrives, THEN it is rejected and nothing partner-owned or restaurant-owned is read
-- [ ] AC4 — GIVEN two requests in flight at once for two different restaurants, WHEN each reads the restaurant table, THEN each sees only its own restaurant
+- [x] AC1 — GIVEN a request whose `X-Request-Host` is `menulabs.localhost`, WHEN its context is resolved, THEN the partner is MenuLabs and no restaurant is in context
+- [x] AC2 — GIVEN a request whose `X-Request-Host` is `demo.menulabs.localhost`, WHEN its context is resolved, THEN the partner is MenuLabs and the restaurant is the demo restaurant
+- [x] AC3 — GIVEN a request with no `X-Request-Host`, or whose `X-Request-Host` matches no domain, or is a subdomain of a partner domain that names none of that partner's restaurants, WHEN it arrives, THEN it is rejected and nothing partner-owned or restaurant-owned is read
+- [x] AC4 — GIVEN two requests in flight at once for two different restaurants, WHEN each reads the restaurant table, THEN each sees only its own restaurant
 
 ## Decisions made in planning
 
