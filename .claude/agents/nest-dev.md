@@ -118,21 +118,45 @@ consumer — releases it in `onApplicationShutdown`, which this call makes Nest 
 ---
 
 ### Request Handling & Validation
-_Pattern: TBD — ask the user._
+**Decided** (2026-11-01, ML-0006).
 
-Key questions to resolve:
-- DTOs + `class-validator`/`ValidationPipe` for all input, or manual validation?
-- Where does authorization live — Guards, or checked in the service?
+- **Every input is a DTO class** checked by `class-validator`. Every `@Body`, `@Param` and
+  `@Query` is a DTO class — never an inline `@Param('id') id: string` or a plain object
+  type.
+- **One global `ValidationPipe`**, built by `createValidationPipe()`
+  (`src/common/validation.pipe.ts`) and registered as `APP_PIPE` in `AppModule`, so the
+  tests' app gets it too:
+  - `whitelist: true` — a field the DTO does not name is dropped, never used;
+  - `transform: true` — the handler receives the DTO class, and `@Transform` runs (e.g.
+    an email trimmed and lower-cased before `@IsEmail`);
+  - failures become a `ValidationFailedError` with a code per field (Error Handling).
+- **Limits are constants in the decorators** (`@Length(8, 128)`, `@MaxLength(120)`),
+  not settings: a decorator runs when the file loads, before any setting is read.
+- **Reused groups of fields are their own DTO** and extended:
+  `SignUpRequest extends PasswordFields`. Common ones used across modules — `IdParams`
+  with `@IsUUID('7') id` and the like — go in `src/common/dto/` when the first endpoint
+  needs one. `@nestjs/mapped-types` is added when a DTO first combines two others.
+- **Our own validation decorators** live in `src/common/` (`@MatchesProperty('password')`).
+- **Files and names:** in the module's `dto/` folder — `sign-up.request.ts` with
+  `SignUpRequest`, `password.fields.ts` with `PasswordFields`.
+
+Authorization: the global `SignedInGuard` (Permission / Role System).
 
 ---
 
 ### Controllers
-_Pattern: TBD — ask the user._
+**Decided** (2026-11-01, ML-0006).
 
-Key questions to resolve:
-- One controller per resource, or per use case?
-- Naming convention? (e.g. `MenuItemController` vs `ListMenuItemsController`)
-- How thin should controllers be — does business logic go in a provider/service?
+- **One controller per resource**; a module may hold several. Named after the resource,
+  `<Resource>Controller` in `<resource>.controller.ts`. The `auth` module is one
+  `AuthController` (path `auth`) by the developer's choice.
+- **Thin:** take the DTO, call **one** service method, return the response class. No
+  business logic, no repository, no Prisma.
+- **The status code is always written out** with `@HttpCode`, even where it equals Nest's
+  default.
+- What a handler needs from the request that is not input — the address it was called
+  on — comes through a parameter decorator from `src/common/` (`@RequestHost()`), never
+  from `@Req()`.
 
 ---
 
@@ -181,6 +205,10 @@ depend on the repository, never on the client.
   enough; and is checked at review. Postgres RLS
   ([ADR-0008](../../docs/architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md))
   backstops it, but is no reason to skip the scoping.
+- **A unique rule broken by a write** (Prisma `P2002`) is turned into the module's own
+  `ApiError` by the repository that wrote it — `isUniqueViolation(error, columns)` from
+  `src/database/unique-violation.ts`. The database rule is the final check: a read before
+  the write cannot stop another request from writing the same value in between.
 - **Outside the app, Prisma is used directly.** The seed and the tests' setup run as the
   owner role, not through Nest; the repository rule is for application code.
 
@@ -225,9 +253,32 @@ not used in application code until a pattern for them is written here:
   `select` of a relation, or a nested write (`data: { restaurants: { create: … } }`), is not
   narrowed by it — the policy still applies, because it runs inside the same transaction.
   A repository reads and writes its own table only.
-- **`$transaction`.** Each scoped call already runs in its own transaction to set the scope;
-  a caller's `$transaction` would not contain it, so the calls would not be atomic together.
-  A pattern for work that spans several statements is decided when it is first needed.
+- **`$transaction`.** Never called by application code; work that spans several
+  statements uses a unit of work (below).
+
+**Work that spans several statements — a unit of work** (decided 2026-11-01, ML-0006).
+A service that needs several writes to succeed or fail together wraps them in
+`TransactionService.run` (`src/database/transaction.service.ts`):
+
+```ts
+await this.transaction.run(async () => {
+  const identity = await this.identities.createIdentity(…);          // platform level
+  const restaurant = await this.restaurants.createRestaurant(…);     // partner scope
+  await this.scopeContext.runWithScope({ partnerId, restaurantId: restaurant.id },
+    () => this.staff.createOwner(identity.id));                       // restaurant scope
+});
+```
+
+- `run` opens one Prisma interactive transaction and keeps its client in an
+  `AsyncLocalStorage`. While it is open, `PrismaService.client` returns that transaction's
+  client, so **repositories do not change** and do not know they are in one.
+- Inside it, the scoping extension sets the scope with `set_config(…, true)` **in the same
+  transaction** before each scoped query, instead of opening a transaction of its own — so
+  the scope may change between statements, as above.
+- Any error inside rolls everything back. A `run` inside an open one joins it; there is
+  no nesting.
+- Slow work that needs no database — hashing a password — is done **before** `run`, so
+  the transaction stays short.
 
 **How a request gets its scope** (ML-0004,
 [ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)):
@@ -295,6 +346,11 @@ app version working — expand, then contract: add the new thing, move the app o
 the old thing in a later migration. A bad deploy is undone by redeploying the previous
 image; a bad migration by a new one.
 
+**Enums** (decided 2026-11-01, ML-0006): a fixed list of values is a **Postgres enum**,
+declared in `schema.prisma`. Its type is named `snake_case` after the table and column
+(`restaurant_staff_role`, with `@@map`); its values are `camelCase` (`owner`,
+`accountant`), the same in code and in the database.
+
 **Soft deletes:** decided per table, in its spec.
 
 ---
@@ -336,25 +392,48 @@ Key questions to resolve (with staff invites):
 ---
 
 ### Serialization (Response Shaping)
-_Pattern: TBD — ask the user._
+**Decided** (2026-11-01, ML-0006;
+[api-contracts](../../docs/architecture/api-contracts.md)).
 
-Key questions to resolve:
-- `ClassSerializerInterceptor` + entity `@Exclude`/`@Expose`, or explicit response DTOs?
-- Naming convention for response DTOs?
-- Is the response envelope wrapped or returned bare?
+- **Every success body is `{ data, meta? }`.** A 204 has no body.
+- **An explicit response class per endpoint**, extending the base class
+  `SuccessResponse<Data, Meta>` (`src/common/dto/success-response.ts`). The controller
+  returns `new SignUpResponse({ redirectUrl })`. No interceptor wraps it, and no database
+  row is ever returned as it is — the class names every field it sends.
+- **Names:** `<Action>Request` and `<Action>Response`, in the module's `dto/` folder:
+  `sign-up.request.ts`, `sign-up.response.ts`.
 
 ---
 
 ### Error Handling
-**Partly decided** (2026-11-01, ML-0004). Errors are NestJS's **built-in exceptions**
-(`NotFoundException` and the rest), with Nest's default response body. There is no
-global exception filter and no custom error format yet.
+**Decided** (2026-11-01, ML-0006; 404 for an unknown address, ML-0004).
+
+- **One body for every error: `{ statusCode, message?, fields? }`** — the class
+  `ErrorResponse` (`src/common/dto/error-response.ts`). `message` is a `camelCase` code,
+  never human text: `emailAlreadyRegistered`, `notFound`. `fields` maps each failing
+  field to its codes: `{ "email": ["invalidEmail"] }`. The apps turn codes into text.
+- **Every error the code throws extends `ApiError`** (`src/common/errors/api-error.ts`),
+  itself an `HttpException` built from a status, a code and optional fields. One class
+  per error:
+  - general ones in `src/common/errors/`: `NotFoundError` (404 `notFound`),
+    `UnauthorizedError` (401 `unauthorized`), `ValidationFailedError` (400
+    `validationFailed` + `fields`);
+  - a module's own in its `errors/` folder, named `<what-happened>.error.ts`:
+    `EmailAlreadyRegisteredError` in `src/auth/errors/email-already-registered.error.ts`.
+  Nest's built-in exceptions are not thrown by our code.
+- **One global filter, `ApiErrorFilter`** (`src/common/api-error.filter.ts`, `APP_FILTER`
+  in `AppModule`), writes the body:
+  - an `ApiError` → its own body;
+  - any other `HttpException` (Nest's own — an unknown route) → the code for its status:
+    `badRequest`, `unauthorized`, `forbidden`, `notFound`, `conflict`, `tooManyRequests`;
+  - anything else → **500 `internalError`**. The error goes to the log; its text never
+    reaches the answer.
+- **Validation codes** come from the constraint that failed: `isNotEmpty`→`required`,
+  `isString`→`notText`, `isEmail`→`invalidEmail`, too short→`tooShort`,
+  too long→`tooLong`, `matchesProperty`→`doesNotMatch`. A constraint without a code here
+  keeps its own name.
 - An address that resolves no partner or restaurant is **404**, not 403 — 403 would
   confirm something exists there.
-
-Key questions to resolve (with the first real endpoints):
-- A global exception filter with a custom format, or Nest's default body?
-- How are 404s for a missing record handled — throw `NotFoundException` or explicit check?
 
 ---
 

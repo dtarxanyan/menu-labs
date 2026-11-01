@@ -29,7 +29,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | Record the patterns | — | — |
+| 1 | Record the patterns | ✅ | — |
 | 2 | One shape for every answer | — | — |
 | 3 | Unit of work | — | — |
 | 4 | Migration: identities, restaurant staff, one-time codes | — | — |
@@ -44,7 +44,11 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 ## Step notes
 
 ### Step 1 — Record the patterns
-Notes:
+Notes: `nest-dev.md` — Request Handling & Validation, Controllers, Serialization and
+Error Handling moved from TBD / partly decided to decided; the unit of work added under
+Multi-Tenancy Scoping (replaces "decided when first needed"); enums under Migrations;
+unique violations turned into the module's `ApiError` under Data Access. Docs only, no
+tests — the step's `AC:` line is empty.
 
 ### Step 2 — One shape for every answer
 Notes:
