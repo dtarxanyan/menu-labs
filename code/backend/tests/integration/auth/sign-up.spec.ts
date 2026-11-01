@@ -1,0 +1,285 @@
+import { createHash, randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { seedDatabase } from '../../../prisma/seed';
+import { AppModule } from '../../../src/app/app.module';
+import type { RestaurantStaffRole } from '../../../src/generated/prisma/client';
+import { PrismaStaffRepository } from '../../../src/staff/prisma-staff.repository';
+import { staffRepositoryToken } from '../../../src/staff/staff.repository';
+import { createOwnerPrisma } from '../../support/owner-prisma';
+import { startTestApp } from '../../support/test-app';
+import { removeTestPartner } from '../../support/test-data';
+
+// The global setup copies it from code/backend/.env.
+const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
+
+/** The real staff repository, made to fail once on demand — a sign-up broken half-way. */
+class FailingOnceStaffRepository extends PrismaStaffRepository {
+  static failNextWrite = false;
+
+  override async createStaff(staffAccount: {
+    identityId: string;
+    role: RestaurantStaffRole;
+  }): Promise<{ id: string }> {
+    if (FailingOnceStaffRepository.failNextWrite) {
+      FailingOnceStaffRepository.failNextWrite = false;
+      throw new Error('the staff write failed');
+    }
+    return super.createStaff(staffAccount);
+  }
+}
+
+describe('POST /api/auth/sign-up, on the real application', () => {
+  const owner = createOwnerPrisma();
+  // Every email of this run ends with it, so they are easy to find and remove.
+  const emailDomain = `${randomUUID()}.example.com`;
+  let app: INestApplication;
+  let menuLabsPartnerId: string;
+
+  beforeAll(async () => {
+    const testingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider(staffRepositoryToken)
+      .useClass(FailingOnceStaffRepository)
+      .compile();
+    app = await startTestApp(testingModule);
+
+    await seedDatabase(owner);
+    ({ partnerId: menuLabsPartnerId } = await owner.domain.findUniqueOrThrow({
+      where: { hostname: 'menulabs.localhost' },
+    }));
+  });
+
+  afterAll(async () => {
+    await removeTestPartner(owner, menuLabsPartnerId);
+    await owner.identity.deleteMany({
+      where: { email: { endsWith: `@${emailDomain}` } },
+    });
+    await owner.$disconnect();
+    await app.close();
+  });
+
+  const signUp = (body: object, address = 'menulabs.localhost', path = '') =>
+    request(app.getHttpServer())
+      .post(`/api/auth/sign-up${path}`)
+      .set(requestHostHeader, address)
+      .send(body);
+
+  const validBody = (label: string) => ({
+    restaurantName: `Restaurant ${label}`,
+    email: `${label}@${emailDomain}`,
+    password: 'correct horse',
+    passwordConfirmation: 'correct horse',
+  });
+
+  // What exists now, to prove a refused sign-up left nothing behind.
+  const countRows = async () => ({
+    identities: await owner.identity.count(),
+    restaurants: await owner.restaurant.count(),
+    staff: await owner.restaurantStaff.count(),
+    oneTimeCodes: await owner.oneTimeCode.count(),
+  });
+
+  // AC1
+  it('creates the identity, the restaurant and its Owner, and answers with the admin address and a code', async () => {
+    const response = await signUp({
+      ...validBody('first'),
+      restaurantName: '  Ararat Grill  ',
+      email: '  First@' + emailDomain.toUpperCase() + ' ',
+    }).expect(201);
+
+    expect(Object.keys(response.body)).toEqual(['data']);
+    const redirectUrl = new URL(response.body.data.redirectUrl);
+    expect(redirectUrl.origin).toBe(
+      'http://ararat-grill.menulabs.localhost:4400',
+    );
+    expect(redirectUrl.pathname).toBe('/admin');
+    expect([...redirectUrl.searchParams.keys()]).toEqual(['code']);
+    const code = redirectUrl.searchParams.get('code') as string;
+    expect(code).toMatch(/^[A-Za-z0-9_-]{43}$/);
+
+    const identity = await owner.identity.findUniqueOrThrow({
+      where: { email: `first@${emailDomain}` },
+    });
+    expect(identity.passwordHash).toMatch(/^scrypt\$32768\$8\$3\$/);
+    const restaurant = await owner.restaurant.findFirstOrThrow({
+      where: { partnerId: menuLabsPartnerId, slug: 'ararat-grill' },
+    });
+    expect(restaurant.name).toBe('Ararat Grill');
+    await expect(
+      owner.restaurantStaff.findMany({
+        where: { identityId: identity.id },
+        select: { partnerId: true, restaurantId: true, role: true },
+      }),
+    ).resolves.toEqual([
+      {
+        partnerId: menuLabsPartnerId,
+        restaurantId: restaurant.id,
+        role: 'owner',
+      },
+    ]);
+
+    const oneTimeCode = await owner.oneTimeCode.findUniqueOrThrow({
+      where: { codeHash: createHash('sha256').update(code).digest('hex') },
+    });
+    expect(oneTimeCode).toMatchObject({
+      identityId: identity.id,
+      restaurantId: restaurant.id,
+      usedAt: null,
+    });
+    const secondsToExpiry =
+      (oneTimeCode.expiresAt.getTime() - Date.now()) / 1000;
+    expect(secondsToExpiry).toBeGreaterThan(50);
+    expect(secondsToExpiry).toBeLessThanOrEqual(60);
+  });
+
+  // AC2
+  it.each([
+    [
+      'every field missing',
+      {},
+      {
+        restaurantName: ['required'],
+        email: ['required'],
+        password: ['required'],
+        passwordConfirmation: ['required'],
+      },
+    ],
+    [
+      'a name of spaces only',
+      { restaurantName: '   ' },
+      { restaurantName: ['required'] },
+    ],
+    [
+      'a name longer than 120 characters',
+      { restaurantName: 'n'.repeat(121) },
+      { restaurantName: ['tooLong'] },
+    ],
+    [
+      'an invalid email',
+      { email: 'not-an-email' },
+      { email: ['invalidEmail'] },
+    ],
+    [
+      'a password shorter than 8',
+      { password: 'seven77', passwordConfirmation: 'seven77' },
+      { password: ['tooShort'] },
+    ],
+    [
+      'a password longer than 128',
+      { password: 'p'.repeat(129), passwordConfirmation: 'p'.repeat(129) },
+      { password: ['tooLong'] },
+    ],
+    [
+      'a confirmation that differs',
+      { passwordConfirmation: 'something else' },
+      { passwordConfirmation: ['doesNotMatch'] },
+    ],
+  ])(
+    'answers 400 naming the failing fields, and creates nothing, for %s',
+    async (_case, changes, fields) => {
+      const rowsBefore = await countRows();
+      const body = Object.keys(changes).length
+        ? { ...validBody(`invalid-${randomUUID()}`), ...changes }
+        : changes;
+
+      await signUp(body).expect(400, {
+        statusCode: 400,
+        message: 'validationFailed',
+        fields,
+      });
+
+      await expect(countRows()).resolves.toEqual(rowsBefore);
+    },
+  );
+
+  // AC3
+  it('answers 409 to an email already on the platform, in any letter case, and creates nothing', async () => {
+    await signUp(validBody('taken')).expect(201);
+    const rowsBefore = await countRows();
+
+    await signUp({
+      ...validBody('taken-again'),
+      email: `TAKEN@${emailDomain.toUpperCase()}`,
+    }).expect(409, { statusCode: 409, message: 'emailAlreadyRegistered' });
+
+    await expect(countRows()).resolves.toEqual(rowsBefore);
+  });
+
+  // AC4
+  it('numbers the slug of a name the partner already has', async () => {
+    const first = await signUp({
+      ...validBody('burger-1'),
+      restaurantName: 'Burger House',
+    }).expect(201);
+    const second = await signUp({
+      ...validBody('burger-2'),
+      restaurantName: 'Burger House',
+    }).expect(201);
+
+    expect(new URL(first.body.data.redirectUrl).hostname).toBe(
+      'burger-house.menulabs.localhost',
+    );
+    expect(new URL(second.body.data.redirectUrl).hostname).toBe(
+      'burger-house-2.menulabs.localhost',
+    );
+  });
+
+  // AC5
+  it('leaves nothing behind when it fails after the identity is written, and works when retried', async () => {
+    const body = { ...validBody('half-way'), restaurantName: 'Half Way' };
+    const rowsBefore = await countRows();
+    FailingOnceStaffRepository.failNextWrite = true;
+
+    await signUp(body).expect(500, {
+      statusCode: 500,
+      message: 'internalError',
+    });
+
+    await expect(countRows()).resolves.toEqual(rowsBefore);
+    await expect(
+      owner.identity.count({ where: { email: body.email } }),
+    ).resolves.toBe(0);
+    await expect(
+      owner.restaurant.count({
+        where: { partnerId: menuLabsPartnerId, slug: 'half-way' },
+      }),
+    ).resolves.toBe(0);
+
+    const retried = await signUp(body).expect(201);
+    expect(new URL(retried.body.data.redirectUrl).hostname).toBe(
+      'half-way.menulabs.localhost',
+    );
+  });
+
+  // AC6
+  it('builds the address only from the setting, ignoring one sent in the body or the query', async () => {
+    const response = await signUp(
+      {
+        ...validBody('elsewhere'),
+        restaurantName: 'Elsewhere',
+        redirectUrl: 'https://evil.example/steal',
+      },
+      'menulabs.localhost',
+      '?redirectUrl=https%3A%2F%2Fevil.example%2Fsteal',
+    ).expect(201);
+
+    const redirectUrl = new URL(response.body.data.redirectUrl);
+    expect(redirectUrl.origin).toBe('http://elsewhere.menulabs.localhost:4400');
+    expect([...redirectUrl.searchParams.keys()]).toEqual(['code']);
+  });
+
+  // AC7
+  it("answers 401 on a restaurant's address, and creates nothing", async () => {
+    const rowsBefore = await countRows();
+
+    await signUp(validBody('on-restaurant'), 'demo.menulabs.localhost').expect(
+      401,
+      { statusCode: 401, message: 'unauthorized' },
+    );
+
+    await expect(countRows()).resolves.toEqual(rowsBefore);
+  });
+});

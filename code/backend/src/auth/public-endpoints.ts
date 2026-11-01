@@ -1,4 +1,5 @@
 import type { Type } from '@nestjs/common';
+import { AuthController } from './auth.controller';
 
 /** Where a request arrives: a restaurant in scope makes it a restaurant address. */
 export type AddressKind = 'partnerDomain' | 'restaurantAddress';
@@ -35,10 +36,14 @@ export function publicEndpoint<Controller>(entry: {
   };
 }
 
-/**
- * Every endpoint open without a sign-in. Anything not here is closed (ADR-0017). The
- * first entries come with sign-up (ML-0006).
- */
-export const publicEndpoints: PublicEndpoint[] = [];
+/** Every endpoint open without a sign-in. Anything not here is closed (ADR-0017). */
+export const publicEndpoints: PublicEndpoint[] = [
+  // A restaurant signs up on its partner's domain only (SPEC-0001, FR1).
+  publicEndpoint({
+    controller: AuthController,
+    method: 'signUp',
+    publicOn: 'partnerDomain',
+  }),
+];
 
 export const publicEndpointsToken = Symbol('PublicEndpoints');

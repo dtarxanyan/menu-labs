@@ -2,7 +2,7 @@
 story: ML-0006
 spec: SPEC-0001
 started: 2026-11-01
-last_updated: 2026-11-01
+last_updated: 2026-11-02
 ---
 
 # Report: ML-0006 Restaurant sign-up in the API
@@ -18,8 +18,8 @@ last_updated: 2026-11-01
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -35,8 +35,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 4 | Migration: identities, restaurant staff, one-time codes | ✅ | ✅ |
 | 5 | Slug and `RestaurantService.createRestaurant` | ✅ | ✅ |
 | 6 | Staff module | ✅ | ✅ |
-| 7 | Auth building blocks | ✅ | — |
-| 8 | `POST /api/auth/sign-up` | — | — |
+| 7 | Auth building blocks | ✅ | ✅ |
+| 8 | `POST /api/auth/sign-up` | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -209,6 +209,41 @@ Notes:
 
 ### Step 8 — `POST /api/auth/sign-up`
 Notes:
+- **`AuthController.signUp`** — path `auth/sign-up`, `@HttpCode(201)`, returns
+  `new SignUpResponse(…)`.
+- **`AuthService.signUp`:**
+  - hashes the password and makes the code before `TransactionService.run`;
+  - inside it, creates the identity, then the restaurant under `{ partnerId }` only,
+    then the Owner and the code under `{ partnerId, restaurantId }`;
+  - builds the redirect from the setting alone, with `URL` and `searchParams`.
+- **DTOs:** `PasswordFields` (reusable) and `SignUpRequest extends PasswordFields` —
+  the name is trimmed; the email is trimmed and lower-cased before `@IsEmail`.
+  `SignUpResponse extends SuccessResponse<{ redirectUrl }>`.
+- **`@RequestHost()`** (`src/common/request-host.decorator.ts`) — the middleware stores
+  the normalized address on the request with a private symbol.
+- **The public list:** its first entry, `signUp` on `partnerDomain`.
+- **`AuthModule`** imports `RestaurantModule` and `StaffModule`. Its description and the
+  module index are updated.
+- **Tests:** `tests/integration/auth/sign-up.spec.ts` (13), on the real `AppModule` with
+  MenuLabs from the seed:
+  - AC1 — the redirect's origin, path and only a 43-character `code`; the identity with a
+    lower-case, trimmed email and an scrypt hash; the restaurant with a trimmed name;
+    the `owner` row; the stored hash equal to the code's SHA-256; expiry 50–60 seconds
+    away;
+  - AC2 — 7 invalid cases, each with its exact field codes and no new rows;
+  - AC3 — the same email in other letter case → 409 `emailAlreadyRegistered`, no new
+    rows;
+  - AC4 — two "Burger House" → `burger-house`, `burger-house-2`;
+  - AC5 — the staff repository made to fail once → 500 `internalError`, no rows left;
+    the same sign-up then succeeds;
+  - AC6 — `redirectUrl` in the body and the query ignored;
+  - AC7 — on `demo.menulabs.localhost` → 401, no new rows.
+- **`closed-by-default.spec.ts`** now also checks that the walker reaches
+  `POST /api/auth/sign-up`; its comment no longer says the application has no routes.
+- **Results:** integration 96 and unit 119, all green. Lint, typecheck, build and
+  Prettier are clean.
+- **Manual check with `curl`** against `nx serve`, run by the developer: 201 with
+  `http://ararat-grill.menulabs.localhost:4400/admin?code=<43 characters>`.
 
 ## Deviations
 - **Step 2 — `@MinLength` + `@MaxLength` instead of `@Length(8, 128)`.** The plan named

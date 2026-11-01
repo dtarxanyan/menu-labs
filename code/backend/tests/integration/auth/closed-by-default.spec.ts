@@ -27,8 +27,8 @@ const addresses = {
 };
 
 /**
- * Routes of every shape the walker must reach — until real endpoints exist (ML-0006),
- * the application has none. One of them is public on partner domains.
+ * Routes of every shape the walker must reach, beside the application's own. One of them
+ * is public on partner domains.
  */
 @Controller('walker-check')
 class WalkerCheckController {
@@ -122,6 +122,12 @@ describe('every route is closed unless it is public', () => {
         'GET /api/walker-check/public-on-partner-domains',
         'POST /api/walker-check',
       ]);
+    });
+
+    it("walks the application's own routes too", () => {
+      expect(
+        listRoutes(app).map((route) => `${route.httpMethod} ${route.path}`),
+      ).toContain('POST /api/auth/sign-up');
     });
   });
 

@@ -4,6 +4,8 @@ import { ConfigService } from '@nestjs/config';
 import { ScopeContextService } from '../database/scope-context.service';
 import { DomainService } from '../domain/domain.service';
 import { NotFoundError } from './errors/not-found.error';
+import { normalizeHostname } from './hostname';
+import { rememberRequestHost } from './request-host.decorator';
 
 /**
  * Gives every request its partner and restaurant before anything else runs, from the
@@ -35,11 +37,12 @@ export class RequestContextMiddleware implements NestMiddleware {
       typeof requestHost === 'string'
         ? await this.domainService.resolveScope(requestHost)
         : null;
-    if (!scope) {
+    if (!scope || typeof requestHost !== 'string') {
       // 404, not 403: an address that resolves nothing must not hint that something is
       // there (nest-dev.md, Error Handling).
       throw new NotFoundError();
     }
+    rememberRequestHost(request, normalizeHostname(requestHost));
     // `next` starts the rest of the request inside the scope, so everything it calls —
     // however much later — runs in it. Nothing here waits for the request to finish.
     void this.scopeContext.runWithScope(scope, async () => next());
