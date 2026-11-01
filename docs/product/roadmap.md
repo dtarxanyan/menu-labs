@@ -12,14 +12,16 @@ that menu by QR code or NFC tap ([PRD](PRD.md)).
 
 ## Order of work
 
-Agreed with the developer on 2026-10-25.
+Agreed with the developer on 2026-10-25; reordered by the developer on 2026-11-01 —
+sign-in and restaurant sign-up before the guest menu.
 
 | # | Item | What it delivers | Starts with | Status | Links |
 |---|------|------------------|-------------|--------|-------|
-| 2 | Guest menu | The menu model and the guest menu page in `customers`, opened from a QR or NFC link | `/spec` | Not started | — |
-| 3 | Sign-in (authentication) | How staff accounts log in — the main blocker to selling: without it a restaurant can neither sign up nor edit its menu | `/architecture` | Not started | — |
-| 4 | Restaurant sign-up through the partner link | Restaurants join the platform on their own | `/spec` | Not started | — |
+| 2 | Sign-in (authentication) | How staff accounts log in — the main blocker to selling: without it a restaurant can neither sign up nor edit its menu | `/architecture` | In progress | [ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md) |
+| 3 | Restaurant sign-up through the partner link | Restaurants join the platform on their own | `/spec` | Not started | — |
+| 4 | Guest menu | The menu model and the guest menu page in `customers`, opened from a QR or NFC link | `/spec` | Not started | — |
 | 5 | Menu editing in the admin app | A restaurant manages its own menu | `/spec` | Not started | — |
+| 6 | Email sending | Password reset and email confirmation, which sign-in leaves out until emails can be sent ([ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md)). Before a second partner joins | `/architecture` | Not started | — |
 
 _Status: Not started · In progress · Done. When a spec, story or ADR is created for an
 item, its link goes in the last column; the item is Done when all of them are finished._
@@ -31,7 +33,7 @@ _None._
 ## Decided along the way
 
 - **A demo restaurant before sign-up exists** (2026-10-25): "Demo Restaurant" with the
-  slug `demo`, seeded by hand with MenuLabs in ML-0003. Its menu comes with item 2.
+  slug `demo`, seeded by hand with MenuLabs in ML-0003. Its menu comes with item 4.
 - **Each restaurant on its own subdomain** (2026-10-31): `demo.menulabs.localhost`, the
   API only on the internal network, and the address every caller names in the
   `X-Request-Host` header gives the partner and the restaurant (revised 2026-11-01) — this answers how an API request names its restaurant, which blocked

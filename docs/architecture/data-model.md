@@ -34,16 +34,31 @@ every spec's data section and is checked at review.
 ## Accounts
 
 One table per kind of person, no shared `users` table
-([ADR-0011](adr/ADR-0011-separate-account-tables.md)):
+([ADR-0011](adr/ADR-0011-separate-account-tables.md)). Every account links to one
+**identity** — the person's sign-in for the whole platform
+([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)):
 
 | Table | Class | Status |
 |-------|-------|--------|
-| Restaurant staff | Restaurant-owned | Not built yet. One account = one restaurant. Email unique within a partner; a repeat invite under the same partner is refused. The person who registers the restaurant becomes its Owner. |
+| Restaurant staff | Restaurant-owned | Not built yet. One account = one restaurant, linked to an identity. At most one staff account per identity within a partner; a repeat invite under the same partner is refused. The person who registers the restaurant becomes its Owner. |
 | Guest | **Scope undecided** | Blocked — see open questions |
 | Partner staff | Partner-owned, one login per partner | Deferred with the partner app |
 | Platform staff | Not partner-owned | Deferred; platform work is seeder and manual |
 
 Restaurant roles are unchanged: Owner, Admin, Cook, Accountant.
+
+### Sign-in
+
+The `auth` module's own tables ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)). Not
+built yet; columns are decided in the spec and the plan.
+
+| Table | Class | Holds |
+|-------|-------|-------|
+| Identities | **Platform-level** — read before anything is known about where the person belongs; only the `auth` module touches it | Email, unique across the platform; the scrypt hash of the password |
+| Access and refresh tokens | Platform-level, `auth` only | Hashes of the tokens, which identity they belong to, when they expire, which sign-in they come from (to revoke all of it when a replaced refresh token is reused) |
+| One-time codes | Platform-level, `auth` only | Hash of the code, its identity, expiry, whether used |
+| Failed sign-ins | Platform-level, `auth` only | Failures per email, for the block after 5 |
+| Redirects after sign-in | Not classified yet — decided in the spec | Domain signed in on + kind of account → where to send the person; the allow-list of redirect targets |
 
 ## Addressing
 

@@ -4,6 +4,13 @@
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 
+> **Amended by [ADR-0017](ADR-0017-single-sign-on-identity.md).** Every account
+> links to one platform-wide **identity** — an email unique across the platform and one
+> password. Email is no longer unique only within a partner, and accounts of different
+> kinds or under different partners belong to one person through that identity. The
+> account tables, their scope and roles, and "at most one staff account per person within
+> a partner" stand.
+
 ## Context
 With the partner layer ([ADR-0010](ADR-0010-partner-as-tenant.md)) the platform has four
 distinct kinds of people, sitting at three different levels of the ownership chain:

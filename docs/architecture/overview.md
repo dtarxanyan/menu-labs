@@ -122,6 +122,7 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | Multi-tenancy | Single shared database, `partner_id` on every partner-owned table, enforced by a global ORM scope | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md) (accepted) |
 | Where the scope root sits | The **Partner** is the isolation root; Restaurant is a second scope level, and restaurant-owned tables carry both keys. Amends ADR-0002 | [ADR-0010](adr/ADR-0010-partner-as-tenant.md) (accepted) |
 | Accounts | A separate account table per kind of person; restaurant staff and guests built now, partner and platform staff deferred | [ADR-0011](adr/ADR-0011-separate-account-tables.md) (accepted) |
+| Sign-in | One `auth` service for every kind of account: one platform-wide identity per person, access and refresh tokens checked in the database, one-time codes between domains, redirects configured in the database, closed by default. Amends ADR-0011 | [ADR-0017](adr/ADR-0017-single-sign-on-identity.md) (accepted) |
 | Addressing | Partner owns its domain; restaurants addressed under it; host + path resolve the context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) (accepted) |
 | Restaurant addresses | Each restaurant on `<slug>.<partner-domain>`; the API only on the internal network, `/api` on every host through a proxy; the `X-Request-Host` header every caller sends resolves the context. Amends ADR-0012 and ADR-0014 | [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted) |
 | Frontend framework | Next.js with SSR for the guest menu; React SPA for the admin. Amends ADR-0003 | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) (accepted) |
@@ -249,12 +250,14 @@ This is the single most safety-critical property of the system and is called out
 
 ## 6. Cross-cutting concerns
 
-- **AuthN/AuthZ** — token-based auth; role-based access (Owner/Admin/Cook/Accountant/Guest).
-  One token was meant to authenticate NestJS, the AI Lambda, and the WebSocket `$connect`;
-  that is no longer settled, because accounts live in a separate table per kind of person
-  ([ADR-0011](adr/ADR-0011-separate-account-tables.md)) and cookies are scoped per domain
-  ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)). Per-role permission matrix
-  is a PRD open question → resolve via `/spec`/ADR before build.
+- **AuthN/AuthZ** — one sign-in service, the `auth` module
+  ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)): a platform-wide identity per
+  person, access and refresh tokens in cookies, checked in the database and refreshed by a
+  middleware; then, per request, the identity's account in the context resolved from
+  `X-Request-Host` decides access (401 with no valid token, 403 with no account here).
+  Every endpoint is closed unless it is on the `auth` module's public list. Role-based
+  access (Owner/Admin/Cook/Accountant/Guest); the per-role permission matrix is a PRD open
+  question → resolve via `/spec`/ADR before build.
 - **AI provider abstraction** — all AI calls go through `AiProvider`; no provider SDK leaks
   into domain code ([ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)).
 - **Payments** — behind a payment-gateway abstraction; Armenian local provider first,
@@ -297,10 +300,11 @@ before it drives code:
 - Partner onboarding/provisioning flow.
 - AI provider choice inside the Lambda (AWS Agents/Bedrock low-code vs minimal Node.js) —
   the **topology** is fixed by ADR-0004; the **provider implementation** is deferred.
-- Auth scheme shared across NestJS, the AI Lambda's calls to NestJS, and the WebSocket
-  `$connect` authorizer — now with a login path per account table
-  ([ADR-0011](adr/ADR-0011-separate-account-tables.md)) and cookies scoped per domain
-  ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)).
+- How the AI Lambda's calls to NestJS and the WebSocket `$connect` authorizer check a
+  caller, now that tokens are checked in the database rather than offline
+  ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)).
+- Email sending — needed for password reset and email confirmation, which wait for it
+  ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)).
 - CDC transport off RDS (AWS DMS vs native logical decoding vs trigger-invoked Lambda) and
   which tables are CDC-tracked (start with orders/order-items).
 - Whether CDC is worth its extra infrastructure vs. a NestJS app-layer broadcast, now that

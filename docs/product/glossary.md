@@ -11,4 +11,5 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **User** — a staff member with an account on one Restaurant. A User always holds a Role, and works in the Admin Interface. A Guest is not a User, and neither is a Partner.
 - **Role** — a User's access level: Owner, Admin, Cook, or Accountant. The Role decides what the User can see and do in the Admin Interface.
 - **Admin Interface** — the web dashboard staff use to run a Restaurant. Open to every Role, with each Role seeing only its own part. Despite the name, it is not limited to the Admin role.
+- **Identity** — a person's one sign-in for the whole platform: an email and a password. Every account the person holds — staff, guest — belongs to it.
 - **Guest** — a diner using the guest-facing app via NFC/QR; may be anonymous or registered (see Cabinet). A Guest is not a User and has no Role.

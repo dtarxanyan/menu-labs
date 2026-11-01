@@ -7,7 +7,7 @@ ECS Fargate ([ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md)) is the sol
 authority that executes and authorizes actions; AI-planned intents are submitted here
 and re-validated against partner + RBAC before execution.
 
-Two constraints now bind every endpoint, before any contract is written:
+Three constraints now bind every endpoint, before any contract is written:
 
 - **Context comes from the address, then the account**
   ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
@@ -22,6 +22,11 @@ Two constraints now bind every endpoint, before any contract is written:
   rejected, not reconciled.
 - **Restaurant-owned resources are scoped by both keys**
   ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)), not by `partner_id` alone.
+- **Closed by default** ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)). Every
+  endpoint needs a signed-in account — access and refresh tokens in cookies, set on the
+  caller's domain — unless it is on the `auth` module's list of public endpoints, which
+  names the kind of address each is public on. No valid token → **401**; a valid identity
+  with no account in the request's context → **403**. A test checks every route.
 
 When the partner surface is built, partner endpoints may expose only a closed list about
 each restaurant — name, join date, city/address, active-or-suspended, plan — by selecting
