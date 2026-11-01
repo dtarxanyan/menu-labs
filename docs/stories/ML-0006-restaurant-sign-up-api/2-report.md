@@ -20,8 +20,8 @@ last_updated: 2026-11-02
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -274,7 +274,19 @@ Notes:
     `nest-dev.md` records both.
   - **LOW, docs** — the `database` module description now names `isUniqueViolation`.
   - After the fixes: unit 119 and integration 98, all green. Lint, typecheck and build are
-    clean. <!-- deviations from the plan, story, or (if any) parent spec -->
+    clean.
+- **Test — no code changed.** Every acceptance criterion is mapped to a test that asserts
+  it. Unit 119 (11 suites) and integration 98 (18 suites), all green. Lint, typecheck and
+  build are clean. Manual pass against `nx serve`, run by the developer, was clean:
+  - 201 with the admin address and a 43-character code;
+  - 409 `emailAlreadyRegistered` for the same email in capitals;
+  - 400 with field codes;
+  - 401 on a restaurant address;
+  - 404 for an unknown partner;
+  - 413 `payloadTooLarge`;
+  - the Owner row under MenuLabs in the database.
+  The first manual run got no answer at all, because the API was not running; once it
+  was started, every check passed. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

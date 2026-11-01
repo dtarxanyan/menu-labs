@@ -2,13 +2,13 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN the MenuLabs domain, WHEN a restaurant name, a new email and a valid password twice are posted to sign-up, THEN an identity, a restaurant under MenuLabs and an Owner staff account linked to that identity exist, and the answer is 201 with the restaurant's admin address carrying a one-time code (spec AC1)
-- [ ] AC2 — GIVEN a sign-up with a missing field, an invalid email, a password shorter than 8 or longer than 128, or a confirmation that differs, WHEN it is posted, THEN it gets 400 naming each failing field, and nothing is created (spec AC2)
-- [ ] AC3 — GIVEN an email that already belongs to an identity, in any letter case, WHEN it is used to sign up, THEN it gets 409 and nothing is created (spec AC3)
-- [ ] AC4 — GIVEN restaurant names "Burger House", "Ресторан Арарат", "Արարատ", "🍔🍔", "Admin" and a name whose slug would run past 63 characters, WHEN they are signed up under one partner, THEN their slugs are `burger-house`, `restoran-ararat`, `ararat`, `restaurant`, `admin-2`, and one of at most 63 characters cut at a word boundary; AND a second "Burger House" gets `burger-house-2` (spec AC4)
-- [ ] AC5 — GIVEN a sign-up that fails after the identity is written, WHEN it is retried, THEN nothing from the failed attempt remains — no identity without a restaurant, no restaurant without an Owner (spec §11)
-- [ ] AC6 — GIVEN a sign-up request that also carries an address of its own, WHEN the answer is built, THEN its address is the redirect template applied to the restaurant, and the address from the request is ignored (spec AC16)
-- [ ] AC7 — GIVEN a restaurant's address, WHEN sign-up is posted there, THEN it gets 401 — it is public only on a partner domain (spec §11)
+- [x] AC1 — GIVEN the MenuLabs domain, WHEN a restaurant name, a new email and a valid password twice are posted to sign-up, THEN an identity, a restaurant under MenuLabs and an Owner staff account linked to that identity exist, and the answer is 201 with the restaurant's admin address carrying a one-time code (spec AC1)
+- [x] AC2 — GIVEN a sign-up with a missing field, an invalid email, a password shorter than 8 or longer than 128, or a confirmation that differs, WHEN it is posted, THEN it gets 400 naming each failing field, and nothing is created (spec AC2)
+- [x] AC3 — GIVEN an email that already belongs to an identity, in any letter case, WHEN it is used to sign up, THEN it gets 409 and nothing is created (spec AC3)
+- [x] AC4 — GIVEN restaurant names "Burger House", "Ресторан Арарат", "Արարատ", "🍔🍔", "Admin" and a name whose slug would run past 63 characters, WHEN they are signed up under one partner, THEN their slugs are `burger-house`, `restoran-ararat`, `ararat`, `restaurant`, `admin-2`, and one of at most 63 characters cut at a word boundary; AND a second "Burger House" gets `burger-house-2` (spec AC4)
+- [x] AC5 — GIVEN a sign-up that fails after the identity is written, WHEN it is retried, THEN nothing from the failed attempt remains — no identity without a restaurant, no restaurant without an Owner (spec §11)
+- [x] AC6 — GIVEN a sign-up request that also carries an address of its own, WHEN the answer is built, THEN its address is the redirect template applied to the restaurant, and the address from the request is ignored (spec AC16)
+- [x] AC7 — GIVEN a restaurant's address, WHEN sign-up is posted there, THEN it gets 401 — it is public only on a partner domain (spec §11)
 
 ## Decisions taken while planning
 
