@@ -1,0 +1,121 @@
+import {
+  RequestMethod,
+  type INestApplication,
+  type Type,
+} from '@nestjs/common';
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { DiscoveryService, MetadataScanner } from '@nestjs/core';
+import request from 'supertest';
+import {
+  publicEndpointsToken,
+  type AddressKind,
+  type PublicEndpoint,
+} from '../../src/auth/public-endpoints';
+
+export type Route = {
+  httpMethod: string;
+  path: string;
+  controller: Type<unknown>;
+  method: string;
+};
+
+const joinPath = (...parts: string[]) =>
+  `/${parts
+    .flatMap((part) => part.split('/'))
+    .filter((segment) => segment !== '')
+    .join('/')}`;
+
+/**
+ * Every route the application serves, read from Nest's own metadata rather than
+ * Express's router, which changes between versions. The app must import
+ * `DiscoveryModule`. A `:param` is filled with a placeholder, so the route can be called.
+ */
+export function listRoutes(
+  app: INestApplication,
+  globalPrefix = 'api',
+): Route[] {
+  const metadataScanner = new MetadataScanner();
+  return app
+    .get(DiscoveryService)
+    .getControllers()
+    .flatMap(({ metatype }) => {
+      const controller = metatype as Type<unknown>;
+      const controllerPaths = [
+        Reflect.getMetadata(PATH_METADATA, controller) ?? '',
+      ].flat() as string[];
+      return metadataScanner
+        .getAllMethodNames(controller.prototype)
+        .flatMap((method) => {
+          const handler = controller.prototype[method];
+          const methodPaths = Reflect.getMetadata(PATH_METADATA, handler);
+          if (methodPaths === undefined) {
+            return [];
+          }
+          const requestMethod: RequestMethod =
+            Reflect.getMetadata(METHOD_METADATA, handler) ?? RequestMethod.GET;
+          return controllerPaths.flatMap((controllerPath) =>
+            ([methodPaths].flat() as string[]).map((methodPath) => ({
+              httpMethod:
+                requestMethod === RequestMethod.ALL
+                  ? 'GET'
+                  : RequestMethod[requestMethod],
+              path: joinPath(globalPrefix, controllerPath, methodPath).replace(
+                /:[^/]+/g,
+                'placeholder',
+              ),
+              controller,
+              method,
+            })),
+          );
+        });
+    });
+}
+
+/**
+ * The routes that answer something other than 401 to a caller with no sign-in, where the
+ * public list does not open them — each named as "METHOD /path on <kind of address>".
+ * An app with no public list treats every route as closed.
+ */
+export async function findRoutesOpenWithoutSignIn(
+  app: INestApplication,
+  options: {
+    requestHostHeader: string;
+    addresses: Record<AddressKind, string>;
+  },
+): Promise<string[]> {
+  const publicEndpoints: PublicEndpoint[] = (() => {
+    try {
+      return app.get(publicEndpointsToken);
+    } catch {
+      return [];
+    }
+  })();
+  const isPublic = (route: Route, addressKind: AddressKind) =>
+    publicEndpoints.some(
+      (entry) =>
+        entry.controller === route.controller &&
+        entry.method === route.method &&
+        entry.publicOn.includes(addressKind),
+    );
+
+  const openRoutes: string[] = [];
+  for (const route of listRoutes(app)) {
+    for (const [addressKind, address] of Object.entries(options.addresses) as [
+      AddressKind,
+      string,
+    ][]) {
+      if (isPublic(route, addressKind)) {
+        continue;
+      }
+      const response = await request(app.getHttpServer())
+        [route.httpMethod.toLowerCase() as 'get'](route.path)
+        .set(options.requestHostHeader, address);
+      if (response.status !== 401) {
+        openRoutes.push(
+          `${route.httpMethod} ${route.path} on ${addressKind} answered ${response.status}`,
+        );
+      }
+    }
+  }
+  return openRoutes;
+}

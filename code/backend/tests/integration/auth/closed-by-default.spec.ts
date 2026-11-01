@@ -1,0 +1,151 @@
+import {
+  Controller,
+  Get,
+  Module,
+  Post,
+  type INestApplication,
+} from '@nestjs/common';
+import { DiscoveryModule } from '@nestjs/core';
+import { Test } from '@nestjs/testing';
+import { seedDatabase } from '../../../prisma/seed';
+import { AppModule } from '../../../src/app/app.module';
+import {
+  publicEndpoint,
+  publicEndpoints,
+  publicEndpointsToken,
+} from '../../../src/auth/public-endpoints';
+import { createOwnerPrisma } from '../../support/owner-prisma';
+import { findRoutesOpenWithoutSignIn, listRoutes } from '../../support/routes';
+import { removeTestPartner } from '../../support/test-data';
+
+// The global setup copies it from code/backend/.env.
+const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
+const addresses = {
+  partnerDomain: 'menulabs.localhost',
+  restaurantAddress: 'demo.menulabs.localhost',
+};
+
+/**
+ * Routes of every shape the walker must reach — until real endpoints exist (ML-0006),
+ * the application has none. One of them is public on partner domains.
+ */
+@Controller('walker-check')
+class WalkerCheckController {
+  @Get('public-on-partner-domains')
+  publicOnPartnerDomains() {
+    return { reached: true };
+  }
+
+  @Get(':id')
+  readOne() {
+    return { reached: true };
+  }
+
+  @Post()
+  create() {
+    return { reached: true };
+  }
+}
+
+/** The same routes in an application with no guard at all: every one is open. */
+@Module({ controllers: [WalkerCheckController] })
+class UnguardedModule {}
+
+const startApp = async (
+  imports: NonNullable<
+    Parameters<typeof Test.createTestingModule>[0]['imports']
+  >,
+  withPublicList: boolean,
+): Promise<INestApplication> => {
+  const builder = Test.createTestingModule({
+    imports: [...imports, DiscoveryModule],
+  });
+  if (withPublicList) {
+    // The real list, plus the test's own public route.
+    builder.overrideProvider(publicEndpointsToken).useValue([
+      ...publicEndpoints,
+      publicEndpoint({
+        controller: WalkerCheckController,
+        method: 'publicOnPartnerDomains',
+        publicOn: 'partnerDomain',
+      }),
+    ]);
+  }
+  const app = (await builder.compile()).createNestApplication();
+  app.setGlobalPrefix('api'); // as main.ts does
+  await app.listen(0);
+  return app;
+};
+
+describe('every route is closed unless it is public', () => {
+  const owner = createOwnerPrisma();
+  let menuLabsPartnerId: string;
+
+  beforeAll(async () => {
+    await seedDatabase(owner);
+    ({ partnerId: menuLabsPartnerId } = await owner.domain.findUniqueOrThrow({
+      where: { hostname: 'menulabs.localhost' },
+    }));
+  });
+
+  afterAll(async () => {
+    await removeTestPartner(owner, menuLabsPartnerId);
+    await owner.$disconnect();
+  });
+
+  describe('the real application', () => {
+    let app: INestApplication;
+
+    beforeAll(async () => {
+      @Module({ controllers: [WalkerCheckController] })
+      class WalkerCheckModule {}
+      app = await startApp([AppModule, WalkerCheckModule], true);
+    });
+
+    afterAll(async () => {
+      await app.close();
+    });
+
+    // AC1
+    it('answers 401 everywhere a route is not public, on both kinds of address', async () => {
+      await expect(
+        findRoutesOpenWithoutSignIn(app, { requestHostHeader, addresses }),
+      ).resolves.toEqual([]);
+    });
+
+    it('walks every route the application has', () => {
+      expect(
+        listRoutes(app)
+          .filter((route) => route.controller === WalkerCheckController)
+          .map((route) => `${route.httpMethod} ${route.path}`)
+          .sort(),
+      ).toEqual([
+        'GET /api/walker-check/placeholder',
+        'GET /api/walker-check/public-on-partner-domains',
+        'POST /api/walker-check',
+      ]);
+    });
+  });
+
+  // AC2
+  it('names every route that answers without a sign-in where it is not public', async () => {
+    const app = await startApp([UnguardedModule], false);
+    try {
+      const openRoutes = await findRoutesOpenWithoutSignIn(app, {
+        requestHostHeader,
+        addresses,
+      });
+
+      expect(openRoutes).toEqual(
+        expect.arrayContaining([
+          'POST /api/walker-check on partnerDomain answered 201',
+          'POST /api/walker-check on restaurantAddress answered 201',
+          'GET /api/walker-check/placeholder on partnerDomain answered 200',
+        ]),
+      );
+      expect(openRoutes).toHaveLength(6);
+    } finally {
+      await app.close();
+    }
+  });
+});

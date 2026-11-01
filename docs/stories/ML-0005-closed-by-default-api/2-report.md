@@ -18,8 +18,8 @@ last_updated: 2026-11-01
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -30,9 +30,9 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | Record the decisions | ✅ | ✅ |
-| 2 | Remove the starter route | — | — |
-| 3 | The auth module and `SignedInGuard` | — | — |
-| 4 | The route walker and the closed-by-default test | — | — |
+| 2 | Remove the starter route | ✅ | ✅ |
+| 3 | The auth module and `SignedInGuard` | ✅ | ✅ |
+| 4 | The route walker and the closed-by-default test | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -54,16 +54,81 @@ Notes: No acceptance criterion — docs only, so no tests.
 - Links checked.
 
 ### Step 2 — Remove the starter route
-Notes:
+Notes: No acceptance criterion of its own — groundwork.
+- Deleted `src/app/app.controller.ts`, `src/app/app.service.ts` and their unit tests
+  (`tests/unit/app/`); `AppModule` has no controllers or providers of its own now.
+- ML-0004's request-context integration test checked the bare `/api` through the starter
+  route; it now uses a test-only `RootCheckController` at `/api`, so the check that the
+  middleware covers the bare prefix stays.
+- `local-development.md`: the hand-call example now reads `/api/<path>` — there is no
+  route at the bare `/api` any more.
+- Checked by Claude, 2026-11-01: `lint`, `typecheck`, `build`, `test` (64) pass;
+  `integration-test` (8 suites, 39) pass; Prettier clean. The built API answers
+  `GET /api` with the header with 404, "Cannot GET /api".
 
 ### Step 3 — The auth module and `SignedInGuard`
-Notes:
+Notes: Covers AC1 — the guard's behaviour; the walk over every route is Step 4.
+- `src/auth/public-endpoints.ts` — `AddressKind`, `PublicEndpoint`, the helper
+  `publicEndpoint({ controller, method, publicOn })` (infers the controller, so `method`
+  must be one of its method names; normalises `publicOn` to a list), the empty list
+  `publicEndpoints`, and `publicEndpointsToken`. Entries are built with the helper rather
+  than written as bare objects: a plain array of objects cannot tie each `method` to its
+  own `controller`.
+- `src/auth/signed-in.guard.ts` — `SignedInGuard`: no scope → 401; a restaurant in scope →
+  restaurant address, otherwise partner domain; passes when an entry's controller is
+  `context.getClass()`, its method is `context.getHandler()` on that controller's
+  prototype, and `publicOn` holds the kind; otherwise `UnauthorizedException`.
+- `src/auth/auth.module.ts` — provides the list under its token and the guard as
+  `APP_GUARD`; imports `DatabaseModule`. `AppModule` imports `AuthModule`.
+- ML-0004's request-context test opens its two test-only controllers on both kinds of
+  address with `overrideProvider(publicEndpointsToken)` — it tests the scope, not signing
+  in.
+- Module description `modules/auth/README.md` and its index row.
+- Tests — unit (`tests/unit/auth/signed-in.guard.spec.ts`, a fake execution context and a
+  real `ScopeContextService`): public on this kind → passes; public on the other kind →
+  401; another method of the same controller → 401; off the list → 401; `publicOn` as a
+  list; no scope → 401; a wrong method name is a type error (`@ts-expect-error` —
+  `typecheck` fails if it ever compiles; checked by removing the marker: TS2322).
+  Integration (`tests/integration/auth/signed-in.guard.spec.ts`, real `AppModule`, a
+  test-only controller): the open route answers on `menulabs.localhost` and is 401 on
+  `demo.menulabs.localhost`; the closed one is 401 on both.
+- Checked by Claude, 2026-11-01: `lint`, `typecheck`, `build`, `test` (71) pass;
+  `integration-test` (9 suites, 42) pass; Prettier clean on code.
 
 ### Step 4 — The route walker and the closed-by-default test
-Notes:
+Notes: Covers AC1 and AC2.
+- `tests/support/routes.ts` — `listRoutes(app)`: every controller from Nest's
+  `DiscoveryService` (the app imports `DiscoveryModule`), every method with route
+  metadata (`MetadataScanner`, `PATH_METADATA`, `METHOD_METADATA`), the path joined from
+  `/api`, the controller's path and the method's, `:param` replaced with `placeholder`,
+  `ALL` called as `GET`. `findRoutesOpenWithoutSignIn(app, …)`: calls each route with no
+  sign-in on each kind of address, skips the ones the app's public list opens there, and
+  names every other that does not answer 401 — "METHOD /path on <kind> answered <status>".
+  An app with no public list treats every route as closed.
+- `tests/integration/auth/closed-by-default.spec.ts` — the real `AppModule` plus a
+  test-only controller with three shapes of route (a public one, one with `:id`, a POST),
+  since the application has no real route until ML-0006; the public list is the real one
+  plus the test route. AC1: no route answers without 401 where it is not public. A check
+  that the walker reaches all three routes. AC2: the same controller in an app with no
+  guard — the walker names all six openings (three routes × two kinds of address).
+- The plan's check, done: with `APP_GUARD` removed from `AuthModule` on purpose, the AC1
+  test failed naming the five routes that opened (the public one stayed out of the list,
+  as it should on partner domains); restored, it passed.
+- Checked by Claude, 2026-11-01: `lint`, `typecheck`, `build`, `test` (71) pass;
+  `integration-test` (10 suites, 45) pass; Prettier clean.
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+<!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 1 — "one Nest module per table" removed from `nest-dev.md`** (developer's request,
+  2026-11-01). Not in the plan. Gone: the rule, "the folder is named after the table",
+  and its mention under Services; folders are now named in the singular. "One repository
+  per table" (Data Access) stays.
+- **Step 3 — entries are built with a helper, `publicEndpoint({ controller, method,
+  publicOn })`**, not written as bare objects as the plan showed. The shape is the same;
+  a bare array of objects cannot tie each `method` to its own `controller`, which the plan
+  required ("a renamed method fails to compile").
+- **Step 3 — a type-level test beyond the plan's list**: a wrong method name is a
+  `@ts-expect-error`, so `typecheck` fails if it ever compiles.
 
 ## Open issues
 _None yet._

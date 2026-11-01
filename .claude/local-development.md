@@ -53,7 +53,7 @@ itself needs a line in `/etc/hosts`:
 Calling the API by hand needs none — send the header:
 
 ```bash
-curl -H 'X-Request-Host: demo.menulabs.localhost' http://localhost:3000/api
+curl -H 'X-Request-Host: demo.menulabs.localhost' http://localhost:3000/api/<path>
 ```
 
 ### Apps are told apart by port locally, by host and path in production

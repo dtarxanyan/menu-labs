@@ -4,6 +4,10 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { seedDatabase } from '../../../prisma/seed';
 import { AppModule } from '../../../src/app/app.module';
+import {
+  publicEndpoint,
+  publicEndpointsToken,
+} from '../../../src/auth/public-endpoints';
 import { DatabaseModule } from '../../../src/database/database.module';
 import { ScopeContextService } from '../../../src/database/scope-context.service';
 import { RestaurantModule } from '../../../src/restaurant/restaurant.module';
@@ -45,6 +49,15 @@ class ScopeCheckController {
   }
 }
 
+/** A route at the bare `/api`, which the middleware's route patterns must cover too. */
+@Controller()
+class RootCheckController {
+  @Get()
+  check() {
+    return { reached: true };
+  }
+}
+
 describe('RequestContextMiddleware, on the real application', () => {
   const owner = createOwnerPrisma();
   let app: INestApplication;
@@ -55,8 +68,23 @@ describe('RequestContextMiddleware, on the real application', () => {
   beforeAll(async () => {
     const testingModule = await Test.createTestingModule({
       imports: [AppModule, DatabaseModule, RestaurantModule],
-      controllers: [ScopeCheckController],
-    }).compile();
+      controllers: [ScopeCheckController, RootCheckController],
+    })
+      // This test is about the scope, not signing in: its routes are open everywhere.
+      .overrideProvider(publicEndpointsToken)
+      .useValue([
+        publicEndpoint({
+          controller: ScopeCheckController,
+          method: 'check',
+          publicOn: ['partnerDomain', 'restaurantAddress'],
+        }),
+        publicEndpoint({
+          controller: RootCheckController,
+          method: 'check',
+          publicOn: ['partnerDomain', 'restaurantAddress'],
+        }),
+      ])
+      .compile();
     app = testingModule.createNestApplication();
     app.setGlobalPrefix('api'); // as main.ts does
     // Listening once: given a server that is not, supertest starts it again for every
@@ -148,12 +176,12 @@ describe('RequestContextMiddleware, on the real application', () => {
       .expect(404);
   });
 
-  it('covers the routes the application already has', async () => {
+  it('covers the bare /api route as well', async () => {
     await request(app.getHttpServer()).get('/api').expect(404);
     await request(app.getHttpServer())
       .get('/api')
       .set(requestHostHeader, 'menulabs.localhost')
-      .expect(200, { message: 'Hello API' });
+      .expect(200, { reached: true });
   });
 
   // AC4
