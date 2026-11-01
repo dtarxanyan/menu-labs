@@ -12,4 +12,12 @@ export class PrismaRestaurantRepository implements RestaurantRepository {
     // which rows the scope may see.
     return this.prisma.client.restaurant.findMany({ orderBy: { name: 'asc' } });
   }
+
+  async findRestaurantIdBySlug(slug: string): Promise<string | null> {
+    const restaurant = await this.prisma.client.restaurant.findFirst({
+      where: { slug },
+      select: { id: true },
+    });
+    return restaurant?.id ?? null;
+  }
 }

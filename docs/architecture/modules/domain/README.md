@@ -3,10 +3,12 @@
 **Code:** `code/backend/src/domain/` · **Since:** ML-0003
 
 ## Responsibility
-Finds which partner a web address belongs to — the first thing every request needs.
-"Domain" here means a hostname such as `menulabs.localhost`, never the business-logic
-sense of the word. Turning a request's address into a scope is not this module's job
-(ML-0004).
+Finds which partner, and which restaurant, a web address belongs to — the first thing
+every request needs. "Domain" here means a hostname such as `menulabs.localhost`, never
+the business-logic sense of the word. Reading the address off a request and running the
+request in that scope is not this module's job: the middleware in `src/common/` does it
+and asks this module ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md),
+Multi-Tenancy Scoping).
 
 ## Tables
 | Table | Class | Notes |
@@ -14,11 +16,14 @@ sense of the word. Turning a request's address into a scope is not this module's
 | `domains` | platform-level | Read before any partner is known, so it has no policy. The API's role may only read it; domains are added by hand |
 
 ## What it provides
+- `DomainService` — `resolveScope(address)`: the partner, and the restaurant if the
+  address names one, or `null`. Needs no scope.
 - `DomainRepository` (token `domainRepositoryToken`) — `findPartnerIdByHostname(hostname)`:
   the owning partner's id, or `null`. Needs no scope.
 
 ## Depends on
-- `database` — `PrismaService`.
+- `database` — `PrismaService`, `ScopeContextService`.
+- `restaurant` — `RestaurantRepository`, to find a restaurant by its slug.
 
 ## Rules
 - The only lookup outside the partner scope on a normal request path; it must stay
@@ -28,3 +33,7 @@ sense of the word. Turning a request's address into a scope is not this module's
 - Hostnames are stored in lower case only — a check in the database — and the lookup
   lowercases what it is given, so letter case can neither miss a partner nor duplicate a
   hostname.
+- An address resolves in a fixed order: a partner domain gives the partner alone;
+  otherwise `<slug>.<partner-domain>` gives the partner and that restaurant, the slug
+  looked up in that partner's scope only; anything else gives nothing
+  ([ADR-0016](../../adr/ADR-0016-restaurant-subdomains.md)).

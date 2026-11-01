@@ -135,6 +135,37 @@ describe('PrismaRestaurantRepository', () => {
     });
   });
 
+  describe('findRestaurantIdBySlug', () => {
+    let sharedSlug: string;
+    let restaurantBWithSharedSlug: string;
+
+    beforeAll(async () => {
+      ({ slug: sharedSlug } = await owner.restaurant.findUniqueOrThrow({
+        where: { id: restaurantA1 },
+      }));
+      // Slugs are unique only within a partner, so partner B may use A's.
+      ({ id: restaurantBWithSharedSlug } = await owner.restaurant.create({
+        data: { partnerId: partnerB, name: 'Same Slug', slug: sharedSlug },
+      }));
+    });
+
+    const findInScope = (partnerId: string, slug: string) =>
+      scopeContext.runWithScope({ partnerId }, () =>
+        restaurants.findRestaurantIdBySlug(slug),
+      );
+
+    it("finds the restaurant with that slug among the partner's own", async () => {
+      expect(await findInScope(partnerA, sharedSlug)).toBe(restaurantA1);
+      expect(await findInScope(partnerB, sharedSlug)).toBe(
+        restaurantBWithSharedSlug,
+      );
+    });
+
+    it('finds nothing for a slug the partner does not have', async () => {
+      expect(await findInScope(partnerA, 'no-such-slug')).toBeNull();
+    });
+  });
+
   it("stores the scope's partner on a restaurant created in that scope", async () => {
     const created = await scopeContext.runWithScope(
       { partnerId: partnerB },

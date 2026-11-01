@@ -13,7 +13,8 @@ comes from the `database` module's scope, never from a parameter.
 
 ## What it provides
 - `RestaurantRepository` (token `restaurantRepositoryToken`) — `listRestaurants()`: the
-  restaurants the current scope may see. Needs a scope.
+  restaurants the current scope may see; `findRestaurantIdBySlug(slug)`: the id of the
+  one with that slug among them, or `null`. Both need a scope.
 
 ## Depends on
 - `database` — `PrismaService`; the scope it reads.

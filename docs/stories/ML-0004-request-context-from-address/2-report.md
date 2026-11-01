@@ -29,8 +29,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | Record the decisions | ✅ | ✅ |
-| 2 | The header setting and the hostname helpers | ✅ | — |
-| 3 | Resolving a scope from an address | — | — |
+| 2 | The header setting and the hostname helpers | ✅ | ✅ |
+| 3 | Resolving a scope from an address | ✅ | — |
 | 4 | The middleware, on every route | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -73,7 +73,28 @@ Notes: No acceptance criterion of its own — groundwork for AC1–AC3.
   without it.
 
 ### Step 3 — Resolving a scope from an address
-Notes:
+Notes: Covers AC1 and AC2 at the service level; the request level is Step 4.
+- `RestaurantRepository.findRestaurantIdBySlug(slug)` — `findFirst` on `slug` with no
+  partner filter of its own; the scoping extension adds the partner in scope.
+- `src/domain/domain.service.ts` — `DomainService.resolveScope(address)`: normalise; a
+  partner domain → `{ partnerId }`; otherwise split off the first label, and if the rest
+  is a partner domain look the label up as a slug inside `runWithScope({ partnerId })`
+  → `{ partnerId, restaurantId }`; anything else → `null`.
+- `DomainModule` imports `RestaurantModule` and provides and exports `DomainService` —
+  the first call across modules, through an export (nest-dev.md).
+- Module descriptions: `domain` (responsibility, `DomainService`, depends on
+  `restaurant`, the resolution order) and `restaurant` (`findRestaurantIdBySlug`), and the
+  index row for `domain`.
+- Tests — unit (`tests/unit/domain/domain.service.spec.ts`, fake repositories, real
+  `ScopeContextService`): partner domain (AC1); `demo.` subdomain (AC2); the slug lookup
+  runs in that partner's scope only, and two partners' `demo` stay apart; port and
+  letter case ignored; six addresses that give nothing. Integration: the slug lookup on
+  the real database — partner A's slug reused by partner B is found once per partner,
+  an unknown slug is not (`prisma-restaurant.repository.spec.ts`); `resolveScope` on the
+  seeded database for `menulabs.localhost` (AC1), `demo.menulabs.localhost` (AC2) and
+  `nobody.menulabs.localhost` (`tests/integration/domain/domain.service.spec.ts`).
+- Checked by Claude, 2026-11-01: `lint`, `typecheck`, `build`, `test` (46) pass;
+  `integration-test` (7 suites, 30) pass; Prettier clean.
 
 ### Step 4 — The middleware, on every route
 Notes:
