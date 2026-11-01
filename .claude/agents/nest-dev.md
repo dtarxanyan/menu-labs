@@ -72,10 +72,9 @@ Shared code across apps lives in `code/shared/` and is **types only** — no run
 no helpers, no constants.
 
 **Modules and files** (decided 2026-10-25, ML-0003):
-- **One Nest module per table**, plus infrastructure modules (`DatabaseModule`). A module
-  is created when something needs it, not ahead of time.
-- **One folder per module under `src/`**, named after the table in the singular:
-  `src/restaurant/`, `src/domain/`, `src/database/`.
+- A module is created when something needs it, not ahead of time.
+- **One folder per module under `src/`**, named in the singular:
+  `src/restaurant/`, `src/domain/`, `src/database/`, `src/auth/`.
 - **Files are `kebab-case`, with their role as the suffix**, as Nest names them:
   `restaurant.module.ts`, `restaurant.repository.ts`, `prisma-restaurant.repository.ts`,
   `scope-context.service.ts`.
@@ -143,9 +142,8 @@ the repository, and never touches Prisma itself (see Project & Module Structure)
 
 **One service per module, named after it** (decided 2026-11-01, ML-0004):
 `DomainService` in `src/domain/domain.service.ts`. It is split only when it grows too
-large, and that split is decided then. Module boundaries are one module per table
-(Project & Module Structure); injection is constructor injection, with a `Symbol` token
-only for an interface (Data Access).
+large, and that split is decided then. Injection is constructor injection, with a
+`Symbol` token only for an interface (Data Access).
 
 ---
 
@@ -302,12 +300,37 @@ image; a bad migration by a new one.
 ---
 
 ### Permission / Role System
-_Pattern: TBD — ask the user._
+**Partly decided** (2026-11-01, ML-0005;
+[ADR-0017](../../docs/architecture/adr/ADR-0017-single-sign-on-identity.md)).
 
-Key questions to resolve:
-- Guards + a roles decorator, or a policy/CASL-style ability layer?
-- How are roles stored — enum column, separate roles table, or package?
-- How is the role checked in a request — Guard, interceptor, or in the service?
+**Closed by default.** One global guard, `SignedInGuard` (`src/auth/signed-in.guard.ts`),
+registered by the `auth` module with `APP_GUARD`, guards every route. It runs after the
+request-context middleware, so the request's kind of address is known: a restaurant in
+scope is a **restaurant address**, none is a **partner domain**.
+- A route **on the public list for this kind of address** passes without a sign-in.
+- Every other route needs a signed-in account; without one → **401**
+  (`UnauthorizedException`).
+
+**The public list** is one file, `src/auth/public-endpoints.ts`, provided by the `auth`
+module under `publicEndpointsToken` — a provider, so a test adds its own route with
+`overrideProvider` instead of switching the guard off. An entry names the controller
+method, not a path:
+
+```ts
+{ controller: AuthController, method: 'signUp', publicOn: 'partnerDomain' }
+{ controller: AuthController, method: 'exchange', publicOn: ['restaurantAddress'] }
+```
+
+- `method` is checked against the class's method names: a renamed method fails to
+  compile, and a changed path needs no change here.
+- The guard compares with `context.getClass()` and `context.getHandler()` — no matching
+  of path strings.
+- `publicOn` is one kind of address or a list. Another HTTP method on the same path is
+  another controller method, so another entry.
+- No `@Public()` decorator: what is open stays in one list, reviewed in one place.
+
+Key questions to resolve (with staff invites):
+- How roles (Owner, Admin, Cook, Accountant) are stored and checked in a request.
 
 ---
 
@@ -374,6 +397,13 @@ code/backend/tests/
   **test-only controller**, defined in the test file and never in `src/`, stands in for
   one. They check the **status code and the body**. Each request names its address in the
   request-host header — supertest sets any header, so no `hosts` file is involved.
+- **Every route is closed unless public** — proven by
+  `tests/integration/auth/closed-by-default.spec.ts`. It lists every route with
+  `listRoutes` (`tests/support/routes.ts`, built on Nest's `DiscoveryService`, never on
+  Express's internal router), calls each with no sign-in on a partner domain and on a
+  restaurant address, and fails naming any route that answers without 401 where it is
+  not public. A second test proves the walker itself catches a route the guard does not
+  cover. A new route needs nothing in either test.
 - **An HTTP test loads `code/backend/.env`**, because the real `AppModule` does. A value
   in the environment wins over the file, so the global setup must put **every setting
   that leads to an outside service** — today the database — into the environment
