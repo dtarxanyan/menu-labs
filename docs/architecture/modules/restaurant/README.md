@@ -3,7 +3,8 @@
 **Code:** `code/backend/src/restaurant/` · **Since:** ML-0003
 
 ## Responsibility
-The restaurants inside a partner. It reads them for whoever is in scope; who that is
+The restaurants inside a partner. It reads them for whoever is in scope, and creates a
+new one under the partner in scope with its slug made from its name; who is in scope
 comes from the `database` module's scope, never from a parameter.
 
 ## Tables
@@ -12,9 +13,17 @@ comes from the `database` module's scope, never from a parameter.
 | `restaurants` | the restaurant table — self-scoping | A partner sees all its restaurants; a restaurant sees only itself. `slug` — the restaurant's part of the address — is unique within its partner |
 
 ## What it provides
-- `RestaurantRepository` (token `restaurantRepositoryToken`) — `listRestaurants()`: the
-  restaurants the current scope may see; `findRestaurantIdBySlug(slug)`: the id of the
-  one with that slug among them, or `null`. Both need a scope.
+- `RestaurantService` — `createRestaurant(restaurantName)`: a new restaurant under the
+  partner in scope, returning `{ id, slug }` (ML-0006).
+- `RestaurantRepository` (token `restaurantRepositoryToken`):
+  - `listRestaurants()` — the restaurants the current scope may see;
+  - `findRestaurantIdBySlug(slug)` — the id of the one with that slug among them, or
+    `null`;
+  - `listTakenSlugs(slugs)` — which of the slugs the partner already uses;
+  - `createRestaurant({ name, slug })` — throws `RestaurantAddressTakenError` (409
+    `restaurantAddressTaken`) when the slug is taken.
+
+  All need a scope.
 
 ## Depends on
 - `database` — `PrismaService`; the scope it reads.
@@ -25,3 +34,15 @@ comes from the `database` module's scope, never from a parameter.
   ([ADR-0010](../../adr/ADR-0010-partner-as-tenant.md),
   [`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Multi-Tenancy Scoping).
 - A restaurant belongs to its partner permanently (ADR-0010).
+- **The slug** ([SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md),
+  FR4) is made in `slug.ts`:
+  - the name is transliterated by our own tables (`transliteration.ts`) — Russian by
+    ICAO Doc 9303, Armenian by BGN/PCGN without apostrophes; accented Latin letters lose
+    their accents;
+  - lower case, hyphens between words, at most 63 characters cut at a word boundary;
+  - `restaurant` when nothing is left;
+  - a slug taken by the partner, or reserved, gets `-2`, `-3`, …, with the number always
+    kept within 63 characters.
+  The slug never changes after sign-up.
+- **Two sign-ups that pick the same slug at once:** the second gets
+  `RestaurantAddressTakenError`; it is not retried (SPEC-0001, §11).

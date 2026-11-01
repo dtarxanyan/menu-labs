@@ -40,6 +40,10 @@ describe('DomainService.resolveScope', () => {
     // Like the real repository, it sees only the partner in scope.
     const restaurants: RestaurantRepository = {
       listRestaurants: async () => [],
+      listTakenSlugs: async () => [],
+      createRestaurant: async () => {
+        throw new Error('the domain service never creates restaurants');
+      },
       findRestaurantIdBySlug: async (slug) => {
         const scope = scopeContext.currentScope();
         scopesSeenBySlugLookup.push(scope);

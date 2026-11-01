@@ -32,8 +32,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | Record the patterns | ✅ | ✅ |
 | 2 | One shape for every answer | ✅ | ✅ |
 | 3 | Unit of work | ✅ | ✅ |
-| 4 | Migration: identities, restaurant staff, one-time codes | ✅ | — |
-| 5 | Slug and `RestaurantService.createRestaurant` | — | — |
+| 4 | Migration: identities, restaurant staff, one-time codes | ✅ | ✅ |
+| 5 | Slug and `RestaurantService.createRestaurant` | ✅ | — |
 | 6 | Staff module | — | — |
 | 7 | Auth building blocks | — | — |
 | 8 | `POST /api/auth/sign-up` | — | — |
@@ -125,6 +125,41 @@ Notes:
 
 ### Step 5 — Slug and `RestaurantService.createRestaurant`
 Notes:
+- **Migration** `20261101194409_default_owner_columns_to_the_scope` sets the context
+  defaults on `restaurants.partner_id`, `restaurant_staff.partner_id` and
+  `restaurant_staff.restaurant_id`. To check for drift, every migration was applied to a
+  temporary database, `menulabs_drift_check`, which was then dropped: `migrate diff`
+  against the schema is empty.
+- **The restaurant module:**
+  - `transliteration.ts` and `slug.ts`;
+  - the repository gained `listTakenSlugs` and `createRestaurant`, whose `create` leaves
+    the partner out;
+  - `RestaurantAddressTakenError`;
+  - `RestaurantService.createRestaurant`, which checks candidates 20 per query and skips
+    reserved slugs;
+  - the module now exports the service;
+  - the module description is updated.
+- **`src/database/unique-violation.ts`** — `isUniqueViolation(error, indexName)`. Through
+  the Postgres driver adapter, Prisma 7 reports the index name in
+  `meta.driverAdapterError.cause.constraint.index`, not the columns; this was checked
+  with a throwaway probe.
+- **`nest-dev.md`:**
+  - owner columns default to the context (Migrations);
+  - a `create` names no owner (Multi-Tenancy Scoping);
+  - the `isUniqueViolation` signature.
+- **Tests:**
+  - unit `tests/unit/restaurant/slug.spec.ts` (22) — every AC4 name, the Russian and
+    Armenian rules, accents, exactly 63 characters, a single long word, the number kept
+    within 63;
+  - integration `restaurant/restaurant.service.spec.ts` (6) — AC4's names in order under
+    one partner, including `admin-2` and `burger-house-2`; the name stored as given;
+    numbering only against the partner's own slugs; a free number past the first batch;
+    a clash → `RestaurantAddressTakenError`; no scope → refused;
+  - integration `database/scope-defaults.spec.ts` (4) — the defaults fill the restaurant's
+    partner and the staff account's partner and restaurant; with no context the API is
+    refused by RLS, and the owner by `NOT NULL`;
+  - the domain service's fake repository gained the two new methods.
+  - Unit 105 and integration 76, all green.
 
 ### Step 6 — Staff module
 Notes:
@@ -139,7 +174,15 @@ Notes:
 - **Step 2 — `@MinLength` + `@MaxLength` instead of `@Length(8, 128)`.** The plan named
   `@Length`, but it fails with one constraint name (`isLength`) for both ends, so the
   code could not tell `tooShort` from `tooLong`. Recorded in `nest-dev.md`, together with
-  "a missing field gives only `required`". <!-- deviations from the plan, story, or (if any) parent spec -->
+  "a missing field gives only `required`".
+- **Step 5 — the owner columns default to the context.** This was not in the plan. Prisma's
+  types asked for `partnerId` on a scoped `create`, which the extension sets itself. The
+  developer chose column defaults from `current_setting` (option d) over a typed helper,
+  a manual value, or a cast. The cost is one more migration, plus a rule in
+  `nest-dev.md`.
+- **Step 5 — the local database.** `migrate dev --create-only` also applied Step 4's
+  pending migration to the developer's local database. Step 5's own migration is not
+  applied there. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

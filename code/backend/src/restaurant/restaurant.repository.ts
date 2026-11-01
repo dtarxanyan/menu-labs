@@ -12,6 +12,18 @@ export interface RestaurantRepository {
    * A slug is unique only within its partner, so this needs a partner in scope.
    */
   findRestaurantIdBySlug(slug: string): Promise<string | null>;
+
+  /** Which of `slugs` the partner in scope already gives a restaurant. */
+  listTakenSlugs(slugs: string[]): Promise<string[]>;
+
+  /**
+   * A new restaurant under the partner in scope. Throws `RestaurantAddressTakenError`
+   * when the partner already has `slug`.
+   */
+  createRestaurant(restaurant: {
+    name: string;
+    slug: string;
+  }): Promise<{ id: string; slug: string }>;
 }
 
 export const restaurantRepositoryToken = Symbol('RestaurantRepository');

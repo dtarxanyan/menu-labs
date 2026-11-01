@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { isUniqueViolation } from '../database/unique-violation';
 import type { Restaurant } from '../generated/prisma/client';
+import { RestaurantAddressTakenError } from './errors/restaurant-address-taken.error';
 import type { RestaurantRepository } from './restaurant.repository';
 
 @Injectable()
@@ -19,5 +21,31 @@ export class PrismaRestaurantRepository implements RestaurantRepository {
       select: { id: true },
     });
     return restaurant?.id ?? null;
+  }
+
+  async listTakenSlugs(slugs: string[]): Promise<string[]> {
+    const restaurants = await this.prisma.client.restaurant.findMany({
+      where: { slug: { in: slugs } },
+      select: { slug: true },
+    });
+    return restaurants.map((restaurant) => restaurant.slug);
+  }
+
+  async createRestaurant(restaurant: {
+    name: string;
+    slug: string;
+  }): Promise<{ id: string; slug: string }> {
+    try {
+      // No partnerId: the scope gives it (nest-dev.md, Multi-Tenancy Scoping).
+      return await this.prisma.client.restaurant.create({
+        data: restaurant,
+        select: { id: true, slug: true },
+      });
+    } catch (error) {
+      if (isUniqueViolation(error, 'restaurants_partner_id_slug_key')) {
+        throw new RestaurantAddressTakenError();
+      }
+      throw error;
+    }
   }
 }
