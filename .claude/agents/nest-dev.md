@@ -281,6 +281,9 @@ await this.transaction.run(async () => {
   the scope may change between statements, as above.
 - Any error inside rolls everything back. A `run` inside an open one joins it; there is
   no nesting.
+- **Statements inside are awaited one after another, never with `Promise.all`.** They
+  share one connection, and side by side under different scopes one could set its scope
+  between another's setting and its query.
 - Slow work that needs no database — hashing a password — is done **before** `run`, so
   the transaction stays short.
 

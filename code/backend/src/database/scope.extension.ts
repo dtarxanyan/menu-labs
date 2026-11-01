@@ -1,4 +1,4 @@
-import { Prisma } from '../generated/prisma/client';
+import { Prisma, type PrismaClient } from '../generated/prisma/client';
 import { ScopeContextService, type Scope } from './scope-context.service';
 import { scopeRules, type ScopeRule } from './scoped-models';
 
@@ -11,6 +11,9 @@ export class MissingScopeError extends Error {
 }
 
 type OperationArguments = Record<string, unknown>;
+
+/** What the extension needs from an open unit of work's transaction: raw SQL. */
+export type RawSqlClient = Pick<PrismaClient, '$executeRaw'>;
 
 const filteredOperations = new Set([
   'findUnique',
@@ -167,9 +170,13 @@ export function addScopeToArguments(
 /**
  * The application half of isolation (ADR-0007): every operation on a scoped table is
  * narrowed to the current scope, and runs in a transaction that hands the same scope to
- * Postgres for Row-Level Security, the backstop (ADR-0008).
+ * Postgres for Row-Level Security, the backstop (ADR-0008). Inside a unit of work that
+ * transaction is the unit of work's own.
  */
-export function createScopeExtension(scopeContext: ScopeContextService) {
+export function createScopeExtension(
+  scopeContext: ScopeContextService,
+  currentTransaction: () => RawSqlClient | undefined,
+) {
   return Prisma.defineExtension((client) =>
     client.$extends({
       name: 'scope',
@@ -193,6 +200,15 @@ export function createScopeExtension(scopeContext: ScopeContextService) {
             // Raw SQL because Prisma has no call for set_config. With `true` it is
             // SET LOCAL: it ends with this transaction, so it cannot leak to the next
             // user of a pooled connection (ADR-0008).
+            const transaction = currentTransaction();
+            if (transaction) {
+              // Set before every statement, because the scope may change between them.
+              // The operation was called on the transaction's client, so `query` runs
+              // inside the same transaction, after these.
+              await transaction.$executeRaw`SELECT set_config('app.current_partner_id', ${scope.partnerId}, true)`;
+              await transaction.$executeRaw`SELECT set_config('app.current_restaurant_id', ${scope.restaurantId ?? ''}, true)`;
+              return query(scopedArguments as typeof args);
+            }
             const [, , result] = await client.$transaction([
               client.$executeRaw`SELECT set_config('app.current_partner_id', ${scope.partnerId}, true)`,
               client.$executeRaw`SELECT set_config('app.current_restaurant_id', ${scope.restaurantId ?? ''}, true)`,

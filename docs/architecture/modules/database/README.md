@@ -14,7 +14,10 @@ the classes in the [data model](../../data-model.md).
 
 ## What it provides
 - `PrismaService` — `client`, the Prisma client every repository uses. It connects as
-  `menulabs_app` and scopes every query.
+  `menulabs_app` and scopes every query. Inside a unit of work, `client` is that
+  transaction's client.
+- `TransactionService` — `run(work)`, a unit of work for services: everything `work`
+  writes is kept together, or nothing is (ML-0006).
 - `ScopeContextService` — `runWithScope(scope, work)` sets the partner, and optionally the
   restaurant, for everything `work` calls; `currentScope()` reads it.
 - `MissingScopeError` — thrown when a scoped table is queried with no scope.
@@ -29,10 +32,14 @@ the classes in the [data model](../../data-model.md).
   silence would hide the bug.
 - Each scoped query runs in a transaction that sets `app.current_partner_id` and
   `app.current_restaurant_id` with `SET LOCAL`, so the setting never outlives it
-  ([ADR-0008](../../adr/ADR-0008-postgres-rls-tenant-backstop.md)).
+  ([ADR-0008](../../adr/ADR-0008-postgres-rls-tenant-backstop.md)). Inside a unit of
+  work, that transaction is the unit of work's, and the settings are set again before
+  each statement, so the scope may change between them.
 - The filter covers top-level operations only. Nested relation reads and writes, and a
   caller's `$transaction`, are not used in application code — see the limits in
   [`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Multi-Tenancy Scoping.
+- Statements of one unit of work are awaited one after another. Run side by side under
+  different scopes, one could set its scope between another's setting and its query.
 - An update may not change `partnerId`, `partner`, `restaurantId` or `restaurant`.
 - `domains` is the only unscoped table — read before any partner is known
   ([ADR-0012](../../adr/ADR-0012-domains-and-context-resolution.md)).

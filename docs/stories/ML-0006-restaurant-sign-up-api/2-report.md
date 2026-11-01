@@ -30,8 +30,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | Record the patterns | ✅ | ✅ |
-| 2 | One shape for every answer | ✅ | — |
-| 3 | Unit of work | — | — |
+| 2 | One shape for every answer | ✅ | ✅ |
+| 3 | Unit of work | ✅ | — |
 | 4 | Migration: identities, restaurant staff, one-time codes | — | — |
 | 5 | Slug and `RestaurantService.createRestaurant` | — | — |
 | 6 | Staff module | — | — |
@@ -68,6 +68,30 @@ Notes:
 
 ### Step 3 — Unit of work
 Notes:
+- **`PrismaService`:**
+  - `client` is now a getter: inside a unit of work it returns the transaction's client;
+  - new `runInTransaction` keeps the transaction client in an `AsyncLocalStorage`, and a
+    call inside an open one joins it.
+- **The scoping extension** takes a `currentTransaction` function. Inside a transaction
+  it runs both `set_config(…, true)` calls on it and then the query, with no batch
+  transaction of its own.
+- **`TransactionService.run`** is exported by `DatabaseModule`.
+- **The risk named in the plan is cleared.** Against Postgres, as `menulabs_app`:
+  - a row written in the unit of work is invisible to another connection until the
+    commit, and visible to a scoped read inside it, through both the filter and RLS;
+  - `current_setting` inside the transaction follows each statement's scope.
+- **The client type is not `any`** — checked with a throwaway type probe that was then
+  deleted.
+- **Added to `nest-dev.md` and the database module description:** statements inside a
+  unit of work are awaited one after another, never with `Promise.all`, because they
+  share one connection.
+- **Tests:** `tests/integration/database/transaction.service.spec.ts` (7) — commit,
+  rollback, statements inside the transaction, the scope changing between statements, the
+  RLS setting per statement, a nested call joining, and statements outside unchanged.
+  Integration 57 and unit 83, all green. Lint, typecheck and build are clean.
+- **Found for Step 5:** Prisma's types ask for `partnerId` on a scoped `create`, which
+  the extension sets from the scope. The test casts its input. Application code needs a
+  rule — to be asked before Step 5.
 
 ### Step 4 — Migration: identities, restaurant staff, one-time codes
 Notes:
