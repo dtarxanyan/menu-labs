@@ -2,8 +2,8 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN every route of the API, WHEN each is called with no sign-in on `menulabs.localhost` and on `demo.menulabs.localhost`, THEN only the routes on the public list, on the kind of address it names, answer without 401 (spec AC9)
-- [ ] AC2 — GIVEN a route added to the application and not to the public list, WHEN the route-walking test runs, THEN it fails, naming that route (spec FR13)
+- [x] AC1 — GIVEN every route of the API, WHEN each is called with no sign-in on `menulabs.localhost` and on `demo.menulabs.localhost`, THEN only the routes on the public list, on the kind of address it names, answer without 401 (spec AC9)
+- [x] AC2 — GIVEN a route added to the application and not to the public list, WHEN the route-walking test runs, THEN it fails, naming that route (spec FR13)
 
 ## Decisions made in planning
 
