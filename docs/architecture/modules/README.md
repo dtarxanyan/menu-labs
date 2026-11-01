@@ -9,4 +9,5 @@ more — diagrams, flows — as the module grows._
 | [auth](auth/README.md) | Sign-in for every kind of account; every endpoint closed unless public | None yet |
 | [database](database/README.md) | The connection to Postgres; scopes every query to the current partner and restaurant | None |
 | [domain](domain/README.md) | Finds which partner, and which restaurant, a web address belongs to | `domains` |
-| [restaurant](restaurant/README.md) | The restaurants inside a partner, as the current scope may see them | `restaurants` |
+| [restaurant](restaurant/README.md) | The restaurants inside a partner, as the current scope may see them; creates one with its slug | `restaurants` |
+| [staff](staff/README.md) | Restaurant staff accounts, each linked to an identity | `restaurant_staff` |

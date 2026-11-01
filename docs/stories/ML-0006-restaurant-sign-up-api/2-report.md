@@ -33,8 +33,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 2 | One shape for every answer | ✅ | ✅ |
 | 3 | Unit of work | ✅ | ✅ |
 | 4 | Migration: identities, restaurant staff, one-time codes | ✅ | ✅ |
-| 5 | Slug and `RestaurantService.createRestaurant` | ✅ | — |
-| 6 | Staff module | — | — |
+| 5 | Slug and `RestaurantService.createRestaurant` | ✅ | ✅ |
+| 6 | Staff module | ✅ | — |
 | 7 | Auth building blocks | — | — |
 | 8 | `POST /api/auth/sign-up` | — | — |
 
@@ -163,6 +163,20 @@ Notes:
 
 ### Step 6 — Staff module
 Notes:
+- **`src/staff/`:**
+  - `StaffModule` exports `StaffService` only;
+  - `StaffService.createOwner(identityId)`;
+  - `StaffRepository` and `PrismaStaffRepository.createStaff({ identityId, role })` —
+    its `create` names no owner.
+- **Docs:** the module description `docs/architecture/modules/staff/README.md`, and the
+  module index (which also updates the restaurant row).
+- **A second account for one identity under a partner** is refused by the unique index
+  and left as a database error. Nothing in this story can cause it; a repeat invite gets
+  its own error with the invite story.
+- **Tests:** `tests/integration/staff/staff.service.spec.ts` (3) — an Owner created at
+  the restaurant in scope, with that partner and restaurant; refused without a
+  restaurant in scope; a second account for the same identity under the partner refused.
+  Integration 79 and unit 105, all green. Lint, typecheck and build are clean.
 
 ### Step 7 — Auth building blocks
 Notes:
