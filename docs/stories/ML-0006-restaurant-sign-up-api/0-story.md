@@ -18,8 +18,8 @@ carrying a one-time code (FR1–FR6).
 
 - **Tables** ([data-model](../../architecture/data-model.md), Accounts and Sign-in):
   identities (platform-level, `auth` only), restaurant staff (restaurant-owned, linked to
-  an identity, role Owner), one-time codes (platform-level, `auth` only), sign-in
-  redirects (partner-owned, read-only to the API). Migrations with their policies and
+  an identity, role Owner), and one-time codes (platform-level, `auth` only).
+  Migrations with their policies and
   grants.
 - **Validation:** four required fields; email format; password 8–128 characters;
   confirmation equal (FR2).
@@ -27,9 +27,9 @@ carrying a one-time code (FR1–FR6).
 - **The slug** from the restaurant's name by the rules of FR4.
 - **All or nothing:** identity (scrypt), restaurant under the partner the domain resolves
   to, Owner staff account (FR5).
-- **The answer:** the partner's redirect rule for restaurant staff applied to the new
-  restaurant, with a one-time code bound to that restaurant, valid 60 seconds (FR6, FR10,
-  FR19). The seed adds MenuLabs' rule — locally `http://{restaurantAddress}:4400/admin`.
+- **The answer:** the redirect template for restaurant staff — a platform-wide setting,
+  locally `http://{restaurantAddress}:4400/admin` — applied to the new restaurant, with a
+  one-time code bound to that restaurant, valid 60 seconds (FR6, FR10, FR19).
 - The code's lifetime is a setting (FR18).
 
 ## Acceptance criteria
@@ -38,7 +38,7 @@ carrying a one-time code (FR1–FR6).
 - [ ] AC3 — GIVEN an email that already belongs to an identity, in any letter case, WHEN it is used to sign up, THEN it gets 409 and nothing is created (spec AC3)
 - [ ] AC4 — GIVEN restaurant names "Burger House", "Ресторан Арарат", "Արարատ", "🍔🍔", "Admin" and a name whose slug would run past 63 characters, WHEN they are signed up under one partner, THEN their slugs are `burger-house`, `restoran-ararat`, `ararat`, `restaurant`, `admin-2`, and one of at most 63 characters cut at a word boundary; AND a second "Burger House" gets `burger-house-2` (spec AC4)
 - [ ] AC5 — GIVEN a sign-up that fails after the identity is written, WHEN it is retried, THEN nothing from the failed attempt remains — no identity without a restaurant, no restaurant without an Owner (spec §11)
-- [ ] AC6 — GIVEN a sign-up request that also carries an address of its own, WHEN the answer is built, THEN its address is the partner's rule applied to the restaurant, and the address from the request is ignored (spec AC16)
+- [ ] AC6 — GIVEN a sign-up request that also carries an address of its own, WHEN the answer is built, THEN its address is the redirect template applied to the restaurant, and the address from the request is ignored (spec AC16)
 - [ ] AC7 — GIVEN a restaurant's address, WHEN sign-up is posted there, THEN it gets 401 — it is public only on a partner domain (spec §11)
 
 ## References
@@ -65,7 +65,6 @@ carrying a one-time code (FR1–FR6).
 ### Open in the spec, settled in planning
 - The longest restaurant name accepted.
 - The transliteration tables for Armenian and Cyrillic.
-- What sign-up answers on a partner with no redirect rule.
 
 ### Explicitly out of scope
 - Exchanging the code, tokens, cookies — ML-0007.

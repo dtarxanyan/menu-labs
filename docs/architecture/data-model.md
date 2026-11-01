@@ -58,7 +58,6 @@ built yet; columns are decided in the spec and the plan.
 | Access and refresh tokens | Platform-level, `auth` only | Hashes of the tokens, which identity they belong to, when they expire, which sign-in they come from (to revoke all of it when a replaced refresh token is reused) |
 | One-time codes | Platform-level, `auth` only | Hash of the code, its identity, expiry, whether used |
 | Failed sign-ins | Platform-level, `auth` only | Failures per email, for the block after 5 |
-| Redirects after sign-in | Not classified yet — decided in the spec | Domain signed in on + kind of account → where to send the person; the allow-list of redirect targets |
 
 ## Addressing
 

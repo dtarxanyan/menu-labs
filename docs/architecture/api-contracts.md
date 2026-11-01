@@ -28,6 +28,16 @@ Three constraints now bind every endpoint, before any contract is written:
   names the kind of address each is public on. No valid token → **401**; a valid identity
   with no account in the request's context → **403**. A test checks every route.
 
+**Response bodies** (decided 2026-11-01, planning ML-0006; patterns in
+[`nest-dev.md`](../../.claude/agents/nest-dev.md), Serialization and Error Handling):
+
+- **Success** — always `{ data, meta? }`: `data` is the result, `meta` is optional (for
+  example, paging). A 204 has no body.
+- **Error** — always `{ statusCode, message?, fields? }`. `message` is a `camelCase` code,
+  never human text (`emailAlreadyRegistered`, `notFound`); `fields` maps each failing
+  field to its codes (`{ "email": ["invalidEmail"] }`). The apps turn codes into text in
+  the person's language.
+
 When the partner surface is built, partner endpoints may expose only a closed list about
 each restaurant — name, join date, city/address, active-or-suspended, plan — by selecting
 those fields explicitly, never by returning a restaurant record.

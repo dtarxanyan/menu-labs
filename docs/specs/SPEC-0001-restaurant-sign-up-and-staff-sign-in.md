@@ -2,7 +2,7 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.1
+version: 1.3
 created: 2026-11-01
 updated: 2026-11-01
 ---
@@ -77,14 +77,14 @@ person who signs up becoming the Owner ([PRD](../product/PRD.md) §4.3, §5).
 - FR5: A successful sign-up creates, all or nothing: the identity (password hashed with
   scrypt), the restaurant under the partner the domain resolves to, and the Owner's
   staff account at that restaurant, linked to the identity.
-- FR6: It answers with the address to go to — the partner's redirect rule for restaurant
-  staff, applied to the new restaurant — carrying a one-time code. The page sends the
+- FR6: It answers with the address to go to — the redirect template for restaurant
+  staff (FR19), applied to the new restaurant — carrying a one-time code. The page sends the
   person there.
 
 **Sign-in** — on the partner's domain, at `/login`, served by `code/partners/`.
 - FR7: Email and password. When they match an identity that has a staff account at a
-  restaurant of this partner, the answer is the address from the partner's redirect rule
-  for that restaurant, carrying a one-time code.
+  restaurant of this partner, the answer is the redirect template (FR19) applied to that
+  restaurant, carrying a one-time code.
 - FR8: Every failure — unknown email, wrong password, no restaurant of this partner —
   gets the same answer: "Wrong email or password".
 - FR9: After 5 failed sign-ins for one email, sign-in for that email is refused for 15
@@ -126,11 +126,11 @@ person who signs up becoming the Owner ([PRD](../product/PRD.md) §4.3, §5).
 **Configuration**
 - FR18: Token lifetimes, the code's lifetime, the number of failures and the length of
   the block are settings, not constants in code.
-- FR19: Where a person is sent after signing in comes from the partner's redirect rules
-  in the database: kind of account → address template, `{restaurantAddress}` filled in
-  from the restaurant. Rules are added by hand through the seed; the API only reads them.
-  No address outside them is ever redirected to. MenuLabs gets one rule, for restaurant
-  staff → `{restaurantAddress}/admin`.
+- FR19: Where restaurant staff are sent after signing in comes from one platform-wide
+  setting, the same for every partner: an address template with `{restaurantAddress}`
+  filled in from the restaurant — `{restaurantAddress}/admin`, with the environment's
+  scheme and port (locally `http://{restaurantAddress}:4400/admin`). No address built
+  any other way is ever redirected to.
 - FR20: A browser app reaches the API at a template from its settings — the page's own
   host, with a port when one is set: locally `demo.menulabs.localhost:3000/api`, on AWS
   `/api` on the same address. No proxy runs locally. Because locally the port differs,
@@ -169,20 +169,21 @@ Classes per [data-model](../architecture/data-model.md); columns are settled in 
 | Tokens | Platform-level, `auth` only | New | Hashes of access and refresh tokens, identity, the sign-in they belong to, expiry, whether replaced or revoked |
 | One-time codes | Platform-level, `auth` only | New | Hash of the code, identity, the restaurant it is for, expiry, whether used |
 | Failed sign-ins | Platform-level, `auth` only | New | Failures per email, blocked until when |
-| Sign-in redirects | Partner-owned | New | Kind of account → address template. Seeded by hand; the API's role may only read |
 | `restaurants` | The restaurant table | Rows created by sign-up | Unchanged |
 
 ## 9. API surface
-All under `/api/auth/`, JSON in camelCase. Errors use Nest's default body, with the failing
-fields named on 400.
+All under `/api/auth/`, JSON in camelCase. Every success body is `{ data, meta? }`; every
+error body is `{ statusCode, message?, fields? }`, where `message` is a code such as
+`emailAlreadyRegistered` and `fields` names each failing field with its codes on 400. The
+pages turn codes into text in the person's language ([api-contracts](../architecture/api-contracts.md)).
 
 | Method and path | Public on | Request | Success | Errors |
 |---|---|---|---|---|
-| `POST /api/auth/sign-up` | partner domain | `restaurantName`, `email`, `password`, `passwordConfirmation` | 201 `{ redirectUrl }` | 400, 409 |
-| `POST /api/auth/sign-in` | partner domain | `email`, `password` | 200 `{ redirectUrl }` | 400, 401, 429 |
+| `POST /api/auth/sign-up` | partner domain | `restaurantName`, `email`, `password`, `passwordConfirmation` | 201 `{ data: { redirectUrl } }` | 400, 409 |
+| `POST /api/auth/sign-in` | partner domain | `email`, `password` | 200 `{ data: { redirectUrl } }` | 400, 401, 429 |
 | `POST /api/auth/exchange` | restaurant address | `code` | 204, cookies set | 400, 401 |
-| `GET /api/auth/sign-in-address` | restaurant address | — | 200 `{ signInUrl }` | — |
-| `GET /api/auth/session` | — (closed) | — | 200 `{ email, restaurant: { name } }` | 401, 403 |
+| `GET /api/auth/sign-in-address` | restaurant address | — | 200 `{ data: { signInUrl } }` | — |
+| `GET /api/auth/session` | — (closed) | — | 200 `{ data: { email, restaurant: { name } } }` | 401, 403 |
 | `POST /api/auth/sign-out` | — (closed) | — | 204, cookies cleared | 401, 403 |
 
 Tokens are refreshed by a middleware on any request; there is no refresh endpoint.
@@ -203,11 +204,12 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
 - [ ] AC13 — GIVEN no valid sign-in, WHEN the admin of a restaurant opens, THEN it sends the person to its partner's sign-in page, and after signing in there they are back in that restaurant's admin (FR15)
 - [ ] AC14 — GIVEN an Owner signed in on two devices, WHEN they sign out on one, THEN neither device's tokens work and the first is on the partner's sign-in page (FR16)
 - [ ] AC15 — GIVEN the sign-up, sign-in and admin pages, WHEN opened for the first time, THEN they are in Armenian; AND WHEN English or Russian is chosen, THEN the page switches and stays in that language on the next visit (FR17)
-- [ ] AC16 — GIVEN a sign-up or sign-in request that also carries an address of its own (in the body or a query string), WHEN the answer is built, THEN its `redirectUrl` is still the partner's rule applied to the restaurant, and the address from the request is ignored (FR19)
+- [ ] AC16 — GIVEN a sign-up or sign-in request that also carries an address of its own (in the body or a query string), WHEN the answer is built, THEN its `redirectUrl` is still the redirect template applied to the restaurant, and the address from the request is ignored (FR19)
 
 ## 11. Edge cases & error states
-- Two sign-ups with the same restaurant name at the same moment — both get distinct
-  slugs; neither fails on the unique rule.
+- Two sign-ups with the same restaurant name at the same moment — the first gets the
+  slug; the second is refused with 409 `restaurantAddressTaken`, not retried, and
+  nothing of it is created.
 - Two sign-ups with the same email at the same moment — one succeeds, the other gets 409.
 - A sign-up that fails half-way creates nothing: no identity without a restaurant, no
   restaurant without an Owner.
@@ -231,7 +233,7 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
 - Passwords are hashed with scrypt; tokens and codes are stored only as hashes.
 - Cookies: HttpOnly, SameSite=Lax, host-only, Secure on HTTPS. Every call also carries
   `X-Request-Host`, which a cross-site form cannot send.
-- Redirects only to addresses built from the partner's rules — never to one taken from
+- Redirects only to addresses built from the redirect template — never to one taken from
   the request.
 - Cross-origin requests are allowed only when `APP_ENV` is `local` — a developer's
   machine; never on AWS.
@@ -254,8 +256,6 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
 ## 14. Open questions
 - The longest restaurant name accepted.
 - Which transliteration tables are used for Armenian and Cyrillic.
-- What sign-up and sign-in answer on a partner that has no redirect rule for restaurant
-  staff — a setup mistake, since every partner is seeded by hand.
 
 ## 15. References
 
@@ -274,3 +274,5 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
 |---------|------|--------|
 | 1.0 | 2026-11-01 | Initial draft |
 | 1.1 | 2026-11-01 | FR20: cross-origin calls allowed from any origin when `APP_ENV` is `local`, instead of a list of origins (developer's decision while planning ML-0005) |
+| 1.2 | 2026-11-01 | FR6, FR7, FR19, AC16: the redirect after sign-in is one platform-wide setting instead of a table of rules per partner; the sign-in redirects table and the open question about a partner without a rule are removed (developer's decision while planning ML-0006; ADR-0017 revised) |
+| 1.3 | 2026-11-01 | §9: success bodies are `{ data, meta? }`, error bodies `{ statusCode, message?, fields? }` with codes; §11: two sign-ups with the same name at once — the second gets 409 `restaurantAddressTaken` instead of a distinct slug (developer's decisions while planning ML-0006) |

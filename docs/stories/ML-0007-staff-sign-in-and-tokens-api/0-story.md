@@ -15,7 +15,7 @@ created: 2026-11-01
 Signing in, turning a code into tokens, and recognising a signed-in request (FR7–FR11).
 
 - **`POST /api/auth/sign-in`**, public on a partner domain: email and password → the
-  partner's redirect address for the person's restaurant, with a one-time code (FR7).
+  redirect template applied to the person's restaurant, with a one-time code (FR7).
   Every failure gets the same 401 (FR8).
 - **Failed sign-ins:** a table (platform-level, `auth` only); 5 failures for one email
   block sign-in for it for 15 minutes with 429, even with the right password; a success
@@ -36,7 +36,7 @@ Signing in, turning a code into tokens, and recognising a signed-in request (FR7
 - [ ] AC3 — GIVEN 5 failed sign-ins for one email, WHEN a 6th is tried within 15 minutes, even with the right password, THEN it gets 429; AND after a successful sign-in the count starts again (spec AC7)
 - [ ] AC4 — GIVEN a valid code for a restaurant, WHEN it is exchanged on that restaurant's address, THEN the access and refresh cookies are set, HttpOnly, SameSite=Lax, on that domain only; AND the same code exchanged again, after 60 seconds, or on another restaurant's address gets 401 (spec AC8)
 - [ ] AC5 — GIVEN a signed-in Owner, WHEN they call `GET /api/auth/session` at their restaurant, THEN they get their email and the restaurant's name; AND WHEN they call it with the same tokens on another restaurant's address, THEN they get 403 (spec AC10)
-- [ ] AC6 — GIVEN a sign-in request that also carries an address of its own, WHEN the answer is built, THEN its address is the partner's rule applied to the restaurant, and the address from the request is ignored (spec AC16)
+- [ ] AC6 — GIVEN a sign-in request that also carries an address of its own, WHEN the answer is built, THEN its address is the redirect template applied to the restaurant, and the address from the request is ignored (spec AC16)
 - [ ] AC7 — GIVEN the route-walking test from ML-0005, WHEN it runs, THEN sign-in passes as public on a partner domain only, exchange on a restaurant's address only, and session is closed everywhere (spec AC9)
 
 ## References

@@ -72,10 +72,15 @@ with the API for tokens set on its own domain. The code lives about a minute, wo
 once, and is stored as a hash. The same code signs a new Owner in right after
 restaurant sign-up.
 
-**Where a person is sent after signing in is configuration in the database**: the
-domain signed in on and the kind of account give the address to go to — for restaurant
-staff on a partner domain, their restaurant's address and `/admin`. The same table is
-the **allow-list of redirect targets**: nothing outside it is ever redirected to.
+**Where a person is sent after signing in is one platform-wide setting**: an address
+template for restaurant staff — their restaurant's address and `/admin`, with the scheme
+and port of the environment (locally `http://{restaurantAddress}:4400/admin`). It is the
+same for every partner, because the partner's domain is already part of the restaurant's
+address. The template is the **allow-list of redirect targets**: no address is built any
+other way, and none is ever taken from the request. (Revised 2026-11-01, planning
+ML-0006: it was a table of rules per partner in the database. No partner needs a rule of
+its own, and a partner without a row would only be a setup mistake. A per-partner rule
+comes back as a table when one does.)
 
 **Closed by default.** Every endpoint requires a signed-in account, except those in **one
 list of public endpoints in the `auth` module**. Each entry names the endpoint — the
