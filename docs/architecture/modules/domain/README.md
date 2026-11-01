@@ -33,6 +33,8 @@ Multi-Tenancy Scoping).
 - Hostnames are stored in lower case only — a check in the database — and the lookup
   lowercases what it is given, so letter case can neither miss a partner nor duplicate a
   hostname.
+- An address that cannot be a hostname — wrong characters, or longer than 253 — gives
+  nothing before the database is asked.
 - An address resolves in a fixed order: a partner domain gives the partner alone;
   otherwise `<slug>.<partner-domain>` gives the partner and that restaurant, the slug
   looked up in that partner's scope only; anything else gives nothing

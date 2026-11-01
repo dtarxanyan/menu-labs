@@ -18,8 +18,8 @@ last_updated: 2026-11-01
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -136,6 +136,28 @@ Notes: Covers AC1, AC2, AC3, AC4 at the request level.
 - **Step 4 — two tests beyond the plan's list**: the request's own `Host` is ignored, and
   the starter's `GET /api` answers 404 without the header and 200 with it. The second
   is what caught the `forRoutes('*')` bug.
+- **Review (2026-11-01) — four findings, all fixed at the developer's request.** No
+  critical or high findings. Changed after Steps 1–4 were verified:
+  1. MEDIUM — `local-development.md` said `code/backend/.env` holds the database
+     credentials, but did not name `REQUEST_HOST_HEADER`, now in the same file and
+     required at startup. Added. Docs only.
+  2. LOW — the HTTP test loads the real `AppModule`, which reads `code/backend/.env`,
+     while the testing rule said no test reads it. Safe today — the environment wins —
+     but a setting the tests forgot would come from the local file. `nest-dev.md`
+     Testing now says so, and that the global setup must put every setting leading to an
+     outside service into the environment. Docs only. (Step 4)
+  3. LOW — any header value, up to Node's 16 KB limit, cost up to two database lookups.
+     New `isHostname` in `src/common/hostname.ts` (labels of letters, digits and inner
+     hyphens, at most 63; at most 253 in all, RFC 1123); `resolveScope` returns `null`
+     for anything else before asking the database. Seventeen unit cases for
+     `isHostname`; three in `DomainService` that check no lookup is made. The `domain`
+     module description gained the rule. (Steps 2, 3)
+  4. LOW — the Nest 11 route-matching trap (`'*'`, `'{*path}'`, `'/'`) lived only in a
+     comment in `AppModule`. Recorded in `nest-dev.md`, Multi-Tenancy Scoping. Docs only.
+     (Step 4)
+
+  Checked by Claude, 2026-11-01, after all four: `lint`, `typecheck`, `build`, `test`
+  (66) pass; `integration-test` (8 suites, 39) pass; Prettier clean.
 
 ## Open issues
 _None yet._

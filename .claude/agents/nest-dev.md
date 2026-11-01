@@ -237,6 +237,10 @@ not used in application code until a pattern for them is written here:
   (`src/common/request-context.middleware.ts`), applied in `AppModule`. It runs before
   anything else and wraps the rest of the request in `runWithScope`, so every query the
   request makes is scoped.
+- **A middleware for every route is applied to `'/'` and `'{*path}'` together.** Under
+  the `/api` prefix, Nest 11 matches the bare `/api` only with `'/'` and deeper routes only
+  with `'{*path}'`; `'*'` misses the deeper ones. Found in ML-0004, where `'*'` left
+  `GET /api` running with no scope.
 - The scope comes **only from the address in the request-host header** — its name is the
   `REQUEST_HOST_HEADER` setting (`x-request-host`). The request's own host is never read:
   a server app calls the API over the internal network. The rule that turns an address
@@ -370,3 +374,8 @@ code/backend/tests/
   **test-only controller**, defined in the test file and never in `src/`, stands in for
   one. They check the **status code and the body**. Each request names its address in the
   request-host header — supertest sets any header, so no `hosts` file is involved.
+- **An HTTP test loads `code/backend/.env`**, because the real `AppModule` does. A value
+  in the environment wins over the file, so the global setup must put **every setting
+  that leads to an outside service** — today the database — into the environment
+  itself; otherwise the test would quietly reach the local one. Other tests build their
+  module with `createDatabaseTestingModule`, which reads no file.

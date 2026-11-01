@@ -6,6 +6,19 @@ export function normalizeHostname(address: string): string {
   return address.trim().toLowerCase().replace(/:\d+$/, '');
 }
 
+// Labels of letters, digits and inner hyphens, at most 63 long; the whole name at most
+// 253 (RFC 1123). The length check comes first, so a long value fails fast.
+const hostnamePattern =
+  /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+
+/**
+ * Whether a normalised value can be a hostname at all — checked before the database is
+ * asked, so a caller sending anything else costs no query.
+ */
+export function isHostname(hostname: string): boolean {
+  return hostnamePattern.test(hostname);
+}
+
 /**
  * `demo.menulabs.localhost` → `demo` and `menulabs.localhost`: a restaurant's slug and its
  * partner's domain (ADR-0016). Null when there is no label on both sides of a dot.

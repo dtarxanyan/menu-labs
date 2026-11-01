@@ -23,15 +23,19 @@ const restaurantIdsByPartnerAndSlug: Record<string, string> = {
 describe('DomainService.resolveScope', () => {
   let scopeContext: ScopeContextService;
   let scopesSeenBySlugLookup: (Scope | undefined)[];
+  let hostnamesLookedUp: string[];
   let domainService: DomainService;
 
   beforeEach(() => {
     scopeContext = new ScopeContextService();
     scopesSeenBySlugLookup = [];
+    hostnamesLookedUp = [];
 
     const domains: DomainRepository = {
-      findPartnerIdByHostname: async (hostname) =>
-        partnerIdsByHostname[hostname] ?? null,
+      findPartnerIdByHostname: async (hostname) => {
+        hostnamesLookedUp.push(hostname);
+        return partnerIdsByHostname[hostname] ?? null;
+      },
     };
     // Like the real repository, it sees only the partner in scope.
     const restaurants: RestaurantRepository = {
@@ -94,4 +98,16 @@ describe('DomainService.resolveScope', () => {
   ])('gives nothing for %s', async (_case, requestHost) => {
     await expect(domainService.resolveScope(requestHost)).resolves.toBeNull();
   });
+
+  it.each([
+    ['a value with a space', 'demo menulabs.localhost'],
+    ['two addresses joined', 'menulabs.localhost, other.localhost'],
+    ['16 KB of letters', 'a'.repeat(16 * 1024)],
+  ])(
+    'gives nothing for %s, without asking the database',
+    async (_case, requestHost) => {
+      await expect(domainService.resolveScope(requestHost)).resolves.toBeNull();
+      expect(hostnamesLookedUp).toEqual([]);
+    },
+  );
 });

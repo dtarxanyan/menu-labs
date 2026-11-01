@@ -1,5 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { normalizeHostname, splitFirstLabel } from '../common/hostname';
+import {
+  isHostname,
+  normalizeHostname,
+  splitFirstLabel,
+} from '../common/hostname';
 import {
   ScopeContextService,
   type Scope,
@@ -30,6 +34,9 @@ export class DomainService {
    */
   async resolveScope(requestHost: string): Promise<Scope | null> {
     const hostname = normalizeHostname(requestHost);
+    if (!isHostname(hostname)) {
+      return null;
+    }
 
     const partnerId = await this.domains.findPartnerIdByHostname(hostname);
     if (partnerId) {

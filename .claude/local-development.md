@@ -142,6 +142,11 @@ Prisma's migrations and seed read it through `prisma.config.ts`. Its values are 
 only — the port is bound to this machine and the data is throwaway — so a fresh clone
 runs with no setup.
 
+**The API's other settings live there too.** Today that is `REQUEST_HOST_HEADER`
+(`x-request-host`) — the header every caller names its address in
+([ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)). The API stops at
+startup with "Missing required settings" if it, or `DATABASE_URL`, is missing.
+
 **Every other `.env.*` file is git-ignored.** Real values for an AWS environment never go
 into a committed file; on AWS the values are given to the container directly.
 
