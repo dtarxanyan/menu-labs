@@ -16,6 +16,7 @@ import {
   type RestaurantRepository,
 } from '../../../src/restaurant/restaurant.repository';
 import { createOwnerPrisma } from '../../support/owner-prisma';
+import { startTestApp } from '../../support/test-app';
 import { removeTestPartner } from '../../support/test-data';
 
 // The global setup copies it from code/backend/.env.
@@ -85,11 +86,7 @@ describe('RequestContextMiddleware, on the real application', () => {
         }),
       ])
       .compile();
-    app = testingModule.createNestApplication();
-    app.setGlobalPrefix('api'); // as main.ts does
-    // Listening once: given a server that is not, supertest starts it again for every
-    // request, and twenty at once overload its listeners.
-    await app.listen(0);
+    app = await startTestApp(testingModule);
 
     await seedDatabase(owner);
     ({ partnerId: menuLabsPartnerId } = await owner.domain.findUniqueOrThrow({

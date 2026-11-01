@@ -16,6 +16,7 @@ import {
 } from '../../../src/auth/public-endpoints';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { findRoutesOpenWithoutSignIn, listRoutes } from '../../support/routes';
+import { startTestApp } from '../../support/test-app';
 import { removeTestPartner } from '../../support/test-data';
 
 // The global setup copies it from code/backend/.env.
@@ -71,10 +72,7 @@ const startApp = async (
       }),
     ]);
   }
-  const app = (await builder.compile()).createNestApplication();
-  app.setGlobalPrefix('api'); // as main.ts does
-  await app.listen(0);
-  return app;
+  return startTestApp(await builder.compile());
 };
 
 describe('every route is closed unless it is public', () => {

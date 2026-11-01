@@ -5,7 +5,9 @@ import {
 } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { DiscoveryService, MetadataScanner } from '@nestjs/core';
+import { UnknownElementException } from '@nestjs/core/errors/exceptions/unknown-element.exception';
 import request from 'supertest';
+import { globalPrefix as apiPrefix } from '../../src/app/global-prefix';
 import {
   publicEndpointsToken,
   type AddressKind,
@@ -32,7 +34,7 @@ const joinPath = (...parts: string[]) =>
  */
 export function listRoutes(
   app: INestApplication,
-  globalPrefix = 'api',
+  globalPrefix = apiPrefix,
 ): Route[] {
   const metadataScanner = new MetadataScanner();
   return app
@@ -86,8 +88,12 @@ export async function findRoutesOpenWithoutSignIn(
   const publicEndpoints: PublicEndpoint[] = (() => {
     try {
       return app.get(publicEndpointsToken);
-    } catch {
-      return [];
+    } catch (error) {
+      // No list in this app: every route counts as closed. Anything else is a real error.
+      if (error instanceof UnknownElementException) {
+        return [];
+      }
+      throw error;
     }
   })();
   const isPublic = (route: Route, addressKind: AddressKind) =>

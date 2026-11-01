@@ -314,11 +314,12 @@ scope is a **restaurant address**, none is a **partner domain**.
 **The public list** is one file, `src/auth/public-endpoints.ts`, provided by the `auth`
 module under `publicEndpointsToken` — a provider, so a test adds its own route with
 `overrideProvider` instead of switching the guard off. An entry names the controller
-method, not a path:
+method, not a path, and is always built with `publicEndpoint(...)` — a bare object would
+lose the check that the method exists on that controller:
 
 ```ts
-{ controller: AuthController, method: 'signUp', publicOn: 'partnerDomain' }
-{ controller: AuthController, method: 'exchange', publicOn: ['restaurantAddress'] }
+publicEndpoint({ controller: AuthController, method: 'signUp', publicOn: 'partnerDomain' }),
+publicEndpoint({ controller: AuthController, method: 'exchange', publicOn: ['restaurantAddress'] }),
 ```
 
 - `method` is checked against the class's method names: a renamed method fails to

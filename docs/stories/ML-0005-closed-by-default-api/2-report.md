@@ -19,8 +19,8 @@ last_updated: 2026-11-01
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -129,6 +129,22 @@ Notes: Covers AC1 and AC2.
   required ("a renamed method fails to compile").
 - **Step 3 — a type-level test beyond the plan's list**: a wrong method name is a
   `@ts-expect-error`, so `typecheck` fails if it ever compiles.
+- **Review (2026-11-01) — three findings, all fixed at the developer's request.** No
+  critical or high findings. Changed after Steps 1–4 were verified:
+  1. MEDIUM — `nest-dev.md` showed public-list entries as bare objects, while the code
+     needs `publicEndpoint(...)` for the method-name check. The example now uses the
+     helper and says why. Docs only. (Step 1)
+  2. LOW — three integration tests each repeated "create the app, `setGlobalPrefix('api')`,
+     `listen(0)`", and `'api'` was written in `main.ts` and `listRoutes` too. New
+     `src/app/global-prefix.ts` (`globalPrefix`), used by `main.ts`, `listRoutes` and the
+     new `tests/support/test-app.ts` (`startTestApp`), which the three tests now call.
+     (Steps 3, 4)
+  3. LOW — `findRoutesOpenWithoutSignIn` swallowed any error while looking up the public
+     list. It now treats only `UnknownElementException` (no list in this app) as "every
+     route closed" and rethrows anything else. (Step 4)
+
+  Checked by Claude, 2026-11-01, after all three: `lint`, `typecheck`, `build`, `test`
+  (71) pass; `integration-test` (10 suites, 45) pass; Prettier clean.
 
 ## Open issues
 _None yet._
