@@ -34,8 +34,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 3 | Unit of work | ✅ | ✅ |
 | 4 | Migration: identities, restaurant staff, one-time codes | ✅ | ✅ |
 | 5 | Slug and `RestaurantService.createRestaurant` | ✅ | ✅ |
-| 6 | Staff module | ✅ | — |
-| 7 | Auth building blocks | — | — |
+| 6 | Staff module | ✅ | ✅ |
+| 7 | Auth building blocks | ✅ | — |
 | 8 | `POST /api/auth/sign-up` | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -180,6 +180,32 @@ Notes:
 
 ### Step 7 — Auth building blocks
 Notes:
+- **Settings:**
+  - `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` and `ONE_TIME_CODE_LIFETIME_SECONDS` added to
+    `.env` (local values, with comments) and to the tests' global setup;
+  - `validateSettings` requires both, and also stops the API on an unusable value — a
+    template without `{restaurantAddress}`, or a lifetime that is not a whole number
+    above 0 (`Invalid settings: …`).
+- **`src/auth/password.ts`** — `hashPassword`, scrypt with N 2^15, r 8, p 3, a 16-byte
+  salt and a 64-byte key, stored as `scrypt$32768$8$3$<salt>$<hash>` in base64. Node's
+  default `maxmem` is exactly what these parameters need and refuses them, so
+  `maxmem` is set to twice that.
+- **`src/auth/one-time-code.ts`** — `createOneTimeCode` and `hashOneTimeCode`. The hash
+  is SHA-256 in hex; `hashOneTimeCode` is exported for ML-0007's exchange.
+- **The two repositories:**
+  - `IdentityRepository` / `PrismaIdentityRepository`: a duplicate email →
+    `EmailAlreadyRegisteredError`;
+  - `OneTimeCodeRepository` / `PrismaOneTimeCodeRepository`;
+  - both registered in `AuthModule`, not exported.
+- **Tests:**
+  - unit — `config/configuration.spec.ts` (now 13: the two new settings, a template
+    without the placeholder, five bad lifetimes); `auth/password.spec.ts` (3 — the
+    format, the hash recomputed from the stored salt and parameters, a new salt each
+    time); `auth/one-time-code.spec.ts` (3);
+  - integration — `auth/auth-repositories.spec.ts` (3 — an identity created with no
+    scope; a duplicate email → `EmailAlreadyRegisteredError`; a code stored for its
+    identity and restaurant).
+  - Unit 119 and integration 82, all green. Lint, typecheck and build are clean.
 
 ### Step 8 — `POST /api/auth/sign-up`
 Notes:

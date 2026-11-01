@@ -69,6 +69,12 @@ export async function startTestDatabase(): Promise<void> {
   process.env.MIGRATION_DATABASE_URL = `postgresql://${ownerUser}:${ownerPassword}@${address}`;
   process.env.DATABASE_URL = `postgresql://${appUser}:${appPassword}@${address}`;
   process.env.REQUEST_HOST_HEADER = setting('REQUEST_HOST_HEADER');
+  process.env.RESTAURANT_ADMIN_ADDRESS_TEMPLATE = setting(
+    'RESTAURANT_ADMIN_ADDRESS_TEMPLATE',
+  );
+  process.env.ONE_TIME_CODE_LIFETIME_SECONDS = setting(
+    'ONE_TIME_CODE_LIFETIME_SECONDS',
+  );
   containerHolder.testDatabaseContainer = container;
 
   // The same command a deploy runs, so the tests see exactly the migrations' result.
