@@ -16,8 +16,8 @@ Three constraints now bind every endpoint, before any contract is written:
   a restaurant's `<slug>.<partner-domain>`, or a restaurant's own domain — and that header
   alone resolves the partner and the restaurant. No header, or an address that resolves
   nothing, is rejected. No path or body names either. The API is reached only over the
-  internal network: browser apps call `/api` on their own domain through a proxy, server
-  apps call it directly. The header is a claim, not a credential — the authenticated
+  internal network: browser apps call `/api` on their own domain through a proxy (locally,
+  their own host at the API's port), server apps call it directly. The header is a claim, not a credential — the authenticated
   account is checked against both; address and account must agree, a mismatch is
   rejected, not reconciled.
 - **Restaurant-owned resources are scoped by both keys**

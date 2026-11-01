@@ -40,8 +40,8 @@ partner resolved from an environment variable locally would mean the resolution 
 never run until production.
 
 **Browsers resolve any `*.localhost` name on their own**, and that is all the apps need:
-a server app reaches the API at `localhost:3000` with the header, and a browser app's dev
-server proxies `/api` there. **Node and curl on macOS do not resolve `*.localhost`**
+a server app reaches the API at `localhost:3000` with the header, and a browser app calls
+its own host at port 3000 — `demo.menulabs.localhost:3000/api`. **Node and curl on macOS do not resolve `*.localhost`**
 (`ENOTFOUND`), and a `hosts` file has no wildcards, so a tool that opens such an address
 itself needs a line in `/etc/hosts`:
 
@@ -70,14 +70,20 @@ demo.menulabs.com/admin      → admin
 ```
 
 Locally each app is its own dev server, and two servers cannot share a port, so they are
-told apart by port instead. Each browser app's dev server is its own proxy for `/api`:
+told apart by port instead. **There is no proxy for `/api` locally**: a browser app calls
+the API on its own host at the API's port
+([ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)):
 
 ```
-menulabs.localhost:PORT/signup        → partners
-demo.menulabs.localhost:PORT/         → customers
-demo.menulabs.localhost:PORT/admin    → admin
-<any app's port>/api                  → that dev server's proxy → localhost:3000
+menulabs.localhost:4200/signup        → partners
+demo.menulabs.localhost:4300/         → customers
+demo.menulabs.localhost:4400/admin    → admin
+<the page's own host>:3000/api        → backend
 ```
+
+The host stays the page's own, so the sign-in cookies — set on the host, blind to ports —
+work as on AWS. The different port makes the call cross-origin, so the API accepts
+cross-origin calls from the local dev servers only; on AWS that setting is empty.
 
 **This difference is accepted, not solved.** No reverse proxy is run in front of the
 apps locally. Each app reads its neighbours' base addresses, the API's address and the

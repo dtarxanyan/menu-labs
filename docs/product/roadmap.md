@@ -17,8 +17,8 @@ sign-in and restaurant sign-up before the guest menu.
 
 | # | Item | What it delivers | Starts with | Status | Links |
 |---|------|------------------|-------------|--------|-------|
-| 2 | Sign-in (authentication) | How staff accounts log in — the main blocker to selling: without it a restaurant can neither sign up nor edit its menu | `/architecture` | In progress | [ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md) |
-| 3 | Restaurant sign-up through the partner link | Restaurants join the platform on their own | `/spec` | Not started | — |
+| 2 | Sign-in (authentication) | How staff accounts log in — the main blocker to selling: without it a restaurant can neither sign up nor edit its menu | `/architecture` | In progress | [ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md), [SPEC-0001](../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) |
+| 3 | Restaurant sign-up through the partner link | Restaurants join the platform on their own | `/spec` | In progress | [SPEC-0001](../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) |
 | 4 | Guest menu | The menu model and the guest menu page in `customers`, opened from a QR or NFC link | `/spec` | Not started | — |
 | 5 | Menu editing in the admin app | A restaurant manages its own menu | `/spec` | Not started | — |
 | 6 | Email sending | Password reset and email confirmation, which sign-in leaves out until emails can be sent ([ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md)). Before a second partner joins | `/architecture` | Not started | — |

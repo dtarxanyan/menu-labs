@@ -4,7 +4,8 @@
 - **Date:** 2026-10-31
 - **Deciders:** <owner>
 - **Revised:** 2026-11-01, by the developer — the API reads the address from a header every
-  caller sends, and is reached only over the internal network.
+  caller sends, and is reached only over the internal network. Same day, with SPEC-0001:
+  no proxy locally — a browser app reaches the API on its own host at the API's port.
 
 ## Context
 [ADR-0012](ADR-0012-domains-and-context-resolution.md) put a restaurant in the **first
@@ -42,8 +43,13 @@ internet directly:
 - **A browser app** (`admin`, and any browser-side call of the Next apps) calls `/api` on
   **its own domain** — `demo.menulabs.com/api/...` — and a proxy in front of the apps
   passes it to the API over the internal network. Same domain, so no cross-origin
-  requests. Which proxy that is on AWS is an infrastructure decision; locally it is the
-  app's own dev server.
+  requests. Which proxy that is on AWS is an infrastructure decision.
+- **Locally there is no proxy.** A browser app calls the API on **its own host, at the
+  API's port** — `demo.menulabs.localhost:3000/api` from a page on
+  `demo.menulabs.localhost:4400`. The host is the same, so the sign-in cookies, set on the
+  host and blind to ports, reach both. Only the port differs, which makes the call
+  cross-origin, so the API allows cross-origin calls from the origins in a setting —
+  the local dev servers — and from none on AWS.
 
 **Every caller names the address in a header, `X-Request-Host`, and the API resolves the
 context from that header alone.** The API does not read the request's own host: a server
@@ -72,8 +78,10 @@ account check from ADR-0012: an account of one restaurant is refused in another.
 non-public endpoint must make that check.
 
 **The wiring is configuration, not code.** The header's name, the address a server app
-uses to reach the API, and where a dev server proxies `/api` are settings, so the
-infrastructure chosen before the first deploy changes values, not application logic.
+uses to reach the API, the template a browser app builds the API's address from (its
+own host, plus a port when one is set), and the origins the API accepts cross-origin
+calls from are settings, so the infrastructure chosen before the first deploy changes
+values, not application logic.
 
 **The slug is generated from the restaurant's name** at registration:
 - lower-case Latin letters, digits and hyphens only — "Burger House" → `burger-house`;
@@ -96,8 +104,8 @@ domain needs, is done **before the first deploy**, not now.
 
 **Locally**, restaurants are `<slug>.menulabs.localhost`. Browsers resolve any
 `*.localhost` name on their own, which is all the addresses need: server apps reach the
-API at `localhost:3000` with the header, and a browser app's dev server proxies `/api`
-there. Node and curl on macOS do not resolve `*.localhost`, so anything else that opens
+API at `localhost:3000` with the header, and a browser app calls its own host at port
+3000. Node and curl on macOS do not resolve `*.localhost`, so anything else that opens
 such an address needs a `hosts` line.
 
 ### What this changes in earlier decisions
@@ -116,8 +124,8 @@ such an address needs a `hosts` line.
 - One rule for every request: the address in the header gives the whole context, whoever
   the caller is. The API needs no restaurant in its paths, and ML-0004 is unblocked.
 - The API is never on the internet directly; the only way in from outside is the proxy.
-- A browser app calls its own domain, so there are no cross-origin requests to allow,
-  locally or in production.
+- A browser app calls its own domain, so there are no cross-origin requests to allow in
+  production; locally only the port differs, and the allowed origins are one setting.
 - A restaurant slug can no longer steal the sign-up page or any other path on the
   partner domain — they live on different hosts.
 - Cookies are scoped to a restaurant's own host by default, so a session for one
@@ -135,7 +143,9 @@ such an address needs a `hosts` line.
 - **Isolation of non-public data rests on the account check.** The address — header or
   host — never was a credential, but with a header that is easier to forget; every
   non-public endpoint must check the account against the context.
-- **A proxy in front of the apps** is now part of the design, on AWS and locally.
+- **A proxy in front of the apps** is now part of the design on AWS. Locally there is
+  none, so the API's cross-origin setting must stay empty everywhere but on a
+  developer's machine.
 - **Slugs are permanent.** A renamed restaurant keeps its old slug in its address.
 
 **Neutral**
