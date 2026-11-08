@@ -12,39 +12,39 @@ created: 2026-11-01
 **Scope:** backend
 
 ## What to build
-Staying signed in, signing out everywhere, and telling the admin where to sign in
-(FR12, FR15, FR16).
+Staying signed in at a restaurant while the SSO session lives, signing out everywhere,
+and telling the admin where to go to sign in (FR12, FR15, FR16;
+[ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
 
 - **A middleware that refreshes tokens by itself**: an expired access token with a valid
-  refresh token gets a new pair on the same request, and the old refresh token is
-  replaced. A replaced refresh token presented again revokes every token of that sign-in,
-  and the request gets 401 (FR12).
-- **`POST /api/auth/sign-out`**, closed: revokes every token of the identity, on every
-  device, and clears the cookies (FR16).
-- **`GET /api/auth/sign-in-address`**, public on a restaurant's address: the sign-in page
-  of the restaurant's partner, `{ signInUrl }` (FR15).
+  refresh token — its SSO session still alive — gets a new pair on the same request; the
+  old refresh token is replaced and the session slides 30 days on. A replaced refresh
+  token presented again **revokes the whole SSO session** — every restaurant's tokens and
+  its `ssoToken` — and the request gets 401 (FR12).
+- **`POST /api/auth/sign-out`**, closed: revokes **every SSO session** of the identity,
+  on every device, and clears the cookies here (FR16).
+- **`GET /api/auth/sign-in-address`**, public on a restaurant's address: the partner's
+  SSO endpoint carrying this restaurant's address, `{ signInUrl }`, built from the
+  template (FR15, FR19).
 
 ## Acceptance criteria
-- [ ] AC1 — GIVEN an expired access token and a valid refresh token, WHEN any closed request is made, THEN it succeeds, a new pair of cookies is set, and the old refresh token no longer works (spec AC11)
-- [ ] AC2 — GIVEN a refresh token that was already replaced, WHEN it is presented again, THEN every token of that sign-in is revoked and the request gets 401 (spec AC11)
-- [ ] AC3 — GIVEN an Owner signed in on two devices, WHEN they sign out on one, THEN neither device's tokens work, and the cookies are cleared on the first (spec AC14)
-- [ ] AC4 — GIVEN `demo.menulabs.localhost`, WHEN `GET /api/auth/sign-in-address` is called with no sign-in, THEN it answers with MenuLabs' sign-in page (spec FR15)
-- [ ] AC5 — GIVEN the route-walking test from ML-0005, WHEN it runs, THEN sign-in-address passes as public on a restaurant's address only, and sign-out is closed everywhere (spec AC9)
+- [ ] AC1 — GIVEN an expired access token and a valid refresh token, WHEN any closed request is made, THEN it succeeds, a new pair of cookies is set, the old refresh token no longer works, and the SSO session ends 30 days from now (spec AC11)
+- [ ] AC2 — GIVEN a refresh token that was already replaced, WHEN it is presented again, THEN the whole SSO session is revoked — the request gets 401, and the tokens at the person's other restaurants and the `ssoToken` of that session no longer work (spec AC11)
+- [ ] AC3 — GIVEN a valid refresh token whose SSO session has ended or was revoked, WHEN a request is made, THEN it gets 401 and no new tokens (spec FR10, FR12)
+- [ ] AC4 — GIVEN an Owner signed in on two devices, WHEN they sign out on one, THEN neither device's tokens nor SSO sessions work, and the cookies are cleared on the first (spec AC14)
+- [ ] AC5 — GIVEN `demo.menulabs.localhost`, WHEN `GET /api/auth/sign-in-address` is called with no sign-in, THEN it answers with MenuLabs' SSO endpoint carrying `demo.menulabs.localhost` (spec FR15)
+- [ ] AC6 — GIVEN the route-walking test from ML-0005, WHEN it runs, THEN sign-in-address passes as public on a restaurant's address only, and sign-out is closed everywhere (spec AC9)
 
 ## References
-- Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR12, FR15, FR16; AC11, AC14)
+- Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR12, FR15, FR16, FR19; AC9, AC11, AC14)
 - Depends on: ML-0007 — Staff sign-in and tokens in the API
 - Related: ML-0010 — the admin uses all three
-- Architecture: [ADR-0017](../../architecture/adr/ADR-0017-single-sign-on-identity.md)
+- Architecture: [ADR-0017](../../architecture/adr/ADR-0017-single-sign-on-identity.md),
+  [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)
 - Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Multi-Tenancy Scoping,
-  Permission / Role System
+  Permission / Role System, Redirects
 
 ## Notes
 
-### Open for planning
-- Where the partner's sign-in page address comes from — the partner's domain plus
-  `/login`, or a value stored with the partner. SPEC-0001 says the admin gets it from the
-  API, not how the API knows it.
-
 ### Explicitly out of scope
-- "Sign out of one device" — the personal cabinet, later.
+- "Sign out of one device" (SPEC-0001 non-goal).

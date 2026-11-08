@@ -1,7 +1,7 @@
 ---
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
-status: draft
+status: done
 version: 1.5
 created: 2026-11-01
 updated: 2026-11-08
