@@ -58,6 +58,7 @@ Read in this order — do not skip ahead:
 - **Implement against acceptance criteria.** They define "done"; every AC must be covered by a test, written in the same step as the code it covers. AC authority flows one way: spec §10 (feature-level) → `0-story.md` (the testable slice for this story) → `1-plan.md` (copied verbatim from the story for tracking). The **story's** ACs are authoritative for what that story must satisfy; if they can't be met, fix the story or the spec — never silently weaken the plan's copy.
 - **`2-report.md` is the single source of resumption.** Progress and completion are tracked there, inside the story folder — never anywhere else. Any assumption or deviation from the plan, story, or parent spec is recorded under its "Deviations" section as it happens, not afterwards.
 - **Commit messages must reference the story or spec ID** in brackets (e.g. `[ML-0002] Add STT voice filter integration` or `[SPEC-0003] Update ingredient cost contract`).
+- **No `Co-Authored-By` line in commit messages**, and no other AI attribution — not in commits, not in commit messages Claude proposes, not in PR descriptions.
 
 ---
 

@@ -18,9 +18,12 @@ bring restaurants onto the platform. A restaurant cannot sign up on its own; it 
 through its partner's link. A partner sees only a list of its restaurants and a closed
 set of high-level fields, never their menus, orders, or money. At launch exactly one
 partner exists — **MenuLabs** — created by hand; there is no partner registration.
+Inside a partner, restaurants belong to a **Company** — the business that runs them; one
+company may run several restaurants.
 Details and consequences: [ADR-0010](../architecture/adr/ADR-0010-partner-as-tenant.md),
 [ADR-0011](../architecture/adr/ADR-0011-separate-account-tables.md),
-[ADR-0012](../architecture/adr/ADR-0012-domains-and-context-resolution.md).
+[ADR-0012](../architecture/adr/ADR-0012-domains-and-context-resolution.md),
+[ADR-0018](../architecture/adr/ADR-0018-companies-and-role-assignments.md).
 
 ---
 
@@ -77,9 +80,12 @@ People dining in a restaurant or ordering from home.
 
 ### 4.2 Restaurant Staff (Admin Side)
 
-Restaurant operators working under a **multi-role system**. Initial roles:
+Restaurant operators working under a **multi-role system**. A person holds a role either
+in a whole **company** — reaching every restaurant it runs — or in one restaurant of it
+([ADR-0018](../architecture/adr/ADR-0018-companies-and-role-assignments.md)). Initial roles:
 
-- **Owner** — top-level access to the restaurant's account, settings, and billing.
+- **Owner** — top-level access to the company and every restaurant in it: accounts,
+  settings, and billing. Held at company level.
 - **Admin** — manages menu, recipes, branding, and day-to-day operations.
 - **Cook** — kitchen-facing; sees and works orders routed to their position.
 - **Accountant** — manages payments, costs, and financial reporting.
@@ -127,10 +133,20 @@ isolation. Restaurants live inside a partner and are isolated from each other as
   under it and may add their own domain later
   ([ADR-0010](../architecture/adr/ADR-0010-partner-as-tenant.md),
   [ADR-0012](../architecture/adr/ADR-0012-domains-and-context-resolution.md)).
-- **Restaurant onboarding:** self-service through the partner's permanent link. Whoever
-  signs up becomes that restaurant's Owner. A restaurant never moves to another partner.
-- **Accounts:** a separate table per kind of person; one staff account belongs to exactly
-  one restaurant ([ADR-0011](../architecture/adr/ADR-0011-separate-account-tables.md)).
+- **Restaurant onboarding:** self-service through the partner's permanent link. Signing
+  up creates a company and its first restaurant, and whoever signs up becomes the
+  company's Owner. A restaurant never moves to another partner.
+- **Companies:** a company groups restaurants inside a partner and runs one or more of
+  them; one company per person within a partner, for now. Staff hold a role in the whole
+  company or in one of its restaurants
+  ([ADR-0018](../architecture/adr/ADR-0018-companies-and-role-assignments.md)).
+- **Accounts:** a separate table per kind of person
+  ([ADR-0011](../architecture/adr/ADR-0011-separate-account-tables.md)); staff of a company
+  and of its restaurants are one table of role assignments (ADR-0018).
+- **Staff sign-in:** company-level staff sign in on the partner's domain and move between
+  their restaurants without signing in again; restaurant-only staff will sign in on the
+  restaurant's address. Signing out signs out everywhere
+  ([ADR-0019](../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
 - **Guest access:** NFC (tap) and QR code — confirmed. No blockchain/NFT.
 - **Admin roles (initial):** Owner, Admin, Cook, Accountant.
 - **Payments:** launching in **Armenia** with a local provider; Stripe as a possible secondary.
@@ -154,6 +170,10 @@ isolation. Restaurants live inside a partner and are isolated from each other as
 - **Guest AI limits per tier** — needs deeper investigation (usage caps, throttling, feature gating).
 - **Subscription tiers** — how many, and what each includes.
 - **Restaurant onboarding flow** — the steps of signing up through the partner link, what is verified, and what gets provisioned. This is the next thing to spec.
+- **Adding a second restaurant to a company** — sign-up refuses an email that is already
+  registered, so it needs a way to add a restaurant while signed in.
+- **The restaurant list on the partner's domain**, where a company's staff see their
+  restaurants — what it shows and when it is built.
 
 ---
 

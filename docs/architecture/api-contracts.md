@@ -26,7 +26,14 @@ Three constraints now bind every endpoint, before any contract is written:
   endpoint needs a signed-in account — access and refresh tokens in cookies, set on the
   caller's domain — unless it is on the `auth` module's list of public endpoints, which
   names the kind of address each is public on. No valid token → **401**; a valid identity
-  with no account in the request's context → **403**. A test checks every route.
+  with no account in the request's context → **403** — at a restaurant, no role
+  assignment in its company for the whole company or for this restaurant
+  ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)). A test checks every route.
+- **Redirects only to addresses the API builds**
+  ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)). Any address an endpoint sends a
+  person to — in a 302 or in a `redirectUrl` — is built from a template setting and an
+  address the API resolved itself, in one class in the `auth` module. None is taken from
+  the request.
 
 **Response bodies** (decided 2026-11-01, planning ML-0006; patterns in
 [`nest-dev.md`](../../.claude/agents/nest-dev.md), Serialization and Error Handling):

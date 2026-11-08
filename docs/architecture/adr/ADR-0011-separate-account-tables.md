@@ -10,6 +10,13 @@
 > kinds or under different partners belong to one person through that identity. The
 > account tables, their scope and roles, and "at most one staff account per person within
 > a partner" stand.
+>
+> **Amended by [ADR-0018](ADR-0018-companies-and-role-assignments.md)**. A
+> restaurant belongs to a **Company** inside its partner. Restaurant staff become one table,
+> `role_assignments`, in which a row reaches either one restaurant or every restaurant of
+> its company. "One account = one restaurant", "nobody works at two restaurants" and "at
+> most one staff account per person within a partner" are removed; whoever signs up is the
+> **Owner of the company**. The other kinds of account keep their own tables.
 
 ## Context
 With the partner layer ([ADR-0010](ADR-0010-partner-as-tenant.md)) the platform has four

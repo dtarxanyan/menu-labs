@@ -4,6 +4,16 @@
 - **Date:** 2026-11-01
 - **Deciders:** <owner>
 
+> **Amended by [ADR-0019](ADR-0019-partner-sso-sign-in.md)**. Company-level
+> people sign in on the partner's domain into an **SSO session** (`sign_ins`) with one
+> sliding lifetime and an `ssoToken` cookie there; an SSO endpoint sends them to a
+> restaurant with a one-time code. A restaurant's tokens are children of that session.
+> Signing out revokes every session of the person. Redirects come from several template
+> settings, built in one class. Restaurant-only staff will sign in on the restaurant's
+> address. The staff account it looks up is a **role assignment**
+> ([ADR-0018](ADR-0018-companies-and-role-assignments.md)), and "at most one staff account
+> per identity within a partner" is removed.
+
 ## Context
 Selling needs restaurants to sign up and their staff to sign in, and the auth scheme has
 never been decided ([overview §6](../overview.md),

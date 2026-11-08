@@ -214,6 +214,12 @@ depend on the repository, never on the client.
   `ApiError` by the repository that wrote it — `isUniqueViolation(error, indexName)` from
   `src/database/unique-violation.ts`. The database rule is the final check: a read before
   the write cannot stop another request from writing the same value in between.
+- **Logic lives in the application, not in the database** (decided 2026-11-07, planning
+  ML-0007). The database holds the data and the rules that protect it — constraints,
+  Row-Level Security policies, column defaults, grants. No stored functions, procedures
+  or triggers: a rule written there is hidden from the code that relies on it, cannot be
+  covered by the application's tests the same way, and bypasses the scoping extension.
+  An exception is the developer's decision, recorded here with its reason.
 - **Outside the app, Prisma is used directly.** The seed and the tests' setup run as the
   owner role, not through Nest; the repository rule is for application code.
 
@@ -225,6 +231,12 @@ depend on the repository, never on the client.
 **How the scope reaches the Client Extension:** Node's built-in **`AsyncLocalStorage`**,
 wrapped in one service, `ScopeContextService` (`src/database/scope-context.service.ts`).
 No library, no request-scoped providers — those make every dependent request-scoped too.
+
+**`AsyncLocalStorage` is only for what must work unseen on every database query** — the
+scope and the unit of work's transaction (decided 2026-11-07, planning ML-0007).
+Anything else a handler needs from the request travels on the request: the signed-in
+person is stored on it by the guard and read by the handler with a parameter decorator
+(Permission / Role System).
 
 ```ts
 type Scope = { partnerId: string; restaurantId?: string };
@@ -239,7 +251,10 @@ every operation on a scoped model, and:
   where silence would hide it. The database would return no rows anyway (ADR-0008);
 - adds `partnerId` to `where` on reads, and sets it on creates; for restaurant-owned
   models adds `restaurantId` too; for the restaurant table itself, narrows to the
-  restaurant's own row when one is in scope (ADR-0010);
+  restaurant's own row when one is in scope (ADR-0010); for role assignments, narrows to
+  rows whose `restaurantId` is empty or is the restaurant in scope, when one is
+  ([ADR-0018](../../docs/architecture/adr/ADR-0018-companies-and-role-assignments.md),
+  not built yet — how a create sets `restaurantId` is decided in the plan that builds it);
 - runs the operation in a transaction that first sets
   `set_config('app.current_partner_id', …, true)` and
   `set_config('app.current_restaurant_id', …, true)` — `true` makes it `SET LOCAL`, so
@@ -409,8 +424,20 @@ publicEndpoint({ controller: AuthController, method: 'exchange', publicOn: ['res
   another controller method, so another entry.
 - No `@Public()` decorator: what is open stays in one list, reviewed in one place.
 
+**Roles are stored in `role_assignments`**
+([ADR-0018](../../docs/architecture/adr/ADR-0018-companies-and-role-assignments.md)):
+a row at company level (`restaurantId` empty) reaches every restaurant of the
+company, a row with a restaurant reaches that one. At a restaurant's address, a signed-in
+person needs a row in **that restaurant's company** that is at company level or for this
+restaurant — the company is compared by the application, because the scoping does not
+narrow by it. No row → **403**.
+
+**The signed-in person reaches the handler through the request** (decided 2026-11-07,
+planning ML-0007): the guard stores who it is, and the handler reads it with a parameter
+decorator. Not through `AsyncLocalStorage` (Multi-Tenancy Scoping).
+
 Key questions to resolve (with staff invites):
-- How roles (Owner, Admin, Cook, Accountant) are stored and checked in a request.
+- How each role's rights are checked per action — `role_permissions`, later.
 
 ---
 
@@ -425,6 +452,24 @@ Key questions to resolve (with staff invites):
   row is ever returned as it is — the class names every field it sends.
 - **Names:** `<Action>Request` and `<Action>Response`, in the module's `dto/` folder:
   `sign-up.request.ts`, `sign-up.response.ts`.
+
+---
+
+### Redirects
+**Decided** (2026-11-07, planning ML-0007;
+[ADR-0019](../../docs/architecture/adr/ADR-0019-partner-sso-sign-in.md)).
+
+- **No address is ever taken from the request.** Every address the API sends a person
+  to — a 302, or a `redirectUrl` in a body — is built from a **template setting** and an
+  address the API resolved and checked itself: the partner's from `X-Request-Host`, a
+  restaurant's from a parameter checked with `DomainService.resolveScope` as a
+  restaurant of this partner. The normalised resolved address goes in, never the raw
+  string.
+- **One class in the `auth` module builds them all** — every target, from its template.
+  A test checks that nothing from the request reaches an address unchecked, and that
+  another partner's restaurant in a parameter is ignored.
+- Each template is a required setting with its placeholder, checked at startup like
+  `RESTAURANT_ADMIN_ADDRESS_TEMPLATE`.
 
 ---
 

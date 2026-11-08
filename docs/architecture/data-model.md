@@ -5,7 +5,7 @@ _Entities, fields, and relationships. Referenced by specs._
 ## Ownership chain
 
 ```
-Platform  →  Partner  →  Restaurant  →  Guest
+Platform  →  Partner  →  Company  →  Restaurant  →  Guest
 ```
 
 Fixed by the HLD ([overview.md](overview.md) §4),
@@ -16,6 +16,10 @@ Fixed by the HLD ([overview.md](overview.md) §4),
   partner's `partner_id`.
 - Every restaurant belongs to exactly one partner, permanently. It joins through the
   partner's sign-up link and can never be moved to another partner.
+- **A Company groups restaurants inside a partner, and is not a level of isolation**
+  ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)). Every restaurant
+  belongs to one company; no restaurant-owned table carries `company_id`, and which
+  restaurants are "of my company" is decided by the application.
 - At launch exactly one partner exists — **MenuLabs** — seeded by hand with its domain
   and link. There is no partner registration.
 
@@ -25,8 +29,9 @@ Fixed by the HLD ([overview.md](overview.md) §4),
 |------|---------|-------------|
 | **Partner-owned** — the partner's own data (partner settings) | `partner_id` | Global ORM scope + RLS policy on `partner_id` |
 | **The restaurant table** — self-scoping, the only one of its kind | `partner_id`, and its own `id` | Partner policy, narrowed to the single row when a restaurant is in context ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)) |
-| **Restaurant-owned** — everything a restaurant owns (menu, orders, staff, …) | `partner_id` **and** `restaurant_id` | Global ORM scope + RLS policy on **both** keys |
-| **Platform-level** — the domain lookup, and the `auth` module's identities and one-time codes | neither | Outside the partner scope ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0017](adr/ADR-0017-single-sign-on-identity.md)); domains are read-only to the API |
+| **Restaurant-owned** — everything a restaurant owns (menu, orders, …) | `partner_id` **and** `restaurant_id` | Global ORM scope + RLS policy on **both** keys |
+| **Role assignments** — partner-owned, narrowed by the restaurant; the only one of its kind | `partner_id`, and `restaurant_id` that may be empty | Partner policy; when a restaurant is in context, only rows whose `restaurant_id` is empty or is that restaurant. The company is checked by the application ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)) |
+| **Platform-level** — the domain lookup, and the `auth` module's tables | neither | Outside the partner scope ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0017](adr/ADR-0017-single-sign-on-identity.md)); domains are read-only to the API |
 
 A table put in the wrong class is a silent isolation hole. This classification is part of
 every spec's data section and is checked at review.
@@ -40,24 +45,26 @@ One table per kind of person, no shared `users` table
 
 | Table | Class | Status |
 |-------|-------|--------|
-| Restaurant staff — `restaurant_staff` | Restaurant-owned | Built (ML-0006). One account = one restaurant, linked to an identity; `role` is the enum `restaurant_staff_role` (`owner`, `admin`, `cook`, `accountant`). At most one staff account per identity within a partner — unique (`partner_id`, `identity_id`); a repeat invite under the same partner is refused. The person who registers the restaurant becomes its Owner. |
+| Role assignments — `role_assignments` | Role assignments (its own class, above) | **Not built yet** ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)) — replaces `restaurant_staff`. Columns `partner_id`, `company_id` (required), `restaurant_id` (empty = company level, reaching every restaurant of the company), `identity_id`, `role` — one enum for both levels: `owner`, `admin`, `cook`, `accountant`; `owner` only at company level. All of a person's assignments within a partner are in one company, checked by the application. The person who signs up gets a company-level `owner` assignment. What each role may do comes later, in `role_permissions` |
+| Restaurant staff — `restaurant_staff` | Restaurant-owned | Built (ML-0006); **to be replaced** by `role_assignments`. One account = one restaurant, linked to an identity; `role` is the enum `restaurant_staff_role`. Unique (`partner_id`, `identity_id`), which ADR-0018 removes |
 | Guest | **Scope undecided** | Blocked — see open questions |
 | Partner staff | Partner-owned, one login per partner | Deferred with the partner app |
 | Platform staff | Not partner-owned | Deferred; platform work is seeder and manual |
 
-Restaurant roles are unchanged: Owner, Admin, Cook, Accountant.
+Roles are the PRD's four: Owner, Admin, Cook, Accountant.
 
 ### Sign-in
 
-The `auth` module's own tables ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)).
-Identities and one-time codes are built (ML-0006); tokens and failed sign-ins come with
-ML-0007.
+The `auth` module's own tables ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md),
+[ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)). Identities and one-time codes are built
+(ML-0006); the rest come with the sign-in stories.
 
 | Table | Class | Holds |
 |-------|-------|-------|
 | Identities — `identities` | **Platform-level** — read before anything is known about where the person belongs; only the `auth` module touches it | `email`, unique across the platform and stored only in lower case (a CHECK); `password_hash`, the scrypt hash with its parameters |
-| Access and refresh tokens | Platform-level, `auth` only | Hashes of the tokens, which identity they belong to, when they expire, which sign-in they come from (to revoke all of it when a replaced refresh token is reused) |
-| One-time codes — `one_time_codes` | Platform-level, `auth` only | `code_hash` (SHA-256, unique), `identity_id`, `restaurant_id` — the only restaurant it signs in to, `expires_at`, `used_at` (empty until exchanged) |
+| SSO sessions — `sign_ins` | Platform-level, `auth` only | Which identity; `expires_at`, moved forward on every use (one sliding lifetime for the whole sign-in); when it was revoked |
+| Tokens — `tokens` | Platform-level, `auth` only | Hashes of the tokens, of three kinds — `sso` (the partner domain's cookie), `access` and `refresh` (a restaurant's cookies) — each tied to its SSO session; when the access token expires; when a refresh token was replaced (to detect a copy) |
+| One-time codes — `one_time_codes` | Platform-level, `auth` only | `code_hash` (SHA-256, unique), `identity_id`, `restaurant_id` — the only restaurant it signs in to, `expires_at`, `used_at` (empty until exchanged). With SSO, also the session it was issued from |
 | Failed sign-ins | Platform-level, `auth` only | Failures per email, for the block after 5 |
 
 ## Addressing
@@ -80,7 +87,8 @@ generated by Postgres, `created_at`, `updated_at`; names in `snake_case`
 |-------|-------|---------|-------|--------|
 | `partners` | The isolation root — a request sees only its own row (`id = app.current_partner_id`) | `name` | The API's role may only read | ML-0003 |
 | `domains` | Platform-level — read before any partner is known, no policy | `partner_id`, `hostname` | `hostname` unique across the platform, stored in lower case only (a check in the database). **A partner may have several.** The API's role may only read | ML-0003, [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) |
-| `restaurants` | The restaurant table — self-scoping | `partner_id`, `name`, `slug` | `slug` is the restaurant's part of the address (`demo` in `demo.menulabs.localhost`), unique within a partner. Generated from the name at registration and never changed after ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)) | ML-0003, [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
+| `companies` | Partner-owned | `partner_id`, `name` | **Not built yet.** Groups a partner's restaurants; not a level of isolation. Sign-up creates one, named after the restaurant; the migration that adds it creates one for each existing restaurant | [ADR-0018](adr/ADR-0018-companies-and-role-assignments.md) |
+| `restaurants` | The restaurant table — self-scoping | `partner_id`, `name`, `slug`; **not built yet:** `company_id`, required | `slug` is the restaurant's part of the address (`demo` in `demo.menulabs.localhost`), unique within a partner. Generated from the name at registration and never changed after ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)) | ML-0003, [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
 
 A domain that belongs to a restaurant (its own hostname) is not modelled yet; when it is, `domains` will need to say which restaurant owns it ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 

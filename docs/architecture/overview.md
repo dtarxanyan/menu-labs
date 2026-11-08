@@ -123,6 +123,8 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | Where the scope root sits | The **Partner** is the isolation root; Restaurant is a second scope level, and restaurant-owned tables carry both keys. Amends ADR-0002 | [ADR-0010](adr/ADR-0010-partner-as-tenant.md) (accepted) |
 | Accounts | A separate account table per kind of person; restaurant staff and guests built now, partner and platform staff deferred | [ADR-0011](adr/ADR-0011-separate-account-tables.md) (accepted) |
 | Sign-in | One `auth` service for every kind of account: one platform-wide identity per person, access and refresh tokens checked in the database, one-time codes between domains, the redirect address from one platform-wide setting, closed by default. Amends ADR-0011 | [ADR-0017](adr/ADR-0017-single-sign-on-identity.md) (accepted) |
+| Companies and staff roles | A Company groups a partner's restaurants, not a level of isolation; one `role_assignments` table holds every staff role, at company level or for one restaurant. Amends ADR-0011 | [ADR-0018](adr/ADR-0018-companies-and-role-assignments.md) (accepted) |
+| SSO | Company-level staff sign in on the partner's domain into an SSO session with one sliding lifetime; an SSO endpoint sends them to a restaurant with a one-time code; restaurant tokens are children of the session; sign-out everywhere; every redirect built from template settings in one class. Amends ADR-0017 | [ADR-0019](adr/ADR-0019-partner-sso-sign-in.md) (accepted) |
 | Addressing | Partner owns its domain; restaurants addressed under it; host + path resolve the context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) (accepted) |
 | Restaurant addresses | Each restaurant on `<slug>.<partner-domain>`; the API only on the internal network, `/api` on every host through a proxy; the `X-Request-Host` header every caller sends resolves the context. Amends ADR-0012 and ADR-0014 | [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted) |
 | Frontend framework | Next.js with SSR for the guest menu; React SPA for the admin. Amends ADR-0003 | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) (accepted) |
@@ -146,8 +148,13 @@ partner's `partner_id`, so there are **two** boundaries to hold, not one:
 | Table kind | Carries | Both layers enforce |
 |------------|---------|---------------------|
 | Partner-owned (the partner's own data — its settings) | `partner_id` | `partner_id` |
-| Restaurant-owned (everything a restaurant owns — menu, orders, staff) | `partner_id` + `restaurant_id` | both keys |
+| Restaurant-owned (everything a restaurant owns — menu, orders) | `partner_id` + `restaurant_id` | both keys |
 | The restaurant table itself — self-scoping, the only one of its kind | `partner_id` + its own `id` | partner, narrowed to the one row when a restaurant is in context |
+| Role assignments — staff roles, the only one of its kind | `partner_id` + a `restaurant_id` that may be empty | partner, narrowed to rows with no restaurant or this one when a restaurant is in context ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)) |
+
+A **Company** groups restaurants inside a partner and is **not** a boundary: no table is
+scoped by it, and "the restaurants of my company" is the application's check
+([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)).
 
 Every new table must be consciously classified as one or the other. A table classified
 wrongly is a silent hole.
@@ -255,7 +262,15 @@ This is the single most safety-critical property of the system and is called out
   person, access and refresh tokens in cookies, checked in the database and refreshed by a
   middleware; then, per request, the identity's account in the context resolved from
   `X-Request-Host` decides access (401 with no valid token, 403 with no account here).
-  Every endpoint is closed unless it is on the `auth` module's public list. Role-based
+  Every endpoint is closed unless it is on the `auth` module's public list.
+  **SSO** ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)): company-level staff
+  sign in on the partner's domain into one SSO session with a sliding lifetime; an SSO
+  endpoint there sends them to a restaurant with a one-time code, and a restaurant's
+  tokens belong to that session. Signing out ends every session of the person. Every
+  redirect is built from template settings and addresses the API resolved itself, never
+  from the request. At a restaurant, access comes from a role assignment in its company
+  — for the whole company or for that restaurant
+  ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)). Role-based
   access (Owner/Admin/Cook/Accountant/Guest); the per-role permission matrix is a PRD open
   question → resolve via `/spec`/ADR before build.
 - **AI provider abstraction** — all AI calls go through `AiProvider`; no provider SDK leaks
@@ -303,6 +318,13 @@ before it drives code:
 - How the AI Lambda's calls to NestJS and the WebSocket `$connect` authorizer check a
   caller, now that tokens are checked in the database rather than offline
   ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)).
+- The restaurant list on the partner's domain, for company staff with several
+  restaurants; until it exists the SSO endpoint picks the oldest
+  ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)).
+- How restaurant-only staff sign in on the restaurant's address
+  ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)).
+- What each role may do — `role_permissions`
+  ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)).
 - Email sending — needed for password reset and email confirmation, which wait for it
   ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)).
 - CDC transport off RDS (AWS DMS vs native logical decoding vs trigger-invoked Lambda) and
