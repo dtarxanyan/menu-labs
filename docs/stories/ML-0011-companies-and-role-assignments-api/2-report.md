@@ -30,8 +30,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | The scope rule for role assignments | ✅ | ✅ |
-| 2 | Companies, roles and role assignments; sign-up moved onto them | ✅ | — |
-| 3 | The seed: Demo's company and a local owner | — | — |
+| 2 | Companies, roles and role assignments; sign-up moved onto them | ✅ | ✅ |
+| 3 | The seed: Demo's company and a local owner | ✅ | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -94,6 +94,17 @@ Notes:
 
 ### Step 3 — The seed: Demo's company and a local owner
 Notes:
+- `prisma/seed.ts`: Demo's company (since Step 2) plus `owner@demo.localhost` /
+  `demo-owner-password`, hashed with the API's own `hashPassword`, and its company-level
+  `owner` assignment. Each found before it is created; the assignment by `findFirst`,
+  because Prisma cannot look up a unique key with an empty restaurant — the database's
+  unique rule refuses a repeat anyway. The email and password are exported for the test.
+- Run twice on the local database: one owner, one assignment.
+- `.claude/local-development.md`: the local owner and why it is safe.
+- `tests/integration/prisma/seed.spec.ts`: the owner's company-level assignment; the
+  password matches the stored hash, checked by its own scrypt parameters (the API has no
+  password check until ML-0007); a second run adds no identity and no assignment.
+- Results: unit 126, integration 115, lint and typecheck green.
 
 ## Deviations
 - **One migration for the whole change** (Step 2), though it breaks the ML-0006 code that

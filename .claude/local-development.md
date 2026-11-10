@@ -170,6 +170,10 @@ yarn workspace backend prisma migrate dev   # apply migrations to the local data
 yarn workspace backend prisma db seed       # MenuLabs, menulabs.localhost, Demo Restaurant
 ```
 
+The seed also makes someone to sign in as: **`owner@demo.localhost`**, password
+**`demo-owner-password`**, the Owner of Demo Restaurant's company — at company level, as
+sign-up makes one (ML-0011). Known on purpose and local only: the seed never runs on AWS.
+
 ---
 
 ## Open questions

@@ -1,4 +1,9 @@
-import { seedDatabase } from '../../../prisma/seed';
+import { scryptSync, timingSafeEqual } from 'node:crypto';
+import {
+  demoOwnerEmail,
+  demoOwnerPassword,
+  seedDatabase,
+} from '../../../prisma/seed';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { removeTestPartner } from '../../support/test-data';
 
@@ -39,6 +44,65 @@ describe('the seed', () => {
     ).resolves.toEqual({ partnerId: menuLabs.id, name: 'Demo Restaurant' });
   });
 
+  // ML-0011 planning — someone to sign in as locally
+  it("makes owner@demo.localhost the Owner of Demo's company, at company level", async () => {
+    await seedDatabase(owner);
+
+    const demo = await owner.restaurant.findFirstOrThrow({
+      where: {
+        slug: 'demo',
+        partner: { domains: { some: { hostname: 'menulabs.localhost' } } },
+      },
+    });
+    const identity = await owner.identity.findUniqueOrThrow({
+      where: { email: demoOwnerEmail },
+      include: {
+        roleAssignments: {
+          select: {
+            partnerId: true,
+            companyId: true,
+            restaurantId: true,
+            role: { select: { name: true } },
+          },
+        },
+      },
+    });
+    expect(identity.roleAssignments).toEqual([
+      {
+        partnerId: demo.partnerId,
+        companyId: demo.companyId,
+        restaurantId: null,
+        role: { name: 'owner' },
+      },
+    ]);
+  });
+
+  // The API has no password check yet (ML-0007), so the stored hash is checked here by
+  // its own parameters: scrypt$N$r$p$<salt>$<hash>.
+  it('stores the password as an scrypt hash that the password matches', async () => {
+    await seedDatabase(owner);
+
+    const { passwordHash } = await owner.identity.findUniqueOrThrow({
+      where: { email: demoOwnerEmail },
+    });
+    const [scheme, cost, blockSize, parallelization, salt, hash] =
+      passwordHash.split('$');
+    const storedKey = Buffer.from(hash, 'base64');
+    const derivedKey = scryptSync(
+      demoOwnerPassword,
+      Buffer.from(salt, 'base64'),
+      storedKey.length,
+      {
+        N: Number(cost),
+        r: Number(blockSize),
+        p: Number(parallelization),
+        maxmem: 2 * 128 * Number(cost) * Number(blockSize),
+      },
+    );
+    expect(scheme).toBe('scrypt');
+    expect(timingSafeEqual(derivedKey, storedKey)).toBe(true);
+  });
+
   // AC2 — run again, as a developer would after resetting nothing
   it('creates nothing new when run a second time', async () => {
     await seedDatabase(owner);
@@ -52,6 +116,12 @@ describe('the seed', () => {
     expect(partners[0].restaurants).toHaveLength(1);
     await expect(
       owner.company.count({ where: { partnerId: partners[0].id } }),
+    ).resolves.toBe(1);
+    await expect(
+      owner.identity.count({ where: { email: demoOwnerEmail } }),
+    ).resolves.toBe(1);
+    await expect(
+      owner.roleAssignment.count({ where: { partnerId: partners[0].id } }),
     ).resolves.toBe(1);
   });
 });

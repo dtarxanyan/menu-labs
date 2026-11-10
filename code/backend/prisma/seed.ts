@@ -1,11 +1,17 @@
 import { PrismaPg } from '@prisma/adapter-pg';
+import { hashPassword } from '../src/auth/password';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 
 // What must exist before any address can resolve (ML-0003): the MenuLabs partner, its
-// local domain, and Demo Restaurant in a company of its own, decided by the developer so the guest menu has a
-// restaurant before sign-up exists. Partners are created by hand (ADR-0010), so this
-// runs as the owner, never as the API's role.
+// local domain, and Demo Restaurant in a company of its own, decided by the developer so
+// the guest menu has a restaurant before sign-up exists. Partners are created by hand
+// (ADR-0010), so this runs as the owner, never as the API's role.
 const menuLabsHostname = 'menulabs.localhost';
+
+// Someone to sign in as on a developer's machine (ML-0011 planning). Known on purpose and
+// local only: the seed never runs on AWS.
+export const demoOwnerEmail = 'owner@demo.localhost';
+export const demoOwnerPassword = 'demo-owner-password';
 
 /** Safe to run again: each row is looked up by a unique key before it is created. */
 export async function seedDatabase(prisma: PrismaClient): Promise<void> {
@@ -32,20 +38,71 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
     where: {
       partnerId_slug: { partnerId: menuLabsPartnerId, slug: 'demo' },
     },
-    select: { id: true },
+    select: { companyId: true },
   });
-  if (!demoRestaurant) {
-    await prisma.company.create({
-      data: {
-        partnerId: menuLabsPartnerId,
-        name: 'Demo Restaurant',
-        // The restaurant takes its partner from the company, through their link.
-        restaurants: {
-          create: {
-            name: 'Demo Restaurant',
-            slug: 'demo',
+  const demoCompanyId =
+    demoRestaurant?.companyId ??
+    (
+      await prisma.company.create({
+        data: {
+          partnerId: menuLabsPartnerId,
+          name: 'Demo Restaurant',
+          // The restaurant takes its partner from the company, through their link.
+          restaurants: {
+            create: {
+              name: 'Demo Restaurant',
+              slug: 'demo',
+            },
           },
         },
+        select: { id: true },
+      })
+    ).id;
+
+  await seedDemoOwner(prisma, menuLabsPartnerId, demoCompanyId);
+}
+
+/** Demo's Owner, at company level — the same as sign-up makes (ADR-0018). */
+async function seedDemoOwner(
+  prisma: PrismaClient,
+  partnerId: string,
+  companyId: string,
+): Promise<void> {
+  const identityId =
+    (
+      await prisma.identity.findUnique({
+        where: { email: demoOwnerEmail },
+        select: { id: true },
+      })
+    )?.id ??
+    (
+      await prisma.identity.create({
+        data: {
+          email: demoOwnerEmail,
+          passwordHash: await hashPassword(demoOwnerPassword),
+        },
+        select: { id: true },
+      })
+    ).id;
+  // The migrations create the roles; the seed only uses them.
+  const { id: ownerRoleId } = await prisma.role.findUniqueOrThrow({
+    where: { name: 'owner' },
+    select: { id: true },
+  });
+  // An empty restaurant cannot be part of a unique lookup in Prisma, so it is looked for
+  // first; the database's unique rule refuses a repeat anyway.
+  const ownerAssignment = await prisma.roleAssignment.findFirst({
+    where: { identityId, companyId, restaurantId: null, roleId: ownerRoleId },
+    select: { id: true },
+  });
+  if (!ownerAssignment) {
+    await prisma.roleAssignment.create({
+      data: {
+        partnerId,
+        companyId,
+        restaurantId: null,
+        identityId,
+        roleId: ownerRoleId,
       },
     });
   }
