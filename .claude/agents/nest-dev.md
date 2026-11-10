@@ -191,10 +191,11 @@ Authorization: the global `SignedInGuard` (Permission / Role System).
 - **Anything that changes data is `POST`, `PUT`, `PATCH` or `DELETE` — never `GET`**
   (decided 2026-11-10, reviewing ML-0007). A `GET` with no header is resolved from its own
   `Host` (Multi-Tenancy Scoping), so another site can trigger one with a plain link, and
-  the browser sends its `SameSite=Lax` cookies along. The one exception is the SSO
-  endpoint: it slides the session and issues a code, but only ever sends the person to
-  their own restaurant, so a forged link gains an attacker nothing. A new exception is
-  the developer's decision, recorded here.
+  the browser sends its `SameSite=Lax` cookies along. Two exceptions, each harmless to a
+  forged link: the SSO endpoint slides the session and issues a code, but only ever sends
+  the person to their own restaurant; and the guard's refresh (ML-0008) replaces tokens
+  on any closed request, `GET` included, but only hands the same browser new cookies of
+  its own session. A new exception is the developer's decision, recorded here.
 - **A redirect** is Nest's `@Redirect()`, with its status written out
   (`@Redirect(undefined, HttpStatus.FOUND)`); the handler returns `{ url }`, built where
   redirects are built (Redirects).

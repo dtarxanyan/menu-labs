@@ -31,22 +31,28 @@ function toExpressOptions(options: Omit<CookieOptions, 'maxAgeSeconds'>) {
 }
 
 /**
+ * The response's cookies, for code that holds the response itself — the guard, which
+ * sets the cookies of a refresh (ML-0008).
+ */
+export function responseCookiesOf(response: Response): ResponseCookies {
+  return {
+    set(cookieName, value, options) {
+      response.cookie(cookieName, value, {
+        ...toExpressOptions(options),
+        maxAge: options.maxAgeSeconds * millisecondsPerSecond,
+      });
+    },
+    clear(cookieName, options) {
+      response.clearCookie(cookieName, toExpressOptions(options));
+    },
+  };
+}
+
+/**
  * Sets and clears cookies on the response, so a handler never holds Express's response
  * itself (nest-dev.md, Controllers).
  */
 export const ResponseCookies = createParamDecorator(
-  (_data: unknown, context: ExecutionContext): ResponseCookies => {
-    const response = context.switchToHttp().getResponse<Response>();
-    return {
-      set(cookieName, value, options) {
-        response.cookie(cookieName, value, {
-          ...toExpressOptions(options),
-          maxAge: options.maxAgeSeconds * millisecondsPerSecond,
-        });
-      },
-      clear(cookieName, options) {
-        response.clearCookie(cookieName, toExpressOptions(options));
-      },
-    };
-  },
+  (_data: unknown, context: ExecutionContext): ResponseCookies =>
+    responseCookiesOf(context.switchToHttp().getResponse<Response>()),
 );

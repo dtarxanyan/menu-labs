@@ -1,4 +1,5 @@
 import type { IncomingMessage } from 'node:http';
+import type { Response } from 'express';
 import {
   Inject,
   Injectable,
@@ -7,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ForbiddenError } from '../common/errors/forbidden.error';
 import { readCookie } from '../common/request-cookie.decorator';
+import { responseCookiesOf } from '../common/response-cookies.decorator';
 import { UnauthorizedError } from '../common/errors/unauthorized.error';
 import { ScopeContextService } from '../database/scope-context.service';
 import { RbacService } from '../rbac/rbac.service';
@@ -16,14 +18,23 @@ import {
   type AddressKind,
   type PublicEndpoint,
 } from './public-endpoints';
-import { accessTokenCookieName } from './session-cookies';
-import { rememberSignedInStaff } from './signed-in-staff.decorator';
+import {
+  accessTokenCookieName,
+  refreshTokenCookieName,
+  SessionCookies,
+} from './session-cookies';
+import {
+  rememberSignedInStaff,
+  type SignedInStaff,
+} from './signed-in-staff.decorator';
 
 /**
  * Closes every route that is not public on the kind of address the request arrived on
  * (ADR-0017). At a restaurant's address it lets in a valid access token of a live SSO
- * session — else 401 — whose person has access to this restaurant — else 403 — and keeps
- * who they are for `@SignedInStaff()`. Registered for the whole application by `auth`.
+ * session — or, without one, refreshes from the refresh token on the same request
+ * (SPEC-0001, FR12) — else 401; then a person with access to this restaurant — else 403
+ * — and keeps who they are for `@SignedInStaff()`. Registered for the whole application
+ * by `auth`.
  */
 @Injectable()
 export class SignedInGuard implements CanActivate {
@@ -33,6 +44,7 @@ export class SignedInGuard implements CanActivate {
     private readonly scopeContext: ScopeContextService,
     private readonly authService: AuthService,
     private readonly rbacService: RbacService,
+    private readonly sessionCookies: SessionCookies,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -62,9 +74,10 @@ export class SignedInGuard implements CanActivate {
     }
 
     const request = context.switchToHttp().getRequest<IncomingMessage>();
-    const signedInStaff = await this.authService.findSignedInStaff(
-      readCookie(request, accessTokenCookieName),
-    );
+    const signedInStaff =
+      (await this.authService.findSignedInStaff(
+        readCookie(request, accessTokenCookieName),
+      )) ?? (await this.refresh(request, context));
     if (!signedInStaff) {
       throw new UnauthorizedError();
     }
@@ -73,5 +86,38 @@ export class SignedInGuard implements CanActivate {
     }
     rememberSignedInStaff(request, signedInStaff);
     return true;
+  }
+
+  // Here and not in a middleware, so only a route that needs a sign-in refreshes
+  // (ML-0008 planning). The new cookies ride on this request's response.
+  private async refresh(
+    request: IncomingMessage,
+    context: ExecutionContext,
+  ): Promise<SignedInStaff | null> {
+    const refreshToken = readCookie(request, refreshTokenCookieName);
+    if (!refreshToken) {
+      return null;
+    }
+    const responseCookies = responseCookiesOf(
+      context.switchToHttp().getResponse<Response>(),
+    );
+    const refreshed = await this.authService.refreshTokens(refreshToken);
+    if (!refreshed) {
+      // The sign-in is over here: cleared, the admin goes to the SSO endpoint at once.
+      this.sessionCookies.clearRestaurantTokens(responseCookies);
+      return null;
+    }
+    if (refreshed.refreshToken) {
+      this.sessionCookies.setRestaurantTokens(responseCookies, {
+        accessToken: refreshed.accessToken,
+        refreshToken: refreshed.refreshToken,
+      });
+    } else {
+      this.sessionCookies.setAccessToken(
+        responseCookies,
+        refreshed.accessToken,
+      );
+    }
+    return refreshed.signedInStaff;
   }
 }

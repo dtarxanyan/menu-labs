@@ -4,7 +4,11 @@ import {
   publicEndpoint,
   type PublicEndpoint,
 } from '../../../src/auth/public-endpoints';
-import { accessTokenCookieName } from '../../../src/auth/session-cookies';
+import {
+  accessTokenCookieName,
+  refreshTokenCookieName,
+  type SessionCookies,
+} from '../../../src/auth/session-cookies';
 import type { SignedInStaff } from '../../../src/auth/signed-in-staff.decorator';
 import { SignedInGuard } from '../../../src/auth/signed-in.guard';
 import { ForbiddenError } from '../../../src/common/errors/forbidden.error';
@@ -38,19 +42,50 @@ function contextFor(
   return {
     getClass: () => MenuController,
     getHandler: () => MenuController.prototype[method],
-    switchToHttp: () => ({ getRequest: () => request }),
+    switchToHttp: () => ({
+      getRequest: () => request,
+      getResponse: () => ({}),
+    }),
   } as unknown as ExecutionContext;
 }
 
 const validAccessToken = 'valid-access-token';
 const anna: SignedInStaff = { identityId: 'anna', signInId: 'annas-session' };
 
-// The token check and the access check stand in for auth and rbac: Anna's token is the
-// only valid one, and only she has access.
+const rotatingRefreshToken = 'rotating-refresh-token';
+const lateRefreshToken = 'late-refresh-token';
+
+// The token checks and the access check stand in for auth and rbac: Anna's access token
+// is the only valid one, her rotating refresh token gets a new pair, her late one only an
+// access token, and only she has access.
 const authService = {
   findSignedInStaff: async (accessToken: string | undefined) =>
     accessToken === validAccessToken ? anna : null,
+  refreshTokens: async (refreshToken: string | undefined) => {
+    if (refreshToken === rotatingRefreshToken) {
+      return {
+        signedInStaff: anna,
+        accessToken: 'new-access',
+        refreshToken: 'new-refresh',
+      };
+    }
+    return refreshToken === lateRefreshToken
+      ? { signedInStaff: anna, accessToken: 'new-access' }
+      : null;
+  },
 } as unknown as AuthService;
+
+// What the guard asked to be done with the cookies.
+let cookieCalls: string[] = [];
+const sessionCookies = {
+  setRestaurantTokens: (
+    _responseCookies: unknown,
+    tokens: { accessToken: string; refreshToken: string },
+  ) => cookieCalls.push(`both ${tokens.accessToken} ${tokens.refreshToken}`),
+  setAccessToken: (_responseCookies: unknown, accessToken: string) =>
+    cookieCalls.push(`access ${accessToken}`),
+  clearRestaurantTokens: () => cookieCalls.push('cleared'),
+} as unknown as SessionCookies;
 const rbacServiceAllowing = (allowed: boolean) =>
   ({ hasAccessHere: async () => allowed }) as unknown as RbacService;
 
@@ -67,6 +102,7 @@ describe('SignedInGuard', () => {
       scopeContext,
       authService,
       rbacServiceAllowing(true),
+      sessionCookies,
     );
     return scope
       ? scopeContext.runWithScope(scope, async () =>
@@ -148,6 +184,7 @@ describe('SignedInGuard', () => {
         scopeContext,
         authService,
         rbacServiceAllowing(allowed),
+        sessionCookies,
       );
       return {
         request,
@@ -175,14 +212,54 @@ describe('SignedInGuard', () => {
       ).rejects.toThrow(ForbiddenError);
     });
 
+    beforeEach(() => {
+      cookieCalls = [];
+    });
+
     it.each([
       ['no cookies', undefined],
       ['no access token', { other: 'x' }],
       ['an invalid access token', { [accessTokenCookieName]: 'invalid' }],
-    ])('answers 401 to %s', async (_case, cookies) => {
+    ])('answers 401 to %s, and touches no cookie', async (_case, cookies) => {
       await expect(checkClosed(cookies).result).rejects.toThrow(
         UnauthorizedError,
       );
+      expect(cookieCalls).toEqual([]);
+    });
+
+    // ML-0008 AC1
+    it('refreshes from the refresh token when the access token is no good, and sets both cookies', async () => {
+      const { request, result } = checkClosed({
+        [accessTokenCookieName]: 'expired',
+        [refreshTokenCookieName]: rotatingRefreshToken,
+      });
+
+      await expect(result).resolves.toBe(true);
+      expect(cookieCalls).toEqual(['both new-access new-refresh']);
+      expect(Object.getOwnPropertySymbols(request)).toHaveLength(1);
+    });
+
+    // ML-0008 AC7
+    it('sets only the access cookie for a request a moment late', async () => {
+      await expect(
+        checkClosed({ [refreshTokenCookieName]: lateRefreshToken }).result,
+      ).resolves.toBe(true);
+      expect(cookieCalls).toEqual(['access new-access']);
+    });
+
+    // ML-0008 AC2, AC3
+    it('clears both cookies and answers 401 when the refresh fails', async () => {
+      await expect(
+        checkClosed({ [refreshTokenCookieName]: 'copied-or-ended' }).result,
+      ).rejects.toThrow(UnauthorizedError);
+      expect(cookieCalls).toEqual(['cleared']);
+    });
+
+    it('still checks access after a refresh', async () => {
+      await expect(
+        checkClosed({ [refreshTokenCookieName]: rotatingRefreshToken }, false)
+          .result,
+      ).rejects.toThrow(ForbiddenError);
     });
 
     it('answers 401 on a partner domain, even with a valid token', async () => {
@@ -191,6 +268,7 @@ describe('SignedInGuard', () => {
         scopeContext,
         authService,
         rbacServiceAllowing(true),
+        sessionCookies,
       );
 
       await expect(

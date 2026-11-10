@@ -30,8 +30,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | The grace setting | ✅ | ✅ |
-| 2 | Repositories and the partner's address | ✅ | — |
-| 3 | Refresh in the guard | — | — |
+| 2 | Repositories and the partner's address | ✅ | ✅ |
+| 3 | Refresh in the guard | ✅ | — |
 | 4 | Sign-out and the sign-in address | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -69,6 +69,27 @@ Notes:
 
 ### Step 3 — Refresh in the guard
 Notes:
+- `AuthService.refreshTokens(refreshToken)`: a refresh token of a live session; replaced
+  longer than the window ago → the session revoked, null; otherwise, in one unit of work,
+  `replaceToken` (only one racing request wins), a new access token, the session slid,
+  and — for the winner only — a new refresh token. Returns `RefreshedSignIn`.
+- `SignedInGuard`: no valid access token → `refresh()`: with a refresh cookie, either both
+  cookies set (rotated) or the access cookie only (late), or both cleared and 401. Without
+  a refresh cookie nothing is touched. Access is checked after, as before.
+- `responseCookiesOf(response)` in `common`, used by `@ResponseCookies()` and the guard;
+  `SessionCookies.setAccessToken`, `clearRestaurantTokens` — cleared with the same
+  attributes they were set with.
+- `nest-dev.md`, Controllers: the refresh as the second `GET` exception. ADR-0017: the
+  guard refreshes; the 30-second window.
+- Tests: `auth/refresh.spec.ts` — refresh on the same request, both cookies new, the old
+  token replaced, the session slid, the new access token working (AC1); the refresh
+  cookie alone; a late request — access cookie only, no new refresh row, session alive
+  (AC7); three requests at once all 200, one rotation (AC7); a token replaced more than 30
+  seconds ago → 401, both cookies cleared, the session revoked, the other restaurant's
+  token and the `ssoToken` dead (AC2); an ended or revoked session → 401, cleared, no new
+  tokens (AC3); no cookies → 401 and no `Set-Cookie`. `unit/auth/signed-in.guard.spec.ts`
+  — every branch.
+- Unit 172, integration 213 (30 files); lint and typecheck green.
 
 ### Step 4 — Sign-out and the sign-in address
 Notes:

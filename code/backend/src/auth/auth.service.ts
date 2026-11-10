@@ -47,6 +47,16 @@ type ChosenRestaurant = { id: string; address: string };
 /** What a sign-up or sign-in hands back: where to go, and the partner domain's cookie. */
 type SignedInAnswer = { redirectUrl: string; ssoToken: string };
 
+/**
+ * A refresh that worked: who is signed in, a new access token, and a new refresh token
+ * only when this request was the one that replaced the old (SPEC-0001, FR12).
+ */
+export type RefreshedSignIn = {
+  signedInStaff: SignedInStaff;
+  accessToken: string;
+  refreshToken?: string;
+};
+
 @Injectable()
 export class AuthService {
   private readonly oneTimeCodeLifetimeSeconds: number;
@@ -54,6 +64,7 @@ export class AuthService {
   private readonly accessTokenLifetimeSeconds: number;
   private readonly signInFailureLimit: number;
   private readonly signInBlockSeconds: number;
+  private readonly refreshReuseGraceSeconds: number;
 
   constructor(
     @Inject(identityRepositoryToken)
@@ -86,6 +97,9 @@ export class AuthService {
     );
     this.signInFailureLimit = numberSetting('SIGN_IN_FAILURE_LIMIT');
     this.signInBlockSeconds = numberSetting('SIGN_IN_BLOCK_SECONDS');
+    this.refreshReuseGraceSeconds = numberSetting(
+      'REFRESH_REUSE_GRACE_SECONDS',
+    );
   }
 
   /**
@@ -372,6 +386,79 @@ export class AuthService {
     return token && signIn
       ? { identityId: signIn.identityId, signInId: token.signInId }
       : null;
+  }
+
+  /**
+   * A new access token — and refresh token — from a refresh token of a live session, the
+   * session slid 30 days (SPEC-0001, FR12). A refresh token replaced within the grace
+   * window comes from the same browser — several requests left one page at once — and
+   * gets only an access token. Replaced longer ago, it is a copy: the whole session is
+   * revoked. Null when it signs nobody in.
+   */
+  async refreshTokens(
+    refreshToken: string | undefined,
+  ): Promise<RefreshedSignIn | null> {
+    if (!refreshToken) {
+      return null;
+    }
+    const now = new Date();
+    const token = await this.tokens.findRefreshToken(
+      hashSecretToken(refreshToken),
+    );
+    const signIn = token
+      ? await this.signIns.findLiveSignIn(token.signInId, now)
+      : null;
+    if (!token || !signIn) {
+      return null;
+    }
+    const signedInStaff = {
+      identityId: signIn.identityId,
+      signInId: token.signInId,
+    };
+    if (
+      token.replacedAt &&
+      now.getTime() - token.replacedAt.getTime() >
+        this.refreshReuseGraceSeconds * millisecondsPerSecond
+    ) {
+      await this.signIns.revokeSignIn(token.signInId, now);
+      return null;
+    }
+
+    return this.transaction.run(async () => {
+      // Of requests racing with this token, only one replaces it; the others are late.
+      const replacedHere =
+        !token.replacedAt && (await this.tokens.replaceToken(token.id, now));
+      const accessToken = createSecretToken();
+      await this.tokens.createToken({
+        signInId: token.signInId,
+        kind: 'access',
+        tokenHash: accessToken.secretHash,
+        expiresAt: new Date(
+          now.getTime() +
+            this.accessTokenLifetimeSeconds * millisecondsPerSecond,
+        ),
+      });
+      await this.signIns.slideSignIn(
+        token.signInId,
+        now,
+        this.sessionEndFrom(now),
+      );
+      if (!replacedHere) {
+        return { signedInStaff, accessToken: accessToken.secret };
+      }
+      const newRefreshToken = createSecretToken();
+      await this.tokens.createToken({
+        signInId: token.signInId,
+        kind: 'refresh',
+        tokenHash: newRefreshToken.secretHash,
+        expiresAt: null,
+      });
+      return {
+        signedInStaff,
+        accessToken: accessToken.secret,
+        refreshToken: newRefreshToken.secret,
+      };
+    });
   }
 
   /** The signed-in person's email and the restaurant in scope (SPEC-0001, FR14). */

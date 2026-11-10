@@ -47,16 +47,12 @@ export class SessionCookies {
     );
   }
 
-  /** On a restaurant's address, after a code is exchanged. */
+  /** On a restaurant's address, after a code is exchanged or the tokens refreshed. */
   setRestaurantTokens(
     responseCookies: ResponseCookies,
     restaurantTokens: { accessToken: string; refreshToken: string },
   ): void {
-    responseCookies.set(
-      accessTokenCookieName,
-      restaurantTokens.accessToken,
-      this.options(this.accessTokenLifetimeSeconds),
-    );
+    this.setAccessToken(responseCookies, restaurantTokens.accessToken);
     responseCookies.set(
       refreshTokenCookieName,
       restaurantTokens.refreshToken,
@@ -64,14 +60,36 @@ export class SessionCookies {
     );
   }
 
+  /**
+   * Only the access cookie — a request that came a moment after another replaced the
+   * refresh token keeps the refresh cookie that one set (SPEC-0001, FR12).
+   */
+  setAccessToken(responseCookies: ResponseCookies, accessToken: string): void {
+    responseCookies.set(
+      accessTokenCookieName,
+      accessToken,
+      this.options(this.accessTokenLifetimeSeconds),
+    );
+  }
+
+  /** Both of a restaurant's cookies, gone — signed out, or a sign-in that ended. */
+  clearRestaurantTokens(responseCookies: ResponseCookies): void {
+    responseCookies.clear(accessTokenCookieName, this.attributes());
+    responseCookies.clear(refreshTokenCookieName, this.attributes());
+  }
+
   /** The options of a sign-in cookie that lives `maxAgeSeconds`. */
   options(maxAgeSeconds: number): CookieOptions {
+    return { ...this.attributes(), maxAgeSeconds };
+  }
+
+  // A cookie is cleared with the attributes it was set with, or the browser keeps it.
+  private attributes(): Omit<CookieOptions, 'maxAgeSeconds'> {
     return {
       httpOnly: true,
       sameSite: 'lax',
       path: cookiePath,
       secure: this.secureCookies,
-      maxAgeSeconds,
     };
   }
 }

@@ -64,12 +64,16 @@ tokens wherever the person signs in.
   tokens. Signing out, or removing an account, takes effect at once.
 - Both travel in **cookies that JavaScript cannot read**, set on the domain the person
   is on.
-- **A middleware refreshes them by itself**: when the access token has expired and the
-  refresh token is valid, it issues a new pair on the same request — like Laravel's
-  fresh-API-token cookie middleware.
+- **They are refreshed by themselves**: when the access token has expired and the
+  refresh token is valid, a new pair is issued on the same request — like Laravel's
+  fresh-API-token cookie middleware. (Revised 2026-11-10, planning ML-0008: the guard of
+  closed endpoints does it, not a middleware, so only a route that needs a sign-in
+  refreshes; the meaning is unchanged.)
 - **The refresh token is replaced on every refresh.** A refresh token that was already
   replaced, presented again, means it was copied: every token of that sign-in is revoked
-  and the person signs in again.
+  and the person signs in again. (Revised 2026-11-10, planning ML-0008: not within a
+  short window after its replacement — a setting, 30 seconds — when it is another request
+  of the same page that left at the same moment; it then gets only a new access token.)
 
 **Then, per request, access.** The context comes from `X-Request-Host` as before
 (ADR-0016). The identity's account is looked up **in that context** — for staff, a staff
