@@ -20,16 +20,19 @@ place of restaurant staff, with sign-up moved onto them (FR5, FR11's data;
   `company_id`. The migration creates a company for each existing restaurant, named after
   it.
 - **`role_assignments`** replaces `restaurant_staff`: `partner_id`, `company_id`,
-  `restaurant_id` (empty = company level), `identity_id`, `role` — one enum, `owner`,
-  `admin`, `cook`, `accountant`; `owner` only at company level. The unique
-  (`partner_id`, `identity_id`) is gone.
+  `restaurant_id` (empty = company level), `identity_id`, `role_id`; `owner` only at
+  company level. The unique (`partner_id`, `identity_id`) is gone.
+- **`roles`**, a platform-level table of global roles — `owner`, `admin`, `cook`,
+  `accountant` — created by the migration (decided in planning, 2026-11-10).
 - **Its isolation class** — partner-owned, narrowed by the restaurant: on a partner domain
   every assignment of the partner; at a restaurant's address only those with no
   restaurant or this one. In the scoping extension and in the RLS policy.
 - **Sign-up** creates the identity, a company named after the restaurant, the restaurant
   in that company, and one company-level `owner` assignment — no restaurant-level one —
   all or nothing (FR5).
-- **The `staff` module becomes `role-assignment`** (`RoleAssignmentService`).
+- **The `staff` module becomes `rbac`** (`RbacService`), which owns roles, assignments and
+  every permission check; companies get a module of their own, `company` (decided in
+  planning).
 
 ## Acceptance criteria
 - [ ] AC1 — GIVEN the MenuLabs sign-up page, WHEN a restaurant name, a new email and a valid password twice are submitted, THEN an identity, a company named after the restaurant under MenuLabs, the restaurant in that company and a company-level `owner` role assignment for that identity exist, with no restaurant-level assignment; AND the answer still carries the restaurant's admin address with a one-time code (spec AC1, without the SSO session — ML-0007)
@@ -52,18 +55,9 @@ place of restaurant staff, with sign-up moved onto them (FR5, FR11's data;
 
 ## Notes
 
-### Open for planning
-- **What happens to existing `restaurant_staff` rows** — owners from local sign-ups:
-  turned into company-level `owner` assignments, or dropped with the table.
-- **Migration order.** "Every migration leaves the previous app version working"
-  (`nest-dev.md`, Migrations) — a required `company_id` and dropping `restaurant_staff`
-  break the ML-0006 code. Nothing is deployed yet; whether to expand and contract anyway
-  is the developer's call.
-- **Which module owns `companies`** — its own module, or `restaurant`.
-- **How a create of a role assignment sets `restaurant_id`** — the class is new; the
-  scope's restaurant fills `restaurant_id` by default today (`nest-dev.md`, Multi-Tenancy
-  Scoping).
-- Whether "`owner` only at company level" is a database rule or the application's.
+### Decided in planning
+All five questions that were open here are answered in `1-plan.md`, "Decisions taken in
+planning".
 
 ### Explicitly out of scope
 - SSO sessions, sign-in and the guard's use of assignments — ML-0007.

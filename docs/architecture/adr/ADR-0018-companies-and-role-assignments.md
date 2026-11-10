@@ -45,7 +45,7 @@ Partner (MenuLabs) → Company (Ararat Group) → Restaurants (Ararat Grill, Ara
 | `company_id` | Required — every assignment is inside a company |
 | `restaurant_id` | **May be empty.** Empty: the assignment is at company level and reaches every restaurant of the company. Filled: it reaches this restaurant only |
 | `identity_id` | Who ([ADR-0017](ADR-0017-single-sign-on-identity.md)) |
-| `role` | One enum for both levels: `owner`, `admin`, `cook`, `accountant`. `owner` is held at company level only |
+| `role_id` | One set of roles for both levels, in the table `roles`: `owner`, `admin`, `cook`, `accountant`. `owner` is held at company level only |
 
 For example:
 
@@ -53,6 +53,11 @@ For example:
 Anna  | Ararat Group | restaurant empty  | owner → every restaurant of Ararat Group
 Boris | Ararat Group | Ararat Grill      | cook  → Ararat Grill only
 ```
+
+**Roles are a table, `roles`, global to the platform** — not tied to any level or table,
+and ready for `role_permissions` to point at. Its rows come with the migrations; code
+finds a role by its unique name. (Revised 2026-11-10, planning ML-0011: it was an enum.)
+The tables, and every permission check, belong to one module, `rbac`.
 
 **The role decides what the person may do.** What each role may do is a later table,
 `role_permissions`; until it exists, there are no checks per action.
@@ -98,7 +103,7 @@ this restaurant. Otherwise **403**.
 **Positive**
 - An owner reaches every restaurant of their business with one assignment, and a new
   restaurant of the company is reachable at once, without a row per restaurant.
-- One table and one role enum for staff at both levels. Adding company staff later is a
+- One table of assignments and one table of roles for staff at both levels. Adding company staff later is a
   new row, not a new table.
 - Isolation keeps its two levels; no restaurant-owned table changes.
 
