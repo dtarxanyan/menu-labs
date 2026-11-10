@@ -19,6 +19,9 @@ export interface RestaurantRepository {
    */
   findCompanyIdOfRestaurant(restaurantId: string): Promise<string | null>;
 
+  /** The name of the restaurant `restaurantId`, if the current scope may see it, or null. */
+  findRestaurantName(restaurantId: string): Promise<string | null>;
+
   /**
    * The restaurants of `companyId` the current scope may see, oldest first. With only a
    * partner in scope, all of them.

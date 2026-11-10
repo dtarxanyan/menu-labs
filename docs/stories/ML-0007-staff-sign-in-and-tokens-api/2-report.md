@@ -34,8 +34,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 3 | Cookies, redirects, secrets and passwords | ✅ | ✅ |
 | 4 | Access and companies in `rbac` and `restaurant` | ✅ | ✅ |
 | 5 | Sign-up starts a session; sign-in | ✅ | ✅ |
-| 6 | The SSO endpoint | ✅ | — |
-| 7 | Exchange, the guard and the session endpoint | — | — |
+| 6 | The SSO endpoint | ✅ | ✅ |
+| 7 | Exchange, the guard and the session endpoint | ✅ | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -194,6 +194,30 @@ Notes:
 
 ### Step 7 — Exchange, the guard and the session endpoint
 Notes:
+- `AuthService.exchange(code)`: the code used up at the restaurant in scope, then its
+  session checked live (the Step 2 deviation) — either failing is 401 `invalidCode`;
+  an access token (900 s) and a refresh token (no expiry) written into that session in
+  one unit of work. `findSignedInStaff(accessToken)`: a usable `access` token of a live
+  session → `{ identityId, signInId }`. `findSession(signedInStaff)`: the email and the
+  name of the restaurant in scope (`RestaurantService.findRestaurantName`, new).
+- `SignedInGuard`: public → pass; a partner domain → 401; at a restaurant's address the
+  `accessToken` cookie through `findSignedInStaff` (else 401), then
+  `RbacService.hasAccessHere` (else 403 `forbidden`), then `rememberSignedInStaff`.
+- `@SignedInStaff()` and the `SignedInStaff` type (`signed-in-staff.decorator.ts`), kept on
+  the request under a private symbol, as `@RequestHost()` is.
+- `AuthController`: `exchange` (204, `ExchangeRequest`, both cookies through
+  `SessionCookies.setRestaurantTokens`) public on a restaurant's address; `session` (200,
+  `SessionResponse`) closed. `InvalidCodeError`.
+- Tests: `auth/exchange-and-session.spec.ts` — both cookies with every attribute, both
+  tokens in the code's session, the access token's 15 minutes, no new session; the code
+  again, at another restaurant (and then still good at its own), after its 60 seconds,
+  with its session revoked → 401 `invalidCode` (AC8); session's email and restaurant name
+  at A1 and, with the same token, at A2; 403 at another company's restaurant (AC9); 401
+  with no, an invalid or an expired token, a revoked session, and on a partner domain.
+  `unit/auth/signed-in.guard.spec.ts` — let in with access, 403 without, 401 with no or
+  an invalid token, 401 on a partner domain. The route walk passes with the four new
+  routes (AC11).
+- Unit 166, integration 190 (28 files); lint and typecheck green.
 
 ## Deviations
 - **Step 2 — a code is consumed first, its session checked after** (plan decision 5 had

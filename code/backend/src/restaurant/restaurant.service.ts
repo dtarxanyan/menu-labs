@@ -37,6 +37,11 @@ export class RestaurantService {
     return this.restaurants.findCompanyIdOfRestaurant(restaurantId);
   }
 
+  /** The name of the restaurant `restaurantId`, or null when the scope cannot see it. */
+  findRestaurantName(restaurantId: string): Promise<string | null> {
+    return this.restaurants.findRestaurantName(restaurantId);
+  }
+
   /**
    * The restaurants of `companyId`, oldest first — with only a partner in scope, all of
    * them. Sign-in and the SSO endpoint choose among them (SPEC-0001, FR22).

@@ -12,12 +12,15 @@ import { RequestCookie } from '../common/request-cookie.decorator';
 import { RequestHost } from '../common/request-host.decorator';
 import { ResponseCookies } from '../common/response-cookies.decorator';
 import { AuthService } from './auth.service';
+import { ExchangeRequest } from './dto/exchange.request';
+import { SessionResponse } from './dto/session.response';
 import { SignInRequest } from './dto/sign-in.request';
 import { SignInResponse } from './dto/sign-in.response';
 import { SignUpRequest } from './dto/sign-up.request';
 import { SignUpResponse } from './dto/sign-up.response';
 import { SsoQuery } from './dto/sso.query';
 import { SessionCookies, ssoTokenCookieName } from './session-cookies';
+import { SignedInStaff } from './signed-in-staff.decorator';
 
 /** One controller for all of sign-in, by the developer's choice (nest-dev.md, Controllers). */
 @Controller('auth')
@@ -76,5 +79,27 @@ export class AuthController {
       this.sessionCookies.setSsoToken(responseCookies, answer.ssoToken);
     }
     return { url: answer.url };
+  }
+
+  @Post('exchange')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async exchange(
+    @Body() exchangeRequest: ExchangeRequest,
+    @ResponseCookies() responseCookies: ResponseCookies,
+  ): Promise<void> {
+    const restaurantTokens = await this.authService.exchange(
+      exchangeRequest.code,
+    );
+    this.sessionCookies.setRestaurantTokens(responseCookies, restaurantTokens);
+  }
+
+  @Get('session')
+  @HttpCode(HttpStatus.OK)
+  async session(
+    @SignedInStaff() signedInStaff: SignedInStaff,
+  ): Promise<SessionResponse> {
+    return new SessionResponse(
+      await this.authService.findSession(signedInStaff),
+    );
   }
 }

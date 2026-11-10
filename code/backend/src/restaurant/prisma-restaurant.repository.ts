@@ -33,6 +33,14 @@ export class PrismaRestaurantRepository implements RestaurantRepository {
     return restaurant?.companyId ?? null;
   }
 
+  async findRestaurantName(restaurantId: string): Promise<string | null> {
+    const restaurant = await this.prisma.client.restaurant.findFirst({
+      where: { id: restaurantId },
+      select: { name: true },
+    });
+    return restaurant?.name ?? null;
+  }
+
   listRestaurantsOfCompany(
     companyId: string,
   ): Promise<{ id: string; slug: string }[]> {

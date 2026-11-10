@@ -9,6 +9,7 @@ import { RbacService } from '../rbac/rbac.service';
 import { RestaurantService } from '../restaurant/restaurant.service';
 import type { SignInRequest } from './dto/sign-in.request';
 import type { SignUpRequest } from './dto/sign-up.request';
+import { InvalidCodeError } from './errors/invalid-code.error';
 import { TooManyAttemptsError } from './errors/too-many-attempts.error';
 import { WrongEmailOrPasswordError } from './errors/wrong-email-or-password.error';
 import {
@@ -19,7 +20,7 @@ import {
   identityRepositoryToken,
   type IdentityRepository,
 } from './identity.repository';
-import { createOneTimeCode } from './one-time-code';
+import { createOneTimeCode, hashOneTimeCode } from './one-time-code';
 import {
   oneTimeCodeRepositoryToken,
   type OneTimeCodeRepository,
@@ -35,6 +36,7 @@ import {
   signInRepositoryToken,
   type SignInRepository,
 } from './sign-in.repository';
+import type { SignedInStaff } from './signed-in-staff.decorator';
 import { tokenRepositoryToken, type TokenRepository } from './token.repository';
 
 const millisecondsPerSecond = 1000;
@@ -49,6 +51,7 @@ type SignedInAnswer = { redirectUrl: string; ssoToken: string };
 export class AuthService {
   private readonly oneTimeCodeLifetimeSeconds: number;
   private readonly sessionLifetimeSeconds: number;
+  private readonly accessTokenLifetimeSeconds: number;
   private readonly signInFailureLimit: number;
   private readonly signInBlockSeconds: number;
 
@@ -78,6 +81,9 @@ export class AuthService {
       'ONE_TIME_CODE_LIFETIME_SECONDS',
     );
     this.sessionLifetimeSeconds = numberSetting('SESSION_LIFETIME_SECONDS');
+    this.accessTokenLifetimeSeconds = numberSetting(
+      'ACCESS_TOKEN_LIFETIME_SECONDS',
+    );
     this.signInFailureLimit = numberSetting('SIGN_IN_FAILURE_LIMIT');
     this.signInBlockSeconds = numberSetting('SIGN_IN_BLOCK_SECONDS');
   }
@@ -288,6 +294,100 @@ export class AuthService {
       url: this.redirectAddresses.restaurantAdmin(restaurant.address, code),
       ssoToken,
     };
+  }
+
+  /**
+   * Turns a one-time code into the restaurant's tokens (SPEC-0001, FR10): the code is
+   * used up — once, here, unexpired — and its SSO session must be alive; the access and
+   * refresh tokens belong to that session, with no new one (ADR-0019). The code is used
+   * before its session is checked, because a repository reads its own table only; a code
+   * lost to an ended session could not have signed anyone in.
+   */
+  async exchange(
+    code: string,
+  ): Promise<{ accessToken: string; refreshToken: string }> {
+    const restaurantId = this.scopeContext.currentScope()?.restaurantId;
+    if (!restaurantId) {
+      // Public on a restaurant's address only; reaching here without one is a bug.
+      throw new Error('A code is exchanged only with a restaurant in scope');
+    }
+    const now = new Date();
+    const consumedCode = await this.oneTimeCodes.consumeOneTimeCode(
+      hashOneTimeCode(code),
+      restaurantId,
+      now,
+    );
+    const signIn = consumedCode
+      ? await this.signIns.findLiveSignIn(consumedCode.signInId, now)
+      : null;
+    if (!consumedCode || !signIn) {
+      throw new InvalidCodeError();
+    }
+
+    const accessToken = createSecretToken();
+    const refreshToken = createSecretToken();
+    await this.transaction.run(async () => {
+      await this.tokens.createToken({
+        signInId: consumedCode.signInId,
+        kind: 'access',
+        tokenHash: accessToken.secretHash,
+        expiresAt: new Date(
+          now.getTime() +
+            this.accessTokenLifetimeSeconds * millisecondsPerSecond,
+        ),
+      });
+      // No expiry of its own: it works while its session does (ADR-0019).
+      await this.tokens.createToken({
+        signInId: consumedCode.signInId,
+        kind: 'refresh',
+        tokenHash: refreshToken.secretHash,
+        expiresAt: null,
+      });
+    });
+    return {
+      accessToken: accessToken.secret,
+      refreshToken: refreshToken.secret,
+    };
+  }
+
+  /**
+   * Who an access token signs in: a usable token of a live SSO session, or null
+   * (ADR-0017). Whether they have access here is `rbac`'s to say.
+   */
+  async findSignedInStaff(
+    accessToken: string | undefined,
+  ): Promise<SignedInStaff | null> {
+    if (!accessToken) {
+      return null;
+    }
+    const now = new Date();
+    const token = await this.tokens.findUsableToken(
+      hashSecretToken(accessToken),
+      'access',
+      now,
+    );
+    const signIn = token
+      ? await this.signIns.findLiveSignIn(token.signInId, now)
+      : null;
+    return token && signIn
+      ? { identityId: signIn.identityId, signInId: token.signInId }
+      : null;
+  }
+
+  /** The signed-in person's email and the restaurant in scope (SPEC-0001, FR14). */
+  async findSession(
+    signedInStaff: SignedInStaff,
+  ): Promise<{ email: string; restaurant: { name: string } }> {
+    const restaurantId = this.scopeContext.currentScope()?.restaurantId;
+    const email = await this.identities.findEmailById(signedInStaff.identityId);
+    const restaurantName = restaurantId
+      ? await this.restaurantService.findRestaurantName(restaurantId)
+      : null;
+    if (!email || !restaurantName) {
+      // The guard found both a moment ago; missing now is a bug.
+      throw new Error('The signed-in person or their restaurant is gone');
+    }
+    return { email, restaurant: { name: restaurantName } };
   }
 
   private partnerInScope(): string {

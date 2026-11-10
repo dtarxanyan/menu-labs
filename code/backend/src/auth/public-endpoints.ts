@@ -56,6 +56,12 @@ export const publicEndpoints: PublicEndpoint[] = [
     method: 'sso',
     publicOn: 'partnerDomain',
   }),
+  // The code is what signs the person in at a restaurant's address (SPEC-0001, FR10).
+  publicEndpoint({
+    controller: AuthController,
+    method: 'exchange',
+    publicOn: 'restaurantAddress',
+  }),
 ];
 
 export const publicEndpointsToken = Symbol('PublicEndpoints');

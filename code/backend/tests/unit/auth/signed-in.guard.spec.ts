@@ -1,10 +1,15 @@
 import type { ExecutionContext } from '@nestjs/common';
+import type { AuthService } from '../../../src/auth/auth.service';
 import {
   publicEndpoint,
   type PublicEndpoint,
 } from '../../../src/auth/public-endpoints';
+import { accessTokenCookieName } from '../../../src/auth/session-cookies';
+import type { SignedInStaff } from '../../../src/auth/signed-in-staff.decorator';
 import { SignedInGuard } from '../../../src/auth/signed-in.guard';
+import { ForbiddenError } from '../../../src/common/errors/forbidden.error';
 import { UnauthorizedError } from '../../../src/common/errors/unauthorized.error';
+import type { RbacService } from '../../../src/rbac/rbac.service';
 import {
   ScopeContextService,
   type Scope,
@@ -26,12 +31,28 @@ const restaurantAddress: Scope = {
   restaurantId: 'restaurant',
 };
 
-function contextFor(method: keyof MenuController): ExecutionContext {
+function contextFor(
+  method: keyof MenuController,
+  request: object = {},
+): ExecutionContext {
   return {
     getClass: () => MenuController,
     getHandler: () => MenuController.prototype[method],
+    switchToHttp: () => ({ getRequest: () => request }),
   } as unknown as ExecutionContext;
 }
+
+const validAccessToken = 'valid-access-token';
+const anna: SignedInStaff = { identityId: 'anna', signInId: 'annas-session' };
+
+// The token check and the access check stand in for auth and rbac: Anna's token is the
+// only valid one, and only she has access.
+const authService = {
+  findSignedInStaff: async (accessToken: string | undefined) =>
+    accessToken === validAccessToken ? anna : null,
+} as unknown as AuthService;
+const rbacServiceAllowing = (allowed: boolean) =>
+  ({ hasAccessHere: async () => allowed }) as unknown as RbacService;
 
 describe('SignedInGuard', () => {
   const scopeContext = new ScopeContextService();
@@ -41,7 +62,12 @@ describe('SignedInGuard', () => {
     scope: Scope | undefined,
     method: keyof MenuController,
   ) => {
-    const guard = new SignedInGuard(publicEndpoints, scopeContext);
+    const guard = new SignedInGuard(
+      publicEndpoints,
+      scopeContext,
+      authService,
+      rbacServiceAllowing(true),
+    );
     return scope
       ? scopeContext.runWithScope(scope, async () =>
           guard.canActivate(contextFor(method)),
@@ -112,5 +138,70 @@ describe('SignedInGuard', () => {
     await expect(
       canActivate([showMenuOnRestaurants], undefined, 'showMenu'),
     ).rejects.toThrow(UnauthorizedError);
+  });
+
+  describe('a closed endpoint at a restaurant', () => {
+    const checkClosed = (cookies: object | undefined, allowed = true) => {
+      const request = { cookies };
+      const guard = new SignedInGuard(
+        [],
+        scopeContext,
+        authService,
+        rbacServiceAllowing(allowed),
+      );
+      return {
+        request,
+        result: scopeContext.runWithScope(restaurantAddress, () =>
+          guard.canActivate(contextFor('editMenu', request)),
+        ),
+      };
+    };
+
+    // AC9
+    it('lets in a valid access token whose person has access here, and keeps who they are', async () => {
+      const { request, result } = checkClosed({
+        [accessTokenCookieName]: validAccessToken,
+      });
+
+      await expect(result).resolves.toBe(true);
+      expect(Object.getOwnPropertySymbols(request)).toHaveLength(1);
+    });
+
+    // AC9
+    it('answers 403 when the person has no access here', async () => {
+      await expect(
+        checkClosed({ [accessTokenCookieName]: validAccessToken }, false)
+          .result,
+      ).rejects.toThrow(ForbiddenError);
+    });
+
+    it.each([
+      ['no cookies', undefined],
+      ['no access token', { other: 'x' }],
+      ['an invalid access token', { [accessTokenCookieName]: 'invalid' }],
+    ])('answers 401 to %s', async (_case, cookies) => {
+      await expect(checkClosed(cookies).result).rejects.toThrow(
+        UnauthorizedError,
+      );
+    });
+
+    it('answers 401 on a partner domain, even with a valid token', async () => {
+      const guard = new SignedInGuard(
+        [],
+        scopeContext,
+        authService,
+        rbacServiceAllowing(true),
+      );
+
+      await expect(
+        scopeContext.runWithScope(partnerDomain, () =>
+          guard.canActivate(
+            contextFor('editMenu', {
+              cookies: { [accessTokenCookieName]: validAccessToken },
+            }),
+          ),
+        ),
+      ).rejects.toThrow(UnauthorizedError);
+    });
   });
 });
