@@ -21,7 +21,7 @@ last_updated: 2026-11-10
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -124,7 +124,9 @@ Notes:
   on the same request with both cookies; the old refresh token at once — 200, access
   cookie only; the same as if 31 seconds later — 401, both cookies cleared, the session's
   new access token dead; signing out on one of two devices — 204, cookies cleared, the
-  other device's tokens dead; sign-out on the partner domain 401. <!-- deviations from the plan, story, or (if any) parent spec -->
+  other device's tokens dead; sign-out on the partner domain 401.
+- **Docs audit (2026-11-10)** — the data model's `tokens.replaced_at` now names the
+  30-second window. Nothing else stale; nothing left open. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

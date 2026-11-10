@@ -14,7 +14,7 @@ created: 2026-11-01
 ## What to build
 Staying signed in at a restaurant while the SSO session lives, signing out everywhere,
 and telling the admin where to go to sign in (FR12, FR15, FR16;
-[ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
+[ADR-0019](../../../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
 
 - **The guard refreshes tokens by itself**: an expired access token with a valid refresh
   token — its SSO session still alive — gets a new pair on the same request; the old
@@ -41,9 +41,9 @@ and telling the admin where to go to sign in (FR12, FR15, FR16;
 - Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR12, FR15, FR16, FR19; AC9, AC11, AC14)
 - Depends on: ML-0007 — Staff sign-in and tokens in the API
 - Related: ML-0010 — the admin uses all three
-- Architecture: [ADR-0017](../../architecture/adr/ADR-0017-single-sign-on-identity.md),
-  [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)
-- Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Multi-Tenancy Scoping,
+- Architecture: [ADR-0017](../../../architecture/adr/ADR-0017-single-sign-on-identity.md),
+  [ADR-0019](../../../architecture/adr/ADR-0019-partner-sso-sign-in.md)
+- Patterns: [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) — Multi-Tenancy Scoping,
   Permission / Role System, Redirects
 
 ## Notes
