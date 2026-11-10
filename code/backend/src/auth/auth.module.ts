@@ -17,6 +17,7 @@ import { PrismaSignInRepository } from './prisma-sign-in.repository';
 import { PrismaTokenRepository } from './prisma-token.repository';
 import { publicEndpoints, publicEndpointsToken } from './public-endpoints';
 import { RedirectAddresses } from './redirect-addresses';
+import { SessionService } from './session.service';
 import { SessionCookies } from './session-cookies';
 import { signInRepositoryToken } from './sign-in.repository';
 import { SignedInGuard } from './signed-in.guard';
@@ -35,6 +36,7 @@ import { tokenRepositoryToken } from './token.repository';
     { provide: publicEndpointsToken, useValue: publicEndpoints },
     { provide: APP_GUARD, useClass: SignedInGuard },
     AuthService,
+    SessionService,
     RedirectAddresses,
     SessionCookies,
     { provide: identityRepositoryToken, useClass: PrismaIdentityRepository },

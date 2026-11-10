@@ -24,10 +24,16 @@ whether they may act at a restaurant is the `rbac` module's answer.
 
 - Endpoints (`AuthController`, [SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9):
   `POST sign-up`, `POST sign-in`, `GET sso` — public on a partner domain;
-  `POST exchange` — public on a restaurant's address; `GET session` — closed.
+  `POST exchange`, `GET sign-in-address` — public on a restaurant's address;
+  `GET session`, `POST sign-out` — closed.
+- Two services: `AuthService` — sign-up, sign-in, the SSO endpoint, the sign-in address;
+  `SessionService` — the SSO session and a restaurant's tokens: exchange, refresh,
+  sign-out everywhere.
 - `SignedInGuard` — registered for the whole application (`APP_GUARD`): at a restaurant's
-  address a valid access token of a live session (else 401) of a person `rbac` lets in
-  (else 403); on a partner domain every closed route is 401.
+  address a valid access token of a live session — or, without one, a refresh from the
+  refresh token on the same request (a token replaced within 30 seconds gets an access
+  token only; later it revokes the session) — else 401 with the cookies cleared; then a
+  person `rbac` lets in, else 403. On a partner domain every closed route is 401.
 - `@SignedInStaff()` — who the guard let in, for a closed endpoint's handler.
 - The list of public endpoints (token `publicEndpointsToken`), each entry built with
   `publicEndpoint({ controller, method, publicOn })`.
@@ -38,7 +44,7 @@ whether they may act at a restaurant is the `rbac` module's answer.
   an exchange are all or nothing.
 - `company` — `CompanyService`, to create the company at sign-up.
 - `domain` — `DomainService`, to check the restaurant a sign-in or the SSO endpoint is
-  asked for.
+  asked for, and the partner's domain for the sign-in address.
 - `restaurant` — `RestaurantService`: the restaurant and its slug at sign-up; a company's
   restaurants and a restaurant's name.
 - `rbac` — `RbacService`: the company's Owner at sign-up, the company a person signs in

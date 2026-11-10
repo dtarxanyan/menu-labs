@@ -1,5 +1,5 @@
 import type { ExecutionContext } from '@nestjs/common';
-import type { AuthService } from '../../../src/auth/auth.service';
+import type { SessionService } from '../../../src/auth/session.service';
 import {
   publicEndpoint,
   type PublicEndpoint,
@@ -58,7 +58,7 @@ const lateRefreshToken = 'late-refresh-token';
 // The token checks and the access check stand in for auth and rbac: Anna's access token
 // is the only valid one, her rotating refresh token gets a new pair, her late one only an
 // access token, and only she has access.
-const authService = {
+const sessionService = {
   findSignedInStaff: async (accessToken: string | undefined) =>
     accessToken === validAccessToken ? anna : null,
   refreshTokens: async (refreshToken: string | undefined) => {
@@ -73,7 +73,7 @@ const authService = {
       ? { signedInStaff: anna, accessToken: 'new-access' }
       : null;
   },
-} as unknown as AuthService;
+} as unknown as SessionService;
 
 // What the guard asked to be done with the cookies.
 let cookieCalls: string[] = [];
@@ -100,7 +100,7 @@ describe('SignedInGuard', () => {
     const guard = new SignedInGuard(
       publicEndpoints,
       scopeContext,
-      authService,
+      sessionService,
       rbacServiceAllowing(true),
       sessionCookies,
     );
@@ -182,7 +182,7 @@ describe('SignedInGuard', () => {
       const guard = new SignedInGuard(
         [],
         scopeContext,
-        authService,
+        sessionService,
         rbacServiceAllowing(allowed),
         sessionCookies,
       );
@@ -266,7 +266,7 @@ describe('SignedInGuard', () => {
       const guard = new SignedInGuard(
         [],
         scopeContext,
-        authService,
+        sessionService,
         rbacServiceAllowing(true),
         sessionCookies,
       );

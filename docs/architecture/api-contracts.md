@@ -55,12 +55,14 @@ those fields explicitly, never by returning a restaurant record.
 Each contract — request, response and errors — is written in its feature's spec; this
 list says where.
 
-| Method and path           | Public on          | Spec                                                                                                                     |
-| ------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `POST /api/auth/sign-up`  | partner domain     | [SPEC-0001](../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9 — built in ML-0006, the SSO cookie in ML-0007 |
-| `POST /api/auth/sign-in`  | partner domain     | SPEC-0001 §9 — built in ML-0007                                                                                          |
-| `GET /api/auth/sso`       | partner domain     | SPEC-0001 §9, FR22 — built in ML-0007                                                                                    |
-| `POST /api/auth/exchange` | restaurant address | SPEC-0001 §9 — built in ML-0007                                                                                          |
-| `GET /api/auth/session`   | — (closed)         | SPEC-0001 §9 — built in ML-0007                                                                                          |
+| Method and path                 | Public on          | Spec                                                                                                                     |
+| ------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/auth/sign-up`        | partner domain     | [SPEC-0001](../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9 — built in ML-0006, the SSO cookie in ML-0007 |
+| `POST /api/auth/sign-in`        | partner domain     | SPEC-0001 §9 — built in ML-0007                                                                                          |
+| `GET /api/auth/sso`             | partner domain     | SPEC-0001 §9, FR22 — built in ML-0007                                                                                    |
+| `POST /api/auth/exchange`       | restaurant address | SPEC-0001 §9 — built in ML-0007                                                                                          |
+| `GET /api/auth/session`         | — (closed)         | SPEC-0001 §9 — built in ML-0007                                                                                          |
+| `POST /api/auth/sign-out`       | — (closed)         | SPEC-0001 §9 — built in ML-0008                                                                                          |
+| `GET /api/auth/sign-in-address` | restaurant address | SPEC-0001 §9 — built in ML-0008                                                                                          |
 
 The other endpoints of SPEC-0001 §9 are added here as their stories build them.

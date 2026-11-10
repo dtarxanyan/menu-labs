@@ -21,6 +21,7 @@ import { SignUpRequest } from './dto/sign-up.request';
 import { SignUpResponse } from './dto/sign-up.response';
 import { SsoQuery } from './dto/sso.query';
 import { SessionCookies, ssoTokenCookieName } from './session-cookies';
+import { SessionService } from './session.service';
 import { SignedInStaff } from './signed-in-staff.decorator';
 
 /** One controller for all of sign-in, by the developer's choice (nest-dev.md, Controllers). */
@@ -28,6 +29,7 @@ import { SignedInStaff } from './signed-in-staff.decorator';
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
+    private readonly sessionService: SessionService,
     private readonly sessionCookies: SessionCookies,
   ) {}
 
@@ -88,7 +90,7 @@ export class AuthController {
     @Body() exchangeRequest: ExchangeRequest,
     @ResponseCookies() responseCookies: ResponseCookies,
   ): Promise<void> {
-    const restaurantTokens = await this.authService.exchange(
+    const restaurantTokens = await this.sessionService.exchange(
       exchangeRequest.code,
     );
     this.sessionCookies.setRestaurantTokens(responseCookies, restaurantTokens);
@@ -100,7 +102,7 @@ export class AuthController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @ResponseCookies() responseCookies: ResponseCookies,
   ): Promise<void> {
-    await this.authService.signOut(signedInStaff);
+    await this.sessionService.signOut(signedInStaff);
     this.sessionCookies.clearRestaurantTokens(responseCookies);
   }
 
@@ -120,7 +122,7 @@ export class AuthController {
     @SignedInStaff() signedInStaff: SignedInStaff,
   ): Promise<SessionResponse> {
     return new SessionResponse(
-      await this.authService.findSession(signedInStaff),
+      await this.sessionService.findSession(signedInStaff),
     );
   }
 }

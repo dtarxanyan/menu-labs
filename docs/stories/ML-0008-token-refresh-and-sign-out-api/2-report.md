@@ -18,9 +18,9 @@ last_updated: 2026-11-10
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
-| Test | — |
+| Implement | ✅ |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -32,7 +32,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | The grace setting | ✅ | ✅ |
 | 2 | Repositories and the partner's address | ✅ | ✅ |
 | 3 | Refresh in the guard | ✅ | ✅ |
-| 4 | Sign-out and the sign-in address | ✅ | — |
+| 4 | Sign-out and the sign-in address | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -107,7 +107,17 @@ Notes:
 - Unit 172, integration 218 (31 files); lint and typecheck green.
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Review (2026-11-10) — 5 findings, all fixed** (developer: "fix all"):
+  - Steps 3–4 — `AuthService` (622 lines) split: `SessionService` takes the session and a
+    restaurant's tokens — `startSession`, `findLiveSessionOfSsoToken`, `slideSession`,
+    `exchange`, `findSignedInStaff`, `refreshTokens`, `signOut`, `findSession`;
+    `AuthService` keeps sign-up, sign-in, the SSO endpoint and the sign-in address. The
+    controller and the guard use `SessionService` for those. Behaviour unchanged: every
+    test passes as it was. Recorded in `nest-dev.md`, Services.
+  - Docs: the `auth` module description (both services, the two endpoints, the guard's
+    refresh), the `domain` description (`findPartnerAddress`,
+    `listHostnamesOfPartner`), `api-contracts.md` (sign-out, sign-in-address),
+    `overview.md` §6 (the guard refreshes). <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

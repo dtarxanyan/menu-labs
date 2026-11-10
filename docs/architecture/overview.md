@@ -265,8 +265,8 @@ This is the single most safety-critical property of the system and is called out
 
 - **AuthN/AuthZ** — one sign-in service, the `auth` module
   ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)): a platform-wide identity per
-  person, access and refresh tokens in cookies, checked in the database and refreshed by a
-  middleware; then, per request, the identity's account in the context resolved from
+  person, access and refresh tokens in cookies, checked in the database and refreshed by
+  the guard on the same request; then, per request, the identity's account in the context resolved from
   `X-Request-Host` decides access (401 with no valid token, 403 with no account here).
   Every endpoint is closed unless it is on the `auth` module's public list.
   **SSO** ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)): company-level staff

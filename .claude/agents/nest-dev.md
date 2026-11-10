@@ -208,7 +208,9 @@ the repository, and never touches Prisma itself (see Project & Module Structure)
 
 **One service per module, named after it** (decided 2026-11-01, ML-0004):
 `DomainService` in `src/domain/domain.service.ts`. It is split only when it grows too
-large, and that split is decided then. Injection is constructor injection, with a
+large, and that split is decided then. Splits so far: `auth` — `AuthService` (sign-up,
+sign-in, the SSO endpoint, the sign-in address) and `SessionService` (the SSO session and
+a restaurant's tokens), decided 2026-11-10 reviewing ML-0008. Injection is constructor injection, with a
 `Symbol` token only for an interface (Data Access).
 
 ---

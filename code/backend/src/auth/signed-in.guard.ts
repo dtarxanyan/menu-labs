@@ -12,7 +12,7 @@ import { responseCookiesOf } from '../common/response-cookies.decorator';
 import { UnauthorizedError } from '../common/errors/unauthorized.error';
 import { ScopeContextService } from '../database/scope-context.service';
 import { RbacService } from '../rbac/rbac.service';
-import { AuthService } from './auth.service';
+import { SessionService } from './session.service';
 import {
   publicEndpointsToken,
   type AddressKind,
@@ -42,7 +42,7 @@ export class SignedInGuard implements CanActivate {
     @Inject(publicEndpointsToken)
     private readonly publicEndpoints: PublicEndpoint[],
     private readonly scopeContext: ScopeContextService,
-    private readonly authService: AuthService,
+    private readonly sessionService: SessionService,
     private readonly rbacService: RbacService,
     private readonly sessionCookies: SessionCookies,
   ) {}
@@ -75,7 +75,7 @@ export class SignedInGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<IncomingMessage>();
     const signedInStaff =
-      (await this.authService.findSignedInStaff(
+      (await this.sessionService.findSignedInStaff(
         readCookie(request, accessTokenCookieName),
       )) ?? (await this.refresh(request, context));
     if (!signedInStaff) {
@@ -101,7 +101,7 @@ export class SignedInGuard implements CanActivate {
     const responseCookies = responseCookiesOf(
       context.switchToHttp().getResponse<Response>(),
     );
-    const refreshed = await this.authService.refreshTokens(refreshToken);
+    const refreshed = await this.sessionService.refreshTokens(refreshToken);
     if (!refreshed) {
       // The sign-in is over here: cleared, the admin goes to the SSO endpoint at once.
       this.sessionCookies.clearRestaurantTokens(responseCookies);

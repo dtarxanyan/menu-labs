@@ -20,9 +20,12 @@ Multi-Tenancy Scoping).
 ## What it provides
 
 - `DomainService` — `resolveScope(address)`: the partner, and the restaurant if the
-  address names one, or `null`. Needs no scope.
+  address names one, or `null`; `findPartnerAddress(partnerId)`: the partner's one
+  domain, or an error when it has none or several — its main domain is not decided
+  ([ADR-0012](../../adr/ADR-0012-domains-and-context-resolution.md), open questions;
+  ML-0008). Neither needs a scope.
 - `DomainRepository` (token `domainRepositoryToken`) — `findPartnerIdByHostname(hostname)`:
-  the owning partner's id, or `null`. Needs no scope.
+  the owning partner's id, or `null`; `listHostnamesOfPartner(partnerId)`. Needs no scope.
 
 ## Depends on
 
