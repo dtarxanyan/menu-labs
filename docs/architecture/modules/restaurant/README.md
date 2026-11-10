@@ -3,18 +3,23 @@
 **Code:** `code/backend/src/restaurant/` · **Since:** ML-0003
 
 ## Responsibility
+
 The restaurants inside a partner. It reads them for whoever is in scope, and creates a
 new one under the partner in scope with its slug made from its name; who is in scope
 comes from the `database` module's scope, never from a parameter.
 
 ## Tables
-| Table | Class | Notes |
-|-------|-------|-------|
+
+| Table         | Class                               | Notes                                                                                                                                                                                                                                                                                            |
+| ------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `restaurants` | the restaurant table — self-scoping | A partner sees all its restaurants; a restaurant sees only itself. `slug` — the restaurant's part of the address — is unique within its partner. Every restaurant is in a company of its partner, which the database keeps so ([ADR-0018](../../adr/ADR-0018-companies-and-role-assignments.md)) |
 
 ## What it provides
+
 - `RestaurantService` — `createRestaurant(restaurantName, companyId)`: a new restaurant in
-  that company, under the partner in scope, returning `{ id, slug }` (ML-0006, ML-0011).
+  that company, under the partner in scope, returning `{ id, slug }` (ML-0006, ML-0011);
+  `findCompanyIdOfRestaurant(restaurantId)`, `findRestaurantName(restaurantId)` and
+  `listRestaurantsOfCompany(companyId)` — oldest first (ML-0007).
 - `RestaurantRepository` (token `restaurantRepositoryToken`):
   - `listRestaurants()` — the restaurants the current scope may see;
   - `findRestaurantIdBySlug(slug)` — the id of the one with that slug among them, or
@@ -26,9 +31,11 @@ comes from the `database` module's scope, never from a parameter.
   All need a scope.
 
 ## Depends on
+
 - `database` — `PrismaService`; the scope it reads.
 
 ## Rules
+
 - Repositories do not filter by partner or restaurant themselves; the scoping extension
   and the table's policy do, so the rule cannot be forgotten in one query
   ([ADR-0010](../../adr/ADR-0010-partner-as-tenant.md),
@@ -43,6 +50,6 @@ comes from the `database` module's scope, never from a parameter.
   - `restaurant` when nothing is left;
   - a slug taken by the partner, or reserved, gets `-2`, `-3`, …, with the number always
     kept within 63 characters.
-  The slug never changes after sign-up.
+    The slug never changes after sign-up.
 - **Two sign-ups that pick the same slug at once:** the second gets
   `RestaurantAddressTakenError`; it is not retried (SPEC-0001, §11).

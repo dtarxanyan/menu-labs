@@ -5,6 +5,7 @@
 - **Deciders:** <owner>
 
 ## Context
+
 Parts of the product are inherently live: a Cook's kitchen display must update the
 moment an order reaches their [Position](../../product/glossary.md); a guest should see
 order-status changes without refreshing. The frontend needs to be told when data it
@@ -20,6 +21,7 @@ deliberate trade-off; if the extra infrastructure isn't worth it, an app-layer b
 (e.g. a NestJS Socket.IO WebSocket gateway) is the fallback.
 
 ## Decision
+
 Emit realtime notifications from **database-level change data capture (CDC)**, not from
 the application layer:
 
@@ -34,7 +36,7 @@ the application layer:
    a Lambda authorizer that validates the client's token and binds the connection to both.
 
 The WebSocket carries **only DB write-change events** — nothing else flows over it.
-Notifications are **thin ("notify-then-fetch")**: the message carries only *what changed*
+Notifications are **thin ("notify-then-fetch")**: the message carries only _what changed_
 (table/resource type + id + change kind), never the row data. On receiving it, the client
 calls the **NestJS API** to fetch the current state, so all data reads still pass through
 the API's RBAC + global partner scope ([ADR-0002](ADR-0002-multi-tenancy-shared-db.md)).
@@ -50,6 +52,7 @@ both, a client can only ever receive notifications for its own restaurant. Match
 so the socket never becomes a data-read path.
 
 ## Consequences
+
 - (+) Sees **all** writes — API-driven and AI-driven — from a single choke point; no
   writer can silently skip notifications.
 - (+) Native/serverless AWS stack (API Gateway + Lambda + DynamoDB); scales with
@@ -65,6 +68,7 @@ so the socket never becomes a data-read path.
   kitchen/order timeliness (sub-second-to-seconds), not for hard-realtime needs.
 
 ## Alternatives considered
+
 - **App-layer broadcast from the NestJS API** (e.g. a Socket.IO WebSocket gateway on
   ORM/domain events) — simplest and native to the app, and workable now that all writes go
   through the API; kept as the documented fallback. CDC is preferred here only to decouple
@@ -75,6 +79,7 @@ so the socket never becomes a data-read path.
   dependency on a core path.
 
 ## Open questions
+
 - CDC transport off RDS: logical replication via AWS DMS, native Postgres logical decoding,
   or trigger-invoked Lambda (`aws_lambda` extension) — pick per cost/latency/ops.
 - Which tables are CDC-tracked (start with orders/order-items; expand as needed).

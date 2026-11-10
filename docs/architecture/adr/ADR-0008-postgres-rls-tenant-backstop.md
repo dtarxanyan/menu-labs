@@ -5,6 +5,7 @@
 - **Deciders:** <owner>
 
 ## Context
+
 Partner isolation is the platform's #1 non-negotiable ([ADR-0002](ADR-0002-multi-tenancy-shared-db.md)).
 The primary enforcement is an app-layer **Prisma Client Extension** that scopes every query
 by `partner_id` ([ADR-0007](ADR-0007-orm-prisma.md)). But app-layer enforcement has gaps: raw
@@ -13,6 +14,7 @@ to scope. A single missed filter is a cross-partner data leak. We want a layer t
 when the application is wrong.
 
 ## Decision
+
 Enable **Postgres Row-Level Security (RLS)** on all partner-owned tables as a
 **defense-in-depth backstop** beneath the app-layer filter.
 
@@ -45,6 +47,7 @@ on writes, good errors); RLS is the **backstop** that makes a cross-partner row 
 unreadable/unwritable if the app layer is bypassed or buggy.
 
 ## Consequences
+
 - (+) Cross-partner access is blocked at the database — covers the `$queryRaw` bypass and any
   future forgotten filter. True defense-in-depth.
 - (+) Independent of ORM correctness; holds for ad-hoc SQL and console access via the app role.
@@ -62,6 +65,7 @@ unreadable/unwritable if the app layer is bypassed or buggy.
   `partner_id` **and** `restaurant_id` itself.
 
 ## Alternatives considered
+
 - **App-layer filter only** (no RLS) — simpler, but one forgotten scope or raw query leaks
   data; rejected for a multi-tenant SaaS where isolation is non-negotiable.
 - **RLS only** (drop the app-layer extension) — strong isolation but poor ergonomics: every
@@ -69,6 +73,7 @@ unreadable/unwritable if the app layer is bypassed or buggy.
   favor of keeping the Prisma extension primary with RLS underneath.
 
 ## Open questions
+
 - Exact place to set `SET LOCAL app.current_partner_id` in the NestJS request lifecycle
   (request-scoped provider / async-local-storage feeding the Prisma extension).
 - Which connection pooler (RDS Proxy / PgBouncer) and its mode, since it constrains the

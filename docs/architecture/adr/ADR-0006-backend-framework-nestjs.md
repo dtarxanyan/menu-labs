@@ -5,6 +5,7 @@
 - **Deciders:** <owner>
 
 ## Context
+
 The project's initial tech stack named **Laravel (PHP)** for the REST API. No backend
 code exists yet (`code/backend/` is empty), so the choice is still cheap to change. The
 decision is being revisited before implementation. The framework choice is hard to
@@ -13,6 +14,7 @@ story, the conventions, the dev-agent patterns, and the architecture docs — so
 recorded here.
 
 ## Decision
+
 Use **NestJS (Node.js / TypeScript)** for the backend REST API, replacing Laravel. This
 updates the tech stack in `CLAUDE.md` and the conventions file (since merged into `CLAUDE.md`), the architecture
 docs, and the backend dev agent (`.claude/agents/nest-dev.md`, formerly
@@ -26,6 +28,7 @@ docs, and the backend dev agent (`.claude/agents/nest-dev.md`, formerly
   realtime CDC → WebSocket path unchanged ([ADR-0005](ADR-0005-realtime-cdc-websocket.md)).
 
 ## Consequences
+
 - (+) One language across backend, the AI Lambda (Node option), and the React frontends —
   shared tooling, types, and hiring pool; TypeScript end to end.
 - (+) NestJS's module/provider structure and first-class DI fit the layered, testable
@@ -37,6 +40,7 @@ docs, and the backend dev agent (`.claude/agents/nest-dev.md`, formerly
 - (neutral) No migration cost — there is no backend code yet.
 
 ## Alternatives considered
+
 - **Keep Laravel (PHP)** — mature, batteries-included (Eloquent, migrations, broadcasting),
   but a separate language from the Node-based AI Lambda and React frontends. Rejected in
   favor of a single TypeScript stack.
@@ -44,4 +48,5 @@ docs, and the backend dev agent (`.claude/agents/nest-dev.md`, formerly
   conventions that keep a multi-developer codebase consistent. Rejected.
 
 ## Open questions
+
 - ~~ORM for NestJS~~ — resolved: **Prisma** ([ADR-0007](ADR-0007-orm-prisma.md)).

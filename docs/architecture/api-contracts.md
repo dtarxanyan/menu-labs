@@ -14,8 +14,9 @@ Three constraints now bind every endpoint, before any contract is written:
   [ADR-0016](adr/ADR-0016-restaurant-subdomains.md)). Every call carries the
   `X-Request-Host` header, naming the address the person has open — the partner domain,
   a restaurant's `<slug>.<partner-domain>`, or a restaurant's own domain — and that header
-  alone resolves the partner and the restaurant. No header, or an address that resolves
-  nothing, is rejected. No path or body names either. The API is reached only over the
+  resolves the partner and the restaurant. Without the header the request's own host is
+  used — a browser going to a page, the SSO endpoint, cannot add one (ADR-0016, revised
+  in ML-0007). An address that resolves nothing is rejected. No path or body names either. The API is reached only over the
   internal network: browser apps call `/api` on their own domain through a proxy (locally,
   their own host at the API's port), server apps call it directly. The header is a claim, not a credential — the authenticated
   account is checked against both; address and account must agree, a mismatch is
@@ -54,8 +55,12 @@ those fields explicitly, never by returning a restaurant record.
 Each contract — request, response and errors — is written in its feature's spec; this
 list says where.
 
-| Method and path | Public on | Spec |
-|---|---|---|
-| `POST /api/auth/sign-up` | partner domain | [SPEC-0001](../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9 — built in ML-0006 |
+| Method and path           | Public on          | Spec                                                                                                                     |
+| ------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/auth/sign-up`  | partner domain     | [SPEC-0001](../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9 — built in ML-0006, the SSO cookie in ML-0007 |
+| `POST /api/auth/sign-in`  | partner domain     | SPEC-0001 §9 — built in ML-0007                                                                                          |
+| `GET /api/auth/sso`       | partner domain     | SPEC-0001 §9, FR22 — built in ML-0007                                                                                    |
+| `POST /api/auth/exchange` | restaurant address | SPEC-0001 §9 — built in ML-0007                                                                                          |
+| `GET /api/auth/session`   | — (closed)         | SPEC-0001 §9 — built in ML-0007                                                                                          |
 
 The other endpoints of SPEC-0001 §9 are added here as their stories build them.

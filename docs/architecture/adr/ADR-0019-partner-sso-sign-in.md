@@ -5,6 +5,7 @@
 - **Deciders:** <owner>
 
 ## Context
+
 [ADR-0017](ADR-0017-single-sign-on-identity.md) gave every person one identity and one
 sign-in service. In it, signing in on the partner's domain sends the person to their
 restaurant with a one-time code, and the restaurant's address exchanges the code for its
@@ -12,6 +13,7 @@ own access and refresh tokens. Each restaurant's tokens then live on their own, 
 their own lifetime.
 
 Planning that sign-in (ML-0007), the developer changed the behaviour on 2026-11-07:
+
 - The partner's domain keeps the person signed in — an **SSO cookie** there.
 - An **SSO endpoint** on the partner's domain reads that cookie. Told which restaurant is
   asking, it sends the person there with a one-time code; told nothing, it sends them to
@@ -29,6 +31,7 @@ never see a partner or company page.
 
 **An SSO session is a row in `sign_ins`** — the identity, when it expires, and whether it
 was revoked. It is the **one place a sign-in's lifetime lives**:
+
 - one setting, `SESSION_LIFETIME_SECONDS`; the value is in the spec;
 - **sliding**: every use — a visit to the SSO endpoint, a refresh at a restaurant — moves
   `expires_at` to now plus the lifetime;
@@ -36,6 +39,7 @@ was revoked. It is the **one place a sign-in's lifetime lives**:
 
 **Signing in on the partner's domain** — `POST /api/auth/sign-in`, with email, password
 and, optionally, the restaurant asking:
+
 - **Only for people with a company-level assignment** at this partner
   (ADR-0018). Anyone else gets the same answer as a wrong password, **401**
   `wrongEmailOrPassword`. The block after repeated failures stays (ADR-0017).
@@ -48,6 +52,7 @@ already signed in on the partner's domain, and then sends them to their restaura
 a one-time code, as before.
 
 **The `ssoToken` cookie:**
+
 - a token of kind `sso`, kept as a hash in the same `tokens` table and tied to the SSO
   session;
 - `HttpOnly`; `SameSite=Lax`, because the jump from a restaurant to the SSO endpoint is
@@ -57,13 +62,15 @@ a one-time code, as before.
 
 **The SSO endpoint** — `GET /api/auth/sso?restaurant=<restaurant address>`, public on
 the partner's domain. The browser goes there as a whole page, and the API answers with a
-redirect (302):
+redirect (302). A page cannot add a header, so the partner's domain comes from the
+request's own `Host` (revised 2026-11-10, reviewing ML-0007 — the rule "without the
+header, the `Host`" in [ADR-0016](ADR-0016-restaurant-subdomains.md)):
 
-| SSO session | Restaurant asked for | Goes to |
-|---|---|---|
-| None, expired or revoked | any | the partner's sign-in page, carrying the restaurant |
-| Valid | one of the person's company's restaurants | that restaurant's admin, with a one-time code |
-| Valid | none, or not one of theirs | as with none: one restaurant → there; several → the **oldest**, until the restaurant list on the partner's domain exists |
+| SSO session              | Restaurant asked for                      | Goes to                                                                                                                  |
+| ------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| None, expired or revoked | any                                       | the partner's sign-in page, carrying the restaurant                                                                      |
+| Valid                    | one of the person's company's restaurants | that restaurant's admin, with a one-time code                                                                            |
+| Valid                    | none, or not one of theirs                | as with none: one restaurant → there; several → the **oldest**, until the restaurant list on the partner's domain exists |
 
 - The restaurant asked for is an **address**, not a slug, because a restaurant may later
   have its own domain ([ADR-0016](ADR-0016-restaurant-subdomains.md)). It is resolved
@@ -74,6 +81,7 @@ redirect (302):
 **A restaurant's tokens are children of the SSO session.** Exchanging the code at the
 restaurant's address gives an access token and a refresh token, both tied to the SSO
 session (`sign_in_id`):
+
 - the access token is short-lived; the refresh token has **no lifetime of its own** — it
   works while the SSO session does, and using it slides the session;
 - the restaurant refreshes silently, with no redirect, as ADR-0017 describes;
@@ -91,12 +99,12 @@ and checked itself — the partner's address from `X-Request-Host`, a restaurant
 the checked `restaurant` parameter, normalised, never the raw string. All of them are
 built by one class in the `auth` module.
 
-| Setting | Locally | Where it leads |
-|---|---|---|
-| `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` (exists) | `http://{restaurantAddress}:4400/admin` | A restaurant's admin, with a one-time code |
-| `PARTNER_SIGN_IN_ADDRESS_TEMPLATE` | `http://{partnerAddress}:4200/login` | The partner's sign-in page |
-| `PARTNER_SSO_ADDRESS_TEMPLATE` | `http://{partnerAddress}:3000/api/auth/sso` | The SSO endpoint — what a restaurant's admin is given to go to |
-| `PARTNER_CABINET_ADDRESS_TEMPLATE` | `http://{partnerAddress}:4200/account` | The restaurant list on the partner's domain — added when it is built |
+| Setting                                      | Locally                                     | Where it leads                                                       |
+| -------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------- |
+| `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` (exists) | `http://{restaurantAddress}:4400/admin`     | A restaurant's admin, with a one-time code                           |
+| `PARTNER_SIGN_IN_ADDRESS_TEMPLATE`           | `http://{partnerAddress}:4200/login`        | The partner's sign-in page                                           |
+| `PARTNER_SSO_ADDRESS_TEMPLATE`               | `http://{partnerAddress}:3000/api/auth/sso` | The SSO endpoint — what a restaurant's admin is given to go to       |
+| `PARTNER_CABINET_ADDRESS_TEMPLATE`           | `http://{partnerAddress}:4200/account`      | The restaurant list on the partner's domain — added when it is built |
 
 On AWS each is `https://…` with no port.
 
@@ -106,6 +114,7 @@ restaurant's cookies straight away; they get no `ssoToken`, because they never o
 partner page. The lifetime is still the session's, and signing out still revokes it.
 
 ### What this changes in earlier decisions
+
 - **ADR-0017**:
   - "Signing in does not depend on the address" is replaced: company-level people sign
     in on the partner's domain and hold an SSO session there; restaurant-only staff will
@@ -119,6 +128,7 @@ partner page. The lifetime is still the session's, and signing out still revokes
 ## Consequences
 
 **Positive**
+
 - One lifetime for a whole sign-in, in one row. Signing out, or a session running out,
   ends access at every restaurant at once.
 - Moving from one restaurant to another, or coming back after the access token expired,
@@ -127,6 +137,7 @@ partner page. The lifetime is still the session's, and signing out still revokes
   class — an open redirect has nowhere to come from.
 
 **Negative**
+
 - **More redirects.** A restaurant with no cookie goes to the partner's domain and back:
   two hops before the admin opens.
 - **Sliding sessions never end on their own while in use.** Only signing out, or 30 days
@@ -137,6 +148,7 @@ partner page. The lifetime is still the session's, and signing out still revokes
   only because every token is checked in the database.
 
 **Neutral**
+
 - The `tokens` table holds three kinds — `sso`, `access`, `refresh` — all as hashes.
 - Restaurant-only staff have no way to sign in until their story is built; today there
   are none, because staff cannot be invited yet.
@@ -161,6 +173,7 @@ domain must not reveal which other partners a person works with.
 The list is not in scope yet; the oldest restaurant is the stopgap until it is.
 
 ## Open questions
+
 - **The restaurant list on the partner's domain** — what it shows and when it is built;
   until then the oldest restaurant is the stopgap. Its name, too: the glossary's
   "Cabinet" is a guest's personal area.

@@ -5,6 +5,7 @@
 - **Deciders:** <owner>
 
 ## Context
+
 Voice/text is the primary interface on both guest and admin sides: the AI turns
 natural-language intent (any language) into the API operations the backend already
 exposes. The PRD requires the AI backend to be **swappable** (AWS Agents/Bedrock
@@ -16,6 +17,7 @@ proxying every audio payload through the NestJS API. Actions the AI performs go
 **through the NestJS API** — the Lambda does not write to the database itself.
 
 ## Decision
+
 Run the speech→intent pipeline as a **stateless AWS Lambda**, exposed via API Gateway
 / Lambda Function URL and **invoked directly by the React clients**. The Lambda:
 
@@ -44,6 +46,7 @@ origin host, or passing partner and restaurant explicitly in a verifiable way �
 decided, and it must be, before any AI-driven write is built.
 
 ## Consequences
+
 - (+) Pay-per-use, scales to zero, no idle AI capacity cost; bursty voice load handled
   natively.
 - (+) Direct client→Lambda call keeps large audio payloads off the NestJS API and
@@ -59,8 +62,9 @@ decided, and it must be, before any AI-driven write is built.
   moved behind the NestJS API without changing the `AiProvider` contract.
 
 ## Alternatives considered
+
 - **Lambda writes to the DB directly** (bypassing NestJS) — avoids a hop, but makes the
-  AI a *second* partner trust boundary: it would have to enforce `partner_id` itself (RLS /
+  AI a _second_ partner trust boundary: it would have to enforce `partner_id` itself (RLS /
   partner-scoped credentials) and re-implement write-side business rules, risking
   cross-partner leaks and rule divergence. **Rejected** in favor of executing through the API.
 - **AI orchestration inside the NestJS monolith** — one deployable and one trust
@@ -70,6 +74,7 @@ decided, and it must be, before any AI-driven write is built.
   idle capacity and adds ops burden not justified at launch.
 
 ## Open questions
+
 - Auth/credential scheme the Lambda presents when calling NestJS so the write is
   attributed to the correct partner and role (service token + delegated user context, or
   a short-lived user JWT forwarded by the client).

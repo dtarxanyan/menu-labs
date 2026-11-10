@@ -6,11 +6,12 @@
 
 > **Amended by [ADR-0010](ADR-0010-partner-as-tenant.md).** The decision below stands —
 > shared database, one scope column everywhere, global ORM scope. What that column
-> *identifies* has changed: when this was written it was the restaurant; it is now the
+> _identifies_ has changed: when this was written it was the restaurant; it is now the
 > **Partner**, with Restaurant as a second scope level inside it. The text below uses the
 > current vocabulary; the original wording named the restaurant.
 
 ## Context
+
 The platform is a multi-tenant SaaS where every [Partner](../../product/glossary.md) is
 an isolated account. The PRD makes partner data isolation a
 non-negotiable rule: no query or mutation may touch another partner's data. We must
@@ -20,6 +21,7 @@ Launch is a single modest market (Armenia), so operational simplicity and cost
 matter more than maximal physical isolation at this stage.
 
 ## Decision
+
 Use a **single shared relational database (RDS)**. Every partner-owned table carries
 a `partner_id` foreign key. Isolation is enforced by a **global query filter at the ORM
 layer** — a Prisma Client Extension ([ADR-0007](ADR-0007-orm-prisma.md)) — that
@@ -30,6 +32,7 @@ request lifecycle. Only explicit, audited platform-admin operations may bypass t
 scope.
 
 ## Consequences
+
 - (+) Simplest and cheapest to operate at launch scale; one schema, one migration path.
 - (+) Straightforward cross-partner platform analytics and billing.
 - (+) A single enforced global scope makes "partner-scoped by default" the norm, reducing
@@ -45,6 +48,7 @@ scope.
   the scope abstraction.
 
 ## Alternatives considered
+
 - **Schema-per-partner** — stronger isolation, but per-partner migration overhead and
   connection management complexity not justified at launch scale.
 - **Database-per-partner** — strongest isolation, highest operational cost and

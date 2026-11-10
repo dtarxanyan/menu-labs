@@ -12,6 +12,7 @@
 > the description of the packages.
 
 ## Context
+
 The repository holds four packages under `code/`: the NestJS API (`backend/`), two React
 apps (`customers/`, `admin/`), and a types-only library (`shared/`). They share
 TypeScript types, are built and deployed on different targets
@@ -28,6 +29,7 @@ No backend or frontend code exists yet, so the choice is still cheap to make and
 expensive to revisit later.
 
 ## Decision
+
 Use **Nx** as the monorepo workspace for everything under `code/`, on top of **Yarn 4
 (Berry) workspaces** with the `node-modules` linker.
 
@@ -51,6 +53,7 @@ between stages of a multi-stage Docker build.
 ## Consequences
 
 **Positive**
+
 - `shared/` is imported directly by the apps; no publishing step, no manual path mapping.
 - Nx knows the dependency graph, so CI can build and test only what a change actually
   affects — meaningful as four packages grow.
@@ -59,6 +62,7 @@ between stages of a multi-stage Docker build.
 - Nx understands both NestJS and React, so neither side is the awkward one.
 
 **Negative**
+
 - A tool to learn and keep current, on top of the framework tooling already in play.
 - **Two tools where some teams have one.** Yarn and Nx have to agree on where packages
   live, and a misconfigured workspace shows up as a confusing resolution error rather
@@ -73,6 +77,7 @@ between stages of a multi-stage Docker build.
 - Its cache and task graph are extra machinery to understand when a build misbehaves.
 
 **Neutral**
+
 - Does not change what is deployed or how ([ADR-0003](ADR-0003-backend-compute-ecs-fargate.md)
   still governs that). It changes how artifacts are produced, not where they run.
 - The `shared/`-is-types-only rule is a separate convention, not enforced by Nx. It is

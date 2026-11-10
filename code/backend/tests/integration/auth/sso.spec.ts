@@ -328,6 +328,20 @@ describe('GET /api/auth/sso, on the real application', () => {
     });
   });
 
+  // ML-0007 review: a browser comes here as a whole page, with no header of ours
+  it("works as a browser reaches it — no header, the partner's domain as its own host", async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/auth/sso')
+      .query({ restaurant: restaurantA2.address })
+      .set('Host', `${partnerP.hostname}:3000`)
+      .set('Cookie', `${ssoTokenCookieName}=${await annasSsoToken()}`)
+      .expect(302);
+
+    expect(adminOf(response).origin).toBe(
+      `http://${restaurantA2.address}:4400`,
+    );
+  });
+
   it("answers 401 on a restaurant's address — the SSO endpoint lives on the partner's domain", async () => {
     await sso({ address: restaurantA1.address }).expect(401, {
       statusCode: 401,

@@ -8,6 +8,7 @@
   no proxy locally — a browser app reaches the API on its own host at the API's port.
 
 ## Context
+
 [ADR-0012](ADR-0012-domains-and-context-resolution.md) put a restaurant in the **first
 path segment** of its partner's domain — `menulabs.com/burger-house` — and resolved the
 context from the hostname plus that segment. That works for the address a person opens,
@@ -25,19 +26,20 @@ over the internal network, never directly from the internet.
 
 **Addressing** — replaces the table in ADR-0012:
 
-| Address | Serves |
-|---------|--------|
-| `<partner-domain>/<sign-up path>` | Restaurant registration for that partner — `code/partners/` ([ADR-0014](ADR-0014-partners-signup-app.md)) |
-| `<slug>.<partner-domain>/` | That restaurant's guest menu — `code/customers/` |
-| `<slug>.<partner-domain>/admin` | That restaurant's staff dashboard — `code/admin/` |
-| `<restaurant-domain>/` and `/admin` | The same two, once a restaurant adds its own domain |
-| `/api` on any of the hosts above | The NestJS API, through a proxy — see below |
+| Address                             | Serves                                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `<partner-domain>/<sign-up path>`   | Restaurant registration for that partner — `code/partners/` ([ADR-0014](ADR-0014-partners-signup-app.md)) |
+| `<slug>.<partner-domain>/`          | That restaurant's guest menu — `code/customers/`                                                          |
+| `<slug>.<partner-domain>/admin`     | That restaurant's staff dashboard — `code/admin/`                                                         |
+| `<restaurant-domain>/` and `/admin` | The same two, once a restaurant adds its own domain                                                       |
+| `/api` on any of the hosts above    | The NestJS API, through a proxy — see below                                                               |
 
 Every restaurant gets `<slug>.<partner-domain>` when it registers — `demo.menulabs.com`,
 locally `demo.menulabs.localhost`. It may add its own domain later.
 
 **The API is reached only over the internal network.** It is never exposed to the
 internet directly:
+
 - **A server-rendered app** (`customers`, `partners`) calls the API over the internal
   network.
 - **A browser app** (`admin`, and any browser-side call of the Next apps) calls `/api` on
@@ -53,13 +55,14 @@ internet directly:
   and never in any other environment.
 
 **Every caller names the address in a header, `X-Request-Host`, and the API resolves the
-context from that header alone.** The API does not read the request's own host: a server
-calling over the internal network arrives on an internal address. Each caller sends the
+context from that header** — or, without one, from the request's own host (below). A
+server calling over the internal network arrives on an internal address, so it must send
+the header. Each caller sends the
 address the person has open — a browser app the domain its page is on, a server-rendered
 app the domain the guest opened. Nothing in the path or the body names the partner or the
 restaurant. The API resolves:
 
-1. The header's value, without its port and in lower case. No header resolves nothing.
+1. The header's value — without one, the `Host` — without its port and in lower case.
 2. If it is in the domain lookup: a partner domain resolves the **partner**, with no
    restaurant; a restaurant's own domain resolves the **restaurant** and, through it, its
    partner.
@@ -67,6 +70,14 @@ restaurant. The API resolves:
    label is a **slug**, and the restaurant with that slug under that partner is the
    restaurant.
 4. Anything else resolves nothing, and the request is rejected.
+
+**Without the header, the request's own `Host`** (revised 2026-11-10 by the developer,
+reviewing ML-0007). A browser following a link or a redirect — to the SSO endpoint
+([ADR-0019](ADR-0019-partner-sso-sign-in.md)) — cannot add a header of its own, and its
+`Host` is the domain the person has open. So a request with no header is resolved from
+its `Host`, by the same rules. The header still wins when both are there. A server app
+that forgets the header arrives with its internal `Host`, which resolves nothing, and is
+rejected as before.
 
 What ADR-0012 says after that is unchanged: the context is set before authentication, it
 sets `app.current_partner_id` and `app.current_restaurant_id`, and an account is then
@@ -85,6 +96,7 @@ alone turns cross-origin calls on, are settings, so the infrastructure chosen be
 values, not application logic.
 
 **The slug is generated from the restaurant's name** at registration:
+
 - lower-case Latin letters, digits and hyphens only — "Burger House" → `burger-house`;
 - a name in another alphabet (Armenian, Russian) is transliterated into Latin letters;
 - if the slug is taken under the same partner, a number is added — `burger-house-2`;
@@ -105,11 +117,11 @@ domain needs, is done **before the first deploy**, not now.
 
 **Locally**, restaurants are `<slug>.menulabs.localhost`. Browsers resolve any
 `*.localhost` name on their own, which is all the addresses need: server apps reach the
-API at `localhost:3000` with the header, and a browser app calls its own host at port
-3000. Node and curl on macOS do not resolve `*.localhost`, so anything else that opens
+API at `localhost:3000` with the header, and a browser app calls its own host at port 3000. Node and curl on macOS do not resolve `*.localhost`, so anything else that opens
 such an address needs a `hosts` line.
 
 ### What this changes in earlier decisions
+
 - **ADR-0012** — the addressing table and step 2 of context resolution (the first path
   segment) are replaced by the above. Its consequences about slugs colliding with
   reserved paths and about old QR codes on partner paths no longer apply. Everything else
@@ -122,6 +134,7 @@ such an address needs a `hosts` line.
 ## Consequences
 
 **Positive**
+
 - One rule for every request: the address in the header gives the whole context, whoever
   the caller is. The API needs no restaurant in its paths, and ML-0004 is unblocked.
 - The API is never on the internet directly; the only way in from outside is the proxy.
@@ -135,6 +148,7 @@ such an address needs a `hosts` line.
   its restaurants on each.
 
 **Negative**
+
 - **A wildcard DNS record and a wildcard certificate per partner domain** — the cost for
   which ADR-0012 rejected subdomains. One of each per partner, set up once.
 - **A wildcard covers one level only.** `a.demo.menulabs.com` is not covered; nothing
@@ -150,6 +164,7 @@ such an address needs a `hosts` line.
 - **Slugs are permanent.** A renamed restaurant keeps its old slug in its address.
 
 **Neutral**
+
 - No data model change now: `restaurants.slug`, unique within a partner, already exists
   ([data model](../data-model.md)). A restaurant's own domain will need the domain lookup
   to say which restaurant a domain belongs to — modelled when restaurant domains are
@@ -180,9 +195,12 @@ per partner domain, all of which must be kept in step with the partner's domains
 Possible, but not needed: the wildcard already covers every subdomain.
 
 ## Open questions
+
 - Which proxy passes `/api` to the API on AWS (the load balancer, CloudFront in front of
   it, or both), and how the internal network keeps the API off the internet — before the
-  first deploy ([infrastructure](../infrastructure.md)).
+  first deploy ([infrastructure](../infrastructure.md)). Whichever it is must pass the
+  browser's original `Host` on to the API, for a request the browser makes as a whole
+  page, with no header.
 - The exact reserved-name list for slugs, and which transliteration the slug generator
   uses — with restaurant sign-up.
 - What a partner domain answers at addresses other than the sign-up path (its root, and

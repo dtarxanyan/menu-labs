@@ -10,6 +10,7 @@
 > `X-Request-Host` header — the addressing table and steps 1–2 below are replaced. The rest of this decision stands.
 
 ## Context
+
 A partner is an independent seller of the platform ([ADR-0010](ADR-0010-partner-as-tenant.md)).
 It does not resell under a MenuLabs address — it operates under **its own domain**. The
 domain is what makes it independent: once the platform adds a partner's domain, the
@@ -33,12 +34,12 @@ domain, no link, no selling.
 
 **Addressing:**
 
-| Address | Serves |
-|---------|--------|
-| `<partner-domain>/<sign-up path>` | Restaurant registration for that partner — served by `code/partners/` ([ADR-0014](ADR-0014-partners-signup-app.md)) |
-| `<partner-domain>/<restaurant>` | That restaurant's guest menu |
-| `<partner-domain>/<restaurant>/admin` | That restaurant's staff dashboard |
-| `<restaurant-domain>/` and `/admin` | The same two, once a restaurant adds its own domain |
+| Address                               | Serves                                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `<partner-domain>/<sign-up path>`     | Restaurant registration for that partner — served by `code/partners/` ([ADR-0014](ADR-0014-partners-signup-app.md)) |
+| `<partner-domain>/<restaurant>`       | That restaurant's guest menu                                                                                        |
+| `<partner-domain>/<restaurant>/admin` | That restaurant's staff dashboard                                                                                   |
+| `<restaurant-domain>/` and `/admin`   | The same two, once a restaurant adds its own domain                                                                 |
 
 A restaurant gets a path under its partner's domain when it registers, and may add its
 own domain later.
@@ -63,6 +64,7 @@ read outside the partner scope on a normal request path, and it is read-only the
 ## Consequences
 
 **Positive**
+
 - A guest scanning a QR code is placed in the right restaurant with no account and no
   token — the address is enough.
 - A partner is genuinely white-label: its restaurants never see a MenuLabs address.
@@ -72,6 +74,7 @@ read outside the partner scope on a normal request path, and it is read-only the
   remember and it is the same thing on the QR code.
 
 **Negative**
+
 - **A public, unauthenticated lookup outside the partner scope now exists.** Every request
   hits it before any isolation applies. It must stay narrow, read-only, and cached, and
   it is exactly the kind of path that invites a scoping mistake later.
@@ -92,6 +95,7 @@ read outside the partner scope on a normal request path, and it is read-only the
 - Local development and testing now involve multiple hostnames, not one.
 
 **Neutral**
+
 - Does not change where things run: the admin app is static on S3 + CloudFront, the guest
   menu and the API are containers on Fargate behind an ALB
   ([ADR-0003](ADR-0003-backend-compute-ecs-fargate.md),
@@ -116,6 +120,7 @@ restaurant.
 for the same reason — the guest has no token when the QR code is scanned.
 
 ## Open questions
+
 - **How the AI Lambda and the WebSocket carry this context.** Both are reached at their
   own AWS addresses, not on the partner's domain, so neither gets partner and restaurant
   from the hostname the way a normal API call does

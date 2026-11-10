@@ -18,9 +18,9 @@ last_updated: 2026-11-10
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
-| Test | — |
+| Implement | ✅ |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -35,7 +35,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 4 | Access and companies in `rbac` and `restaurant` | ✅ | ✅ |
 | 5 | Sign-up starts a session; sign-in | ✅ | ✅ |
 | 6 | The SSO endpoint | ✅ | ✅ |
-| 7 | Exchange, the guard and the session endpoint | ✅ | — |
+| 7 | Exchange, the guard and the session endpoint | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -225,7 +225,25 @@ Notes:
   (`nest-dev.md`, Multi-Tenancy Scoping), so `consumeOneTimeCode` cannot look at
   `sign_ins`; `exchange` (Step 7) checks the session with `SignInRepository` right
   after. A code consumed for a dead session is lost, which changes nothing: it could
-  not have signed anyone in. <!-- deviations from the plan, story, or (if any) parent spec -->
+  not have signed anyone in.
+- **Review (2026-11-10) — 6 findings, all resolved:**
+  - **CRITICAL — the SSO endpoint was unreachable from a browser.** A whole-page jump
+    cannot carry `X-Request-Host`, so the middleware answered 404 before any route. The
+    developer decided: **without the header, the request's own `Host`**, for every
+    request; the header still wins when both are there (ADR-0016 and ADR-0019 revised,
+    `nest-dev.md` Multi-Tenancy Scoping, and the proxy requirement in
+    `infrastructure.md`). Code: `RequestContextMiddleware` falls back to `Host`.
+    Tests: the middleware resolves a request with no header from its `Host` and prefers
+    the header over it; `sso.spec.ts` reaches the endpoint as a browser does, with no
+    header (integration 192).
+  - Docs: the `auth` module description rewritten to match the code; `database`, `rbac`
+    and `restaurant` descriptions completed; the data model marks the sign-in tables
+    built with their columns; `api-contracts.md` lists the four new endpoints and the
+    `Host` fallback.
+  - Step 3 / Step 7 — `readCookie(request, name)` in `request-cookie.decorator.ts`, used
+    by `@RequestCookie()` and by the guard, instead of the guard's own copy.
+  - Prettier was run over `docs/architecture` and reformatted all of it; the developer
+    kept the formatting. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

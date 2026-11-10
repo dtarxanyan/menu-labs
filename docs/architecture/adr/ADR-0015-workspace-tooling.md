@@ -5,6 +5,7 @@
 - **Deciders:** <owner>
 
 ## Context
+
 [ADR-0009](ADR-0009-monorepo-nx.md) chose Nx on Yarn 4 workspaces, but left the
 surrounding tooling open. The first story to create the workspace
 (ML-0001) cannot start without it: where the workspace root sits, which Node version
@@ -18,22 +19,23 @@ exists.
 
 ## Decision
 
-| Concern | Decision |
-|---|---|
-| Workspace root | The **repository root**. `package.json`, `nx.json` and `yarn.lock` sit at the root; the projects live under `code/` |
-| Node | **Node 24 LTS**, pinned in `.nvmrc` and in `engines` in the root `package.json` |
-| Yarn 4 pinning | The **`packageManager` field** in the root `package.json`, enabled through **Corepack**. `.yarnrc.yml` sets `nodeLinker: node-modules` |
-| Nx | One **exact** version for `nx` and every `@nx/*` plugin. No preset — plugins are added one by one |
-| Test runner — backend | **Jest** |
-| Test runner — frontend | **Vitest**, for `partners`, `customers` and `admin` |
-| Lint and format | **ESLint flat config** (`eslint.config.mjs` at the root, each project extends it) and **Prettier** for formatting only |
-| Next.js router | **App Router**, for `partners` and `customers` |
-| Admin SPA build | **Vite** |
-| Shared types | `code/shared/` is the package **`@menu-labs/shared`**, linked into each app as a Yarn workspace dependency (`workspace:*`), not through a `tsconfig` `paths` entry |
+| Concern                | Decision                                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Workspace root         | The **repository root**. `package.json`, `nx.json` and `yarn.lock` sit at the root; the projects live under `code/`                                                |
+| Node                   | **Node 24 LTS**, pinned in `.nvmrc` and in `engines` in the root `package.json`                                                                                    |
+| Yarn 4 pinning         | The **`packageManager` field** in the root `package.json`, enabled through **Corepack**. `.yarnrc.yml` sets `nodeLinker: node-modules`                             |
+| Nx                     | One **exact** version for `nx` and every `@nx/*` plugin. No preset — plugins are added one by one                                                                  |
+| Test runner — backend  | **Jest**                                                                                                                                                           |
+| Test runner — frontend | **Vitest**, for `partners`, `customers` and `admin`                                                                                                                |
+| Lint and format        | **ESLint flat config** (`eslint.config.mjs` at the root, each project extends it) and **Prettier** for formatting only                                             |
+| Next.js router         | **App Router**, for `partners` and `customers`                                                                                                                     |
+| Admin SPA build        | **Vite**                                                                                                                                                           |
+| Shared types           | `code/shared/` is the package **`@menu-labs/shared`**, linked into each app as a Yarn workspace dependency (`workspace:*`), not through a `tsconfig` `paths` entry |
 
 ## Consequences
 
 **Positive**
+
 - Node 24 is in Active LTS and supported until April 2028. Node 22 was rejected because
   it is already in maintenance and reaches end of life in April 2027.
 - `packageManager` + Corepack is Yarn's own recommended install path. The same field is
@@ -47,6 +49,7 @@ exists.
 - App Router is Next's current default and where new features land.
 
 **Negative**
+
 - **Corepack is no longer bundled from Node 25 on.** When the project moves to Node 26,
   every machine and image needs a one-time `npm i -g corepack` before `yarn` works.
 - **Two test runners.** Contributors working on both sides learn two sets of config and
@@ -57,6 +60,7 @@ exists.
 - Exact Nx pinning means upgrades are deliberate work (`nx migrate`), not free drift.
 
 **Neutral**
+
 - Styling, the admin router library, end-to-end testing and folder structure inside each
   package are **not** decided here. Each stays TBD in its agent file.
 

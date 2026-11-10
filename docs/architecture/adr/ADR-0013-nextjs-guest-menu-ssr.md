@@ -5,6 +5,7 @@
 - **Deciders:** <owner>
 
 ## Context
+
 The frontend framework was never given an ADR of its own. The backend got one
 ([ADR-0006](ADR-0006-backend-framework-nestjs.md)); the frontend was simply recorded as
 "React.js" in `CLAUDE.md` and the conventions file (since merged into `CLAUDE.md`), and
@@ -50,6 +51,7 @@ Two rules survive unchanged, and the design must not bend them:
 ## Consequences
 
 **Positive**
+
 - The guest menu paints on first response, on a phone, on mobile data — the one place in
   the product where that is the whole experience.
 - Menu pages are indexable on the partner's own domain, which is part of what a partner
@@ -59,6 +61,7 @@ Two rules survive unchanged, and the design must not bend them:
 - The admin app stays cheap and simple; nothing is paid for SSR where it buys nothing.
 
 **Negative**
+
 - **[ADR-0003](ADR-0003-backend-compute-ecs-fargate.md) is amended.** "Both React apps
   static on S3 + CloudFront" is now true of the admin app only.
 - **A second always-on service to run, scale, and pay for.** Static hosting cost
@@ -76,6 +79,7 @@ Two rules survive unchanged, and the design must not bend them:
 - Local development runs a server for the guest app, not a static dev server.
 
 **Neutral**
+
 - Nx ([ADR-0009](ADR-0009-monorepo-nx.md)) builds Next apps; `code/customers/` now
   produces a container image instead of a static bundle.
 - Does not change [ADR-0001](ADR-0001-web-app-only.md): still web only, no native app.
@@ -101,6 +105,7 @@ behind a login, and it would mean paying for and operating a second rendering se
 no benefit.
 
 ## Open questions
+
 - **How the end user's context reaches NestJS through the Next server** — forwarding the
   browser's credential, or a service credential plus an asserted user. The second shape
   would make the Next server a place a bug can cross partners, so it needs a deliberate

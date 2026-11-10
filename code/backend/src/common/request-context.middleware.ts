@@ -9,8 +9,10 @@ import { rememberRequestHost } from './request-host.decorator';
 
 /**
  * Gives every request its partner and restaurant before anything else runs, from the
- * address the caller names in the request-host header — never from the request's own
- * host, which is internal when a server app calls the API (ADR-0016).
+ * address the caller names in the request-host header — or, with no header, from the
+ * request's own `Host`: a browser going to a page, the SSO endpoint, cannot add a header
+ * (ADR-0016, revised in ML-0007). A server app's own host is internal and resolves
+ * nothing, so it must send the header.
  */
 @Injectable()
 export class RequestContextMiddleware implements NestMiddleware {
@@ -32,12 +34,13 @@ export class RequestContextMiddleware implements NestMiddleware {
     _response: ServerResponse,
     next: () => void,
   ): Promise<void> {
-    const requestHost = request.headers[this.requestHostHeader];
-    const scope =
-      typeof requestHost === 'string'
-        ? await this.domainService.resolveScope(requestHost)
-        : null;
-    if (!scope || typeof requestHost !== 'string') {
+    const headerHost = request.headers[this.requestHostHeader];
+    const requestHost =
+      typeof headerHost === 'string' ? headerHost : request.headers.host;
+    const scope = requestHost
+      ? await this.domainService.resolveScope(requestHost)
+      : null;
+    if (!scope || !requestHost) {
       // 404, not 403: an address that resolves nothing must not hint that something is
       // there (nest-dev.md, Error Handling).
       throw new NotFoundError();

@@ -10,6 +10,7 @@
 > ALB — the compute pattern this ADR chose, applied to one more service.
 
 ## Context
+
 We must choose how the NestJS REST API and the two React apps run on AWS. The
 choice affects deploy pipeline, scaling, cost, and operational burden. Launch scale
 is modest (single market), the team is small, and the product is one cohesive backend
@@ -17,6 +18,7 @@ rather than many independent services. AWS is the mandated cloud; Terraform is t
 provisioning tool.
 
 ## Decision
+
 Run the NestJS API as a **single containerized monolith on ECS Fargate**, behind an
 Application Load Balancer, with autoscaling on task count. Serve both React apps
 (`customers`, `admin`) as **static builds from S3 fronted by CloudFront**. The
@@ -24,6 +26,7 @@ primary datastore is managed **RDS** ([ADR-0002](ADR-0002-multi-tenancy-shared-d
 The AI pipeline runs separately on Lambda ([ADR-0004](ADR-0004-ai-pipeline-serverless.md)).
 
 ## Consequences
+
 - (+) One deployable backend — simplest to build, test, reason about, and operate at
   this stage; no premature service decomposition.
 - (+) Fargate removes server management; autoscaling handles load without EC2 fleet ops.
@@ -35,6 +38,7 @@ The AI pipeline runs separately on Lambda ([ADR-0004](ADR-0004-ai-pipeline-serve
   domain needs independent scaling.
 
 ## Alternatives considered
+
 - **EC2 / Elastic Beanstalk** — cheaper compute but more manual ops (patching, scaling,
   AMIs); not worth it for a small team.
 - **Serverless NestJS (Node on Lambda behind API Gateway)** — scales to zero and

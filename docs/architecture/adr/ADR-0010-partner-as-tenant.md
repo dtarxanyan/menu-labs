@@ -5,6 +5,7 @@
 - **Deciders:** <owner>
 
 ## Context
+
 [ADR-0002](ADR-0002-multi-tenancy-shared-db.md) was written on the assumption, carried
 from the [PRD](../../product/PRD.md) and the [glossary](../../product/glossary.md), that
 a Partner **is** a restaurant: one restaurant, one `partner_id`, one isolated account.
@@ -38,7 +39,7 @@ partner's `partner_id`. `Restaurant` becomes an entity inside the partner.
 **partner-owned** and carry `partner_id` only. Each new table must be consciously
 classified as one or the other.
 
-**The restaurant table is self-scoping.** It is partner-owned — it *is* the partner's
+**The restaurant table is self-scoping.** It is partner-owned — it _is_ the partner's
 restaurant list — but it must not let one restaurant's staff read another's row. Its
 policy therefore tests the partner **and**, whenever a restaurant is in context, narrows
 to that restaurant's own row:
@@ -58,10 +59,10 @@ is what makes that true.
 **Both keys are enforced in both layers**, extending
 [ADR-0008](ADR-0008-postgres-rls-tenant-backstop.md):
 
-- *Primary (app):* the Prisma Client Extension ([ADR-0007](ADR-0007-orm-prisma.md))
+- _Primary (app):_ the Prisma Client Extension ([ADR-0007](ADR-0007-orm-prisma.md))
   injects `partner_id` on partner-owned models and **both** `partner_id` and `restaurant_id`
   on restaurant-owned models — on every read and every write.
-- *Backstop (DB):* Row-Level Security policies on partner-owned tables test `partner_id`;
+- _Backstop (DB):_ Row-Level Security policies on partner-owned tables test `partner_id`;
   policies on restaurant-owned tables test `partner_id` **and** `restaurant_id`. The
   restaurant is carried in a second per-transaction setting,
   `SET LOCAL app.current_restaurant_id`, alongside the existing partner one, so it stays
@@ -87,6 +88,7 @@ explicitly rather than returning a restaurant record.
 ## Consequences
 
 **Positive**
+
 - The reseller model the business actually runs is representable at all, which it was not
   under one-restaurant-one-partner.
 - The restaurant boundary is not left to application discipline alone; the database
@@ -97,6 +99,7 @@ explicitly rather than returning a restaurant record.
   after would mean rewriting `partner_id` across every table.
 
 **Negative**
+
 - **[ADR-0002](ADR-0002-multi-tenancy-shared-db.md) is amended by this ADR.** Its decision
   stands — shared database, `partner_id` everywhere, global ORM scope — but "partner =
   restaurant" in its Context is now wrong and is superseded by this document.
@@ -126,6 +129,7 @@ explicitly rather than returning a restaurant record.
   restaurant half of the scope will not show up as a cross-partner leak in testing.
 
 **Neutral**
+
 - Guest access still resolves from the scanned NFC/QR, but it now resolves to a
   **restaurant** within a partner, not to a partner.
 - Cross-partner platform operations continue to use the separate audited role from
@@ -160,6 +164,7 @@ policies in flight.
 provisioning and migration cost far beyond launch scale.
 
 ## Open questions
+
 - **The partner-facing surface** — a separate partner web app was the intended shape, and
   is deferred until real partners exist. Nothing is built for it. Whether it eventually
   lives inside `code/partners/`, the package created for restaurant sign-up

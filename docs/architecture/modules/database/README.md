@@ -3,16 +3,19 @@
 **Code:** `code/backend/src/database/` · **Since:** ML-0003
 
 ## Responsibility
+
 The API's connection to Postgres, and the application half of isolation: every query
 on a scoped table is narrowed to the current partner and restaurant, and hands the same
-scope to the database's Row-Level Security. It does not decide *which* partner a request
+scope to the database's Row-Level Security. It does not decide _which_ partner a request
 belongs to — that comes from the request's address (ML-0004).
 
 ## Tables
+
 None — it owns no table. How each table is scoped is listed in `scoped-models.ts`, per
 the classes in the [data model](../../data-model.md).
 
 ## What it provides
+
 - `PrismaService` — `client`, the Prisma client every repository uses. It connects as
   `menulabs_app` and scopes every query. Inside a unit of work, `client` is that
   transaction's client.
@@ -25,9 +28,11 @@ the classes in the [data model](../../data-model.md).
   into its module's own error (ML-0006).
 
 ## Depends on
+
 - `ConfigModule` (global) — `DATABASE_URL`.
 
 ## Rules
+
 - Every model is classified in `scoped-models.ts`; a new model does not compile until it
   is ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Multi-Tenancy Scoping).
 - No scope is an error, never an empty result — the database would return no rows, and
@@ -45,7 +50,9 @@ the classes in the [data model](../../data-model.md).
 - An update may not change `partnerId`, `partner`, `restaurantId` or `restaurant`.
 - Platform-level tables are not scoped: `domains`, read before any partner is known
   ([ADR-0012](../../adr/ADR-0012-domains-and-context-resolution.md)); `identities` and
-  `one_time_codes`, the `auth` module's ([ADR-0017](../../adr/ADR-0017-single-sign-on-identity.md));
+  `one_time_codes`, `sign_ins`, `tokens` and `failed_sign_ins`, the `auth` module's
+  ([ADR-0017](../../adr/ADR-0017-single-sign-on-identity.md),
+  [ADR-0019](../../adr/ADR-0019-partner-sso-sign-in.md));
   and `roles` ([ADR-0018](../../adr/ADR-0018-companies-and-role-assignments.md)).
 - Role assignments have a class of their own: the partner's rows, narrowed to company-level
   ones and the restaurant's own when a restaurant is in scope; a create sets only the

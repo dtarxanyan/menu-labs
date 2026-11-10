@@ -9,6 +9,7 @@
 > `partners` and `customers`, and the reserved names are subdomain labels, not paths.
 
 ## Context
+
 [ADR-0012](ADR-0012-domains-and-context-resolution.md) gave restaurant sign-up an
 address — a path on the partner's own domain — but never said **which application serves
 it**. That gap surfaced the moment the workspace was about to be scaffolded.
@@ -16,7 +17,7 @@ it**. That gap surfaced the moment the workspace was about to be scaffolded.
 Neither existing frontend fits:
 
 - `code/customers/` is the guest menu. It is reachable on the partner domain, so it
-  *could* serve the page, but it would mean one app holding two unrelated audiences: a
+  _could_ serve the page, but it would mean one app holding two unrelated audiences: a
   diner looking at a menu and a restaurateur signing a contract.
 - `code/admin/` is addressed at `<partner-domain>/<restaurant>/admin`
   ([ADR-0012](ADR-0012-domains-and-context-resolution.md)). Before sign-up there is no
@@ -43,11 +44,11 @@ rendering** — a separate project from `code/customers/`, not a route inside it
 
 **The partner domain is now served by two Fargate services, split by path:**
 
-| Path on the partner domain | Served by |
-|---|---|
-| the sign-up path (and any other reserved path) | `code/partners/` |
-| `/<restaurant>` and below | `code/customers/` |
-| `/<restaurant>/admin` | `code/admin/` (static) |
+| Path on the partner domain                     | Served by              |
+| ---------------------------------------------- | ---------------------- |
+| the sign-up path (and any other reserved path) | `code/partners/`       |
+| `/<restaurant>` and below                      | `code/customers/`      |
+| `/<restaurant>/admin`                          | `code/admin/` (static) |
 
 This turns the reserved-name list from
 [ADR-0012](ADR-0012-domains-and-context-resolution.md) from a validation nicety into a
@@ -57,6 +58,7 @@ look wrong — it becomes unreachable, or steals the sign-up page.
 ## Consequences
 
 **Positive**
+
 - Sign-up and the guest menu evolve separately. Neither audience's changes can break the
   other, and neither app carries the other's dependencies.
 - The page can be branded, cached and scaled on its own terms — a sign-up page and a menu
@@ -64,6 +66,7 @@ look wrong — it becomes unreachable, or steals the sign-up page.
 - `code/customers/` keeps a name that matches what it is.
 
 **Negative**
+
 - **A third always-on service.** Each has a cost floor, and a sign-up page will sit idle
   almost all of the time. This is the clearest price of the decision.
 - **Two Next.js projects to keep in step** — versions, config, lint rules, and any shared
@@ -75,6 +78,7 @@ look wrong — it becomes unreachable, or steals the sign-up page.
   [ADR-0013](ADR-0013-nextjs-guest-menu-ssr.md) already noted two was a cost.
 
 **Neutral**
+
 - Nx ([ADR-0009](ADR-0009-monorepo-nx.md)) treats it as one more package; `code/` goes
   from four to five.
 - Does not change the addressing model, only who answers at each address.
@@ -95,6 +99,7 @@ would resolve only after the page loads, so the first paint is branding-less, an
 project already chose server-side resolution for public pages on partner domains.
 
 ## Open questions
+
 - **Whether the deferred partner app** from
   [ADR-0010](ADR-0010-partner-as-tenant.md) — the one showing a partner its restaurant
   list — eventually lives in this same package, or stays separate. The name `partners`

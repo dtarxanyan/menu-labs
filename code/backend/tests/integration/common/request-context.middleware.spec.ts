@@ -151,7 +151,7 @@ describe('RequestContextMiddleware, on the real application', () => {
 
   // AC3
   it.each([
-    ['no request-host header', undefined],
+    ['no header and its own host, which no partner has', undefined],
     ['an address no partner has', 'nobody.localhost'],
     ['a slug MenuLabs does not have', 'nobody.menulabs.localhost'],
   ])(
@@ -170,11 +170,27 @@ describe('RequestContextMiddleware, on the real application', () => {
     },
   );
 
-  it("ignores the request's own host", async () => {
-    await request(app.getHttpServer())
+  // ML-0007 review: a browser going to a page cannot add the header (ADR-0016)
+  it("with no header, resolves the request's own host, port and all", async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/scope-check')
+      .set('Host', 'Demo.MenuLabs.localhost:3000')
+      .expect(200);
+
+    expect(response.body).toEqual({
+      scope: { partnerId: menuLabsPartnerId, restaurantId: demoRestaurantId },
+      restaurantIds: [demoRestaurantId],
+    });
+  });
+
+  it('takes the header over the host when both are there', async () => {
+    const response = await request(app.getHttpServer())
       .get('/api/scope-check')
       .set('Host', 'demo.menulabs.localhost')
-      .expect(404, notFoundBody);
+      .set(requestHostHeader, 'menulabs.localhost')
+      .expect(200);
+
+    expect(response.body.scope).toEqual({ partnerId: menuLabsPartnerId });
   });
 
   it('covers the bare /api route as well', async () => {

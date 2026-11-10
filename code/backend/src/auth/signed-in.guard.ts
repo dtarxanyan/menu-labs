@@ -6,6 +6,7 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { ForbiddenError } from '../common/errors/forbidden.error';
+import { readCookie } from '../common/request-cookie.decorator';
 import { UnauthorizedError } from '../common/errors/unauthorized.error';
 import { ScopeContextService } from '../database/scope-context.service';
 import { RbacService } from '../rbac/rbac.service';
@@ -17,8 +18,6 @@ import {
 } from './public-endpoints';
 import { accessTokenCookieName } from './session-cookies';
 import { rememberSignedInStaff } from './signed-in-staff.decorator';
-
-type RequestWithCookies = IncomingMessage & { cookies?: unknown };
 
 /**
  * Closes every route that is not public on the kind of address the request arrived on
@@ -62,9 +61,9 @@ export class SignedInGuard implements CanActivate {
       throw new UnauthorizedError();
     }
 
-    const request = context.switchToHttp().getRequest<RequestWithCookies>();
+    const request = context.switchToHttp().getRequest<IncomingMessage>();
     const signedInStaff = await this.authService.findSignedInStaff(
-      accessTokenOf(request),
+      readCookie(request, accessTokenCookieName),
     );
     if (!signedInStaff) {
       throw new UnauthorizedError();
@@ -75,15 +74,4 @@ export class SignedInGuard implements CanActivate {
     rememberSignedInStaff(request, signedInStaff);
     return true;
   }
-}
-
-function accessTokenOf(request: RequestWithCookies): string | undefined {
-  const cookies = request.cookies;
-  if (typeof cookies !== 'object' || cookies === null) {
-    return undefined;
-  }
-  const accessToken: unknown = (cookies as Record<string, unknown>)[
-    accessTokenCookieName
-  ];
-  return typeof accessToken === 'string' ? accessToken : undefined;
 }

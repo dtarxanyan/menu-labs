@@ -352,12 +352,15 @@ await this.transaction.run(async () => {
   the `/api` prefix, Nest 11 matches the bare `/api` only with `'/'` and deeper routes only
   with `'{*path}'`; `'*'` misses the deeper ones. Found in ML-0004, where `'*'` left
   `GET /api` running with no scope.
-- The scope comes **only from the address in the request-host header** — its name is the
-  `REQUEST_HOST_HEADER` setting (`x-request-host`). The request's own host is never read:
-  a server app calls the API over the internal network. The rule that turns an address
-  into a partner and a restaurant is `DomainService.resolveScope` (`src/domain/`).
-- **No header, or an address that resolves nothing → 404** (`NotFoundException`), and the
-  route never runs.
+- The scope comes **from the address in the request-host header** — its name is the
+  `REQUEST_HOST_HEADER` setting (`x-request-host`) — **or, with no header, from the
+  request's own `Host`** (revised 2026-11-10, reviewing ML-0007): a browser going to a
+  page, the SSO endpoint, cannot add a header. The header wins when both are there. A
+  server app calls over the internal network, so it must send the header; its own `Host`
+  resolves nothing. The rule that turns an address into a partner and a restaurant is
+  `DomainService.resolveScope` (`src/domain/`).
+- **An address that resolves nothing → 404** (`NotFoundException`), and the route never
+  runs.
 - The address is a claim, not a credential. Anything not public must also check the
   signed-in account against the scope (ADR-0012).
 

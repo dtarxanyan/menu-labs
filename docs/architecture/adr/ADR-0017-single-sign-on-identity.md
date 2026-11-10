@@ -15,11 +15,13 @@
 > per identity within a partner" is removed.
 
 ## Context
+
 Selling needs restaurants to sign up and their staff to sign in, and the auth scheme has
 never been decided ([overview §6](../overview.md),
 [ADR-0011](ADR-0011-separate-account-tables.md) open questions).
 
 What it has to fit:
+
 - Restaurants live on `<slug>.<partner-domain>`, or later on a domain of their own; the
   API resolves the partner and restaurant from the `X-Request-Host` header every caller
   sends ([ADR-0016](ADR-0016-restaurant-subdomains.md)). Cookies are per domain.
@@ -38,7 +40,7 @@ altogether, on 2026-11-01.
 ## Decision
 
 **Sign-in is one service, the `auth` module, for every kind of account.** It answers
-*who is this person*. *What may they do here* is answered after, per request, by the
+_who is this person_. _What may they do here_ is answered after, per request, by the
 account they hold in the request's context.
 
 **One identity per person, for the whole platform.** An identity is an email, unique
@@ -56,6 +58,7 @@ reads or writes them.
 
 **Signing in does not depend on the address.** Email and password give the identity its
 tokens wherever the person signs in.
+
 - **An access token and a refresh token**, both opaque, both stored in the database as
   hashes and checked there on every use — like Laravel Passport's personal access
   tokens. Signing out, or removing an account, takes effect at once.
@@ -72,6 +75,7 @@ tokens wherever the person signs in.
 (ADR-0016). The identity's account is looked up **in that context** — for staff, a staff
 account at that restaurant; the scoping already makes another restaurant's account
 invisible.
+
 - No token, or an invalid one → **401**.
 - A valid identity with no account in this context → **403**.
 
@@ -110,6 +114,7 @@ the reach of a guest account is decided (ADR-0011). Partner staff and platform s
 stay deferred. All of them use this same service when they come.
 
 ### What this changes in earlier decisions
+
 - **ADR-0011** — email is unique per **identity**, across the platform, not per partner;
   accounts of different kinds, and under different partners, **link to one identity**.
   The account tables themselves, their scope, the roles, "the Owner is whoever signs up"
@@ -118,6 +123,7 @@ stay deferred. All of them use this same service when they come.
 ## Consequences
 
 **Positive**
+
 - One sign-in, one password, one mechanism — for staff now, guests and partner staff
   later. ADR-0011's "a login path per table" does not happen.
 - Access is decided by the account in the request's context, which the scoping already
@@ -127,6 +133,7 @@ stay deferred. All of them use this same service when they come.
   — an open redirect and a forgotten guard — fail loudly.
 
 **Negative**
+
 - **A platform-level table holds every password hash.** It is outside Row-Level Security
   by nature. Only the `auth` module may touch it, and that is checked at review.
 - **Every request reads the database for its token**, beside the address lookup. Cheap
@@ -139,6 +146,7 @@ stay deferred. All of them use this same service when they come.
   wants two separate logins needs two emails.
 
 **Neutral**
+
 - Account tables keep their classes; the new tables are classified in the
   [data model](../data-model.md).
 
@@ -161,6 +169,7 @@ of the partner, and it cannot reach a restaurant's own domain.
 image architecture; scrypt is built in.
 
 ## Open questions
+
 - Token lifetimes, how long sign-in stays blocked after 5 failures, and the rules for a
   password — in the spec.
 - Email sending, for password reset and email confirmation — its own roadmap item.

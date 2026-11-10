@@ -19,15 +19,16 @@
 > **Owner of the company**. The other kinds of account keep their own tables.
 
 ## Context
+
 With the partner layer ([ADR-0010](ADR-0010-partner-as-tenant.md)) the platform has four
 distinct kinds of people, sitting at three different levels of the ownership chain:
 
-| Who | Sits at | Does |
-|-----|---------|------|
-| Platform staff | Above every partner | Creates partners, operates the platform |
-| Partner staff | Inside a partner | Sees its restaurant list; brings restaurants on |
-| Restaurant staff | Inside one restaurant | Runs the restaurant — Owner, Admin, Cook, Accountant |
-| Guest | Diner | Orders; may register for a [Cabinet](../../product/glossary.md) |
+| Who              | Sits at               | Does                                                            |
+| ---------------- | --------------------- | --------------------------------------------------------------- |
+| Platform staff   | Above every partner   | Creates partners, operates the platform                         |
+| Partner staff    | Inside a partner      | Sees its restaurant list; brings restaurants on                 |
+| Restaurant staff | Inside one restaurant | Runs the restaurant — Owner, Admin, Cook, Accountant            |
+| Guest            | Diner                 | Orders; may register for a [Cabinet](../../product/glossary.md) |
 
 They share almost nothing: different scope keys, different roles, different entry points,
 different lifecycles. How accounts are stored is hard to reverse — it shapes
@@ -46,12 +47,12 @@ constrains that one; it does not make it.
 **A separate account table per kind of person.** There is no shared `users` table, no
 single account that spans kinds, and no account linking between them.
 
-| Table | Scope | Built now? |
-|-------|-------|-----------|
-| Restaurant staff | Restaurant-owned (`partner_id` + `restaurant_id`) | **Yes** |
-| Guest | Scope **undecided** — see open questions | **Yes**, once its scope is decided |
-| Partner staff | Partner-owned (`partner_id`) — exactly one login per partner | **No** — deferred with the partner app |
-| Platform staff | Not partner-owned; uses the audited cross-partner role from [ADR-0008](ADR-0008-postgres-rls-tenant-backstop.md) | **No** — deferred; platform work is done by seeder and by hand |
+| Table            | Scope                                                                                                            | Built now?                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Restaurant staff | Restaurant-owned (`partner_id` + `restaurant_id`)                                                                | **Yes**                                                        |
+| Guest            | Scope **undecided** — see open questions                                                                         | **Yes**, once its scope is decided                             |
+| Partner staff    | Partner-owned (`partner_id`) — exactly one login per partner                                                     | **No** — deferred with the partner app                         |
+| Platform staff   | Not partner-owned; uses the audited cross-partner role from [ADR-0008](ADR-0008-postgres-rls-tenant-backstop.md) | **No** — deferred; platform work is done by seeder and by hand |
 
 **Roles.** The restaurant roles are unchanged: Owner, Admin, Cook, Accountant. A single
 **Partner** role and a single **Platform Admin** role are the intended shape for the two
@@ -68,6 +69,7 @@ partner's link, that person becomes that restaurant's Owner.
 ## Consequences
 
 **Positive**
+
 - Each table carries exactly the scope keys its level needs, so the global scope
   ([ADR-0007](ADR-0007-orm-prisma.md)) and the partner-owned / restaurant-owned
   classification ([ADR-0010](ADR-0010-partner-as-tenant.md)) are unambiguous per table. A
@@ -82,6 +84,7 @@ partner's link, that person becomes that restaurant's Owner.
   along with the surfaces that need it.
 
 **Negative**
+
 - **A login path per table.** Password rules, verification, reset, session handling, and
   lockout are implemented once per table unless a shared mechanism is designed
   deliberately. Two paths now, four eventually. This lands on the still-open auth
@@ -99,6 +102,7 @@ partner's link, that person becomes that restaurant's Owner.
 - Four tables eventually means four sets of RBAC tests, not one.
 
 **Neutral**
+
 - Does not decide the auth scheme — tokens, sessions, password rules, or whether the
   paths share a mechanism. It fixes only where accounts live and how far an identity
   reaches.
@@ -128,6 +132,7 @@ conflicts with refusing a repeat invite under the same partner, and only one of 
 could be the rule.
 
 ## Open questions
+
 - **How far a guest account reaches** — one restaurant, one partner, or the whole
   platform. Undecided, so the guest table's scope keys are undecided with it. Must be
   settled before any guest-owned entity is modelled.

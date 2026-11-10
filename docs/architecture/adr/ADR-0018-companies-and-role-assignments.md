@@ -5,12 +5,14 @@
 - **Deciders:** <owner>
 
 ## Context
+
 Until now a restaurant stood alone inside its partner, and each staff account belonged to
 exactly one restaurant ([ADR-0011](ADR-0011-separate-account-tables.md)). The person who
 signed up became that restaurant's Owner, through a row in `restaurant_staff` (ML-0006).
 
 Designing sign-in on the partner's domain (ADR-0019) showed that this does not fit the
 business:
+
 - **One business often runs several restaurants.** Its owner needs to reach all of them
   with one sign-in, and to see them together. "Nobody works at two restaurants"
   (ADR-0011) rules that out.
@@ -39,13 +41,13 @@ Partner (MenuLabs) → Company (Ararat Group) → Restaurants (Ararat Grill, Ara
 **One table, `role_assignments`, says who holds which role where.** It replaces
 `restaurant_staff`, and no `company_staff` is created.
 
-| Column | Meaning |
-|---|---|
-| `partner_id` | Required — the isolation root |
-| `company_id` | Required — every assignment is inside a company |
+| Column          | Meaning                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `partner_id`    | Required — the isolation root                                                                                                                    |
+| `company_id`    | Required — every assignment is inside a company                                                                                                  |
 | `restaurant_id` | **May be empty.** Empty: the assignment is at company level and reaches every restaurant of the company. Filled: it reaches this restaurant only |
-| `identity_id` | Who ([ADR-0017](ADR-0017-single-sign-on-identity.md)) |
-| `role_id` | One set of roles for both levels, in the table `roles`: `owner`, `admin`, `cook`, `accountant`. `owner` is held at company level only |
+| `identity_id`   | Who ([ADR-0017](ADR-0017-single-sign-on-identity.md))                                                                                            |
+| `role_id`       | One set of roles for both levels, in the table `roles`: `owner`, `admin`, `cook`, `accountant`. `owner` is held at company level only            |
 
 For example:
 
@@ -69,6 +71,7 @@ reaches the restaurant through the company. Existing restaurants get a company e
 named after them, by the migration that makes `company_id` required.
 
 **Limits:**
+
 - **One company per person within a partner.** All of a person's assignments under one
   partner are in the same company. Checked by the application when an assignment is
   added. A person may hold a company under another partner.
@@ -78,6 +81,7 @@ named after them, by the migration that makes `company_id` required.
 
 **Isolation of `role_assignments`** — a class of its own, partner-owned and narrowed by
 the restaurant:
+
 - On the partner's domain (no restaurant in scope): every assignment of the partner.
 - At a restaurant's address: the partner's assignments whose `restaurant_id` is empty or
   is this restaurant.
@@ -89,6 +93,7 @@ hold an assignment **in that restaurant's company** whose `restaurant_id` is emp
 this restaurant. Otherwise **403**.
 
 ### What this changes in earlier decisions
+
 - **ADR-0011** — restaurant staff are no longer "one account, one restaurant". Staff of a
   company and of its restaurants are one table, `role_assignments`, in which a row may
   reach one restaurant or the whole company. "Nobody works at two restaurants" and "at
@@ -101,6 +106,7 @@ this restaurant. Otherwise **403**.
 ## Consequences
 
 **Positive**
+
 - An owner reaches every restaurant of their business with one assignment, and a new
   restaurant of the company is reachable at once, without a row per restaurant.
 - One table of assignments and one table of roles for staff at both levels. Adding company staff later is a
@@ -108,6 +114,7 @@ this restaurant. Otherwise **403**.
 - Isolation keeps its two levels; no restaurant-owned table changes.
 
 **Negative**
+
 - **The company is checked only by the application.** At a restaurant's address the
   database lets the request see company-level assignments of every company of the
   partner; the access check must compare the company. Getting that wrong would let a
@@ -121,6 +128,7 @@ this restaurant. Otherwise **403**.
 - ML-0006's sign-up and its `restaurant_staff` table are reworked by a migration.
 
 **Neutral**
+
 - Moving a restaurant from one company to another is not designed — see open questions.
 - The roles are the PRD's four; only `owner` is used until staff can be invited.
 
@@ -143,6 +151,7 @@ developer chose `role_assignments`, the name used in role-based access systems, 
 `role_permissions` beside it later.
 
 ## Open questions
+
 - **What each role may do** — `role_permissions`, with the PRD's permission matrix.
 - **Inviting staff** — at company level and at restaurant level, and which roles a
   company-level assignment may hold besides `owner`.

@@ -5,6 +5,7 @@
 - **Deciders:** <owner>
 
 ## Context
+
 [ADR-0006](ADR-0006-backend-framework-nestjs.md) chose NestJS but left the ORM open. The
 ORM is not just a data-access preference: it decides **how the mandatory partner filter is
 enforced**. [ADR-0002](ADR-0002-multi-tenancy-shared-db.md) requires that partner isolation
@@ -13,6 +14,7 @@ ORM must offer a place to enforce `partner_id` centrally, not just per call site
 ergonomics and team-merge behavior also matter for a multi-developer codebase.
 
 ## Decision
+
 Use **Prisma** as the ORM for the NestJS API.
 
 - **Isolation** is enforced centrally via a **Prisma Client Extension** (query hook) that
@@ -26,6 +28,7 @@ Use **Prisma** as the ORM for the NestJS API.
   files — fewer and more legible merge conflicts than snapshot/journal-in-git approaches.
 
 ## Consequences
+
 - (+) Central, hard-to-forget partner filter (Client Extension) — the strongest fit for the
   isolation non-negotiable.
 - (+) Cleaner team migrations: readable `schema.prisma` diffs + timestamped SQL folders; the
@@ -41,6 +44,7 @@ Use **Prisma** as the ORM for the NestJS API.
 - (−) A client-generation step (`prisma generate`) in the build.
 
 ## Alternatives considered
+
 - **TypeORM** — has a global query-filter option, but weaker type-safety and more runtime
   foot-guns; rejected in favor of Prisma's ergonomics + extension model.
 - **Drizzle** — lightweight, SQL-first, no shadow DB, great for edge/serverless, but has **no
@@ -52,9 +56,11 @@ Use **Prisma** as the ORM for the NestJS API.
   Prisma here.
 
 ## Open questions
+
 - Repository wrapper vs. using the extended Prisma client directly in services (a `nest-dev`
   pattern to define before build).
 
 ## Follow-ups
+
 - **Postgres Row-Level Security** is adopted as the DB-level backstop behind this extension —
   see [ADR-0008](ADR-0008-postgres-rls-tenant-backstop.md) (it covers the `$queryRaw` bypass).

@@ -90,16 +90,16 @@ REALTIME NOTIFY PATH  — "notify-then-fetch", carries ONLY DB write events  [AD
 
 ### Deployable components (monorepo `code/` + AWS)
 
-| Component | Stack | Runtime | Role |
-|-----------|-------|---------|------|
-| `code/partners/` | Next.js (SSR) | ECS Fargate behind ALB | Restaurant sign-up on the partner's domain ([ADR-0014](adr/ADR-0014-partners-signup-app.md)) |
-| `code/customers/` | Next.js (SSR) | ECS Fargate behind ALB | Guest menu, opened via NFC/QR at `<slug>.<partner-domain>`; renders server-side, fetching from the API ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)) |
-| `code/admin/` | React SPA | S3 + CloudFront (static) | Staff dashboard (Owner/Admin/Cook/Accountant), at `<slug>.<partner-domain>/admin` |
-| `code/backend/` | NestJS REST API | ECS Fargate behind ALB | **Sole DB writer**; auth, partner scoping, RBAC, business logic |
-| AI Lambda | AWS Agents/Bedrock or minimal Node.js | AWS Lambda (client-invoked) | Speech→intent; executes by calling the NestJS API ([ai-architecture](ai-architecture.md)) |
-| Fanout Lambda | Node.js | AWS Lambda (CDC-triggered) | Maps CDC events → partner + restaurant → live connections; pushes change notifications |
-| Realtime transport | API Gateway WebSocket + DynamoDB registry | AWS managed | Holds client connections (partner- and restaurant-scoped); delivers change events |
-| Primary DB | Managed relational (RDS) | AWS RDS | Shared DB; partner-owned tables carry `partner_id`, restaurant-owned tables carry both keys |
+| Component          | Stack                                     | Runtime                     | Role                                                                                                                                                       |
+| ------------------ | ----------------------------------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `code/partners/`   | Next.js (SSR)                             | ECS Fargate behind ALB      | Restaurant sign-up on the partner's domain ([ADR-0014](adr/ADR-0014-partners-signup-app.md))                                                               |
+| `code/customers/`  | Next.js (SSR)                             | ECS Fargate behind ALB      | Guest menu, opened via NFC/QR at `<slug>.<partner-domain>`; renders server-side, fetching from the API ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)) |
+| `code/admin/`      | React SPA                                 | S3 + CloudFront (static)    | Staff dashboard (Owner/Admin/Cook/Accountant), at `<slug>.<partner-domain>/admin`                                                                          |
+| `code/backend/`    | NestJS REST API                           | ECS Fargate behind ALB      | **Sole DB writer**; auth, partner scoping, RBAC, business logic                                                                                            |
+| AI Lambda          | AWS Agents/Bedrock or minimal Node.js     | AWS Lambda (client-invoked) | Speech→intent; executes by calling the NestJS API ([ai-architecture](ai-architecture.md))                                                                  |
+| Fanout Lambda      | Node.js                                   | AWS Lambda (CDC-triggered)  | Maps CDC events → partner + restaurant → live connections; pushes change notifications                                                                     |
+| Realtime transport | API Gateway WebSocket + DynamoDB registry | AWS managed                 | Holds client connections (partner- and restaurant-scoped); delivers change events                                                                          |
+| Primary DB         | Managed relational (RDS)                  | AWS RDS                     | Shared DB; partner-owned tables carry `partner_id`, restaurant-owned tables carry both keys                                                                |
 
 A **partner app** is the intended fourth surface, and is **deferred** — only one partner
 (MenuLabs) exists and it is seeded by hand, so nothing is built for it yet
@@ -113,27 +113,27 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 
 ## 3. Key architectural decisions
 
-| Concern | Decision | ADR |
-|---------|----------|-----|
-| Client delivery | Web app only, guest via NFC/QR | [ADR-0001](adr/ADR-0001-web-app-only.md) (accepted) |
-| Backend framework | NestJS (Node.js / TypeScript), replacing the initial Laravel choice | [ADR-0006](adr/ADR-0006-backend-framework-nestjs.md) (accepted) |
-| ORM | Prisma; partner filter via a Client Extension; Prisma Migrate | [ADR-0007](adr/ADR-0007-orm-prisma.md) (accepted) |
-| Partner isolation backstop | Postgres Row-Level Security on partner-owned tables (defense-in-depth) | [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md) (accepted) |
-| Multi-tenancy | Single shared database, `partner_id` on every partner-owned table, enforced by a global ORM scope | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md) (accepted) |
-| Where the scope root sits | The **Partner** is the isolation root; Restaurant is a second scope level, and restaurant-owned tables carry both keys. Amends ADR-0002 | [ADR-0010](adr/ADR-0010-partner-as-tenant.md) (accepted) |
-| Accounts | A separate account table per kind of person; restaurant staff and guests built now, partner and platform staff deferred | [ADR-0011](adr/ADR-0011-separate-account-tables.md) (accepted) |
-| Sign-in | One `auth` service for every kind of account: one platform-wide identity per person, access and refresh tokens checked in the database, one-time codes between domains, the redirect address from one platform-wide setting, closed by default. Amends ADR-0011 | [ADR-0017](adr/ADR-0017-single-sign-on-identity.md) (accepted) |
-| Companies and staff roles | A Company groups a partner's restaurants, not a level of isolation; one `role_assignments` table holds every staff role, at company level or for one restaurant. Amends ADR-0011 | [ADR-0018](adr/ADR-0018-companies-and-role-assignments.md) (accepted) |
-| SSO | Company-level staff sign in on the partner's domain into an SSO session with one sliding lifetime; an SSO endpoint sends them to a restaurant with a one-time code; restaurant tokens are children of the session; sign-out everywhere; every redirect built from template settings in one class. Amends ADR-0017 | [ADR-0019](adr/ADR-0019-partner-sso-sign-in.md) (accepted) |
-| Addressing | Partner owns its domain; restaurants addressed under it; host + path resolve the context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) (accepted) |
-| Restaurant addresses | Each restaurant on `<slug>.<partner-domain>`; the API only on the internal network, `/api` on every host through a proxy; the `X-Request-Host` header every caller sends resolves the context. Amends ADR-0012 and ADR-0014 | [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted) |
-| Frontend framework | Next.js with SSR for the guest menu; React SPA for the admin. Amends ADR-0003 | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) (accepted) |
-| Restaurant sign-up | Its own Next.js app, `code/partners/`, on the partner domain; restaurants are on their own subdomains (ADR-0016) | [ADR-0014](adr/ADR-0014-partners-signup-app.md) (accepted) |
-| Backend compute | NestJS monolith on ECS Fargate + ALB; admin app static on S3/CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted) |
-| AI pipeline | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider` | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted) |
-| Realtime updates | DB-level CDC → fanout Lambda → API Gateway WebSocket; thin notify-then-fetch | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) (proposed) |
-| Monorepo | Nx workspace over `code/`; `shared/` is a types-only library | [ADR-0009](adr/ADR-0009-monorepo-nx.md) (accepted) |
-| Workspace tooling | Node 24, Yarn 4 via Corepack, exact Nx version; Jest (backend) and Vitest (frontends); ESLint + Prettier; App Router for the Next apps; Vite for admin | [ADR-0015](adr/ADR-0015-workspace-tooling.md) (accepted) |
+| Concern                    | Decision                                                                                                                                                                                                                                                                                                          | ADR                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Client delivery            | Web app only, guest via NFC/QR                                                                                                                                                                                                                                                                                    | [ADR-0001](adr/ADR-0001-web-app-only.md) (accepted)                   |
+| Backend framework          | NestJS (Node.js / TypeScript), replacing the initial Laravel choice                                                                                                                                                                                                                                               | [ADR-0006](adr/ADR-0006-backend-framework-nestjs.md) (accepted)       |
+| ORM                        | Prisma; partner filter via a Client Extension; Prisma Migrate                                                                                                                                                                                                                                                     | [ADR-0007](adr/ADR-0007-orm-prisma.md) (accepted)                     |
+| Partner isolation backstop | Postgres Row-Level Security on partner-owned tables (defense-in-depth)                                                                                                                                                                                                                                            | [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md) (accepted)   |
+| Multi-tenancy              | Single shared database, `partner_id` on every partner-owned table, enforced by a global ORM scope                                                                                                                                                                                                                 | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md) (accepted)        |
+| Where the scope root sits  | The **Partner** is the isolation root; Restaurant is a second scope level, and restaurant-owned tables carry both keys. Amends ADR-0002                                                                                                                                                                           | [ADR-0010](adr/ADR-0010-partner-as-tenant.md) (accepted)              |
+| Accounts                   | A separate account table per kind of person; restaurant staff and guests built now, partner and platform staff deferred                                                                                                                                                                                           | [ADR-0011](adr/ADR-0011-separate-account-tables.md) (accepted)        |
+| Sign-in                    | One `auth` service for every kind of account: one platform-wide identity per person, access and refresh tokens checked in the database, one-time codes between domains, the redirect address from one platform-wide setting, closed by default. Amends ADR-0011                                                   | [ADR-0017](adr/ADR-0017-single-sign-on-identity.md) (accepted)        |
+| Companies and staff roles  | A Company groups a partner's restaurants, not a level of isolation; one `role_assignments` table holds every staff role, at company level or for one restaurant. Amends ADR-0011                                                                                                                                  | [ADR-0018](adr/ADR-0018-companies-and-role-assignments.md) (accepted) |
+| SSO                        | Company-level staff sign in on the partner's domain into an SSO session with one sliding lifetime; an SSO endpoint sends them to a restaurant with a one-time code; restaurant tokens are children of the session; sign-out everywhere; every redirect built from template settings in one class. Amends ADR-0017 | [ADR-0019](adr/ADR-0019-partner-sso-sign-in.md) (accepted)            |
+| Addressing                 | Partner owns its domain; restaurants addressed under it; host + path resolve the context before auth                                                                                                                                                                                                              | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md) (accepted) |
+| Restaurant addresses       | Each restaurant on `<slug>.<partner-domain>`; the API only on the internal network, `/api` on every host through a proxy; the `X-Request-Host` header every caller sends resolves the context. Amends ADR-0012 and ADR-0014                                                                                       | [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted)          |
+| Frontend framework         | Next.js with SSR for the guest menu; React SPA for the admin. Amends ADR-0003                                                                                                                                                                                                                                     | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) (accepted)          |
+| Restaurant sign-up         | Its own Next.js app, `code/partners/`, on the partner domain; restaurants are on their own subdomains (ADR-0016)                                                                                                                                                                                                  | [ADR-0014](adr/ADR-0014-partners-signup-app.md) (accepted)            |
+| Backend compute            | NestJS monolith on ECS Fargate + ALB; admin app static on S3/CloudFront                                                                                                                                                                                                                                           | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted)    |
+| AI pipeline                | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider`                                                                                                                                                                                | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted)         |
+| Realtime updates           | DB-level CDC → fanout Lambda → API Gateway WebSocket; thin notify-then-fetch                                                                                                                                                                                                                                      | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) (proposed)         |
+| Monorepo                   | Nx workspace over `code/`; `shared/` is a types-only library                                                                                                                                                                                                                                                      | [ADR-0009](adr/ADR-0009-monorepo-nx.md) (accepted)                    |
+| Workspace tooling          | Node 24, Yarn 4 via Corepack, exact Nx version; Jest (backend) and Vitest (frontends); ESLint + Prettier; App Router for the Next apps; Vite for admin                                                                                                                                                            | [ADR-0015](adr/ADR-0015-workspace-tooling.md) (accepted)              |
 
 ---
 
@@ -145,12 +145,12 @@ See [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), as amended by
 **The Partner is the isolation root.** All restaurants under one partner share that
 partner's `partner_id`, so there are **two** boundaries to hold, not one:
 
-| Table kind | Carries | Both layers enforce |
-|------------|---------|---------------------|
-| Partner-owned (the partner's own data — its settings) | `partner_id` | `partner_id` |
-| Restaurant-owned (everything a restaurant owns — menu, orders) | `partner_id` + `restaurant_id` | both keys |
-| The restaurant table itself — self-scoping, the only one of its kind | `partner_id` + its own `id` | partner, narrowed to the one row when a restaurant is in context |
-| Role assignments — staff roles, the only one of its kind | `partner_id` + a `restaurant_id` that may be empty | partner, narrowed to rows with no restaurant or this one when a restaurant is in context ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)) |
+| Table kind                                                           | Carries                                            | Both layers enforce                                                                                                                                   |
+| -------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Partner-owned (the partner's own data — its settings)                | `partner_id`                                       | `partner_id`                                                                                                                                          |
+| Restaurant-owned (everything a restaurant owns — menu, orders)       | `partner_id` + `restaurant_id`                     | both keys                                                                                                                                             |
+| The restaurant table itself — self-scoping, the only one of its kind | `partner_id` + its own `id`                        | partner, narrowed to the one row when a restaurant is in context                                                                                      |
+| Role assignments — staff roles, the only one of its kind             | `partner_id` + a `restaurant_id` that may be empty | partner, narrowed to rows with no restaurant or this one when a restaurant is in context ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)) |
 
 A **Company** groups restaurants inside a partner and is **not** a boundary: no table is
 scoped by it, and "the restaurants of my company" is the application's check
@@ -161,11 +161,11 @@ wrongly is a silent hole.
 
 - One shared relational database. Every partner-owned table carries a `partner_id`.
 - **Two layers, defense-in-depth:**
-  - *Primary (app):* a **Prisma Client Extension** ([ADR-0007](adr/ADR-0007-orm-prisma.md))
+  - _Primary (app):_ a **Prisma Client Extension** ([ADR-0007](adr/ADR-0007-orm-prisma.md))
     automatically injects the request's `partner_id` into every operation on partner-owned
     models, and **both** `partner_id` and `restaurant_id` on restaurant-owned models —
     isolation is the default, not opt-in per query.
-  - *Backstop (DB):* **Postgres Row-Level Security** on partner-owned tables
+  - _Backstop (DB):_ **Postgres Row-Level Security** on partner-owned tables
     ([ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md)) makes cross-partner rows
     physically unreadable/unwritable even if the app layer is bypassed — covering raw
     queries (`$queryRaw`) and any future forgotten filter. Policies on restaurant-owned
@@ -176,7 +176,7 @@ wrongly is a silent hole.
 - **All writes go through NestJS** (UI-driven and AI-driven alike, since the AI Lambda
   executes through the API — §5.2). So partner + RBAC enforcement is applied in exactly
   **one place** in the application, and there is no second application-level trust
-  boundary to keep in sync. The database backstop above sits *below* that boundary — it
+  boundary to keep in sync. The database backstop above sits _below_ that boundary — it
   does not duplicate the check, it catches the case where the application never made it.
 - **Context is resolved from the address first, then checked against the account**
   ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
@@ -207,6 +207,7 @@ This is the single most safety-critical property of the system and is called out
 ## 5. Request flows
 
 ### 5.1 Standard API request (staff or guest, UI-driven)
+
 1. React app calls the NestJS API over HTTPS with a bearer token.
 2. A proxy passes `/api` on the app's own domain to a Fargate task over the internal
    network; NestJS resolves the partner and restaurant from the `X-Request-Host` header,
@@ -218,6 +219,7 @@ This is the single most safety-critical property of the system and is called out
 4. Domain service reads/writes the shared DB (always partner-scoped) and returns JSON.
 
 ### 5.2 AI (voice/text) request — client calls Lambda directly, Lambda executes via the API
+
 1. Guest/staff speaks or types; the client sends audio/text **directly to the AI Lambda**
    (API Gateway / Function URL), attaching its auth context.
 2. The Lambda performs speech→text and intent extraction.
@@ -232,6 +234,7 @@ This is the single most safety-critical property of the system and is called out
 > design: [ai-architecture](ai-architecture.md).
 
 ### 5.3 AI branding generation (admin)
+
 1. Staff describe a palette/direction via the admin app.
 2. The AI Lambda generates branding tokens (colors, fonts, image selections) —
    **not** structural HTML changes (per PRD non-goal).
@@ -239,6 +242,7 @@ This is the single most safety-critical property of the system and is called out
    the shared guest-menu component structure at render time.
 
 ### 5.4 Realtime update (notify-then-fetch)
+
 1. A row changes in the shared DB (from a UI write or an AI-driven write — both via NestJS).
 2. **Database-level CDC** captures the change and triggers the **fanout Lambda**.
 3. The fanout Lambda resolves the owning `partner_id` and `restaurant_id` + affected

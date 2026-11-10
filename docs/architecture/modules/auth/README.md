@@ -3,41 +3,56 @@
 **Code:** `code/backend/src/auth/` · **Since:** ML-0005
 
 ## Responsibility
-Sign-in for every kind of account, and the rule that every endpoint is closed unless it
-is public ([ADR-0017](../../adr/ADR-0017-single-sign-on-identity.md)). It decides *who is
-calling*; what the caller may do comes from their account in the request's scope. Today
-it signs a restaurant up (ML-0006) and closes every other route; signing in and tokens
-come with ML-0007 and ML-0008.
+
+Sign-up and sign-in, the SSO session on the partner's domain, a restaurant's tokens, and
+the rule that every endpoint is closed unless it is public
+([ADR-0017](../../adr/ADR-0017-single-sign-on-identity.md),
+[ADR-0019](../../adr/ADR-0019-partner-sso-sign-in.md)). It decides _who is calling_;
+whether they may act at a restaurant is the `rbac` module's answer.
 
 ## Tables
-| Table | Class | Notes |
-|-------|-------|-------|
-| `identities` | platform-level | A person's sign-in for the whole platform. Email unique and stored in lower case; the password as an scrypt hash with its parameters |
-| `one_time_codes` | platform-level | Only the code's hash, for one identity at one restaurant, with an expiry and when it was used |
 
-Tokens and failed sign-ins come with ML-0007 ([data model](../../data-model.md), Sign-in).
+| Table             | Class          | Notes                                                                                                                                |
+| ----------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `identities`      | platform-level | A person's sign-in for the whole platform. Email unique and stored in lower case; the password as an scrypt hash with its parameters |
+| `sign_ins`        | platform-level | An SSO session: one sliding end, moved on every use; revoked to sign out                                                             |
+| `tokens`          | platform-level | Hashes of the `sso`, `access` and `refresh` tokens of a session; only an access token has its own expiry                             |
+| `one_time_codes`  | platform-level | A code's hash, for one identity at one restaurant, issued from one session, used once within its lifetime                            |
+| `failed_sign_ins` | platform-level | Failures per email in lower case, and until when it is blocked                                                                       |
 
 ## What it provides
-- `POST /api/auth/sign-up` (`AuthController`) — public on a partner domain only
-  ([SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md), §9).
-- `SignedInGuard` — registered for the whole application (`APP_GUARD`); not injected by
-  other modules.
+
+- Endpoints (`AuthController`, [SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9):
+  `POST sign-up`, `POST sign-in`, `GET sso` — public on a partner domain;
+  `POST exchange` — public on a restaurant's address; `GET session` — closed.
+- `SignedInGuard` — registered for the whole application (`APP_GUARD`): at a restaurant's
+  address a valid access token of a live session (else 401) of a person `rbac` lets in
+  (else 403); on a partner domain every closed route is 401.
+- `@SignedInStaff()` — who the guard let in, for a closed endpoint's handler.
 - The list of public endpoints (token `publicEndpointsToken`), each entry built with
   `publicEndpoint({ controller, method, publicOn })`.
 
 ## Depends on
-- `database` — `ScopeContextService`, to tell a partner domain from a restaurant
-  address; `TransactionService`, so a sign-up is all or nothing.
-- `company` — `CompanyService`, to create the company the restaurant belongs to.
-- `restaurant` — `RestaurantService`, to create the restaurant and its slug.
-- `rbac` — `RbacService`, to make the person the company's Owner (ML-0011).
+
+- `database` — `ScopeContextService`; `TransactionService`, so a sign-up, a sign-in and
+  an exchange are all or nothing.
+- `company` — `CompanyService`, to create the company at sign-up.
+- `domain` — `DomainService`, to check the restaurant a sign-in or the SSO endpoint is
+  asked for.
+- `restaurant` — `RestaurantService`: the restaurant and its slug at sign-up; a company's
+  restaurants and a restaurant's name.
+- `rbac` — `RbacService`: the company's Owner at sign-up, the company a person signs in
+  to, and access at a restaurant.
 
 ## Rules
-- A route not on the public list for the request's kind of address answers 401
-  ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role System).
-- An entry names the controller method, never a path.
-- Every route is checked by the closed-by-default test; a new route needs no change to
-  it ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Testing).
-- The address a person is sent to is built only from the
-  `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` setting, never from the request (ADR-0017).
-- The password is hashed before the transaction opens, so it stays short.
+
+- A route not on the public list for the request's kind of address needs a sign-in
+  ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role System);
+  every route is checked by the closed-by-default test (Testing).
+- Every address a person is sent to is built by `RedirectAddresses` from a template
+  setting and an address the API resolved — never from the request (`nest-dev.md`,
+  Redirects).
+- Cookies are set only through `SessionCookies`: `HttpOnly`, `SameSite=Lax`,
+  `Path=/api`, never a `Domain` (`nest-dev.md`, Controllers).
+- An unknown email is checked against a throwaway hash, so it answers as slowly as a
+  wrong password; the password is hashed before a transaction opens.

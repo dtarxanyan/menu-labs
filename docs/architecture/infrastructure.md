@@ -17,23 +17,23 @@ Traces to: [overview](overview.md) · [ADR-0003](adr/ADR-0003-backend-compute-ec
 Every row below comes from the HLD or an ADR. None of it may be changed here — change
 the ADR instead.
 
-| Concern | Decision | Source |
-|---------|----------|--------|
-| Cloud | AWS | [PRD](../product/PRD.md), [CLAUDE.md](../../CLAUDE.md) |
-| Provisioning | Terraform, in `/infra/` at the repo root | [CLAUDE.md](../../CLAUDE.md), [overview §2](overview.md) |
-| CI/CD | GitHub Actions, deploying to AWS | [CLAUDE.md](../../CLAUDE.md) |
-| Build orchestration | Nx workspace over `code/`; the pipeline builds through it | [ADR-0009](adr/ADR-0009-monorepo-nx.md) |
-| Backend hosting | NestJS monolith on ECS Fargate behind an ALB | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |
-| Frontend hosting — admin | React SPA static on S3 + CloudFront | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) |
-| Frontend hosting — guest menu | Next.js SSR, container on ECS Fargate behind the ALB | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) |
-| Frontend hosting — restaurant sign-up | Next.js SSR, container on ECS Fargate behind the ALB | [ADR-0014](adr/ADR-0014-partners-signup-app.md) |
-| Addressing | Each partner on its own domain; restaurants at `<slug>.<partner-domain>`, optionally their own domain; the API only on the internal network, reached through a proxy at `/api` on every host. The `X-Request-Host` header every caller sends resolves the request's context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted) |
-| AI runtime | AWS Lambda, invoked directly by the client (API Gateway or Function URL) | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) |
-| Fanout runtime | AWS Lambda, triggered by database CDC | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) |
-| Realtime transport | API Gateway WebSocket + a DynamoDB connection registry | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) |
-| Database | One shared managed relational database (RDS), Postgres **18** — the same major as local Compose ([local-development](../../.claude/local-development.md)); partner-owned tables keyed by `partner_id`, restaurant-owned tables by `partner_id` + `restaurant_id` | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
-| Object storage | S3 for branding images and other assets, keyed by **partner and restaurant** — branding belongs to a restaurant | [overview §6](overview.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
-| Sizing posture | Launch scale is modest. Favor operational simplicity over premature distribution | [overview §1](overview.md) |
+| Concern                               | Decision                                                                                                                                                                                                                                                                                | Source                                                                                                                                                       |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cloud                                 | AWS                                                                                                                                                                                                                                                                                     | [PRD](../product/PRD.md), [CLAUDE.md](../../CLAUDE.md)                                                                                                       |
+| Provisioning                          | Terraform, in `/infra/` at the repo root                                                                                                                                                                                                                                                | [CLAUDE.md](../../CLAUDE.md), [overview §2](overview.md)                                                                                                     |
+| CI/CD                                 | GitHub Actions, deploying to AWS                                                                                                                                                                                                                                                        | [CLAUDE.md](../../CLAUDE.md)                                                                                                                                 |
+| Build orchestration                   | Nx workspace over `code/`; the pipeline builds through it                                                                                                                                                                                                                               | [ADR-0009](adr/ADR-0009-monorepo-nx.md)                                                                                                                      |
+| Backend hosting                       | NestJS monolith on ECS Fargate behind an ALB                                                                                                                                                                                                                                            | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md)                                                                                                      |
+| Frontend hosting — admin              | React SPA static on S3 + CloudFront                                                                                                                                                                                                                                                     | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md)                                                                                                      |
+| Frontend hosting — guest menu         | Next.js SSR, container on ECS Fargate behind the ALB                                                                                                                                                                                                                                    | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)                                                                                                            |
+| Frontend hosting — restaurant sign-up | Next.js SSR, container on ECS Fargate behind the ALB                                                                                                                                                                                                                                    | [ADR-0014](adr/ADR-0014-partners-signup-app.md)                                                                                                              |
+| Addressing                            | Each partner on its own domain; restaurants at `<slug>.<partner-domain>`, optionally their own domain; the API only on the internal network, reached through a proxy at `/api` on every host. The `X-Request-Host` header every caller sends resolves the request's context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted)                                     |
+| AI runtime                            | AWS Lambda, invoked directly by the client (API Gateway or Function URL)                                                                                                                                                                                                                | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)                                                                                                           |
+| Fanout runtime                        | AWS Lambda, triggered by database CDC                                                                                                                                                                                                                                                   | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)                                                                                                           |
+| Realtime transport                    | API Gateway WebSocket + a DynamoDB connection registry                                                                                                                                                                                                                                  | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)                                                                                                           |
+| Database                              | One shared managed relational database (RDS), Postgres **18** — the same major as local Compose ([local-development](../../.claude/local-development.md)); partner-owned tables keyed by `partner_id`, restaurant-owned tables by `partner_id` + `restaurant_id`                        | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
+| Object storage                        | S3 for branding images and other assets, keyed by **partner and restaurant** — branding belongs to a restaurant                                                                                                                                                                         | [overview §6](overview.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md)                                                                                    |
+| Sizing posture                        | Launch scale is modest. Favor operational simplicity over premature distribution                                                                                                                                                                                                        | [overview §1](overview.md)                                                                                                                                   |
 
 ## 2. What infrastructure has to provide
 
@@ -69,21 +69,25 @@ Nothing below has been decided. Each one needs `/architecture` and, where it is
 hard to reverse, an ADR — before any Terraform is written against it.
 
 **Environments and regions**
+
 - Which environments exist (dev / staging / prod), and is each a separate AWS account?
 - Which AWS region, and does the Armenian launch market place any data-residency or
   latency constraint on that choice?
 
 **Network**
+
 - VPC and subnet layout; which components sit public and which private.
 - How the Fargate service reaches the internet, and how RDS is kept off it.
 
 **Terraform mechanics**
+
 - Where remote state lives and how it is locked.
 - Module structure and naming — see the Patterns section of the
   [devops agent](../../.claude/agents/devops.md), which is where the answer gets recorded.
 - How environments are separated: workspaces, directories, or something else.
 
 **Delivery**
+
 - Which container registry holds the `backend`, `partners` and `customers` images, and
   how images are tagged.
 - Fargate's CPU architecture — x86_64 or ARM64 (Graviton). CI must build the images on
@@ -98,11 +102,15 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Rendering services — guest menu and sign-up**
 ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0014](adr/ADR-0014-partners-signup-app.md))
+
 - Routing by host: the partner domain to the `partners` service, each
   `*.<partner-domain>` to the `customers` service, and `/admin` to the static admin app;
   and the proxy that passes `/api` on every host to the API over the internal network —
   the load balancer, CloudFront in front of it, or both. The API itself is never
-  reachable from the internet ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
+  reachable from the internet ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)). The
+  proxy must pass the browser's original `Host` on to the API: the SSO endpoint, which
+  the browser reaches as a whole page, reads its address from it
+  ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)).
   Created when? By what, given domains are attached by hand?
 - Whether they share the ALB with the API or get their own listener and target groups.
 - Task sizing and autoscaling for it, and what its floor costs when nobody is eating.
@@ -112,6 +120,7 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Domains and certificates** — new, and the largest addition
 ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md))
+
 - How a partner domain and a restaurant domain are attached: DNS records, ownership
   proof, and who does it (manual today — partners are seeded by hand). Each partner domain
   needs a wildcard record `*.<partner-domain>` and a wildcard certificate for its
@@ -125,6 +134,7 @@ hard to reverse, an ADR — before any Terraform is written against it.
   serving, or redirect permanently. Printed QR codes point at the subdomain either way.
 
 **Runtime**
+
 - Secrets and configuration store, and how the Fargate task and the Lambdas read from it.
   The API needs every setting `.claude/local-development.md` lists; on AWS
   `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` is `https://{restaurantAddress}/admin`, with no
@@ -147,14 +157,17 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - Custom domains and TLS certificates for the apps, the API, and the WebSocket.
 
 **Data**
+
 - Backup schedule, retention, and what a restore actually looks like.
 - Whether any disaster-recovery target (RPO/RTO) is being committed to at launch.
 
 **Observability**
+
 - Logging, metrics, tracing, and alerting — still an open question in the
   [HLD §6](overview.md), including where AI metering is captured.
 
 **Carried from the HLD**
+
 - CDC transport off RDS — AWS DMS, native logical decoding, or a trigger-invoked
   Lambda — and whether CDC earns its infrastructure at all
   ([ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)). This is the single largest
