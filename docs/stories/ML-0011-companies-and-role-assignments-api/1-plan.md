@@ -2,12 +2,12 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN the MenuLabs sign-up page, WHEN a restaurant name, a new email and a valid password twice are submitted, THEN an identity, a company named after the restaurant under MenuLabs, the restaurant in that company and a company-level `owner` role assignment for that identity exist, with no restaurant-level assignment; AND the answer still carries the restaurant's admin address with a one-time code (spec AC1, without the SSO session — ML-0007)
-- [ ] AC2 — GIVEN restaurants that existed before the migration, WHEN it has run, THEN each belongs to a company of its own, named after it, under its partner (spec FR5)
-- [ ] AC3 — GIVEN a company-level assignment and assignments for two restaurants under one partner, and one under another partner, WHEN the API reads role assignments at the first restaurant's address, THEN it sees the company-level one and the first restaurant's only; AND on the partner's domain, all of that partner's; AND never the other partner's — through the application and through the database policy alone (spec §12)
-- [ ] AC4 — GIVEN one identity, WHEN it is given two assignments under one partner, THEN both are stored — one staff account per partner is no longer a rule (spec FR5, ADR-0018)
-- [ ] AC5 — GIVEN a sign-up that fails half-way, WHEN it is rolled back, THEN no identity, company, restaurant or assignment of it remains (spec §11)
-- [ ] AC6 — GIVEN the existing sign-up tests from ML-0006 (validation, 409s, slugs), WHEN they run against the new tables, THEN they still pass (spec AC2–AC4)
+- [x] AC1 — GIVEN the MenuLabs sign-up page, WHEN a restaurant name, a new email and a valid password twice are submitted, THEN an identity, a company named after the restaurant under MenuLabs, the restaurant in that company and a company-level `owner` role assignment for that identity exist, with no restaurant-level assignment; AND the answer still carries the restaurant's admin address with a one-time code (spec AC1, without the SSO session — ML-0007)
+- [x] AC2 — GIVEN restaurants that existed before the migration, WHEN it has run, THEN each belongs to a company of its own, named after it, under its partner (spec FR5)
+- [x] AC3 — GIVEN a company-level assignment and assignments for two restaurants under one partner, and one under another partner, WHEN the API reads role assignments at the first restaurant's address, THEN it sees the company-level one and the first restaurant's only; AND on the partner's domain, all of that partner's; AND never the other partner's — through the application and through the database policy alone (spec §12)
+- [x] AC4 — GIVEN one identity, WHEN it is given two assignments under one partner, THEN both are stored — one staff account per partner is no longer a rule (spec FR5, ADR-0018)
+- [x] AC5 — GIVEN a sign-up that fails half-way, WHEN it is rolled back, THEN no identity, company, restaurant or assignment of it remains (spec §11)
+- [x] AC6 — GIVEN the existing sign-up tests from ML-0006 (validation, 409s, slugs), WHEN they run against the new tables, THEN they still pass (spec AC2–AC4)
 
 ## Decisions taken in planning (2026-11-08 – 2026-11-10)
 

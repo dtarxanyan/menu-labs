@@ -20,8 +20,8 @@ last_updated: 2026-11-10
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -123,7 +123,15 @@ Notes:
   - Docs: module descriptions for `company` and `rbac` added; `staff` removed; the index,
     `auth`, `restaurant` and `database` descriptions corrected; the data model marks
     `companies`, `roles`, `role_assignments` and `restaurants.company_id` built and drops
-    `restaurant_staff`; `nest-dev.md`, Enums, no longer names a type that is gone. <!-- deviations from the plan, story, or (if any) parent spec -->
+    `restaurant_staff`; `nest-dev.md`, Enums, no longer names a type that is gone.
+- **Test (2026-11-10)** — no code changed. Every acceptance criterion mapped to a test;
+  unit 126, integration 117, lint and typecheck green. Manual pass on the local API and
+  database clean: sign-up made a company named after the restaurant and a company-level
+  `owner`; the same email in capitals got 409 and created nothing; sign-up on a
+  restaurant's address got 401; the seeded owner is in place; another partner's context
+  sees no assignments and no companies; at Demo's address the API's role sees two
+  company-level rows — Demo's owner and the new company's — as designed: the company is
+  the application's check (ADR-0018). <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._
