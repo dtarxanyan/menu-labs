@@ -1,14 +1,14 @@
 # Plan: ML-0009 Sign-up and sign-in pages on the partner's domain
 
 ## Acceptance criteria
-- [ ] AC1 — GIVEN `menulabs.localhost:4200/signup`, WHEN a restaurant name, a new email and a valid password twice are submitted, THEN the browser ends up on the new restaurant's admin address with a code (spec AC1)
-- [ ] AC2 — GIVEN the sign-up page, WHEN a field fails the API's checks, or the email is already registered, THEN the page shows the message for that field, or "This email is already registered", and stays (spec AC2, AC3)
-- [ ] AC3 — GIVEN `menulabs.localhost:4200/login`, WHEN the right email and password are submitted, THEN the browser ends up on the restaurant's admin address with a code; AND WHEN they are wrong, THEN "Wrong email or password" is shown; AND after 5 failures, "Too many attempts" (spec AC5, AC6, AC7)
-- [ ] AC7 — GIVEN `menulabs.localhost:4200/login` opened carrying the address of a restaurant of the Owner's company, WHEN the right email and password are submitted, THEN the browser ends up on that restaurant's admin with a code (spec AC5, AC13)
-- [ ] AC8 — GIVEN a sign-up or a sign-in from these pages, WHEN it succeeds, THEN the browser holds the `ssoToken` cookie for `menulabs.localhost` (spec AC1, AC5)
-- [ ] AC4 — GIVEN either page opened for the first time, WHEN it renders, THEN it is in Armenian; AND WHEN English or Russian is chosen, THEN the page switches and stays in that language on the next visit (spec AC15)
-- [ ] AC5 — GIVEN any call these pages make to the API, WHEN it is sent, THEN it carries `X-Request-Host` with the page's domain, and goes to the address built from the setting (spec FR20)
-- [ ] AC6 — GIVEN `APP_ENV=local`, WHEN a browser call comes from `http://demo.menulabs.localhost:4400`, THEN it is allowed with credentials; AND GIVEN any other `APP_ENV`, WHEN the same call comes, THEN it is not allowed; AND GIVEN no `APP_ENV`, THEN the API does not start (spec FR20)
+- [x] AC1 — GIVEN `menulabs.localhost:4200/signup`, WHEN a restaurant name, a new email and a valid password twice are submitted, THEN the browser ends up on the new restaurant's admin address with a code (spec AC1)
+- [x] AC2 — GIVEN the sign-up page, WHEN a field fails the API's checks, or the email is already registered, THEN the page shows the message for that field, or "This email is already registered", and stays (spec AC2, AC3)
+- [x] AC3 — GIVEN `menulabs.localhost:4200/login`, WHEN the right email and password are submitted, THEN the browser ends up on the restaurant's admin address with a code; AND WHEN they are wrong, THEN "Wrong email or password" is shown; AND after 5 failures, "Too many attempts" (spec AC5, AC6, AC7)
+- [x] AC7 — GIVEN `menulabs.localhost:4200/login` opened carrying the address of a restaurant of the Owner's company, WHEN the right email and password are submitted, THEN the browser ends up on that restaurant's admin with a code (spec AC5, AC13)
+- [x] AC8 — GIVEN a sign-up or a sign-in from these pages, WHEN it succeeds, THEN the browser holds the `ssoToken` cookie for `menulabs.localhost` (spec AC1, AC5)
+- [x] AC4 — GIVEN either page opened for the first time, WHEN it renders, THEN it is in Armenian; AND WHEN English or Russian is chosen, THEN the page switches and stays in that language on the next visit (spec AC15)
+- [x] AC5 — GIVEN any call these pages make to the API, WHEN it is sent, THEN it carries `X-Request-Host` with the page's domain, and goes to the address built from the setting (spec FR20)
+- [x] AC6 — GIVEN `APP_ENV=local`, WHEN a browser call comes from `http://demo.menulabs.localhost:4400`, THEN it is allowed with credentials; AND GIVEN any other `APP_ENV`, WHEN the same call comes, THEN it is not allowed; AND GIVEN no `APP_ENV`, THEN the API does not start (spec FR20)
 
 ## Decisions taken in planning (2026-11-10)
 

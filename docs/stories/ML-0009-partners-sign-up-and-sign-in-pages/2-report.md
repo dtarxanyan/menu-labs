@@ -20,8 +20,8 @@ last_updated: 2026-11-10
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -271,6 +271,14 @@ Notes:
     `partners`); integration 222 green; `partners` builds; Prettier clean.
 - **The Armenian and Russian texts** in `code/partners/intl/` were approved by the
   developer during review (2026-11-10).
+- **Test (2026-11-10): no code changed.** Every acceptance criterion maps to a test;
+  AC8 is covered in parts, as the Testing pattern decides (no end-to-end yet) — the
+  request's `credentials`, CORS with credentials, the API's `Set-Cookie` — and whole by
+  hand. Suite: backend unit 181, integration 222, `partners` 61, `customers` 2, `admin`
+  1; lint, typecheck, `partners` build green. Manual pass by the developer, all clean:
+  the SSO endpoint with no session → `/login?restaurant=…` → sign-in → Demo
+  Restaurant's admin; the SSO endpoint again → straight to the admin; sign-in on
+  `demo.menulabs.localhost:4200/login` → "Something went wrong", no redirect.
 
 ## Open issues
 _None yet._
