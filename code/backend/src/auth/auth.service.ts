@@ -30,7 +30,7 @@ import {
   verifyPassword,
 } from './password';
 import { RedirectAddresses } from './redirect-addresses';
-import { createSecretToken } from './secret-token';
+import { createSecretToken, hashSecretToken } from './secret-token';
 import {
   signInRepositoryToken,
   type SignInRepository,
@@ -188,10 +188,15 @@ export class AuthService {
     }
     await this.failedSignIns.clearFailures(email);
 
-    const restaurant = await this.chooseRestaurant(
+    const requestedRestaurant = signInRequest.restaurant
+      ? await this.resolveRestaurantOfPartner(
+          signInRequest.restaurant,
+          partnerId,
+        )
+      : null;
+    const restaurant = this.chooseAmong(
       restaurants,
-      signInRequest.restaurant,
-      partnerId,
+      requestedRestaurant,
       partnerHost,
     );
     const { ssoToken, code } = await this.transaction.run(async () => {
@@ -210,6 +215,77 @@ export class AuthService {
         restaurant.address,
         code,
       ),
+      ssoToken,
+    };
+  }
+
+  /**
+   * The partner's SSO endpoint (ADR-0019; SPEC-0001, FR22): with a live SSO session of a
+   * company's person, slides the session and sends them to a restaurant with a code —
+   * the one asked for when it is theirs, otherwise their company's only or oldest one.
+   * Without one, sends them to the partner's sign-in page, carrying the restaurant asked
+   * for when it is one of this partner's. Answers the cookie to set again when the
+   * session slid.
+   */
+  async sso(
+    ssoToken: string | undefined,
+    requestedAddress: string | undefined,
+    partnerHost: string,
+  ): Promise<{ url: string; ssoToken?: string }> {
+    const partnerId = this.partnerInScope();
+    const now = new Date();
+    const requestedRestaurant = requestedAddress
+      ? await this.resolveRestaurantOfPartner(requestedAddress, partnerId)
+      : null;
+    const toSignIn = {
+      url: this.redirectAddresses.partnerSignIn(
+        partnerHost,
+        requestedRestaurant?.address,
+      ),
+    };
+
+    const token = ssoToken
+      ? await this.tokens.findUsableToken(hashSecretToken(ssoToken), 'sso', now)
+      : null;
+    const signIn = token
+      ? await this.signIns.findLiveSignIn(token.signInId, now)
+      : null;
+    if (!token || !signIn) {
+      return toSignIn;
+    }
+    // Only a company's people have a session here; anyone else counts as signed out.
+    const companyId =
+      await this.rbacService.findCompanyOfCompanyLevelAssignment(
+        signIn.identityId,
+      );
+    const restaurants = companyId
+      ? await this.restaurantService.listRestaurantsOfCompany(companyId)
+      : [];
+    if (restaurants.length === 0) {
+      return toSignIn;
+    }
+
+    const restaurant = this.chooseAmong(
+      restaurants,
+      requestedRestaurant,
+      partnerHost,
+    );
+    const code = await this.transaction.run(async () => {
+      const slid = await this.signIns.slideSignIn(
+        token.signInId,
+        now,
+        this.sessionEndFrom(now),
+      );
+      // Revoked or ended between the check and now: signed out after all.
+      return slid
+        ? this.issueCode(signIn.identityId, token.signInId, restaurant.id, now)
+        : null;
+    });
+    if (!code) {
+      return toSignIn;
+    }
+    return {
+      url: this.redirectAddresses.restaurantAdmin(restaurant.address, code),
       ssoToken,
     };
   }
@@ -237,38 +313,55 @@ export class AuthService {
   }
 
   /**
-   * The restaurant asked for, when its address resolves to one of these — a restaurant
-   * of this partner and of the person's company — and otherwise the oldest of them, until
-   * the restaurant list on the partner's domain exists (ADR-0019). The address of one
-   * asked for is the resolved, normalized one, never the string as it came.
+   * The restaurant an address names, with that address as resolved — lower case, no
+   * port — when it is a restaurant of this partner; otherwise null. The string as it came
+   * is never used again (ADR-0019).
    */
-  private async chooseRestaurant(
-    restaurants: { id: string; slug: string }[],
-    requestedAddress: string | undefined,
+  private async resolveRestaurantOfPartner(
+    requestedAddress: string,
     partnerId: string,
+  ): Promise<ChosenRestaurant | null> {
+    const requestedScope =
+      await this.domainService.resolveScope(requestedAddress);
+    if (
+      requestedScope?.partnerId !== partnerId ||
+      !requestedScope.restaurantId
+    ) {
+      return null;
+    }
+    return {
+      id: requestedScope.restaurantId,
+      address: normalizeHostname(requestedAddress),
+    };
+  }
+
+  /**
+   * The restaurant asked for when it is one of these — the person's company's — and
+   * otherwise the oldest of them, until the restaurant list on the partner's domain
+   * exists (ADR-0019).
+   */
+  private chooseAmong(
+    restaurants: { id: string; slug: string }[],
+    requestedRestaurant: ChosenRestaurant | null,
     partnerHost: string,
-  ): Promise<ChosenRestaurant> {
-    if (requestedAddress) {
-      const requestedScope =
-        await this.domainService.resolveScope(requestedAddress);
-      const requestedRestaurant =
-        requestedScope?.partnerId === partnerId
-          ? restaurants.find(
-              (restaurant) => restaurant.id === requestedScope.restaurantId,
-            )
-          : undefined;
-      if (requestedRestaurant) {
-        return {
-          id: requestedRestaurant.id,
-          address: normalizeHostname(requestedAddress),
-        };
-      }
+  ): ChosenRestaurant {
+    if (
+      requestedRestaurant &&
+      restaurants.some((restaurant) => restaurant.id === requestedRestaurant.id)
+    ) {
+      return requestedRestaurant;
     }
     const [oldestRestaurant] = restaurants;
     return {
       id: oldestRestaurant.id,
       address: `${oldestRestaurant.slug}.${partnerHost}`,
     };
+  }
+
+  private sessionEndFrom(now: Date): Date {
+    return new Date(
+      now.getTime() + this.sessionLifetimeSeconds * millisecondsPerSecond,
+    );
   }
 
   /** A new SSO session for the identity, and the token of its cookie (ADR-0019). */
@@ -278,9 +371,7 @@ export class AuthService {
   ): Promise<{ signInId: string; ssoToken: string }> {
     const signIn = await this.signIns.createSignIn({
       identityId,
-      expiresAt: new Date(
-        now.getTime() + this.sessionLifetimeSeconds * millisecondsPerSecond,
-      ),
+      expiresAt: this.sessionEndFrom(now),
     });
     const { secret, secretHash } = createSecretToken();
     // No expiry of its own: it works while its session does.

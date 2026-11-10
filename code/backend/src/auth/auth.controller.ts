@@ -1,4 +1,14 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Query,
+  Redirect,
+} from '@nestjs/common';
+import { RequestCookie } from '../common/request-cookie.decorator';
 import { RequestHost } from '../common/request-host.decorator';
 import { ResponseCookies } from '../common/response-cookies.decorator';
 import { AuthService } from './auth.service';
@@ -6,7 +16,8 @@ import { SignInRequest } from './dto/sign-in.request';
 import { SignInResponse } from './dto/sign-in.response';
 import { SignUpRequest } from './dto/sign-up.request';
 import { SignUpResponse } from './dto/sign-up.response';
-import { SessionCookies } from './session-cookies';
+import { SsoQuery } from './dto/sso.query';
+import { SessionCookies, ssoTokenCookieName } from './session-cookies';
 
 /** One controller for all of sign-in, by the developer's choice (nest-dev.md, Controllers). */
 @Controller('auth')
@@ -44,5 +55,26 @@ export class AuthController {
     );
     this.sessionCookies.setSsoToken(responseCookies, ssoToken);
     return new SignInResponse({ redirectUrl });
+  }
+
+  /** A whole-page jump, not a call from a page: it answers with where to go next. */
+  @Get('sso')
+  @Redirect(undefined, HttpStatus.FOUND)
+  async sso(
+    @Query() ssoQuery: SsoQuery,
+    @RequestCookie(ssoTokenCookieName) ssoToken: string | undefined,
+    @RequestHost() partnerHost: string,
+    @ResponseCookies() responseCookies: ResponseCookies,
+  ): Promise<{ url: string }> {
+    const answer = await this.authService.sso(
+      ssoToken,
+      ssoQuery.restaurant,
+      partnerHost,
+    );
+    if (answer.ssoToken) {
+      // Set again with a fresh lifetime, because the session slid (ADR-0019).
+      this.sessionCookies.setSsoToken(responseCookies, answer.ssoToken);
+    }
+    return { url: answer.url };
   }
 }

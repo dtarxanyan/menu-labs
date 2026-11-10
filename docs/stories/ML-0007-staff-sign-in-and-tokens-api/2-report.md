@@ -33,8 +33,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 2 | The tables | ✅ | ✅ |
 | 3 | Cookies, redirects, secrets and passwords | ✅ | ✅ |
 | 4 | Access and companies in `rbac` and `restaurant` | ✅ | ✅ |
-| 5 | Sign-up starts a session; sign-in | ✅ | — |
-| 6 | The SSO endpoint | — | — |
+| 5 | Sign-up starts a session; sign-in | ✅ | ✅ |
+| 6 | The SSO endpoint | ✅ | — |
 | 7 | Exchange, the guard and the session endpoint | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -169,6 +169,28 @@ Notes:
 
 ### Step 6 — The SSO endpoint
 Notes:
+- `AuthService.sso(ssoToken, requestedAddress, partnerHost)`: the restaurant asked for is
+  kept only when it resolves to one of this partner's (`resolveRestaurantOfPartner`,
+  the normalized host); no usable `sso` token, no live session, or no company-level
+  assignment with restaurants → the partner's sign-in page carrying that checked
+  restaurant; otherwise, in one unit of work, the session slides 30 days and a code is
+  issued in it — a session revoked or ended in between sends the person to sign in after
+  all — and the answer is that restaurant's admin with the code, plus the same token to
+  set again.
+- The choice of restaurant is now shared with sign-in: `resolveRestaurantOfPartner` and
+  `chooseAmong` replace Step 5's `chooseRestaurant`; `sessionEndFrom(now)` names the
+  sliding end once.
+- `AuthController.sso`: `@Redirect(undefined, HttpStatus.FOUND)`, `SsoQuery`,
+  `@RequestCookie(ssoTokenCookieName)`, the cookie set again when the session slid.
+  Public on a partner domain.
+- Tests: `auth/sso.spec.ts` — signed out (no cookie, a token nobody issued, a revoked
+  session, a session of restaurant-only staff) → the sign-in page, carrying the
+  restaurant asked for as resolved, never another partner's, an unknown or a
+  non-address one (AC5, AC10); signed in → the restaurant of the company asked for with
+  a code of the session, otherwise the oldest (AC5, AC6, AC10); a session with one day
+  left slides to 30 days and its cookie is set again, one ended is none (AC7); 401 on a
+  restaurant's address.
+- Unit 160, integration 176 (27 files); lint and typecheck green.
 
 ### Step 7 — Exchange, the guard and the session endpoint
 Notes:

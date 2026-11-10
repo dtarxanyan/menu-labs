@@ -50,6 +50,12 @@ export const publicEndpoints: PublicEndpoint[] = [
     method: 'signIn',
     publicOn: 'partnerDomain',
   }),
+  // It sends someone without a session to sign in, so it cannot need one (ADR-0019).
+  publicEndpoint({
+    controller: AuthController,
+    method: 'sso',
+    publicOn: 'partnerDomain',
+  }),
 ];
 
 export const publicEndpointsToken = Symbol('PublicEndpoints');
