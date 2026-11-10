@@ -94,15 +94,19 @@ function createSender(options: ApiClientOptions): SendToApi {
     }
     // Anything else — the API's error body, or one that is not the API's, such as a
     // proxy's page — is an error; with no code, the app shows "Something went wrong".
-    const errorBody: Partial<ApiErrorBody> = isObject(responseBody)
-      ? responseBody
-      : {};
+    const errorBody = isObject(responseBody) ? responseBody : {};
     return {
       outcome: 'error',
       statusCode: response.status,
+      // Passed on as the API sent it. A code this SDK does not list yet still arrives
+      // typed as one; the apps have no text for it and show "Something went wrong".
       message:
-        typeof errorBody.message === 'string' ? errorBody.message : undefined,
-      fields: isObject(errorBody.fields) ? errorBody.fields : undefined,
+        typeof errorBody.message === 'string'
+          ? (errorBody.message as ApiErrorBody['message'])
+          : undefined,
+      fields: isObject(errorBody.fields)
+        ? (errorBody.fields as FieldErrors)
+        : undefined,
     };
   };
 }
@@ -117,7 +121,7 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-function isObject(value: unknown): value is Record<string, never> {
+function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 

@@ -19,8 +19,8 @@ last_updated: 2026-11-10
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -231,6 +231,20 @@ Notes:
   with `/` whatever Vite's `base` says; the test checks the built admin's address.
 - **The admin's Armenian and Russian texts** (`code/admin/intl/home/`) were approved by
   the developer with Step 8 (2026-11-10); `intl/common/` is `partners`' approved texts.
+- **Review (2026-11-10): 6 findings, all fixed** at the developer's word — 0 critical,
+  0 high, 2 medium, 4 low. Code changed after verification:
+  - Step 7: `use-admin-session.ts` — a 401 or 403 on the session right after a code was
+    exchanged now shows the error instead of going through SSO again: if the browser
+    did not keep the exchange's cookies, SSO → code → exchange → 401 went round for ever.
+    New test in `home-screen.spec.tsx`.
+  - Step 1: `client.ts` — `isObject` narrows to `Record<string, unknown>`, not
+    `Record<string, never>`; a comment says an unlisted code passes through typed as one.
+  - Steps 5, 7: `vite.config.mts` — the URL-parsing base is a named constant.
+  - Docs: `nest-dev.md` (Error Handling) — `ApiError` takes `ApiErrorCode`, a new code is
+    added in `code/shared/src/api/errors.ts` first; `.claude/local-development.md` — the
+    `/admin` redirect and `127.0.0.1`; `react-dev.md` — `app/` among the admin's folders.
+  - After the fixes: lint, typecheck, unit tests green on all 5 projects (`admin` 39);
+    integration 222; `admin`, `partners`, `shared`, `backend` build; Prettier clean.
 - **Planning: a 403 on the session is treated as a 401** — the spec covers only "not
   signed in" (FR15); confirmed by the developer, 2026-11-10.
 

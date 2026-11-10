@@ -63,7 +63,11 @@ export function useAdminSession() {
       setAdminSession({ status: 'signedIn', session: session.data });
     } else if (
       session.outcome === 'error' &&
-      notSignedInHereStatuses.includes(session.statusCode)
+      notSignedInHereStatuses.includes(session.statusCode) &&
+      // Refused right after a code was taken: the browser did not keep the cookies the
+      // exchange set. Another trip through the SSO endpoint would bring another code
+      // and end here again, for ever — so it stops and says so.
+      !code
     ) {
       await goToSignIn();
     } else {

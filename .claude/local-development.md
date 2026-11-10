@@ -224,7 +224,9 @@ same names: `API_ADDRESS_TEMPLATE` (`http://{pageHost}:3000/api`) and
 `REQUEST_HOST_HEADER` (`x-request-host`). A missing or unusable one shows the error page.
 
 The admin opens at `http://demo.menulabs.localhost:4400/admin` — Vite serves it under
-`/admin/` and accepts any `*.localhost` host; any other host gets 403.
+`/admin/`, redirects `/admin` there with its query (the address the API sends a person
+to has no slash), listens on `127.0.0.1` and accepts any `*.localhost` host; any other
+host gets 403.
 
 ---
 

@@ -171,6 +171,25 @@ describe('HomeScreen', () => {
     expect(goToAddress).not.toHaveBeenCalled();
   });
 
+  it('stops instead of going round again when the cookies of a good code did not stay', async () => {
+    apiClient.auth.exchange.mockResolvedValue({
+      outcome: 'success',
+      data: undefined,
+    });
+    apiClient.auth.getSession.mockResolvedValue({
+      outcome: 'error',
+      statusCode: 401,
+      message: 'unauthorized',
+    });
+
+    openAdminAt('/admin/?code=one-time');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong, try again',
+    );
+    expect(goToAddress).not.toHaveBeenCalled();
+  });
+
   // AC5 — the screen speaks the admin's language
   it('is in Armenian when no language is remembered', async () => {
     rememberedLanguage(undefined);

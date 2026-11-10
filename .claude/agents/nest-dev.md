@@ -576,6 +576,11 @@ Key questions to resolve (with staff invites):
   - a module's own in its `errors/` folder, named `<what-happened>.error.ts`:
     `EmailAlreadyRegisteredError` in `src/auth/errors/email-already-registered.error.ts`.
   Nest's built-in exceptions are not thrown by our code.
+- **The codes are one shared type, `ApiErrorCode`** (`code/shared/src/api/errors.ts`,
+  [ADR-0021](../../docs/architecture/adr/ADR-0021-frontend-api-sdk.md)): `ApiError` and
+  the filter take only those. A new error adds its code there first — then the
+  frontends' SDK knows it too, and an app can give it a text. Field codes stay `string`:
+  a constraint with no code of ours keeps its own name (decided 2026-11-10, ML-0010).
 - **One global filter, `ApiErrorFilter`** (`src/common/api-error.filter.ts`, `APP_FILTER`
   in `AppModule`), writes the body:
   - an `ApiError` → its own body;

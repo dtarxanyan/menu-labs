@@ -13,6 +13,8 @@ const restaurantHosts = ['.localhost'];
 const localAddress = '127.0.0.1';
 const adminPath = '/admin';
 const movedPermanently = 301;
+// Only to read the path and query of a request's own `/admin?…`; never sent anywhere.
+const addressParsingBase = 'http://admin.localhost';
 
 /**
  * The API sends a person to `<restaurant address>/admin?code=…`, with no trailing slash
@@ -25,7 +27,7 @@ function adminWithoutSlash(): Plugin {
     response: ServerResponse,
     next: () => void,
   ) => {
-    const address = new URL(request.url ?? '/', 'http://admin.localhost');
+    const address = new URL(request.url ?? '/', addressParsingBase);
     if (address.pathname !== adminPath) {
       next();
       return;

@@ -117,7 +117,8 @@ Identify the category below before writing anything. If the pattern is TBD — s
   `window.location`.
 
 **`code/admin/` follows the same rules** (decided 2026-11-10, planning ML-0010) —
-folders by feature (`home/`, `language/`, `settings/`, `api/`), kebab-case files,
+folders by feature (`home/`, `language/`, `settings/`, `api/`, and `app/` for the root
+— `App` and the error boundary), kebab-case files,
 named exports, one exported component per file. A Vite SPA has no server components, so
 `'use client'` does not apply.
 
