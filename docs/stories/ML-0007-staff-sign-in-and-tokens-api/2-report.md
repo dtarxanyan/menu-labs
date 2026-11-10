@@ -18,9 +18,9 @@ last_updated: 2026-11-10
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
-| Test | — |
+| Implement | ✅ |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -36,7 +36,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 5 | Sign-up starts a session; sign-in | ✅ | ✅ |
 | 6 | The SSO endpoint | ✅ | ✅ |
 | 7 | Exchange, the guard and the session endpoint | ✅ | ✅ |
-| 8 | The `Host` fallback for `GET` only | ✅ | — |
+| 8 | The `Host` fallback for `GET` only | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -263,6 +263,9 @@ Notes:
     by `@RequestCookie()` and by the guard, instead of the guard's own copy.
   - Prettier was run over `docs/architecture` and reformatted all of it; the developer
     kept the formatting.
+- **Review of Step 8 (2026-11-10) — 1 finding, fixed:** `nest-dev.md`, Controllers — a
+  `GET` never changes data, because with no header another site can trigger one by a link;
+  the SSO endpoint is the one recorded exception. No code changed.
 - **Test (2026-11-10)** — no code changed. Every acceptance criterion mapped to a test;
   unit 166, integration 192, lint and typecheck green. Manual pass on the local API with
   the seeded owner clean: a wrong password 401; sign-in 200 with `ssoToken` and Demo's

@@ -188,6 +188,13 @@ Authorization: the global `SignedInGuard` (Permission / Role System).
   does not hold Express's response. `cookie-parser` is applied in `AppModule`, before the
   request-context middleware. A module keeps its cookie names and attributes in one file
   of its own (`src/auth/session-cookies.ts`); no cookie ever has a `Domain`.
+- **Anything that changes data is `POST`, `PUT`, `PATCH` or `DELETE` — never `GET`**
+  (decided 2026-11-10, reviewing ML-0007). A `GET` with no header is resolved from its own
+  `Host` (Multi-Tenancy Scoping), so another site can trigger one with a plain link, and
+  the browser sends its `SameSite=Lax` cookies along. The one exception is the SSO
+  endpoint: it slides the session and issues a code, but only ever sends the person to
+  their own restaurant, so a forged link gains an attacker nothing. A new exception is
+  the developer's decision, recorded here.
 - **A redirect** is Nest's `@Redirect()`, with its status written out
   (`@Redirect(undefined, HttpStatus.FOUND)`); the handler returns `{ url }`, built where
   redirects are built (Redirects).
