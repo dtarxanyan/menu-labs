@@ -219,5 +219,8 @@ The server stops at startup with "Missing required settings" if one is missing, 
 
 ## Open questions
 
-- How each app is told its neighbours' base addresses (the ports are fixed above; the
-  configuration mechanism is not).
+- How the admin app (a Vite SPA, no server) is told its settings and its neighbours'
+  base addresses. The Next apps read theirs on the server at request time
+  ([react-dev.md](agents/react-dev.md), Settings in the Next apps); `partners` needs no
+  neighbour's address, because every address it sends a person to comes from the API
+  (ML-0009).

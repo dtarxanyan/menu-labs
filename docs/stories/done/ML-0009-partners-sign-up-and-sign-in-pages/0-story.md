@@ -13,7 +13,7 @@ created: 2026-11-01
 
 ## What to build
 The two pages a restaurateur sees on `menulabs.com`, served by `code/partners/`
-([ADR-0014](../../architecture/adr/ADR-0014-partners-signup-app.md)).
+([ADR-0014](../../../architecture/adr/ADR-0014-partners-signup-app.md)).
 
 - **`/signup`** — restaurant name, email, password, password confirmation. On success the
   page sends the person to the address the API answered with; on failure it shows the
@@ -23,14 +23,14 @@ The two pages a restaurateur sees on `menulabs.com`, served by `code/partners/`
   (sent by the SSO endpoint), that address goes to the API with them. The form is always
   shown, even to someone already signed in. On success, to the address the API answered
   with; on failure "Wrong email or password", or "Too many attempts, try again later"
-  (FR7–FR9, [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
+  (FR7–FR9, [ADR-0019](../../../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
 - **Both pages let the API set the `ssoToken` cookie** — their calls send and accept
   cookies, cross-origin included locally (FR21).
 - **Languages:** Armenian by default, a switcher for Armenian, English and Russian,
   remembered in the browser; every text a translation key (FR17).
 - **Calling the API:** every call carries `X-Request-Host` with the domain the page is
   on; the API's address is built from a setting — the page's own host plus a port
-  locally, `/api` on AWS (FR20, [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md)).
+  locally, `/api` on AWS (FR20, [ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md)).
   The first app to call the API, so this is where that is built.
 - **Cross-origin calls, locally only** (moved here from ML-0005; decided by the developer
   on 2026-11-01). On AWS a page and the API share one domain, so no call is cross-origin;
@@ -54,12 +54,12 @@ The two pages a restaurateur sees on `menulabs.com`, served by `code/partners/`
 - Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR1–FR3, FR6–FR9, FR17, FR20, FR21; AC1–AC3, AC5–AC7, AC13, AC15)
 - Depends on: ML-0006 — sign-up in the API; ML-0007 — sign-in in the API
 - Related: ML-0010 — where these pages send the person
-- Architecture: [ADR-0014](../../architecture/adr/ADR-0014-partners-signup-app.md),
-  [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md),
-  [ADR-0017](../../architecture/adr/ADR-0017-single-sign-on-identity.md),
-  [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)
-- Local setup: [local-development](../../../.claude/local-development.md) — ports, hosts
-- Patterns: [`react-dev.md`](../../../.claude/agents/react-dev.md) — most still TBD
+- Architecture: [ADR-0014](../../../architecture/adr/ADR-0014-partners-signup-app.md),
+  [ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md),
+  [ADR-0017](../../../architecture/adr/ADR-0017-single-sign-on-identity.md),
+  [ADR-0019](../../../architecture/adr/ADR-0019-partner-sso-sign-in.md)
+- Local setup: [local-development](../../../../.claude/local-development.md) — ports, hosts
+- Patterns: [`react-dev.md`](../../../../.claude/agents/react-dev.md) — most still TBD
 
 ## Notes
 

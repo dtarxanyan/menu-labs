@@ -119,9 +119,15 @@ Identify the category below before writing anything. If the pattern is TBD — s
 ---
 
 ### State Management
-_Pattern: TBD — ask the user._
+**Decided for `code/partners/`** (2026-11-10, recorded in the ML-0009 docs audit):
 
-Key questions to resolve:
+- **Local state only.** A form's values, errors and "sending" live in React Hook Form; a
+  page's own flags (the common error, "leaving") in `useState`. No global store, no
+  server-state library (React Query, SWR): its pages only send forms.
+- **One React context, for the settings** the server read for the request (Settings in
+  the Next apps). The language lives in a cookie, read on the server (Translations).
+
+Still open, for the other apps:
 - Local state only (`useState`), or a global store (Redux, Zustand, Jotai)?
 - If global store — what goes in it vs. local state?
 - Server state — React Query / SWR, or manual fetch + useState?
@@ -262,14 +268,27 @@ in their first story.
 
 ---
 
-### Next.js Server Rendering (guest app only)
-_Pattern: TBD — ask the user._
-
-Applies to the two Next.js apps, `code/partners/` and `code/customers/`. Nothing here is decided
+### Next.js Server Rendering
+Applies to the two Next.js apps, `code/partners/` and `code/customers/`
 ([ADR-0013](../../docs/architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md) fixes the
 framework and the hosting, not the idioms).
 
-Key questions to resolve:
+**Decided for `code/partners/`** (2026-11-10, ML-0009):
+
+- **Server components by default**, `'use client'` only for forms and the language
+  switcher (Component Structure).
+- **The server fetches nothing from the API yet**: every call goes from the browser
+  (API Integration). The partner's branding, when it comes, will be the first server
+  fetch.
+- **Nothing is cached.** The root layout calls `connection()`, so every page renders per
+  request — with this request's settings and language cookie, never the build
+  machine's.
+- **No Route Handlers, no Server Actions** (API Integration).
+- **Runtime values** are read on the server at request time, and only the two the
+  browser needs are handed to it (Settings in the Next apps).
+- **No streaming or Suspense** — one rendered response.
+
+Still open, for `code/customers/` (the guest menu) — _Pattern: TBD — ask the user._:
 - Server Components by default with client islands, or client components throughout?
 - Where does server-side data fetching live — the page/layout itself, or a server-side
   data layer?

@@ -13,10 +13,10 @@
 ## Decisions taken in planning (2026-11-10)
 
 The first frontend story: every pattern it needed was TBD and was decided with the
-developer, recorded in [`react-dev.md`](../../../.claude/agents/react-dev.md) — Settings
+developer, recorded in [`react-dev.md`](../../../../.claude/agents/react-dev.md) — Settings
 in the Next apps, API Integration, Translations, Component Structure, Forms, Error
 Handling, Styling, Testing — and in
-[ADR-0020](../../architecture/adr/ADR-0020-frontend-design-system.md) (accepted), the
+[ADR-0020](../../../architecture/adr/ADR-0020-frontend-design-system.md) (accepted), the
 design system for every frontend. What this story adds on top:
 
 1. **This story sets up `@menu-labs/shared/ui`** — Tailwind, the shadcn components it

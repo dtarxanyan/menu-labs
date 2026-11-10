@@ -4,6 +4,14 @@
 - **Date:** 2026-11-10
 - **Deciders:** <owner>
 
+> **Note, 2026-11-10 (ML-0009, the developer's decision while building it).** The
+> components are not one `@menu-labs/shared/ui` entry but one path each —
+> `@menu-labs/shared/ui/components/<name>` — with the theme at
+> `@menu-labs/shared/ui/theme.css`, and no index file: shadcn's components import each
+> other that way in a monorepo. Its `cn` comes from shadcn's own npm package, so `shared`
+> holds no helper. Where the decision below says `@menu-labs/shared/ui`, read that
+> namespace. The rest stands.
+
 ## Context
 
 Planning the first frontend story (ML-0009, the sign-up and sign-in pages in

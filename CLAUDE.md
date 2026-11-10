@@ -18,7 +18,7 @@ Read in this order — do not skip ahead:
 | Layer | Technology |
 |-------|-----------|
 | Backend | NestJS (Node.js / TypeScript) — REST API |
-| Frontend | Sign-up and guest menu: **Next.js** (SSR, containers on Fargate). Admin: **React SPA** (static) — ADR-0013, ADR-0014 |
+| Frontend | Sign-up and guest menu: **Next.js** (SSR, containers on Fargate). Admin: **React SPA** (static) — ADR-0013, ADR-0014. All three styled with **Tailwind CSS + shadcn/ui**, components in `code/shared/` — ADR-0020 |
 | Infrastructure | AWS |
 | Monorepo | Nx — one workspace for everything under `code/` (ADR-0009) |
 | Package manager | Yarn 4 (Berry), `node-modules` linker — never npm, pnpm, or Plug'n'Play |
