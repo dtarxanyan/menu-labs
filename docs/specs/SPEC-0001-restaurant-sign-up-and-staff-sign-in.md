@@ -2,7 +2,7 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.7
+version: 1.8
 created: 2026-11-01
 updated: 2026-11-10
 ---
@@ -125,11 +125,14 @@ person who signs up becoming the Owner — of a company that may run several res
   company of the restaurant** the request's address resolves to — at company level, or
   for this restaurant — except those on the `auth` module's list of public endpoints
   (§9), each public only on the kind of address the list names.
-- FR12: When the access token has expired and the refresh token is valid, a middleware
-  issues a new pair on the same request, replaces the old refresh token, and slides the
-  SSO session (FR21). A refresh token that was already replaced, presented again,
-  **revokes the whole SSO session** — the tokens at every restaurant and the partner
-  domain's cookie.
+- FR12: When the access token is missing or has expired and the refresh token is valid,
+  the guard of closed endpoints issues a new pair on the same request, replaces the old
+  refresh token, and slides the SSO session (FR21). A refresh token that was already
+  replaced, presented again **within 30 seconds** of its replacement, comes from the same
+  browser — several requests left a page at once — and gets only a new access token.
+  Presented **later**, it is a copy: it **revokes the whole SSO session** — the tokens at
+  every restaurant and the partner domain's cookie. A failed refresh clears the
+  restaurant's cookies and answers 401.
 - FR13: A test walks every route of the API on a partner domain and on a restaurant's
   address, and fails if a route not on the public list answers without a sign-in.
 
@@ -152,7 +155,8 @@ person who signs up becoming the Owner — of a company that may run several res
 
 **Configuration**
 - FR18: The access token's lifetime, the SSO session's lifetime, the code's lifetime,
-  the number of failures and the length of the block are settings, not constants in code.
+  the number of failures, the length of the block and the refresh token's 30-second
+  window are settings, not constants in code.
 - FR19: Every address the API sends a person to is built from a template setting, the
   same for every partner, and an address the API resolved and checked itself — never
   taken from the request
@@ -253,7 +257,7 @@ pages turn codes into text in the person's language ([api-contracts](../architec
 | `GET /api/auth/session` | — (closed) | — | 200 `{ data: { email, restaurant: { name } } }` | 401, 403 |
 | `POST /api/auth/sign-out` | — (closed) | — | 204, cookies cleared | 401, 403 |
 
-Tokens are refreshed by a middleware on any request; there is no refresh endpoint.
+Tokens are refreshed by the guard on any closed request; there is no refresh endpoint.
 
 ## 10. Acceptance criteria
 - [ ] AC1 — GIVEN the MenuLabs sign-up page, WHEN a restaurant name, a new email and a valid password twice are submitted, THEN an identity, a company named after the restaurant under MenuLabs, the restaurant in that company and a company-level `owner` role assignment for that identity exist, with no restaurant-level assignment; AND an SSO session exists and the `ssoToken` cookie is set; AND the answer carries the restaurant's admin address with a one-time code (FR1, FR5, FR6, FR21)
@@ -266,7 +270,7 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
 - [ ] AC8 — GIVEN a valid code for a restaurant, WHEN the admin on that restaurant's address exchanges it, THEN the access and refresh cookies are set, HttpOnly, SameSite=Lax, on that domain only, belonging to the SSO session the code came from; AND the same code exchanged again, after 60 seconds, or on another restaurant's address is refused with 401 (FR10)
 - [ ] AC9 — GIVEN every route of the API, WHEN each is called with no sign-in on a partner domain and on a restaurant's address, THEN only the routes on the public list, on the kind of address it names, answer without 401 (FR11, FR13)
 - [ ] AC10 — GIVEN two companies under one partner, and the Owner of the first signed in, WHEN the Owner calls a closed endpoint at a restaurant of the second company with their tokens, THEN it is refused with 403; AND at another restaurant of their own company, reached through the SSO endpoint, it succeeds (FR11)
-- [ ] AC11 — GIVEN an expired access token and a valid refresh token, WHEN any request is made, THEN it succeeds, a new pair of cookies is set, the old refresh token no longer works, and the SSO session ends 30 days from now; AND GIVEN a replaced refresh token presented again, THEN the whole SSO session is revoked — the request gets 401, the tokens at the person's other restaurants and the `ssoToken` of that session no longer work (FR12, FR21)
+- [ ] AC11 — GIVEN an expired access token and a valid refresh token, WHEN any request is made, THEN it succeeds, a new pair of cookies is set, the old refresh token no longer works, and the SSO session ends 30 days from now; AND GIVEN a replaced refresh token presented again within 30 seconds of its replacement, THEN the request succeeds with a new access token only; AND GIVEN one presented later, THEN the whole SSO session is revoked — the request gets 401, the tokens at the person's other restaurants and the `ssoToken` of that session no longer work (FR12, FR21)
 - [ ] AC12 — GIVEN a signed-in Owner, WHEN the admin opens, THEN it shows the restaurant's name, the email, the language switcher and "Sign out" (FR14)
 - [ ] AC13 — GIVEN no valid sign-in at a restaurant, WHEN its admin opens, THEN it sends the person to the partner's SSO endpoint carrying its address; AND with a valid SSO session they are back in that admin without typing a password; AND without one they reach the partner's sign-in page, and after signing in there they are back in that restaurant's admin (FR15, FR22)
 - [ ] AC14 — GIVEN an Owner signed in on two devices, WHEN they sign out on one, THEN neither device's tokens nor SSO sessions work and the first is on the partner's sign-in page (FR16)
@@ -366,3 +370,4 @@ while planning ML-0007 (FR21).
 | 1.5 | 2026-11-08 | Companies and partner-domain SSO (ADR-0018, ADR-0019): sign-up creates a company and a company-level Owner assignment instead of a restaurant staff account, and starts an SSO session; sign-in only for company-level assignments, takes an optional restaurant, starts an SSO session; new SSO endpoint (FR22); restaurant tokens belong to the session, which has one sliding 30-day lifetime (FR21); a reused refresh token revokes the whole session; sign-out revokes every session; access needs an assignment in the restaurant's company; redirects from three templates; AC1, AC5, AC6, AC8, AC10, AC11, AC13, AC14, AC16 changed, AC17–AC19 added; status back to draft (developer's decisions, `/architecture` and `/spec` 2026-11-08) |
 | 1.6 | 2026-11-10 | §8: the Roles table — platform-level, global roles created by the migration — and role assignments take their role from it, instead of a role column of their own (developer's decision while planning ML-0011; ADR-0018 revised) |
 | 1.7 | 2026-11-10 | FR21: the `ssoToken` and `refreshToken` cookies are kept 400 days and the database decides whether the session lives — §14's question closed (developer's decision while planning ML-0007); §12: a `GET` with no header is resolved from its own host, every other call still needs `X-Request-Host` (developer's decisions reviewing ML-0007; ADR-0016 revised) |
+| 1.8 | 2026-11-10 | FR12, AC11, §9: the guard refreshes, not a middleware; a replaced refresh token presented again within 30 seconds gets a new access token only, later it revokes the session; a failed refresh clears the restaurant's cookies; FR18: the window is a setting (developer's decisions while planning ML-0008) |

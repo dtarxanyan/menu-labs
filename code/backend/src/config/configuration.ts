@@ -9,6 +9,7 @@ export const requiredSettings = [
   'ONE_TIME_CODE_LIFETIME_SECONDS',
   'ACCESS_TOKEN_LIFETIME_SECONDS',
   'SESSION_LIFETIME_SECONDS',
+  'REFRESH_REUSE_GRACE_SECONDS',
   'SIGN_IN_FAILURE_LIMIT',
   'SIGN_IN_BLOCK_SECONDS',
   'SECURE_COOKIES',
@@ -42,6 +43,7 @@ function invalidSettingReason(
     case 'ONE_TIME_CODE_LIFETIME_SECONDS':
     case 'ACCESS_TOKEN_LIFETIME_SECONDS':
     case 'SESSION_LIFETIME_SECONDS':
+    case 'REFRESH_REUSE_GRACE_SECONDS':
     case 'SIGN_IN_FAILURE_LIMIT':
     case 'SIGN_IN_BLOCK_SECONDS':
       return wholeNumberAboveZero.test(value)

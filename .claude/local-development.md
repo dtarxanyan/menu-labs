@@ -172,6 +172,9 @@ runs with no setup.
 - `ACCESS_TOKEN_LIFETIME_SECONDS` (`900`) and `SESSION_LIFETIME_SECONDS` (`2592000`, 30
   days from the last use) — a restaurant's access token, and the SSO session that its
   refresh token lives as long as;
+- `REFRESH_REUSE_GRACE_SECONDS` (`30`) — how long a refresh token just replaced still lets
+  a request through with a new access token, because several requests leave one page at
+  once; later it counts as copied and ends the session;
 - `SIGN_IN_FAILURE_LIMIT` (`5`) and `SIGN_IN_BLOCK_SECONDS` (`900`) — how many failed
   sign-ins for one email block it, and for how long;
 - `SECURE_COOKIES` (`false`) — cookies only over HTTPS; `true` on AWS.

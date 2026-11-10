@@ -13,6 +13,7 @@ describe('validateSettings', () => {
     ONE_TIME_CODE_LIFETIME_SECONDS: '60',
     ACCESS_TOKEN_LIFETIME_SECONDS: '900',
     SESSION_LIFETIME_SECONDS: '2592000',
+    REFRESH_REUSE_GRACE_SECONDS: '30',
     SIGN_IN_FAILURE_LIMIT: '5',
     SIGN_IN_BLOCK_SECONDS: '900',
     SECURE_COOKIES: 'false',
@@ -72,6 +73,7 @@ describe('validateSettings', () => {
   it.each([
     ['ACCESS_TOKEN_LIFETIME_SECONDS'],
     ['SESSION_LIFETIME_SECONDS'],
+    ['REFRESH_REUSE_GRACE_SECONDS'],
     ['SIGN_IN_FAILURE_LIMIT'],
     ['SIGN_IN_BLOCK_SECONDS'],
   ])('stops the API when %s is not a whole number above 0', (name) => {
