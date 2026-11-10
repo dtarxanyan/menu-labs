@@ -5,7 +5,11 @@ import { ScopeContextService } from '../../../src/database/scope-context.service
 import { TransactionService } from '../../../src/database/transaction.service';
 import { createDatabaseTestingModule } from '../../support/database-module';
 import { createOwnerPrisma } from '../../support/owner-prisma';
-import { createTestPartner, removeTestPartner } from '../../support/test-data';
+import {
+  createTestCompany,
+  createTestPartner,
+  removeTestPartner,
+} from '../../support/test-data';
 
 class StopHere extends Error {}
 
@@ -17,6 +21,7 @@ describe('TransactionService, on the real database as the API role', () => {
   let transaction: TransactionService;
   let partnerId: string;
   let otherPartnerId: string;
+  let companyId: string;
 
   beforeAll(async () => {
     testingModule = await createDatabaseTestingModule();
@@ -26,6 +31,7 @@ describe('TransactionService, on the real database as the API role', () => {
     transaction = testingModule.get(TransactionService);
     ({ partnerId } = await createTestPartner(owner));
     ({ partnerId: otherPartnerId } = await createTestPartner(owner));
+    ({ companyId } = await createTestCompany(owner, partnerId));
   });
 
   afterEach(async () => {
@@ -42,9 +48,14 @@ describe('TransactionService, on the real database as the API role', () => {
   });
 
   // Prisma's types ask for the partner; the scoping extension sets it from the scope.
+  // Every call is in `partnerId`'s scope, so its company fits.
   const createRestaurant = (slug: string) =>
     prisma.client.restaurant.create({
-      data: { name: slug, slug } as Prisma.RestaurantUncheckedCreateInput,
+      data: {
+        name: slug,
+        slug,
+        companyId,
+      } as Prisma.RestaurantUncheckedCreateInput,
       select: { id: true },
     });
 

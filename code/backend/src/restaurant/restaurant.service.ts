@@ -16,15 +16,20 @@ export class RestaurantService {
   ) {}
 
   /**
-   * A new restaurant under the partner in scope, its slug made from its name
-   * (SPEC-0001, FR4). Another sign-up taking the same slug at the same moment makes this
-   * throw `RestaurantAddressTakenError`; it is not retried (SPEC-0001, §11).
+   * A new restaurant in `companyId`, under the partner in scope, its slug made from its
+   * name (SPEC-0001, FR4). Another sign-up taking the same slug at the same moment makes
+   * this throw `RestaurantAddressTakenError`; it is not retried (SPEC-0001, §11).
    */
   async createRestaurant(
     restaurantName: string,
+    companyId: string,
   ): Promise<{ id: string; slug: string }> {
     const slug = await this.findFreeSlug(slugBase(restaurantName));
-    return this.restaurants.createRestaurant({ name: restaurantName, slug });
+    return this.restaurants.createRestaurant({
+      name: restaurantName,
+      slug,
+      companyId,
+    });
   }
 
   private async findFreeSlug(base: string): Promise<string> {

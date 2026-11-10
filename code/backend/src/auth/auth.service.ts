@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { CompanyService } from '../company/company.service';
 import { restaurantAddressPlaceholder } from '../config/configuration';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
+import { RbacService } from '../rbac/rbac.service';
 import { RestaurantService } from '../restaurant/restaurant.service';
-import { StaffService } from '../staff/staff.service';
 import type { SignUpRequest } from './dto/sign-up.request';
 import {
   identityRepositoryToken,
@@ -27,8 +28,9 @@ export class AuthService {
     private readonly identities: IdentityRepository,
     @Inject(oneTimeCodeRepositoryToken)
     private readonly oneTimeCodes: OneTimeCodeRepository,
+    private readonly companyService: CompanyService,
     private readonly restaurantService: RestaurantService,
-    private readonly staffService: StaffService,
+    private readonly rbacService: RbacService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
     configService: ConfigService,
@@ -43,9 +45,9 @@ export class AuthService {
 
   /**
    * Signs a restaurant up under the partner whose domain the request came to: its
-   * identity, the restaurant and its Owner, all or nothing (SPEC-0001, FR5). Answers with
-   * the restaurant's admin address and a one-time code that signs the Owner in there
-   * (FR6).
+   * identity, a company named after the restaurant, the restaurant in it, and the
+   * company's Owner, all or nothing (SPEC-0001, FR5; ADR-0018). Answers with the
+   * restaurant's admin address and a one-time code that signs the Owner in there (FR6).
    */
   async signUp(
     signUpRequest: SignUpRequest,
@@ -68,13 +70,22 @@ export class AuthService {
       // The partner alone, never a restaurant: the new one is not in any scope yet.
       const newRestaurant = await this.scopeContext.runWithScope(
         { partnerId },
-        () =>
-          this.restaurantService.createRestaurant(signUpRequest.restaurantName),
+        async () => {
+          const company = await this.companyService.createCompany(
+            signUpRequest.restaurantName,
+          );
+          const restaurant = await this.restaurantService.createRestaurant(
+            signUpRequest.restaurantName,
+            company.id,
+          );
+          // Company-level, so the Owner reaches every restaurant the company will have.
+          await this.rbacService.assignCompanyOwner(identity.id, company.id);
+          return restaurant;
+        },
       );
       await this.scopeContext.runWithScope(
         { partnerId, restaurantId: newRestaurant.id },
         async () => {
-          await this.staffService.createOwner(identity.id);
           await this.oneTimeCodes.createOneTimeCode({
             codeHash,
             identityId: identity.id,

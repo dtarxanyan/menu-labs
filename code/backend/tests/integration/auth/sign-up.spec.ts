@@ -4,9 +4,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { seedDatabase } from '../../../prisma/seed';
 import { AppModule } from '../../../src/app/app.module';
-import type { RestaurantStaffRole } from '../../../src/generated/prisma/client';
-import { PrismaStaffRepository } from '../../../src/staff/prisma-staff.repository';
-import { staffRepositoryToken } from '../../../src/staff/staff.repository';
+import { PrismaRoleAssignmentRepository } from '../../../src/rbac/prisma-role-assignment.repository';
+import { roleAssignmentRepositoryToken } from '../../../src/rbac/role-assignment.repository';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { startTestApp } from '../../support/test-app';
 import { removeTestPartner } from '../../support/test-data';
@@ -14,19 +13,24 @@ import { removeTestPartner } from '../../support/test-data';
 // The global setup copies it from code/backend/.env.
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 
-/** The real staff repository, made to fail once on demand — a sign-up broken half-way. */
-class FailingOnceStaffRepository extends PrismaStaffRepository {
+/**
+ * The real role assignment repository, made to fail once on demand — a sign-up broken
+ * half-way, after the identity, the company and the restaurant are written.
+ */
+class FailingOnceRoleAssignmentRepository extends PrismaRoleAssignmentRepository {
   static failNextWrite = false;
 
-  override async createStaff(staffAccount: {
+  override async createRoleAssignment(roleAssignment: {
     identityId: string;
-    role: RestaurantStaffRole;
+    companyId: string;
+    restaurantId: string | null;
+    roleId: string;
   }): Promise<{ id: string }> {
-    if (FailingOnceStaffRepository.failNextWrite) {
-      FailingOnceStaffRepository.failNextWrite = false;
-      throw new Error('the staff write failed');
+    if (FailingOnceRoleAssignmentRepository.failNextWrite) {
+      FailingOnceRoleAssignmentRepository.failNextWrite = false;
+      throw new Error('the role assignment write failed');
     }
-    return super.createStaff(staffAccount);
+    return super.createRoleAssignment(roleAssignment);
   }
 }
 
@@ -41,8 +45,8 @@ describe('POST /api/auth/sign-up, on the real application', () => {
     const testingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
-      .overrideProvider(staffRepositoryToken)
-      .useClass(FailingOnceStaffRepository)
+      .overrideProvider(roleAssignmentRepositoryToken)
+      .useClass(FailingOnceRoleAssignmentRepository)
       .compile();
     app = await startTestApp(testingModule);
 
@@ -77,13 +81,14 @@ describe('POST /api/auth/sign-up, on the real application', () => {
   // What exists now, to prove a refused sign-up left nothing behind.
   const countRows = async () => ({
     identities: await owner.identity.count(),
+    companies: await owner.company.count(),
     restaurants: await owner.restaurant.count(),
-    staff: await owner.restaurantStaff.count(),
+    roleAssignments: await owner.roleAssignment.count(),
     oneTimeCodes: await owner.oneTimeCode.count(),
   });
 
-  // AC1
-  it('creates the identity, the restaurant and its Owner, and answers with the admin address and a code', async () => {
+  // AC1; ML-0011 AC1
+  it("creates the identity, a company named after the restaurant, the restaurant in it and the company's Owner, and answers with the admin address and a code", async () => {
     const response = await signUp({
       ...validBody('first'),
       restaurantName: '  Ararat Grill  ',
@@ -108,16 +113,30 @@ describe('POST /api/auth/sign-up, on the real application', () => {
       where: { partnerId: menuLabsPartnerId, slug: 'ararat-grill' },
     });
     expect(restaurant.name).toBe('Ararat Grill');
+    const company = await owner.company.findUniqueOrThrow({
+      where: { id: restaurant.companyId },
+    });
+    expect(company).toMatchObject({
+      partnerId: menuLabsPartnerId,
+      name: 'Ararat Grill',
+    });
+    // Company-level only: no assignment names the restaurant.
     await expect(
-      owner.restaurantStaff.findMany({
+      owner.roleAssignment.findMany({
         where: { identityId: identity.id },
-        select: { partnerId: true, restaurantId: true, role: true },
+        select: {
+          partnerId: true,
+          companyId: true,
+          restaurantId: true,
+          role: { select: { name: true } },
+        },
       }),
     ).resolves.toEqual([
       {
         partnerId: menuLabsPartnerId,
-        restaurantId: restaurant.id,
-        role: 'owner',
+        companyId: company.id,
+        restaurantId: null,
+        role: { name: 'owner' },
       },
     ]);
 
@@ -248,11 +267,11 @@ describe('POST /api/auth/sign-up, on the real application', () => {
     );
   });
 
-  // AC5
-  it('leaves nothing behind when it fails after the identity is written, and works when retried', async () => {
+  // AC5; ML-0011 AC5
+  it('leaves nothing behind when it fails after the identity, the company and the restaurant are written, and works when retried', async () => {
     const body = { ...validBody('half-way'), restaurantName: 'Half Way' };
     const rowsBefore = await countRows();
-    FailingOnceStaffRepository.failNextWrite = true;
+    FailingOnceRoleAssignmentRepository.failNextWrite = true;
 
     await signUp(body).expect(500, {
       statusCode: 500,
@@ -266,6 +285,11 @@ describe('POST /api/auth/sign-up, on the real application', () => {
     await expect(
       owner.restaurant.count({
         where: { partnerId: menuLabsPartnerId, slug: 'half-way' },
+      }),
+    ).resolves.toBe(0);
+    await expect(
+      owner.company.count({
+        where: { partnerId: menuLabsPartnerId, name: 'Half Way' },
       }),
     ).resolves.toBe(0);
 

@@ -30,6 +30,7 @@ describe('PrismaRestaurantRepository', () => {
   let restaurantA1: string;
   let restaurantA2: string;
   let restaurantB1: string;
+  let companyB: string;
 
   beforeAll(async () => {
     testingModule = await createDatabaseTestingModule(RestaurantModule);
@@ -48,10 +49,8 @@ describe('PrismaRestaurantRepository', () => {
       owner,
       partnerA,
     ));
-    ({ restaurantId: restaurantB1 } = await createTestRestaurant(
-      owner,
-      partnerB,
-    ));
+    ({ restaurantId: restaurantB1, companyId: companyB } =
+      await createTestRestaurant(owner, partnerB));
   });
 
   afterAll(async () => {
@@ -145,7 +144,12 @@ describe('PrismaRestaurantRepository', () => {
       }));
       // Slugs are unique only within a partner, so partner B may use A's.
       ({ id: restaurantBWithSharedSlug } = await owner.restaurant.create({
-        data: { partnerId: partnerB, name: 'Same Slug', slug: sharedSlug },
+        data: {
+          partnerId: partnerB,
+          companyId: companyB,
+          name: 'Same Slug',
+          slug: sharedSlug,
+        },
       }));
     });
 
@@ -173,6 +177,7 @@ describe('PrismaRestaurantRepository', () => {
         prisma.client.restaurant.create({
           data: {
             partnerId: partnerA, // the scope must win over what the caller passes
+            companyId: companyB,
             name: 'Created In Scope',
             slug: `created-${restaurantB1}`,
           },

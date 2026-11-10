@@ -17,7 +17,7 @@ import {
 } from '../../../src/restaurant/restaurant.repository';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { startTestApp } from '../../support/test-app';
-import { removeTestPartner } from '../../support/test-data';
+import { createTestCompany, removeTestPartner } from '../../support/test-data';
 
 // The global setup copies it from code/backend/.env.
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
@@ -99,9 +99,11 @@ describe('RequestContextMiddleware, on the real application', () => {
         partnerId_slug: { partnerId: menuLabsPartnerId, slug: 'demo' },
       },
     }));
+    const { companyId } = await createTestCompany(owner, menuLabsPartnerId);
     ({ id: secondRestaurantId } = await owner.restaurant.create({
       data: {
         partnerId: menuLabsPartnerId,
+        companyId,
         name: 'Second Restaurant',
         slug: 'second',
       },

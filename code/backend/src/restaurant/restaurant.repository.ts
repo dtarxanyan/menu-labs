@@ -17,12 +17,13 @@ export interface RestaurantRepository {
   listTakenSlugs(slugs: string[]): Promise<string[]>;
 
   /**
-   * A new restaurant under the partner in scope. Throws `RestaurantAddressTakenError`
-   * when the partner already has `slug`.
+   * A new restaurant in `companyId`, under the partner in scope. Throws
+   * `RestaurantAddressTakenError` when the partner already has `slug`.
    */
   createRestaurant(restaurant: {
     name: string;
     slug: string;
+    companyId: string;
   }): Promise<{ id: string; slug: string }>;
 }
 

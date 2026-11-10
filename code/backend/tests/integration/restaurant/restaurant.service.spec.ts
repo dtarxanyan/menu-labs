@@ -9,7 +9,11 @@ import { RestaurantModule } from '../../../src/restaurant/restaurant.module';
 import { RestaurantService } from '../../../src/restaurant/restaurant.service';
 import { createDatabaseTestingModule } from '../../support/database-module';
 import { createOwnerPrisma } from '../../support/owner-prisma';
-import { createTestPartner, removeTestPartner } from '../../support/test-data';
+import {
+  createTestCompany,
+  createTestPartner,
+  removeTestPartner,
+} from '../../support/test-data';
 
 describe('RestaurantService.createRestaurant, on the real database', () => {
   const owner = createOwnerPrisma();
@@ -19,6 +23,7 @@ describe('RestaurantService.createRestaurant, on the real database', () => {
   let restaurants: RestaurantRepository;
   let partnerId: string;
   let otherPartnerId: string;
+  let companyIds: Record<string, string>;
 
   beforeAll(async () => {
     testingModule = await createDatabaseTestingModule(RestaurantModule);
@@ -28,6 +33,11 @@ describe('RestaurantService.createRestaurant, on the real database', () => {
     restaurants = testingModule.get(restaurantRepositoryToken);
     ({ partnerId } = await createTestPartner(owner));
     ({ partnerId: otherPartnerId } = await createTestPartner(owner));
+    companyIds = {
+      [partnerId]: (await createTestCompany(owner, partnerId)).companyId,
+      [otherPartnerId]: (await createTestCompany(owner, otherPartnerId))
+        .companyId,
+    };
   });
 
   afterAll(async () => {
@@ -39,7 +49,10 @@ describe('RestaurantService.createRestaurant, on the real database', () => {
 
   const createUnder = (ownerPartnerId: string, restaurantName: string) =>
     scopeContext.runWithScope({ partnerId: ownerPartnerId }, () =>
-      restaurantService.createRestaurant(restaurantName),
+      restaurantService.createRestaurant(
+        restaurantName,
+        companyIds[ownerPartnerId],
+      ),
     );
 
   // AC4
@@ -95,6 +108,7 @@ describe('RestaurantService.createRestaurant, on the real database', () => {
     await owner.restaurant.createMany({
       data: Array.from({ length: 25 }, (_, index) => ({
         partnerId,
+        companyId: companyIds[partnerId],
         name: 'Busy',
         slug: index === 0 ? 'busy' : `busy-${index + 1}`,
       })),
@@ -111,14 +125,18 @@ describe('RestaurantService.createRestaurant, on the real database', () => {
 
     await expect(
       scopeContext.runWithScope({ partnerId }, () =>
-        restaurants.createRestaurant({ name: 'Raced', slug: 'raced' }),
+        restaurants.createRestaurant({
+          name: 'Raced',
+          slug: 'raced',
+          companyId: companyIds[partnerId],
+        }),
       ),
     ).rejects.toThrow(RestaurantAddressTakenError);
   });
 
   it('cannot create a restaurant with no partner in scope', async () => {
     await expect(
-      restaurantService.createRestaurant('Nobody'),
+      restaurantService.createRestaurant('Nobody', companyIds[partnerId]),
     ).rejects.toThrow();
   });
 });

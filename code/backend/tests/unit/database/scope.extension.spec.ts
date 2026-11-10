@@ -135,6 +135,101 @@ describe('addScopeToArguments', () => {
     },
   );
 
+  describe('role assignments — partner-owned, narrowed by the restaurant', () => {
+    const rule = 'partnerOwnedNarrowedByRestaurant';
+
+    // AC3
+    it('narrows a read to the partner alone on a partner domain', () => {
+      expect(addScopeToArguments(rule, partnerScope, 'findMany', {})).toEqual({
+        where: { AND: [{ partnerId: 'partner-a' }] },
+      });
+    });
+
+    // AC3
+    it('narrows a read at a restaurant to company-level rows and its own', () => {
+      expect(
+        addScopeToArguments(rule, restaurantScope, 'findMany', {
+          where: { identityId: 'identity-a' },
+        }),
+      ).toEqual({
+        where: {
+          identityId: 'identity-a',
+          AND: [
+            {
+              partnerId: 'partner-a',
+              OR: [{ restaurantId: null }, { restaurantId: 'restaurant-a' }],
+            },
+          ],
+        },
+      });
+    });
+
+    // AC3
+    it('narrows an update and a delete the same way', () => {
+      const narrowed = {
+        partnerId: 'partner-a',
+        OR: [{ restaurantId: null }, { restaurantId: 'restaurant-a' }],
+      };
+      expect(
+        addScopeToArguments(rule, restaurantScope, 'updateMany', {
+          where: {},
+          data: { roleId: 'role-b' },
+        }),
+      ).toEqual({ where: { AND: [narrowed] }, data: { roleId: 'role-b' } });
+      expect(
+        addScopeToArguments(rule, restaurantScope, 'deleteMany', {}),
+      ).toEqual({ where: { AND: [narrowed] } });
+    });
+
+    it('sets only the partner on a create, never the restaurant in scope', () => {
+      expect(
+        addScopeToArguments(rule, restaurantScope, 'create', {
+          data: {
+            identityId: 'identity-a',
+            companyId: 'company-a',
+            restaurantId: null,
+            roleId: 'role-a',
+          },
+        }),
+      ).toEqual({
+        data: {
+          identityId: 'identity-a',
+          companyId: 'company-a',
+          restaurantId: null,
+          roleId: 'role-a',
+          partnerId: 'partner-a',
+        },
+      });
+    });
+
+    it('keeps the restaurant a create names, and sets the partner over any given', () => {
+      expect(
+        addScopeToArguments(rule, partnerScope, 'create', {
+          data: { restaurantId: 'restaurant-b', partnerId: 'partner-b' },
+        }),
+      ).toEqual({
+        data: { restaurantId: 'restaurant-b', partnerId: 'partner-a' },
+      });
+    });
+
+    it.each([
+      ['update', { data: { restaurantId: 'restaurant-b' } }, 'restaurantId'],
+      ['updateMany', { data: { partnerId: 'partner-b' } }, 'partnerId'],
+    ])(
+      'refuses %s that would move a row to another owner',
+      (operation, operationArguments, key) => {
+        expect(() =>
+          addScopeToArguments(
+            rule,
+            restaurantScope,
+            operation,
+            operationArguments,
+          ),
+        ).toThrow(`${operation} may not change ${key}`);
+      },
+    );
+  });
+
   it('refuses a restaurant-owned table when no restaurant is in scope', () => {
     expect(() =>
       addScopeToArguments('restaurantOwned', partnerScope, 'findMany', {}),

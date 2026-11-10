@@ -57,7 +57,7 @@ function refuseOwnershipChange(operation: string, data: unknown): void {
   }
 }
 
-function scopeFilter(rule: ScopeRule, scope: Scope): Record<string, string> {
+function scopeFilter(rule: ScopeRule, scope: Scope): Record<string, unknown> {
   switch (rule) {
     case 'partner':
       return { id: scope.partnerId };
@@ -72,6 +72,16 @@ function scopeFilter(rule: ScopeRule, scope: Scope): Record<string, string> {
         throw new Error('A restaurant-owned table needs a restaurant in scope');
       }
       return { partnerId: scope.partnerId, restaurantId: scope.restaurantId };
+    case 'partnerOwnedNarrowedByRestaurant':
+      // An empty restaurant is a company-level row, which reaches every restaurant of
+      // its company — so a restaurant sees those too (ADR-0018). Which company is the
+      // application's check, not the scope's.
+      return scope.restaurantId
+        ? {
+            partnerId: scope.partnerId,
+            OR: [{ restaurantId: null }, { restaurantId: scope.restaurantId }],
+          }
+        : { partnerId: scope.partnerId };
     case 'platform':
       return {};
   }
@@ -85,8 +95,16 @@ function ownershipFields(
     case 'restaurant':
     case 'partnerOwned':
       return { partnerId: scope.partnerId };
+    // The caller gives the restaurant, or leaves it empty for the whole company: taking
+    // it from the scope would silently tie a company-level row to one restaurant
+    // (ML-0011 planning). The table's policy still refuses another restaurant's row.
+    case 'partnerOwnedNarrowedByRestaurant':
+      return { partnerId: scope.partnerId };
     case 'restaurantOwned':
-      return scopeFilter(rule, scope);
+      if (!scope.restaurantId) {
+        throw new Error('A restaurant-owned table needs a restaurant in scope');
+      }
+      return { partnerId: scope.partnerId, restaurantId: scope.restaurantId };
     case 'partner':
     case 'platform':
       // Partners are created by hand; the database refuses the API's role anyway.
@@ -98,7 +116,7 @@ function ownershipFields(
 // another partner's row gets nothing, rather than having its filter overwritten.
 function withScopeFilter(
   where: unknown,
-  filter: Record<string, string>,
+  filter: Record<string, unknown>,
 ): Record<string, unknown> {
   const callerWhere = (where ?? {}) as Record<string, unknown>;
   const callerAnd =

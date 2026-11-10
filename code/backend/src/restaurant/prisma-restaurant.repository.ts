@@ -34,6 +34,7 @@ export class PrismaRestaurantRepository implements RestaurantRepository {
   async createRestaurant(restaurant: {
     name: string;
     slug: string;
+    companyId: string;
   }): Promise<{ id: string; slug: string }> {
     try {
       // No partnerId: the scope gives it (nest-dev.md, Multi-Tenancy Scoping).

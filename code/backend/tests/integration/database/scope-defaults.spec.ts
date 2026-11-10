@@ -3,6 +3,7 @@ import { createOwnerPrisma } from '../../support/owner-prisma';
 import {
   createTestPartner,
   createTestRestaurant,
+  findRoleId,
   removeTestPartner,
 } from '../../support/test-data';
 
@@ -13,13 +14,19 @@ describe('the owner columns default to the context', () => {
   let api: Client;
   let partnerId: string;
   let restaurantId: string;
+  let companyId: string;
   let identityId: string;
+  let ownerRoleId: string;
 
   beforeAll(async () => {
     api = new Client({ connectionString: process.env.DATABASE_URL });
     await api.connect();
     ({ partnerId } = await createTestPartner(owner));
-    ({ restaurantId } = await createTestRestaurant(owner, partnerId));
+    ({ restaurantId, companyId } = await createTestRestaurant(
+      owner,
+      partnerId,
+    ));
+    ownerRoleId = await findRoleId(owner, 'owner');
     ({ id: identityId } = await owner.identity.create({
       data: {
         email: `defaults-${partnerId}@example.com`,
@@ -29,9 +36,9 @@ describe('the owner columns default to the context', () => {
   });
 
   afterAll(async () => {
-    await owner.restaurantStaff.deleteMany({ where: { partnerId } });
-    await owner.identity.delete({ where: { id: identityId } });
     await removeTestPartner(owner, partnerId);
+    // Already gone when it holds a role there; not when that test failed.
+    await owner.identity.deleteMany({ where: { id: identityId } });
     await owner.$disconnect();
     await api.end();
   });
@@ -60,24 +67,35 @@ describe('the owner columns default to the context', () => {
   it("fills a restaurant's partner from the context", async () => {
     const [restaurant] = await asApiWithContext<{ partner_id: string }>(
       { partnerId },
-      "insert into restaurants (name, slug) values ('Defaulted', 'defaulted') returning partner_id",
+      `insert into restaurants (name, slug, company_id) values ('Defaulted', 'defaulted', '${companyId}') returning partner_id`,
     );
 
     expect(restaurant.partner_id).toBe(partnerId);
   });
 
-  it("fills a staff account's partner and restaurant from the context", async () => {
-    const [staffAccount] = await asApiWithContext<{
-      partner_id: string;
-      restaurant_id: string;
-    }>(
-      { partnerId, restaurantId },
-      `insert into restaurant_staff (identity_id, role) values ('${identityId}', 'owner') returning partner_id, restaurant_id`,
+  it("fills a company's partner from the context", async () => {
+    const [company] = await asApiWithContext<{ partner_id: string }>(
+      { partnerId },
+      "insert into companies (name) values ('Defaulted') returning partner_id",
     );
 
-    expect(staffAccount).toEqual({
+    expect(company.partner_id).toBe(partnerId);
+  });
+
+  // ML-0011 planning: an empty restaurant means the whole company, so it is never taken
+  // from the context.
+  it("fills a role assignment's partner from the context, but never its restaurant", async () => {
+    const [roleAssignment] = await asApiWithContext<{
+      partner_id: string;
+      restaurant_id: string | null;
+    }>(
+      { partnerId, restaurantId },
+      `insert into role_assignments (company_id, identity_id, role_id) values ('${companyId}', '${identityId}', '${ownerRoleId}') returning partner_id, restaurant_id`,
+    );
+
+    expect(roleAssignment).toEqual({
       partner_id: partnerId,
-      restaurant_id: restaurantId,
+      restaurant_id: null,
     });
   });
 
@@ -85,7 +103,7 @@ describe('the owner columns default to the context', () => {
     await expect(
       asApiWithContext(
         {},
-        "insert into restaurants (name, slug) values ('Nobody', 'nobody') returning id",
+        `insert into restaurants (name, slug, company_id) values ('Nobody', 'nobody', '${companyId}') returning id`,
       ),
     ).rejects.toThrow('row-level security');
   });
@@ -93,7 +111,7 @@ describe('the owner columns default to the context', () => {
   // The owner is past Row-Level Security; the empty default still stops the row.
   it('leaves the column empty, and so refused, when nothing sets the context', async () => {
     await expect(
-      owner.$executeRaw`insert into restaurants (name, slug) values ('Nobody', 'nobody')`,
+      owner.$executeRaw`insert into restaurants (name, slug, company_id) values ('Nobody', 'nobody', ${companyId}::uuid)`,
     ).rejects.toThrow('null value in column "partner_id"');
   });
 });

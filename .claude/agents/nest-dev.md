@@ -251,10 +251,10 @@ every operation on a scoped model, and:
   where silence would hide it. The database would return no rows anyway (ADR-0008);
 - adds `partnerId` to `where` on reads, and sets it on creates; for restaurant-owned
   models adds `restaurantId` too; for the restaurant table itself, narrows to the
-  restaurant's own row when one is in scope (ADR-0010); for role assignments, narrows to
-  rows whose `restaurantId` is empty or is the restaurant in scope, when one is
-  ([ADR-0018](../../docs/architecture/adr/ADR-0018-companies-and-role-assignments.md),
-  not built yet — how a create sets `restaurantId` is decided in the plan that builds it);
+  restaurant's own row when one is in scope (ADR-0010); for role assignments
+  (`partnerOwnedNarrowedByRestaurant`), adds `partnerId`, and when a restaurant is in
+  scope narrows to rows whose `restaurantId` is empty or is that restaurant
+  ([ADR-0018](../../docs/architecture/adr/ADR-0018-companies-and-role-assignments.md));
 - runs the operation in a transaction that first sets
   `set_config('app.current_partner_id', …, true)` and
   `set_config('app.current_restaurant_id', …, true)` — `true` makes it `SET LOCAL`, so
@@ -266,6 +266,12 @@ model is added there in the same step as its migration.
 **A `create` names no owner.** A repository leaves `partnerId` and `restaurantId` out;
 the extension sets them from the scope, and their column defaults do the same in the
 database (Migrations, Every table).
+
+**Except a role assignment's restaurant** (decided 2026-11-10, planning ML-0011). Its
+empty `restaurantId` means the whole company, so the extension sets only `partnerId`,
+the column has no default from the context, and the code passes `companyId` and
+`restaurantId` itself — taking the restaurant from the request when an operation needs
+it. The table's policy still refuses a row for another restaurant.
 
 **Updates never move a row.** An update, or the update half of an upsert, that sets
 `partnerId`, `partner`, `restaurantId` or `restaurant` is refused by the extension
@@ -423,6 +429,23 @@ publicEndpoint({ controller: AuthController, method: 'exchange', publicOn: ['res
 - `publicOn` is one kind of address or a list. Another HTTP method on the same path is
   another controller method, so another entry.
 - No `@Public()` decorator: what is open stays in one list, reviewed in one place.
+
+**One module owns access control: `rbac`** (`src/rbac/`, `RbacService`; decided
+2026-11-10, planning ML-0011). It owns `roles`, `role_assignments` and, later,
+`role_permissions`, and **every permission check** lives in it — the guard and the other
+modules ask it, they never read those tables. "RBAC" is a name despite the rule against
+abbreviations (CLAUDE.md, Naming): a term every developer knows, allowed by the
+developer for this module.
+
+**Roles are a table, `roles`**, global to the platform and platform-level: no partner,
+no policy, read-only to the API. Its rows come with the migrations — sign-up needs
+`owner`, and the seed never runs on AWS. Code finds a role by its unique `name`
+(`owner`, `admin`, `cook`, `accountant`), never by a stored id.
+
+**"`owner` only at company level" is the application's rule.** The role is in another
+table, so the database could hold it only with a trigger. The only way to create an
+`owner` assignment is `RbacService.assignCompanyOwner`, which always leaves the
+restaurant empty.
 
 **Roles are stored in `role_assignments`**
 ([ADR-0018](../../docs/architecture/adr/ADR-0018-companies-and-role-assignments.md)):
