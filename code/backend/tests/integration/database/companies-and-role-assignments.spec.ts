@@ -376,6 +376,28 @@ describe('the companies, roles and role assignments tables', () => {
       ).rejects.toThrow('role_assignments_company_id_partner_id_fkey');
     });
 
+    // ML-0011 review: the database refuses to carry its restaurants along (ADR-0010)
+    it('refuse moving a company to another partner, rather than moving its restaurants with it', async () => {
+      await expect(
+        ownerSql.query(
+          `update companies set partner_id = '${partnerB}' where id = '${companyA}'`,
+        ),
+      ).rejects.toThrow('restaurants_company_id_partner_id_fkey');
+    });
+
+    it('refuse moving a restaurant to another company while it has assignments there', async () => {
+      const { companyId: otherCompanyA } = await createTestCompany(
+        owner,
+        partnerA,
+      );
+
+      await expect(
+        ownerSql.query(
+          `update restaurants set company_id = '${otherCompanyA}' where id = '${restaurantA1}'`,
+        ),
+      ).rejects.toThrow('role_assignments_restaurant_id_company_id_fkey');
+    });
+
     it("refuse an assignment for another company's restaurant", async () => {
       const { companyId: otherCompanyA } = await createTestCompany(
         owner,

@@ -391,9 +391,9 @@ the old thing in a later migration. A bad deploy is undone by redeploying the pr
 image; a bad migration by a new one.
 
 **Enums** (decided 2026-11-01, ML-0006): a fixed list of values is a **Postgres enum**,
-declared in `schema.prisma`. Its type is named `snake_case` after the table and column
-(`restaurant_staff_role`, with `@@map`); its values are `camelCase` (`owner`,
-`accountant`), the same in code and in the database.
+declared in `schema.prisma`. Its type is named `snake_case` after the table and then the
+column, with `@@map`; its values are `camelCase`, the same in code and in the database.
+None exists today: roles, the first list, became a table (Permission / Role System).
 
 **Soft deletes:** decided per table, in its spec.
 

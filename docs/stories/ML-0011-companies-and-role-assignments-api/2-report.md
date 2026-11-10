@@ -19,8 +19,8 @@ last_updated: 2026-11-10
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -113,7 +113,17 @@ Notes:
   and no older version runs on this database.
 - **The seed gives Demo Restaurant its company in Step 2, not Step 3.** With
   `company_id` required, the old seed fails, and most integration tests run it. Step 3
-  keeps the local owner. <!-- deviations from the plan, story, or (if any) parent spec -->
+  keeps the local owner.
+- **Review (2026-11-10) — 6 findings, all fixed** (developer: "fix all"):
+  - Step 2 — a second migration, `20261110180000_restrict_updates_on_company_links`:
+    the three composite foreign keys are `ON UPDATE RESTRICT` instead of Prisma's
+    `CASCADE`, so moving a company to another partner, or a restaurant to another
+    company, is refused instead of silently carrying rows along (ADR-0010). `onUpdate:
+    Restrict` in `schema.prisma`; two tests added (integration 117).
+  - Docs: module descriptions for `company` and `rbac` added; `staff` removed; the index,
+    `auth`, `restaurant` and `database` descriptions corrected; the data model marks
+    `companies`, `roles`, `role_assignments` and `restaurants.company_id` built and drops
+    `restaurant_staff`; `nest-dev.md`, Enums, no longer names a type that is gone. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

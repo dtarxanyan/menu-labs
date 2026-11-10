@@ -71,7 +71,7 @@ model Restaurant {
   updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   partner         Partner          @relation(fields: [partnerId], references: [id])
   /// Through the partner too, so a restaurant cannot belong to another partner's company.
-  company         Company          @relation(fields: [companyId, partnerId], references: [id, partnerId])
+  company         Company          @relation(fields: [companyId, partnerId], references: [id, partnerId], onUpdate: Restrict)
   roleAssignments RoleAssignment[]
   oneTimeCodes    OneTimeCode[]
 
@@ -129,9 +129,9 @@ model RoleAssignment {
   updatedAt    DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   partner      Partner     @relation(fields: [partnerId], references: [id])
   /// Through the partner, so the company is the assignment's partner's.
-  company      Company     @relation(fields: [companyId, partnerId], references: [id, partnerId])
+  company      Company     @relation(fields: [companyId, partnerId], references: [id, partnerId], onUpdate: Restrict)
   /// Through the company, so the restaurant is one of the company's.
-  restaurant   Restaurant? @relation(fields: [restaurantId, companyId], references: [id, companyId])
+  restaurant   Restaurant? @relation(fields: [restaurantId, companyId], references: [id, companyId], onUpdate: Restrict)
   identity     Identity    @relation(fields: [identityId], references: [id])
   role         Role        @relation(fields: [roleId], references: [id])
 

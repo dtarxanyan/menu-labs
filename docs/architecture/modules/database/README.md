@@ -43,5 +43,11 @@ the classes in the [data model](../../data-model.md).
 - Statements of one unit of work are awaited one after another. Run side by side under
   different scopes, one could set its scope between another's setting and its query.
 - An update may not change `partnerId`, `partner`, `restaurantId` or `restaurant`.
-- `domains` is the only unscoped table — read before any partner is known
-  ([ADR-0012](../../adr/ADR-0012-domains-and-context-resolution.md)).
+- Platform-level tables are not scoped: `domains`, read before any partner is known
+  ([ADR-0012](../../adr/ADR-0012-domains-and-context-resolution.md)); `identities` and
+  `one_time_codes`, the `auth` module's ([ADR-0017](../../adr/ADR-0017-single-sign-on-identity.md));
+  and `roles` ([ADR-0018](../../adr/ADR-0018-companies-and-role-assignments.md)).
+- Role assignments have a class of their own: the partner's rows, narrowed to company-level
+  ones and the restaurant's own when a restaurant is in scope; a create sets only the
+  partner ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Multi-Tenancy
+  Scoping).

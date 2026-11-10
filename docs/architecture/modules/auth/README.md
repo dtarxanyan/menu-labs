@@ -28,8 +28,9 @@ Tokens and failed sign-ins come with ML-0007 ([data model](../../data-model.md),
 ## Depends on
 - `database` — `ScopeContextService`, to tell a partner domain from a restaurant
   address; `TransactionService`, so a sign-up is all or nothing.
+- `company` — `CompanyService`, to create the company the restaurant belongs to.
 - `restaurant` — `RestaurantService`, to create the restaurant and its slug.
-- `staff` — `StaffService`, to make the person its Owner.
+- `rbac` — `RbacService`, to make the person the company's Owner (ML-0011).
 
 ## Rules
 - A route not on the public list for the request's kind of address answers 401
