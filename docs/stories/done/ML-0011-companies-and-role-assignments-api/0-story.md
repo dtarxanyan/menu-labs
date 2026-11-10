@@ -14,7 +14,7 @@ created: 2026-11-08
 ## What to build
 Companies between the partner and its restaurants, and one table of role assignments in
 place of restaurant staff, with sign-up moved onto them (FR5, FR11's data;
-[ADR-0018](../../architecture/adr/ADR-0018-companies-and-role-assignments.md)).
+[ADR-0018](../../../architecture/adr/ADR-0018-companies-and-role-assignments.md)).
 
 - **`companies`**, partner-owned: `partner_id`, `name`. Every restaurant gets a required
   `company_id`. The migration creates a company for each existing restaurant, named after
@@ -46,11 +46,11 @@ place of restaurant staff, with sign-up moved onto them (FR5, FR11's data;
 - Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR5, FR11; AC1–AC4; §8, §11, §12)
 - Depends on: ML-0006 — Restaurant sign-up in the API
 - Related: ML-0007 — signs in through these assignments
-- Architecture: [ADR-0018](../../architecture/adr/ADR-0018-companies-and-role-assignments.md),
-  [ADR-0010](../../architecture/adr/ADR-0010-partner-as-tenant.md),
-  [ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md),
-  [data-model](../../architecture/data-model.md)
-- Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Multi-Tenancy Scoping,
+- Architecture: [ADR-0018](../../../architecture/adr/ADR-0018-companies-and-role-assignments.md),
+  [ADR-0010](../../../architecture/adr/ADR-0010-partner-as-tenant.md),
+  [ADR-0008](../../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md),
+  [data-model](../../../architecture/data-model.md)
+- Patterns: [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) — Multi-Tenancy Scoping,
   Migrations, Data Access / ORM, Permission / Role System
 
 ## Notes
