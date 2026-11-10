@@ -1,0 +1,28 @@
+{
+  "languageSwitcher": {
+    "label": "Язык"
+  },
+  "languageNames": {
+    "hy": "Հայերեն",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "errorPage": {
+    "title": "Что-то пошло не так",
+    "tryAgain": "Попробовать снова"
+  },
+  "fieldErrors": {
+    "required": "Обязательное поле",
+    "invalidEmail": "Введите правильный email",
+    "tooShort": "Не меньше 8 символов",
+    "tooLong": "Слишком длинно",
+    "doesNotMatch": "Не совпадает с паролем"
+  },
+  "formErrors": {
+    "emailAlreadyRegistered": "Этот email уже зарегистрирован",
+    "wrongEmailOrPassword": "Неверный email или пароль",
+    "tooManyAttempts": "Слишком много попыток, попробуйте позже",
+    "restaurantAddressTaken": "Ресторан с таким же названием зарегистрировался в этот же момент, попробуйте ещё раз",
+    "somethingWentWrong": "Что-то пошло не так, попробуйте ещё раз"
+  }
+}

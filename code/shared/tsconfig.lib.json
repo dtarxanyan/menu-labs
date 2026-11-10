@@ -8,8 +8,11 @@
     // this, Nx's dependency check demands `tslib` as a runtime dependency.
     "importHelpers": false,
     "forceConsistentCasingInFileNames": true,
-    "types": []
+    "types": [],
+    // The UI components (ADR-0020): JSX for React, the DOM for the browser.
+    "jsx": "react-jsx",
+    "lib": ["es2022", "dom", "dom.iterable"]
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
   "references": []
 }

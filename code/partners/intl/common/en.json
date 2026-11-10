@@ -1,0 +1,28 @@
+{
+  "languageSwitcher": {
+    "label": "Language"
+  },
+  "languageNames": {
+    "hy": "Հայերեն",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "tryAgain": "Try again"
+  },
+  "fieldErrors": {
+    "required": "Required",
+    "invalidEmail": "Enter a valid email",
+    "tooShort": "At least 8 characters",
+    "tooLong": "Too long",
+    "doesNotMatch": "Does not match the password"
+  },
+  "formErrors": {
+    "emailAlreadyRegistered": "This email is already registered",
+    "wrongEmailOrPassword": "Wrong email or password",
+    "tooManyAttempts": "Too many attempts, try again later",
+    "restaurantAddressTaken": "Another restaurant with this name signed up at the same moment, try again",
+    "somethingWentWrong": "Something went wrong, try again"
+  }
+}

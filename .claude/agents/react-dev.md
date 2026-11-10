@@ -343,19 +343,21 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
   code/shared/src/
     index.ts              types — @menu-labs/shared
     ui/
-      index.ts            the entry @menu-labs/shared/ui
       components/         shadcn's components: button.tsx, input.tsx, label.tsx, form.tsx…
-      class-names.ts      shadcn's `cn` — internal to ui, never exported
       theme.css           the theme's CSS variables, Tailwind's @theme, the font imports
       sections/           later — the guest menu's section variants
   ```
-- **Two exceptions, for code shadcn generates only:**
-  - `cn` (on `clsx` + `tailwind-merge`) is the one helper allowed in `shared` — every
-    shadcn component imports it. It stays inside `ui` and is not exported.
-  - Files shadcn generates keep its names and style — `cn` included — and are not
-    rewritten to our naming and comment rules; otherwise every `shadcn add` would need
-    the same edits again. Everything of ours in `ui` — the theme, the section variants —
-    follows our rules.
+- **One component per import, no index file** (decided 2026-11-10, implementing
+  ML-0009): `import { Button } from '@menu-labs/shared/ui/components/button'`. The
+  package exports `./ui/components/*` and `./ui/theme.css`. shadcn's components import
+  each other the same way, as shadcn does in a monorepo, so `components.json` aliases
+  them to `@menu-labs/shared/ui/components`.
+- **`cn` is a package, not our code** — shadcn's own `cn` on npm, which its components
+  import (`import { cn } from "cn"`). `shared` holds no helper of its own.
+- **Files shadcn generates keep its names and style** and are not rewritten to our
+  naming and comment rules; otherwise every `shadcn add` would need the same edits
+  again. Everything of ours in `ui` — the theme, the section variants — follows our
+  rules.
 
 ---
 

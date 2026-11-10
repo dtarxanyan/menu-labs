@@ -30,14 +30,8 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/**/*.d.ts",
-    "specs/**/*.test.ts",
-    "specs/**/*.spec.ts",
-    "specs/**/*.test.tsx",
-    "specs/**/*.spec.tsx",
-    "specs/**/*.test.js",
-    "specs/**/*.spec.js",
-    "specs/**/*.test.jsx",
-    "specs/**/*.spec.jsx"
+    "tests/**/*.ts",
+    "tests/**/*.tsx"
   ],
   "references": [
     {

@@ -1,0 +1,9 @@
+{
+  "pageTitle": "Зарегистрируйте ресторан",
+  "heading": "Зарегистрируйте ресторан",
+  "restaurantName": "Название ресторана",
+  "email": "Email",
+  "password": "Пароль",
+  "passwordConfirmation": "Повторите пароль",
+  "submit": "Зарегистрироваться"
+}

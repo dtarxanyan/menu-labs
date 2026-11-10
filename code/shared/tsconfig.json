@@ -6,5 +6,12 @@
     {
       "path": "./tsconfig.lib.json"
     }
-  ]
+  ],
+  "compilerOptions": {
+    "paths": {
+      "@menu-labs/shared/ui/*": [
+        "./src/ui/*"
+      ]
+    }
+  }
 }

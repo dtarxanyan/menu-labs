@@ -177,14 +177,19 @@ runs with no setup.
   once; later it counts as copied and ends the session;
 - `SIGN_IN_FAILURE_LIMIT` (`5`) and `SIGN_IN_BLOCK_SECONDS` (`900`) — how many failed
   sign-ins for one email block it, and for how long;
-- `SECURE_COOKIES` (`false`) — cookies only over HTTPS; `true` on AWS.
+- `SECURE_COOKIES` (`false`) — cookies only over HTTPS; `true` on AWS;
+- `APP_ENV` (`local`) — the environment: `local`, `dev`, `stage` or `prod`. Only `local`
+  allows cross-origin calls — from any origin, with cookies — because locally a page and
+  the API differ by port. Not `NODE_ENV`, whose values change how libraries and Jest
+  behave.
 
 The API stops at startup with "Missing required settings" if one of them, or
 `DATABASE_URL`, is missing, and with "Invalid settings" if a template lacks its
-placeholder, a lifetime, limit or block is not a whole number above 0, or
-`SECURE_COOKIES` is not `true` or `false`.
+placeholder, a lifetime, limit or block is not a whole number above 0,
+`SECURE_COOKIES` is not `true` or `false`, or `APP_ENV` is not one of its four values.
 
-**Every other `.env.*` file is git-ignored.** Real values for an AWS environment never go
+**Every other `.env` and `.env.*` file is git-ignored** — `code/partners/.env` (below) is
+the one other committed. Real values for an AWS environment never go
 into a committed file; on AWS the values are given to the container directly.
 
 ```bash
@@ -195,6 +200,20 @@ yarn workspace backend prisma db seed       # MenuLabs, menulabs.localhost, Demo
 The seed also makes someone to sign in as: **`owner@demo.localhost`**, password
 **`demo-owner-password`**, the Owner of Demo Restaurant's company — at company level, as
 sign-up makes one (ML-0011). Known on purpose and local only: the seed never runs on AWS.
+
+## Configuration — `code/partners/.env`
+
+Committed too, local values only, no secrets
+([react-dev.md](agents/react-dev.md), Settings in the Next apps). Next reads it on the
+server at request time — never baked into the build — and both are required:
+
+- `API_ADDRESS_TEMPLATE` (`http://{pageHost}:3000/api`) — where a page calls the API;
+  `{pageHost}` is the host the page is open on. On AWS `https://{pageHost}/api`;
+- `REQUEST_HOST_HEADER` (`x-request-host`) — the header every call names the page's
+  address in, the same as the API's.
+
+The server stops at startup with "Missing required settings" if one is missing, and with
+"Invalid settings" if the template lacks `{pageHost}`.
 
 ---
 

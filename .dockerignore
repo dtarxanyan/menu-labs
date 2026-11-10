@@ -16,3 +16,6 @@
 !code/customers/.next/standalone
 !code/customers/.next/static
 !code/customers/public
+
+# Next copies the app's .env into standalone; on AWS the values come from the container.
+code/*/.next/standalone/**/.env

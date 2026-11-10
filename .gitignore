@@ -38,9 +38,10 @@ vite.config.*.timestamp*
 # Next.js regenerates this on every build and dev run
 next-env.d.ts
 
-# Environment files — only code/backend/.env, which holds local values, is committed
+# Environment files — only the apps' local .env files, which hold local values, are committed
 **/.env
 !code/backend/.env
+!code/partners/.env
 .env.*
 
 # Prisma client — generated from code/backend/prisma/schema.prisma by `prisma generate`

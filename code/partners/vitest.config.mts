@@ -16,9 +16,9 @@ export default defineConfig(() => ({
     watch: false,
     globals: true,
     environment: 'jsdom',
-    include: [
-      '{src,app,pages,specs}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}',
-    ],
+    // Tests live in tests/unit/, mirroring src/ (react-dev.md, Testing).
+    include: ['tests/unit/**/*.spec.{ts,tsx}'],
+    setupFiles: ['tests/support/vitest-setup.ts'],
     reporters: ['default'],
     coverage: {
       reportsDirectory: './test-output/vitest/coverage',

@@ -13,9 +13,16 @@ export const requiredSettings = [
   'SIGN_IN_FAILURE_LIMIT',
   'SIGN_IN_BLOCK_SECONDS',
   'SECURE_COOKIES',
+  'APP_ENV',
 ] as const;
 
 type RequiredSetting = (typeof requiredSettings)[number];
+
+/** Every environment the API runs in, named by APP_ENV (SPEC-0001, FR20). */
+export const appEnvironments = ['local', 'dev', 'stage', 'prod'] as const;
+
+/** A developer's machine — the one environment that allows cross-origin calls. */
+export const localAppEnvironment = 'local';
 
 /** The place in RESTAURANT_ADMIN_ADDRESS_TEMPLATE that the restaurant's address fills. */
 export const restaurantAddressPlaceholder = '{restaurantAddress}';
@@ -53,6 +60,10 @@ function invalidSettingReason(
       return value === 'true' || value === 'false'
         ? null
         : 'must be true or false';
+    case 'APP_ENV':
+      return (appEnvironments as readonly string[]).includes(value)
+        ? null
+        : `must be one of ${appEnvironments.join(', ')}`;
     default:
       return null;
   }

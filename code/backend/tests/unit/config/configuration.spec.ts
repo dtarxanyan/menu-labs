@@ -1,4 +1,5 @@
 import {
+  appEnvironments,
   requiredSettings,
   validateSettings,
 } from '../../../src/config/configuration';
@@ -17,6 +18,7 @@ describe('validateSettings', () => {
     SIGN_IN_FAILURE_LIMIT: '5',
     SIGN_IN_BLOCK_SECONDS: '900',
     SECURE_COOKIES: 'false',
+    APP_ENV: 'local',
   };
 
   it('accepts the settings when every required one is there', () => {
@@ -90,6 +92,29 @@ describe('validateSettings', () => {
       expect(() =>
         validateSettings({ ...completeSettings, SECURE_COOKIES: value }),
       ).toThrow('Invalid settings: SECURE_COOKIES must be true or false');
+    },
+  );
+
+  // AC6 — with no APP_ENV the API does not start: covered for every required setting
+  // by "stops the API when %s is missing or empty" above.
+  it.each(appEnvironments.map((environment) => [environment]))(
+    'accepts APP_ENV %s',
+    (environment) => {
+      const settings = { ...completeSettings, APP_ENV: environment };
+
+      expect(validateSettings(settings)).toBe(settings);
+    },
+  );
+
+  // AC6
+  it.each([['production'], ['LOCAL'], ['test'], ['development']])(
+    'stops the API when APP_ENV is %s',
+    (value) => {
+      expect(() =>
+        validateSettings({ ...completeSettings, APP_ENV: value }),
+      ).toThrow(
+        'Invalid settings: APP_ENV must be one of local, dev, stage, prod',
+      );
     },
   );
 

@@ -5,6 +5,7 @@ import {
   Post,
   type INestApplication,
 } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { DiscoveryModule } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { seedDatabase } from '../../../prisma/seed';
@@ -48,8 +49,15 @@ class WalkerCheckController {
   }
 }
 
-/** The same routes in an application with no guard at all: every one is open. */
-@Module({ controllers: [WalkerCheckController] })
+/**
+ * The same routes in an application with no guard at all: every one is open. It still
+ * has the settings, from the environment the global setup prepared, because
+ * `startTestApp` shapes it as `main.ts` does and reads APP_ENV.
+ */
+@Module({
+  imports: [ConfigModule.forRoot({ ignoreEnvFile: true })],
+  controllers: [WalkerCheckController],
+})
 class UnguardedModule {}
 
 const startApp = async (

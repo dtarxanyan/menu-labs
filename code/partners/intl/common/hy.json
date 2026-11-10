@@ -1,0 +1,28 @@
+{
+  "languageSwitcher": {
+    "label": "Լեզու"
+  },
+  "languageNames": {
+    "hy": "Հայերեն",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "errorPage": {
+    "title": "Ինչ-որ բան սխալ գնաց",
+    "tryAgain": "Կրկին փորձել"
+  },
+  "fieldErrors": {
+    "required": "Պարտադիր է",
+    "invalidEmail": "Մուտքագրեք ճիշտ էլ. փոստ",
+    "tooShort": "Առնվազն 8 նիշ",
+    "tooLong": "Չափազանց երկար է",
+    "doesNotMatch": "Չի համընկնում գաղտնաբառի հետ"
+  },
+  "formErrors": {
+    "emailAlreadyRegistered": "Այս էլ. փոստն արդեն գրանցված է",
+    "wrongEmailOrPassword": "Սխալ էլ. փոստ կամ գաղտնաբառ",
+    "tooManyAttempts": "Չափազանց շատ փորձեր, փորձեք ավելի ուշ",
+    "restaurantAddressTaken": "Նույն անունով մեկ այլ ռեստորան գրանցվեց նույն պահին, կրկին փորձեք",
+    "somethingWentWrong": "Ինչ-որ բան սխալ գնաց, կրկին փորձեք"
+  }
+}
