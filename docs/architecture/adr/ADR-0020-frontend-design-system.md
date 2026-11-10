@@ -1,6 +1,6 @@
 # ADR-0020: One design system for every frontend — Tailwind CSS and shadcn/ui, themed by CSS variables, shared from `code/shared/`
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-10
 - **Deciders:** <owner>
 

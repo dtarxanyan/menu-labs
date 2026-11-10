@@ -82,13 +82,28 @@ Identify the category below before writing anything. If the pattern is TBD — s
 ---
 
 ### Component Structure
-_Pattern: TBD — ask the user._
+**Decided for `code/partners/`** (2026-11-10, planning ML-0009):
 
-Key questions to resolve:
-- File structure — feature-based folders or type-based (`components/`, `pages/`)?
-- One component per file, or co-located small components allowed?
-- Naming convention — PascalCase files? Index barrel files?
-- Default export or named export?
+- **Next's pages are thin.** `src/app/<route>/page.tsx` is a server component that loads
+  the page's translations and renders the feature's component — nothing more.
+- **Folders by feature, not by kind:**
+  ```
+  code/partners/src/
+    app/        pages and the layout (Next requires it)
+    sign-up/    sign-up-form.tsx, sign-up-form-schema.ts
+    sign-in/    sign-in-form.tsx, sign-in-form-schema.ts
+    language/   language-switcher.tsx, the language cookie
+    settings/   reading settings on the server, the React context for the browser
+    api/        api-client.ts, auth-api.ts (API Integration)
+  ```
+- **File names in kebab-case**, as in the backend (`sign-up-form.tsx`); components in
+  PascalCase (`SignUpForm`).
+- **Named exports.** `export default` only where Next requires it — `page.tsx`,
+  `layout.tsx`.
+- **One exported component per file.** A small component used by that file alone may
+  sit beside it, not exported.
+- **Server components by default.** `'use client'` only where state or the browser is
+  needed — forms, the language switcher.
 
 ---
 
@@ -186,12 +201,28 @@ Key questions to resolve:
 ---
 
 ### Forms
-_Pattern: TBD — ask the user._
+**Decided** (2026-11-10, planning ML-0009; the library by
+[ADR-0020](../../docs/architecture/adr/ADR-0020-frontend-design-system.md)):
 
-Key questions to resolve:
-- Form library — React Hook Form, Formik, or uncontrolled native forms?
-- Where does client-side validation live — schema (Zod/Yup) or manual?
-- How are server validation errors (422) displayed to the user?
+- **shadcn's form, on React Hook Form with Zod.** The Zod schema sits next to the form
+  that uses it.
+- **The browser checks the same rules the API does**, with the API's limits as named
+  constants in the app. The API stays the authority: its errors are always shown too.
+  When an API rule changes, the app's copy changes with it.
+- **The same error codes as the API** — `required`, `invalidEmail`, `tooShort`,
+  `tooLong`, `doesNotMatch` — so one set of texts serves the browser's checks and the
+  API's.
+- **Checked on submit**; after that, a field with an error is checked again on every
+  change.
+- **Where errors show:**
+  - **every field error under its field** — the browser's, and each code in the API's
+    `fields` (set with `setError`);
+  - **a common error above the submit button**, when there is one — the API's `message`
+    for an error with no `fields` (`wrongEmailOrPassword`, `tooManyAttempts`,
+    `emailAlreadyRegistered`), a network failure, `internalError`. Shown in addition to
+    field errors, never instead of them.
+- **While the request is in flight the submit button is disabled**, so a form is never
+  sent twice.
 
 ---
 
@@ -251,7 +282,7 @@ Key questions to resolve:
 
 ### AI Branding Application
 **Decided** ([ADR-0020](../../docs/architecture/adr/ADR-0020-frontend-design-system.md),
-proposed, 2026-11-10):
+accepted, 2026-11-10):
 
 - **Branding is CSS-variable values** — the theme's `--background`, `--primary`,
   `--radius`, `--font-sans` and the rest — plus, for each guest-menu section, the choice
@@ -270,18 +301,24 @@ Still open:
 ---
 
 ### Error Handling
-_Pattern: TBD — ask the user._
+**Decided for `code/partners/`** (2026-11-10, planning ML-0009):
 
-Key questions to resolve:
-- Are there Error Boundaries? If so, at what level (page, feature, global)?
-- How are API errors surfaced to the user — toast, inline message, error page?
-- What happens on a network failure during an in-progress action?
+- **Errors show in place, in the form** (Forms). No toasts.
+- **No answer from the network, a 5xx, or a code we have no text for** → the common
+  error above the submit button, "Something went wrong, try again" (a key in
+  `intl/common`). The form keeps its values and the button is enabled again.
+- **An error while rendering a page** — a bug, not an API answer — is caught by Next's
+  `error.tsx` at the root of `app/`: "Something went wrong" in the page's language and a
+  "Try again" button. No error boundaries below it.
+- **An unknown address** gets Next's default 404. What a partner domain answers at its
+  root is an open question of
+  [ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md).
 
 ---
 
 ### Styling
 **Decided** ([ADR-0020](../../docs/architecture/adr/ADR-0020-frontend-design-system.md),
-proposed, 2026-11-10), for `partners`, `customers` and `admin`:
+accepted, 2026-11-10), for `partners`, `customers` and `admin`:
 
 - **Tailwind CSS v4 + shadcn/ui.** Icons: **lucide-react**. Forms: shadcn's, on React
   Hook Form with Zod.
@@ -296,9 +333,29 @@ proposed, 2026-11-10), for `partners`, `customers` and `admin`:
 - **Mobile-first**, Tailwind's default breakpoints, none of our own. **No dark theme.**
 - Each app's Tailwind build scans `code/shared/` for the classes its components use.
 
-Still open — decided by the first story that sets up `@menu-labs/shared/ui`:
-- How shadcn components are added (its CLI into `code/shared/`, or by hand) and the
-  folder layout inside `ui/`.
+**Inside `@menu-labs/shared/ui`** (decided 2026-11-10, planning ML-0009):
+
+- **shadcn components are added with its CLI** (`shadcn add button`), configured by
+  `components.json` in `code/shared/`, so the code is exactly shadcn's and upstream
+  fixes can be copied in again.
+- **Layout:**
+  ```
+  code/shared/src/
+    index.ts              types — @menu-labs/shared
+    ui/
+      index.ts            the entry @menu-labs/shared/ui
+      components/         shadcn's components: button.tsx, input.tsx, label.tsx, form.tsx…
+      class-names.ts      shadcn's `cn` — internal to ui, never exported
+      theme.css           the theme's CSS variables, Tailwind's @theme, the font imports
+      sections/           later — the guest menu's section variants
+  ```
+- **Two exceptions, for code shadcn generates only:**
+  - `cn` (on `clsx` + `tailwind-merge`) is the one helper allowed in `shared` — every
+    shadcn component imports it. It stays inside `ui` and is not exported.
+  - Files shadcn generates keep its names and style — `cn` included — and are not
+    rewritten to our naming and comment rules; otherwise every `shadcn add` would need
+    the same edits again. Everything of ours in `ui` — the theme, the section variants —
+    follows our rules.
 
 ---
 
@@ -310,10 +367,20 @@ Still open — decided by the first story that sets up `@menu-labs/shared/ui`:
 mirroring `src/`, files `*.spec.ts`. The frontends have no integration tests. The specs
 Nx generated in `specs/` move there in the first story that touches each app.
 
-Remaining pattern: _TBD — ask the user._
+**Decided** (2026-11-10, planning ML-0009):
 
-Key questions to resolve:
-- Component testing library (React Testing Library?) and E2E tool (Playwright?)
-- How is a server-rendered page tested in the guest app, as opposed to a client component?
-- Do we test components in isolation or at the page/flow level?
-- How are API calls mocked in tests — MSW, manual mocks?
+- **Components are tested with React Testing Library**, input and clicks through
+  `@testing-library/user-event`, assertions with `@testing-library/jest-dom`.
+- **What is tested:** client components (forms, the language switcher) and plain
+  functions (reading the language cookie, building the API's address). Next's thin
+  pages — async server components — are not unit-tested.
+- **Mocking the API:** the client's own test stubs the global `fetch` and checks the
+  address, the request-host header and `credentials`; every other test mocks the
+  per-endpoint functions (`auth-api`) with `vi.mock`. No MSW.
+- **No automated end-to-end tests yet.** A path that crosses the browser, the API and
+  its cookies is covered in parts by each side's unit tests and walked whole by hand in
+  the test phase. How end-to-end runs is decided separately.
+
+Still open:
+- How a server-rendered page is tested in the guest app.
+- End-to-end testing.

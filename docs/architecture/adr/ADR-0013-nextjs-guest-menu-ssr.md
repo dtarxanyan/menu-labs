@@ -4,7 +4,7 @@
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 
-> **Note after [ADR-0020](ADR-0020-frontend-design-system.md)** (proposed). The open
+> **Note after [ADR-0020](ADR-0020-frontend-design-system.md)** (accepted). The open
 > question of where shared UI lives is answered: `@menu-labs/shared/ui`, used by the
 > Next apps and the admin SPA alike, styled with Tailwind CSS and shadcn/ui.
 

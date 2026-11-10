@@ -8,7 +8,7 @@
 > on their own subdomains, so the partner domain is no longer split by path between
 > `partners` and `customers`, and the reserved names are subdomain labels, not paths.
 
-> **Note after [ADR-0020](ADR-0020-frontend-design-system.md)** (proposed). Shared UI
+> **Note after [ADR-0020](ADR-0020-frontend-design-system.md)** (accepted). Shared UI
 > lives in `@menu-labs/shared/ui`, which answers part of the last open question below.
 > The partner's look is a set of CSS-variable values written on the server; where a
 > partner's branding is stored, and who sets it, is still open — until then the pages
