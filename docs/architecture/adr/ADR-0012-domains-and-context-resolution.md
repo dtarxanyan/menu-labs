@@ -121,6 +121,10 @@ for the same reason — the guest has no token when the QR code is scanned.
 
 ## Open questions
 
+- **A partner's main domain.** A partner may have several domains, but the API needs one
+  to send people to its sign-in page and SSO endpoint (ADR-0019). Today every partner has
+  one, and the API refuses to choose when there are more (ML-0008). Decide — a column, or
+  a rule — before a partner gets a second domain.
 - **How the AI Lambda and the WebSocket carry this context.** Both are reached at their
   own AWS addresses, not on the partner's domain, so neither gets partner and restaurant
   from the hostname the way a normal API call does

@@ -34,4 +34,21 @@ export class PrismaTokenRepository implements TokenRepository {
       select: { signInId: true },
     });
   }
+
+  findRefreshToken(
+    tokenHash: string,
+  ): Promise<{ id: string; signInId: string; replacedAt: Date | null } | null> {
+    return this.prisma.client.token.findFirst({
+      where: { tokenHash, kind: 'refresh' },
+      select: { id: true, signInId: true, replacedAt: true },
+    });
+  }
+
+  async replaceToken(tokenId: string, now: Date): Promise<boolean> {
+    const { count } = await this.prisma.client.token.updateMany({
+      where: { id: tokenId, replacedAt: null },
+      data: { replacedAt: now },
+    });
+    return count === 1;
+  }
 }

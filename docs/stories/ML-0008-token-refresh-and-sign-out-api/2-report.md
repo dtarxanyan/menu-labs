@@ -29,8 +29,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The grace setting | ✅ | — |
-| 2 | Repositories and the partner's address | — | — |
+| 1 | The grace setting | ✅ | ✅ |
+| 2 | Repositories and the partner's address | ✅ | — |
 | 3 | Refresh in the guard | — | — |
 | 4 | Sign-out and the sign-in address | — | — |
 
@@ -52,6 +52,20 @@ Notes:
 
 ### Step 2 — Repositories and the partner's address
 Notes:
+- `TokenRepository.findRefreshToken` (kind `refresh`, replaced or not) and
+  `replaceToken` — one `updateMany` where not yet replaced, true only for the one that
+  did it.
+- `SignInRepository.revokeSignIn` and `revokeSignInsOfIdentity` — both leave an already
+  revoked session as it is.
+- `DomainRepository.listHostnamesOfPartner`; `DomainService.findPartnerAddress` — the
+  one domain, or an error naming the count when there are none or several. ADR-0012,
+  open questions: a partner's main domain, to decide before a second domain.
+- Tests: `auth/auth-repositories.spec.ts` — a refresh token found, replaced or not, never
+  an access token; replaced once only, also two at the same moment; one session revoked,
+  the identity's other left; every session of an identity revoked, another person's
+  left. `domain/partner-address.spec.ts` — one domain found; several or none refused.
+  The unit test's domain repository stub has the new method.
+- Unit 168, integration 205; lint and typecheck green.
 
 ### Step 3 — Refresh in the guard
 Notes:

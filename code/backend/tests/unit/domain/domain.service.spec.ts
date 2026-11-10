@@ -36,6 +36,7 @@ describe('DomainService.resolveScope', () => {
         hostnamesLookedUp.push(hostname);
         return partnerIdsByHostname[hostname] ?? null;
       },
+      listHostnamesOfPartner: async () => [],
     };
     // Like the real repository, it sees only the partner in scope.
     const restaurants: RestaurantRepository = {

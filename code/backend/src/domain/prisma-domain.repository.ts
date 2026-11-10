@@ -14,4 +14,13 @@ export class PrismaDomainRepository implements DomainRepository {
     });
     return domain?.partnerId ?? null;
   }
+
+  async listHostnamesOfPartner(partnerId: string): Promise<string[]> {
+    const domains = await this.prisma.client.domain.findMany({
+      where: { partnerId },
+      select: { hostname: true },
+      orderBy: { hostname: 'asc' },
+    });
+    return domains.map((domain) => domain.hostname);
+  }
 }

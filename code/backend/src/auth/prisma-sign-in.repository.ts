@@ -38,4 +38,18 @@ export class PrismaSignInRepository implements SignInRepository {
     });
     return count === 1;
   }
+
+  async revokeSignIn(signInId: string, now: Date): Promise<void> {
+    await this.prisma.client.signIn.updateMany({
+      where: { id: signInId, revokedAt: null },
+      data: { revokedAt: now },
+    });
+  }
+
+  async revokeSignInsOfIdentity(identityId: string, now: Date): Promise<void> {
+    await this.prisma.client.signIn.updateMany({
+      where: { identityId, revokedAt: null },
+      data: { revokedAt: now },
+    });
+  }
 }

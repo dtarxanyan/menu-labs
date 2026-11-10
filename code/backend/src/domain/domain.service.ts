@@ -64,4 +64,19 @@ export class DomainService {
       ? { partnerId: subdomainPartnerId, restaurantId }
       : null;
   }
+
+  /**
+   * The partner's domain — where its sign-in page and SSO endpoint are (ADR-0019). A
+   * partner has one today. With none, or several, this fails rather than choose: which
+   * domain is a partner's main one is not decided (ADR-0012, open questions).
+   */
+  async findPartnerAddress(partnerId: string): Promise<string> {
+    const hostnames = await this.domains.listHostnamesOfPartner(partnerId);
+    if (hostnames.length !== 1) {
+      throw new Error(
+        `Partner ${partnerId} has ${hostnames.length} domains; its main one is not decided`,
+      );
+    }
+    return hostnames[0];
+  }
 }

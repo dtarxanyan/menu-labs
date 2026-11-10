@@ -315,6 +315,102 @@ describe('the auth repositories, on the real database as the API role', () => {
     });
   });
 
+  describe('refresh tokens and revoking sessions', () => {
+    it('finds a refresh token, replaced or not, and only of that kind', async () => {
+      const { signInId } = await createSignedIn('refresh-found');
+      const refreshHash = `hash-${randomUUID()}`;
+      const accessHash = `hash-${randomUUID()}`;
+      await tokens.createToken({
+        signInId,
+        kind: 'refresh',
+        tokenHash: refreshHash,
+        expiresAt: null,
+      });
+      await tokens.createToken({
+        signInId,
+        kind: 'access',
+        tokenHash: accessHash,
+        expiresAt: minuteFromNow(),
+      });
+
+      const found = await tokens.findRefreshToken(refreshHash);
+      expect(found).toEqual({
+        id: expect.any(String),
+        signInId,
+        replacedAt: null,
+      });
+      await expect(tokens.findRefreshToken(accessHash)).resolves.toBeNull();
+
+      const replacedAt = new Date();
+      await expect(
+        tokens.replaceToken((found as { id: string }).id, replacedAt),
+      ).resolves.toBe(true);
+      await expect(tokens.findRefreshToken(refreshHash)).resolves.toMatchObject(
+        { replacedAt },
+      );
+    });
+
+    it('replaces a token once only, also when two try at the same moment', async () => {
+      const { signInId } = await createSignedIn('refresh-raced');
+      const tokenHash = `hash-${randomUUID()}`;
+      await tokens.createToken({
+        signInId,
+        kind: 'refresh',
+        tokenHash,
+        expiresAt: null,
+      });
+      const { id } = (await tokens.findRefreshToken(tokenHash)) as {
+        id: string;
+      };
+
+      const results = await Promise.all([
+        tokens.replaceToken(id, new Date()),
+        tokens.replaceToken(id, new Date()),
+      ]);
+
+      expect([...results].sort()).toEqual([false, true]);
+      await expect(tokens.replaceToken(id, new Date())).resolves.toBe(false);
+    });
+
+    it('revokes one session, and leaves the others of the identity', async () => {
+      const { identityId, signInId } = await createSignedIn('revoked-one');
+      const { id: otherSignInId } = await signIns.createSignIn({
+        identityId,
+        expiresAt: minuteFromNow(),
+      });
+
+      await signIns.revokeSignIn(signInId, new Date());
+
+      await expect(
+        signIns.findLiveSignIn(signInId, new Date()),
+      ).resolves.toBeNull();
+      await expect(
+        signIns.findLiveSignIn(otherSignInId, new Date()),
+      ).resolves.toEqual({ identityId });
+    });
+
+    // AC4
+    it("revokes every session of an identity, and nobody else's", async () => {
+      const { identityId, signInId } = await createSignedIn('signed-out');
+      const { id: secondDevice } = await signIns.createSignIn({
+        identityId,
+        expiresAt: minuteFromNow(),
+      });
+      const { signInId: someoneElses } = await createSignedIn('stays-in');
+
+      await signIns.revokeSignInsOfIdentity(identityId, new Date());
+
+      for (const revoked of [signInId, secondDevice]) {
+        await expect(
+          signIns.findLiveSignIn(revoked, new Date()),
+        ).resolves.toBeNull();
+      }
+      await expect(
+        signIns.findLiveSignIn(someoneElses, new Date()),
+      ).resolves.not.toBeNull();
+    });
+  });
+
   describe('failed sign-ins', () => {
     it('counts every failure, also when they come at the same moment', async () => {
       const email = `counted@${emailDomain}`;
