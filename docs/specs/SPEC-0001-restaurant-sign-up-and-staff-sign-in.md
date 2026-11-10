@@ -2,9 +2,9 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.5
+version: 1.6
 created: 2026-11-01
-updated: 2026-11-08
+updated: 2026-11-10
 ---
 
 # SPEC-0001: Restaurant sign-up and staff sign-in
@@ -226,7 +226,8 @@ Classes per [data-model](../architecture/data-model.md); columns are settled in 
 | Identities | Platform-level, `auth` only | Built (ML-0006) | Email (unique on the platform, lower case), scrypt hash of the password |
 | Companies | Partner-owned | New | Name; groups the partner's restaurants, not a level of isolation (ADR-0018) |
 | `restaurants` | The restaurant table | Changed | Its company, required; rows created by sign-up |
-| Role assignments | Role assignments — partner-owned, narrowed by the restaurant | New, replaces Restaurant staff | Identity, company, restaurant (empty = company level), role — only a company-level `owner` for now (ADR-0018) |
+| Roles | Platform-level, read-only to the API | New | The roles, global to the platform: `owner`, `admin`, `cook`, `accountant`; created by the migration, not by sign-up (ADR-0018) |
+| Role assignments | Role assignments — partner-owned, narrowed by the restaurant | New, replaces Restaurant staff | Identity, company, restaurant (empty = company level), and a role from Roles — only a company-level `owner` for now (ADR-0018) |
 | Restaurant staff | Restaurant-owned | Removed — replaced by role assignments | — |
 | SSO sessions | Platform-level, `auth` only | New | Identity, when it ends (sliding), whether revoked |
 | Tokens | Platform-level, `auth` only | New | Hashes of `sso`, access and refresh tokens, the SSO session each belongs to, expiry, whether replaced |
@@ -360,3 +361,4 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
 | 1.3 | 2026-11-01 | §9: success bodies are `{ data, meta? }`, error bodies `{ statusCode, message?, fields? }` with codes; §11: two sign-ups with the same name at once — the second gets 409 `restaurantAddressTaken` instead of a distinct slug (developer's decisions while planning ML-0006) |
 | 1.4 | 2026-11-02 | FR2: the restaurant name is 1–120 characters, trimmed; FR4: the transliteration tables (ICAO Doc 9303, BGN/PCGN); §13: the backend patterns decided in ML-0006; §14: both open questions closed (documentation audit of ML-0006) |
 | 1.5 | 2026-11-08 | Companies and partner-domain SSO (ADR-0018, ADR-0019): sign-up creates a company and a company-level Owner assignment instead of a restaurant staff account, and starts an SSO session; sign-in only for company-level assignments, takes an optional restaurant, starts an SSO session; new SSO endpoint (FR22); restaurant tokens belong to the session, which has one sliding 30-day lifetime (FR21); a reused refresh token revokes the whole session; sign-out revokes every session; access needs an assignment in the restaurant's company; redirects from three templates; AC1, AC5, AC6, AC8, AC10, AC11, AC13, AC14, AC16 changed, AC17–AC19 added; status back to draft (developer's decisions, `/architecture` and `/spec` 2026-11-08) |
+| 1.6 | 2026-11-10 | §8: the Roles table — platform-level, global roles created by the migration — and role assignments take their role from it, instead of a role column of their own (developer's decision while planning ML-0011; ADR-0018 revised) |
