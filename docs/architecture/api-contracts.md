@@ -46,6 +46,13 @@ Three constraints now bind every endpoint, before any contract is written:
   field to its codes (`{ "email": ["invalidEmail"] }`). The apps turn codes into text in
   the person's language.
 
+**Request and response types live in `@menu-labs/shared/api`**
+([ADR-0021](adr/ADR-0021-frontend-api-sdk.md), proposed): every endpoint's request body
+and the `data` of its success, `ApiErrorBody` and the error codes, one file per API
+module. The API's DTO classes `implements` them and its responses are
+`SuccessResponse<…Data>`; the frontends call the API only through the SDK there, typed by
+the same types — so a contract that drifts fails a build on either side.
+
 When the partner surface is built, partner endpoints may expose only a closed list about
 each restaurant — name, join date, city/address, active-or-suspended, plan — by selecting
 those fields explicitly, never by returning a restaurant record.

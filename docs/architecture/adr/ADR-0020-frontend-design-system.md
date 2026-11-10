@@ -12,6 +12,10 @@
 > holds no helper. Where the decision below says `@menu-labs/shared/ui`, read that
 > namespace. The rest stands.
 
+> **Amended by [ADR-0021](ADR-0021-frontend-api-sdk.md)** (proposed). `shared` also holds
+> the frontends' API SDK, at `@menu-labs/shared/api`. "No API calls" below still holds for
+> the UI components; the backend may `import type` from the SDK, nothing else.
+
 ## Context
 
 Planning the first frontend story (ML-0009, the sign-up and sign-in pages in

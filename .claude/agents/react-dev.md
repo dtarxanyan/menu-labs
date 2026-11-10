@@ -94,7 +94,7 @@ Identify the category below before writing anything. If the pattern is TBD — s
     sign-in/    sign-in-form.tsx, sign-in-form-schema.ts
     language/   language-switcher.tsx, the language cookie
     settings/   reading settings on the server, the React context for the browser
-    api/        api-client.ts, auth-api.ts (API Integration)
+    api/        the app's SDK client and the React context that hands it out (API Integration)
     forms/      what every form shares: field-rules.ts (the API's limits and codes),
                 form-errors.ts, use-api-form-submit.ts, go-to-address.ts (Forms)
   ```
@@ -135,25 +135,31 @@ Still open, for the other apps:
 ---
 
 ### API Integration
-**Decided for `code/partners/`** (2026-11-10, planning ML-0009):
+**Every frontend calls the API through the SDK at `@menu-labs/shared/api`**
+([ADR-0021](../../docs/architecture/adr/ADR-0021-frontend-api-sdk.md), proposed,
+2026-11-10, planning ML-0010). It replaces the per-app client `partners` had in ML-0009.
 
-- **Calls go from the browser straight to the API**, from client components — on AWS
-  through the proxy at `/api` on the page's own domain, locally to the API's port
-  ([ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)). No Server
-  Actions, no route handlers: the API sets the `ssoToken` cookie, and the browser must
-  receive it from the API itself, not from the Next server.
-- **One client, `src/api/api-client.ts`.** Every call through it:
-  - goes to the address built from `API_ADDRESS_TEMPLATE` (Settings in the Next apps);
-  - carries the request-host header — its name the setting `REQUEST_HOST_HEADER`, as in
-    the API — with `window.location.hostname`;
-  - sends `credentials: 'include'`, so the browser sends and accepts cookies on a
-    cross-origin call locally;
-  - comes back as one of two shapes: success `{ data }`, or error
-    `{ statusCode, message?, fields? }` ([api-contracts](../../docs/architecture/api-contracts.md)).
-- **One function per endpoint**, in `src/api/<module>-api.ts` — `auth-api.ts` holds
-  `signUp` and `signIn`. Components call these, never `fetch`.
-- **Request and response body types live next to those functions**, in the app — not in
-  `code/shared/`, which would pull the API onto them too.
+- **The SDK** holds every request and response type, `createApiClient` and one function
+  per endpoint grouped by API module (`api.auth.signIn`). Every call through it carries
+  the request-host header, JSON, and — when the app asks — cookies, and comes back as
+  success `{ data }`, error `{ statusCode, message?, fields? }`
+  ([api-contracts](../../docs/architecture/api-contracts.md)) or no answer at all.
+  Components call these functions, never `fetch`.
+- **The SDK reads nothing itself; the app creates its client once** and passes
+  everything: the API's address, the header's name (`REQUEST_HOST_HEADER`), the address
+  the person has open, and whether cookies go with the call. It knows nothing of React,
+  forms or translations.
+- **The app hands the client to its components through a React context**, beside the
+  settings it was built from.
+- **Browser apps** (`partners`, `admin`): `apiAddressFromTemplate` fills
+  `API_ADDRESS_TEMPLATE` with `window.location.hostname`; the request host is the same;
+  cookies go with every call (`credentials: 'include'`), so the browser sends and accepts
+  them on a cross-origin call locally.
+- **In `partners`, calls go from the browser straight to the API**, from client
+  components — on AWS through the proxy at `/api` on the page's own domain, locally to
+  the API's port ([ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)).
+  No Server Actions, no route handlers: the API sets the `ssoToken` cookie, and the
+  browser must receive it from the API itself, not from the Next server.
 
 Still open, for the other apps:
 - Is there a centralized API client (e.g. axios instance with base URL + auth header)?
@@ -186,6 +192,23 @@ Still open, for the other apps:
 
 ---
 
+### Settings in the admin
+**Decided** (2026-11-10, planning ML-0010). The admin is static files with no server, so
+nothing reads its settings per request.
+
+- **One build for every environment**, as for the Next apps: no `VITE_…` variable holds
+  a value that differs between environments — it would be baked into the JavaScript.
+- **The settings are a file beside the app, `config.json`**, at `/admin/config.json`.
+  The admin loads it when it starts and renders nothing before it has it. Locally it is
+  `code/admin/public/config.json`, committed — local values, no secrets; on AWS the
+  deploy writes the environment's own (an infrastructure question before the first
+  deploy).
+- **The same settings and template as the Next apps**: `API_ADDRESS_TEMPLATE` with
+  `{pageHost}`, `REQUEST_HOST_HEADER`.
+- **A missing or unusable setting shows the error page**, never a half-working admin.
+
+---
+
 ### Build Tooling
 **Decided** ([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)):
 - `code/admin/` is built with **Vite**.
@@ -202,6 +225,11 @@ Still open, for the other apps:
 ### Routing
 **Decided:** both Next apps (`partners`, `customers`) use the **App Router**
 ([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)).
+**Admin — no router library yet** (decided 2026-11-10, planning ML-0010). The admin has
+one screen, `/admin`; signing in, signed in and leaving to sign in are states of it, and
+one component picks what to show. The router is chosen in the first story that gives the
+admin a second page, against what that page needs.
+
 Remaining pattern: _TBD — ask the user._
 
 The two apps route differently — the guest app uses Next's own routing, the admin app
@@ -265,6 +293,18 @@ in their first story.
   the page's route folder (`signup`, `login`); text used on more than one page goes in
   `code/partners/intl/common/<lang>.json`.
 - **Every text a person sees is a key** in those files, never a string in the code.
+
+**Decided for `code/admin/`** (2026-11-10, planning ML-0010) — the same rules, on a SPA:
+
+- **Library: `use-intl`** — next-intl's own core for plain React: the same text format
+  and the same `useTranslations`.
+- **The same languages, default and cookie** — `language`, `hy`/`en`/`ru`, 400 days,
+  anything else Armenian — read in the browser, so one rule holds in both apps.
+- **Where the texts live:** `code/admin/intl/<screen>/<lang>.json`, and
+  `code/admin/intl/common/<lang>.json`; the one screen today is `home`.
+- **Each address remembers its own language.** The cookie belongs to its host, so a
+  language chosen on the partner's sign-in page does not reach a restaurant's admin.
+  Carrying it across is a later improvement, not in the spec.
 
 ---
 
@@ -416,9 +456,10 @@ real texts of a language (decided 2026-11-10, ML-0009).
 - **What is tested:** client components (forms, the language switcher) and plain
   functions (reading the language cookie, building the API's address). Next's thin
   pages — async server components — are not unit-tested.
-- **Mocking the API:** the client's own test stubs the global `fetch` and checks the
-  address, the request-host header and `credentials`; every other test mocks the
-  per-endpoint functions (`auth-api`) with `vi.mock`. No MSW.
+- **Mocking the API:** the SDK's own tests (`code/shared/tests/unit/api/`) stub the
+  global `fetch` and check the address, the request-host header and `credentials`; an
+  app's tests give its components a client whose functions are `vi.fn()`, through the
+  same React context the app uses (ADR-0021). No MSW.
 - **No automated end-to-end tests yet.** A path that crosses the browser, the API and
   its cookies is covered in parts by each side's unit tests and walked whole by hand in
   the test phase. How end-to-end runs is decided separately.

@@ -15,6 +15,8 @@
 > `shared/` is no longer types-only: it holds types at `@menu-labs/shared`, for every
 > app, and the frontends' UI components at `@menu-labs/shared/ui`, which the backend
 > never imports. Where this ADR says "types-only", read that rule.
+> [ADR-0021](ADR-0021-frontend-api-sdk.md) (proposed) adds the API SDK at
+> `@menu-labs/shared/api`, from which the backend takes only types (`import type`).
 
 ## Context
 

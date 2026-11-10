@@ -69,9 +69,13 @@ Skipping a layer is a review finding, not a shortcut: a controller must not call
 repository, and a service must not import the Prisma client.
 
 Shared code across apps lives in `code/shared/`. The backend takes **only types** from
-it, at `@menu-labs/shared` — no runtime code, no helpers, no constants. It never imports
-`@menu-labs/shared/ui`, the frontends' components
-([ADR-0020](../../docs/architecture/adr/ADR-0020-frontend-design-system.md)).
+it — no runtime code, no helpers, no constants: from `@menu-labs/shared`, and from the
+frontends' SDK at `@menu-labs/shared/api` with `import type` only, which leaves nothing
+in the build
+([ADR-0021](../../docs/architecture/adr/ADR-0021-frontend-api-sdk.md)). It never
+imports `@menu-labs/shared/ui`, the frontends' components
+([ADR-0020](../../docs/architecture/adr/ADR-0020-frontend-design-system.md)). The lint
+rule refuses both.
 
 **Modules and files** (decided 2026-10-25, ML-0003):
 - A module is created when something needs it, not ahead of time.
@@ -165,6 +169,11 @@ consumer — releases it in `onApplicationShutdown`, which this call makes Nest 
 - **Our own validation decorators** live in `src/common/` (`@MatchesProperty('password')`).
 - **Files and names:** in the module's `dto/` folder — `sign-up.request.ts` with
   `SignUpRequest`, `password.fields.ts` with `PasswordFields`.
+- **A request DTO implements the shared request type** of its endpoint, from
+  `@menu-labs/shared/api` with `import type`: `class SignUpRequest extends PasswordFields
+  implements SignUpRequestBody`. The frontends' SDK uses the same type, so a field that
+  drifts fails a build ([ADR-0021](../../docs/architecture/adr/ADR-0021-frontend-api-sdk.md),
+  decided 2026-11-10, planning ML-0010).
 
 Authorization: the global `SignedInGuard` (Permission / Role System).
 
@@ -527,6 +536,9 @@ Key questions to resolve (with staff invites):
   row is ever returned as it is — the class names every field it sends.
 - **Names:** `<Action>Request` and `<Action>Response`, in the module's `dto/` folder:
   `sign-up.request.ts`, `sign-up.response.ts`.
+- **The `data` is the shared type** of the endpoint's success, from
+  `@menu-labs/shared/api`: `class SignUpResponse extends SuccessResponse<RedirectData>`
+  ([ADR-0021](../../docs/architecture/adr/ADR-0021-frontend-api-sdk.md)).
 
 ---
 

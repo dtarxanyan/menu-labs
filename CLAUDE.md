@@ -54,7 +54,7 @@ Read in this order — do not skip ahead:
 - **The glossary names things, it does not rule them.** [`docs/product/glossary.md`](docs/product/glossary.md) holds one short definition per term — what the word means, and how it differs from a neighbouring word. No requirements, no rules, no counts, no column names, no "this is deferred", no current state. Those live in the spec, the PRD, or an ADR. If a glossary entry runs past two sentences, it has stopped being a definition.
 - **The spec is the source of truth.** If code and spec disagree, fix the code — or change the spec deliberately (bump version + update changelog).
 - **All data access must be scoped by partner *and* by restaurant.** Partner-owned tables carry `partner_id`; restaurant-owned tables carry `partner_id` **and** `restaurant_id`, and both are enforced in the app scope and in the database policies. No query or mutation may cross either boundary. Every new table must be classified as one or the other ([ADR-0010](docs/architecture/adr/ADR-0010-partner-as-tenant.md)).
-- **`code/shared/` holds types and the frontends' UI components — nothing else** ([ADR-0020](docs/architecture/adr/ADR-0020-frontend-design-system.md)). Types at `@menu-labs/shared`, for every app; components under `@menu-labs/shared/ui/…`, for `partners`, `customers` and `admin` only — the backend never imports them (a lint rule enforces it). Components only present: data and texts come in through props, no API calls, no translations loaded. No helpers, no constants, no business logic. Anything else with behaviour belongs to the app that owns it. The rest is checked at review.
+- **`code/shared/` holds types, the frontends' UI components and the API SDK — nothing else** ([ADR-0020](docs/architecture/adr/ADR-0020-frontend-design-system.md), [ADR-0021](docs/architecture/adr/ADR-0021-frontend-api-sdk.md)). Types at `@menu-labs/shared`, for every app. Components under `@menu-labs/shared/ui/…`, for `partners`, `customers` and `admin` only; they only present: data and texts come in through props, no API calls, no translations loaded. The SDK at `@menu-labs/shared/api` — every API request and response type, the client and one function per endpoint; it reads nothing itself (the app passes its address, host and header) and knows nothing of React, forms or translations. The backend imports nothing from `ui`, and from `api` only with `import type` (a lint rule enforces both). No helpers, no constants, no business logic. Anything else with behaviour belongs to the app that owns it. The rest is checked at review.
 - **Implement against acceptance criteria.** They define "done"; every AC must be covered by a test, written in the same step as the code it covers. AC authority flows one way: spec §10 (feature-level) → `0-story.md` (the testable slice for this story) → `1-plan.md` (copied verbatim from the story for tracking). The **story's** ACs are authoritative for what that story must satisfy; if they can't be met, fix the story or the spec — never silently weaken the plan's copy.
 - **`2-report.md` is the single source of resumption.** Progress and completion are tracked there, inside the story folder — never anywhere else. Any assumption or deviation from the plan, story, or parent spec is recorded under its "Deviations" section as it happens, not afterwards.
 - **Commit messages must reference the story or spec ID** in brackets (e.g. `[ML-0002] Add STT voice filter integration` or `[SPEC-0003] Update ingredient cost contract`).
@@ -96,8 +96,8 @@ Apply to every layer. Patterns for one layer live in its agent file, not here.
   A wrong or outdated comment is worse than none: if the code changes, its comments
   change with it in the same step. Commented-out code is deleted, not left behind.
 - **Importing from `shared`:** types always `from '@menu-labs/shared'`; UI components
-  one per import, `from '@menu-labs/shared/ui/components/<name>'` — never a relative
-  `../` path. Each app lists
+  one per import, `from '@menu-labs/shared/ui/components/<name>'`; the API SDK and its
+  types `from '@menu-labs/shared/api'` — never a relative `../` path. Each app lists
   `"@menu-labs/shared": "workspace:*"` as a dependency.
 - **Workspace toolchain** ([ADR-0015](docs/architecture/adr/ADR-0015-workspace-tooling.md)):
   - The workspace root is the **repository root**; projects live under `code/`.
@@ -161,7 +161,7 @@ code/
   partners/    Next.js app (SSR) — restaurant sign-up on the partner's domain
   customers/   Next.js app (SSR) — guest-facing menu (NFC/QR access)
   admin/       React SPA — restaurant management dashboard
-  shared/      Types, and the frontends' UI components (@menu-labs/shared/ui)
+  shared/      Types, the frontends' UI components (@menu-labs/shared/ui) and the API SDK (@menu-labs/shared/api)
 compose/       Files the local Docker Compose mounts (the Postgres first-start script)
 infra/         Terraform infrastructure
 docs/          All documentation (product, specs, stories, architecture)
@@ -169,7 +169,7 @@ docs/          All documentation (product, specs, stories, architecture)
 ```
 
 Each folder in `code/` is an independently deployable application, except `shared/`,
-which is a library of types and the frontends' UI components. The workspace is managed with **Nx**.
+which is a library of types, the frontends' UI components and the API SDK. The workspace is managed with **Nx**.
 
 ## Docs structure
 
