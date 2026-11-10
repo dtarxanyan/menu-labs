@@ -51,14 +51,14 @@ The core problems this platform addresses:
 - Deliver a **fully AI-controlled interface** where guests and staff accomplish tasks through voice or text in any language, with the AI mapping natural-language intent to existing backend API operations.
 - Provide guests a **frictionless, personalized ordering experience** — accessible instantly via NFC or QR, with dietary/preference filtering, ordering in-restaurant or from home, saved payment methods, and a personal account with bonuses and offers.
 - Give restaurants a **unified admin platform** covering menu/recipe/ingredient management, automated cost calculation, order routing to the kitchen, payments, and role-based access — all operable by voice or text.
-- Enable **AI-assisted branding** of the guest-facing menu: staff describe a color palette or design direction and the AI applies branding (colors, fonts, images) while keeping the underlying HTML structure and components consistent.
+- Enable **AI-assisted branding** of the guest-facing menu: staff describe a color palette or design direction and the AI applies branding (colors, fonts, images) and chooses, for each section of the menu, one of several predefined component variants — never creating or changing code or HTML.
 - Operate as a **scalable multi-tenant SaaS sold through partners**, where each partner is an isolated account and its restaurants are a second, separately isolated level inside it — each restaurant with its own data, branding, and roles.
 
 ### 3.2 Non-Goals (for this phase)
 
 - No native mobile or iOS application — the product is a web app only.
 - Guest access is via **NFC and QR only** — no blockchain/NFT-based access.
-- The AI customizes branding only; it does **not** restructure the core HTML layout or components of the guest menu.
+- The AI customizes branding and chooses among predefined component variants only; it does **not** create or change code, HTML, or components of the guest menu.
 
 *(Success metrics intentionally deferred — this version covers Problem, Goals, and Users only.)*
 
@@ -94,7 +94,7 @@ in a whole **company** — reaching every restaurant it runs — or in one resta
 
 - **Menu & recipes:** create dishes, add recipes and ingredients.
 - **Cost control:** automatic cost calculation based on ingredient cost and usage amounts.
-- **Branding:** specify a color palette or design direction; the AI generates and modifies the guest-side menu's branding (colors, fonts, images) while the main HTML structure and components remain unchanged.
+- **Branding:** specify a color palette or design direction; the AI generates and modifies the guest-side menu's branding (colors, fonts, images) and picks, for each section, one of several predefined component variants; it never writes or changes code or HTML.
 - **Kitchen operations:** orders are routed by **position**. The kitchen works per position (e.g. hot dishes, other dishes), and each position receives its own relevant part of an order. Position setup and routing rules are **configurable by the cook/kitchen team**. Orders can be printed or shown on a display.
 - **Payments & operations:** manage payments and related operational tasks.
 - **Interaction:** all admin functionality is reachable through voice commands or text, just like the guest side.
@@ -117,7 +117,7 @@ isolation. Restaurants live inside a partner and are isolated from each other as
   model described below predates partners and no longer necessarily holds.
 - **AI features (Admin side)** are charged as an **add-on**, on top of the base subscription.
 - **AI features (Client/guest side)** may be **limited according to the subscription tier** — whose tier, and who is billed for it, is part of the open billing question. The exact boundaries and metering need deeper investigation later.
-- Shared underlying component structure across all restaurants, differentiated by AI-applied branding.
+- One shared set of components across all restaurants — each section with several predefined variants — differentiated by AI-applied branding and the variants chosen.
 - Onboarding for new restaurants is **self-service through a partner's link** — open to
   anyone who has the link, but never partner-less.
 

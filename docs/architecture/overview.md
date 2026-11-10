@@ -134,7 +134,8 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | Backend compute            | NestJS monolith on ECS Fargate + ALB; admin app static on S3/CloudFront                                                                                                                                                                                                                                           | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted)    |
 | AI pipeline                | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider`                                                                                                                                                                                | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted)         |
 | Realtime updates           | DB-level CDC → fanout Lambda → API Gateway WebSocket; thin notify-then-fetch                                                                                                                                                                                                                                      | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) (proposed)         |
-| Monorepo                   | Nx workspace over `code/`; `shared/` is a types-only library                                                                                                                                                                                                                                                      | [ADR-0009](adr/ADR-0009-monorepo-nx.md) (accepted)                    |
+| Monorepo                   | Nx workspace over `code/`; `shared/` holds types and, since ADR-0020, the frontends' UI components                                                                                                                                                                                                               | [ADR-0009](adr/ADR-0009-monorepo-nx.md) (accepted)                    |
+| Frontend design system     | Tailwind CSS + shadcn/ui in all three frontends; components in `@menu-labs/shared/ui`; the theme is CSS variables, branding sets their values and picks predefined section variants; Noto Sans via Fontsource. Amends ADR-0009                                                                                     | [ADR-0020](adr/ADR-0020-frontend-design-system.md) (proposed)         |
 | Workspace tooling          | Node 24, Yarn 4 via Corepack, exact Nx version; Jest (backend) and Vitest (frontends); ESLint + Prettier; App Router for the Next apps; Vite for admin                                                                                                                                                            | [ADR-0015](adr/ADR-0015-workspace-tooling.md) (accepted)              |
 
 ---
@@ -238,10 +239,14 @@ This is the single most safety-critical property of the system and is called out
 ### 5.3 AI branding generation (admin)
 
 1. Staff describe a palette/direction via the admin app.
-2. The AI Lambda generates branding tokens (colors, fonts, image selections) —
-   **not** structural HTML changes (per PRD non-goal).
-3. The tokens are persisted through the NestJS API (S3 + partner record) and applied to
-   the shared guest-menu component structure at render time.
+2. The AI Lambda produces branding as **data, never code**
+   ([ADR-0020](adr/ADR-0020-frontend-design-system.md)): values for the theme's CSS
+   variables (colors, font, radius, image selections) and, for each section of the guest
+   menu, the choice of one of its **predefined variants**. It never creates or changes a
+   component or its HTML (per PRD non-goal).
+3. The NestJS API checks every value's form — a colour, a number, a name from the list —
+   and persists it for the restaurant (S3 for images). `customers` writes the values
+   into a `<style>` on `:root` at render time and renders the chosen variants.
 
 ### 5.4 Realtime update (notify-then-fetch)
 

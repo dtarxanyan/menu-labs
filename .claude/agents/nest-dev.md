@@ -68,8 +68,10 @@ module → controller → service → repository → Prisma
 Skipping a layer is a review finding, not a shortcut: a controller must not call a
 repository, and a service must not import the Prisma client.
 
-Shared code across apps lives in `code/shared/` and is **types only** — no runtime code,
-no helpers, no constants.
+Shared code across apps lives in `code/shared/`. The backend takes **only types** from
+it, at `@menu-labs/shared` — no runtime code, no helpers, no constants. It never imports
+`@menu-labs/shared/ui`, the frontends' components
+([ADR-0020](../../docs/architecture/adr/ADR-0020-frontend-design-system.md)).
 
 **Modules and files** (decided 2026-10-25, ML-0003):
 - A module is created when something needs it, not ahead of time.
@@ -115,7 +117,7 @@ the exported provider. No events for this.
   The name says what it is; a comment says why that value, when it is not obvious.
 - **Where a constant lives:** at the top of the file that uses it; exported from the
   module's own file when other files of that module need it; never in `code/shared/`
-  (types only).
+  (types and the frontends' UI components only).
 - **A value that may differ between environments is a setting**, not a constant: a
   required setting in `code/backend/.env`, checked at startup in
   `src/config/configuration.ts`. A constant is for what must be the same everywhere — a

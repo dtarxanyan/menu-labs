@@ -103,9 +103,27 @@ Key questions to resolve:
 ---
 
 ### API Integration
-_Pattern: TBD — ask the user._
+**Decided for `code/partners/`** (2026-11-10, planning ML-0009):
 
-Key questions to resolve:
+- **Calls go from the browser straight to the API**, from client components — on AWS
+  through the proxy at `/api` on the page's own domain, locally to the API's port
+  ([ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)). No Server
+  Actions, no route handlers: the API sets the `ssoToken` cookie, and the browser must
+  receive it from the API itself, not from the Next server.
+- **One client, `src/api/api-client.ts`.** Every call through it:
+  - goes to the address built from `API_ADDRESS_TEMPLATE` (Settings in the Next apps);
+  - carries the request-host header — its name the setting `REQUEST_HOST_HEADER`, as in
+    the API — with `window.location.hostname`;
+  - sends `credentials: 'include'`, so the browser sends and accepts cookies on a
+    cross-origin call locally;
+  - comes back as one of two shapes: success `{ data }`, or error
+    `{ statusCode, message?, fields? }` ([api-contracts](../../docs/architecture/api-contracts.md)).
+- **One function per endpoint**, in `src/api/<module>-api.ts` — `auth-api.ts` holds
+  `signUp` and `signIn`. Components call these, never `fetch`.
+- **Request and response body types live next to those functions**, in the app — not in
+  `code/shared/`, which would pull the API onto them too.
+
+Still open, for the other apps:
 - Is there a centralized API client (e.g. axios instance with base URL + auth header)?
 - Where do API calls live — inside components, in custom hooks, or in a service layer?
 - How are loading and error states handled consistently?
@@ -113,6 +131,26 @@ Key questions to resolve:
   browser, and how is the same client used in both places without leaking a server-only
   credential into the bundle?
 - Partner and restaurant come from the address the app is served on — `<partner-domain>/<restaurant>`, or the restaurant's own domain ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md)). How the client reads them and passes them on is still undefined.
+
+---
+
+### Settings in the Next apps
+**Decided for `code/partners/`** (2026-11-10, planning ML-0009).
+
+- **A value that differs between environments is a setting**, read on the server **at
+  request time** — never a `NEXT_PUBLIC_…` variable, which is baked in at build time and
+  would need one image per environment. One image runs on dev, stage and prod.
+- **Local values live in `code/partners/.env`, committed** like `code/backend/.env` —
+  no secrets in it. On AWS the values are given to the container.
+- **Required settings are checked at server start** in `instrumentation.ts`; a missing
+  one stops the server with "Missing required settings", as the API does.
+- **A setting the browser needs** is passed from the root layout to client components
+  through a React context. Only those settings are passed, never the whole environment.
+- **The API's address is `API_ADDRESS_TEMPLATE`**, with `{pageHost}` for the host the
+  page is open on: locally `http://{pageHost}:3000/api`, on AWS `https://{pageHost}/api`.
+  The browser fills it with `window.location.hostname`, so it works on any host the page
+  is served on — a partner domain, a restaurant's subdomain or its own domain
+  ([ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)).
 
 ---
 
@@ -157,6 +195,25 @@ Key questions to resolve:
 
 ---
 
+### Translations
+**Decided for `code/partners/`** (2026-11-10, planning ML-0009). The other apps decide
+in their first story.
+
+- **Library: next-intl**, without the language in the address — the page stays
+  `/signup`, never `/hy/signup`.
+- **Languages:** Armenian `hy` (the default), English `en`, Russian `ru` (SPEC-0001,
+  FR17).
+- **The choice is remembered in a cookie.** The server reads it on every request and
+  renders the page in that language from the first byte; no cookie means Armenian. Not
+  `localStorage`: the server cannot read it, so the page would paint in Armenian first
+  and switch after.
+- **Where the texts live:** `code/partners/intl/<page>/<lang>.json`, where `<page>` is
+  the page's route folder (`signup`, `login`); text used on more than one page goes in
+  `code/partners/intl/common/<lang>.json`.
+- **Every text a person sees is a key** in those files, never a string in the code.
+
+---
+
 ### Next.js Server Rendering (guest app only)
 _Pattern: TBD — ask the user._
 
@@ -193,12 +250,22 @@ Key questions to resolve:
 ---
 
 ### AI Branding Application
-_Pattern: TBD — ask the user._
+**Decided** ([ADR-0020](../../docs/architecture/adr/ADR-0020-frontend-design-system.md),
+proposed, 2026-11-10):
 
-Key questions to resolve:
-- How are AI-generated branding values (colors, fonts) applied — CSS variables, inline styles, a theme object?
-- What is the boundary between "AI can change this" and "AI cannot change this" in the component tree?
-- How is a branding update received — API poll, websocket, or manual refresh?
+- **Branding is CSS-variable values** — the theme's `--background`, `--primary`,
+  `--radius`, `--font-sans` and the rest — plus, for each guest-menu section, the choice
+  of one of its **predefined variants**. The AI never writes a component.
+- **The boundary:** components use only the theme's variables, never a raw colour
+  (`#ff0000`, `bg-red-500`). What a variable sets, branding may change; nothing else.
+- **Applied on the server:** `customers` writes the restaurant's values into a `<style>`
+  on `:root` while rendering, so the page arrives branded. Values are trusted only
+  because the API checked each one's form; never write an unchecked value there.
+- **A cached guest page is keyed by partner and restaurant.**
+
+Still open:
+- How a branding update is received — API poll, websocket, or manual refresh?
+- The sections, their variants, and how a chosen variant is rendered — the branding spec.
 
 ---
 
@@ -213,12 +280,25 @@ Key questions to resolve:
 ---
 
 ### Styling
-_Pattern: TBD — ask the user._
+**Decided** ([ADR-0020](../../docs/architecture/adr/ADR-0020-frontend-design-system.md),
+proposed, 2026-11-10), for `partners`, `customers` and `admin`:
 
-Key questions to resolve:
-- CSS approach — Tailwind, CSS Modules, styled-components, plain CSS?
-- Is there a design system or component library (shadcn, MUI, Radix)?
-- How are responsive breakpoints defined and used?
+- **Tailwind CSS v4 + shadcn/ui.** Icons: **lucide-react**. Forms: shadcn's, on React
+  Hook Form with Zod.
+- **Components live in `code/shared/`, at `@menu-labs/shared/ui`** — the shadcn
+  components, the section variants and the theme. They only present: data and texts
+  through props, no API calls, no translations loaded, interface state only. Anything
+  that fetches, translates or decides stays in the app.
+- **Colours, radius and font come only from the theme's CSS variables** — never a raw
+  colour (AI Branding Application).
+- **Font:** Noto Sans + Noto Sans Armenian from Fontsource, under `--font-sans`, wired in
+  one place in `@menu-labs/shared/ui`.
+- **Mobile-first**, Tailwind's default breakpoints, none of our own. **No dark theme.**
+- Each app's Tailwind build scans `code/shared/` for the classes its components use.
+
+Still open — decided by the first story that sets up `@menu-labs/shared/ui`:
+- How shadcn components are added (its CLI into `code/shared/`, or by hand) and the
+  folder layout inside `ui/`.
 
 ---
 

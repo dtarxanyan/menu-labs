@@ -11,6 +11,11 @@
 > `shared/`. Nx covers Next as it covers React; the decision below is unaffected, only
 > the description of the packages.
 
+> **Amended by [ADR-0020](ADR-0020-frontend-design-system.md)** (proposed).
+> `shared/` is no longer types-only: it holds types at `@menu-labs/shared`, for every
+> app, and the frontends' UI components at `@menu-labs/shared/ui`, which the backend
+> never imports. Where this ADR says "types-only", read that rule.
+
 ## Context
 
 The repository holds four packages under `code/`: the NestJS API (`backend/`), two React

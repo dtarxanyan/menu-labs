@@ -10,5 +10,12 @@ boundary. It does speech→intent, then **executes by calling the NestJS REST AP
 Realtime updates from those writes flow over the CDC → WebSocket path
 ([ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)).
 
-Detailed pipeline internals (STT model, intent schema, provider wiring, branding-token
-generation) — **TBD**, to be designed via `/architecture`/`/spec` before build.
+**Branding generation is choosing and configuring, never coding**
+([ADR-0020](adr/ADR-0020-frontend-design-system.md)). Its output is data: values for
+the theme's CSS variables, and for each section of the guest menu one of its predefined
+variants. The API checks every value's form before it is stored; an unknown variant is
+refused. The AI never produces a component or HTML.
+
+Detailed pipeline internals (STT model, intent schema, provider wiring, branding
+generation — including how fonts are offered and checked for Armenian, Cyrillic and
+Latin) — **TBD**, to be designed via `/architecture`/`/spec` before build.
