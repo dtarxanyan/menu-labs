@@ -20,8 +20,8 @@ last_updated: 2026-11-10
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -243,7 +243,14 @@ Notes:
   - Step 3 / Step 7 — `readCookie(request, name)` in `request-cookie.decorator.ts`, used
     by `@RequestCookie()` and by the guard, instead of the guard's own copy.
   - Prettier was run over `docs/architecture` and reformatted all of it; the developer
-    kept the formatting. <!-- deviations from the plan, story, or (if any) parent spec -->
+    kept the formatting.
+- **Test (2026-11-10)** — no code changed. Every acceptance criterion mapped to a test;
+  unit 166, integration 192, lint and typecheck green. Manual pass on the local API with
+  the seeded owner clean: a wrong password 401; sign-in 200 with `ssoToken` and Demo's
+  admin with a code; the SSO endpoint reached with no header, `Host` only, 302 to Demo's
+  admin and the cookie set again; without a cookie, the sign-in page carrying Demo; the
+  code exchanged for both cookies (204), and refused a second time; `session` 200 at
+  Demo, 403 at another company's restaurant, 401 with no token and on the partner domain. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._
