@@ -1,8 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
-import type { ApiResult } from '@/api/api-client';
-import type { RedirectResponse } from '@/api/auth-api';
+import type { ApiResult, RedirectData } from '@menu-labs/shared/api';
 import { applyApiError } from './form-errors';
 import { goToAddress } from './go-to-address';
 
@@ -13,7 +12,7 @@ import { goToAddress } from './go-to-address';
  */
 export function useApiFormSubmit<FormValues extends FieldValues>(
   form: UseFormReturn<FormValues>,
-  send: (values: FormValues) => Promise<ApiResult<RedirectResponse>>,
+  send: (values: FormValues) => Promise<ApiResult<RedirectData>>,
 ) {
   const translateCommon = useTranslations('common');
   const [commonError, setCommonError] = useState<string>();

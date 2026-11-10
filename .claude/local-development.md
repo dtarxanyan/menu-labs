@@ -215,12 +215,21 @@ server at request time — never baked into the build — and both are required:
 The server stops at startup with "Missing required settings" if one is missing, and with
 "Invalid settings" if the template lacks `{pageHost}`.
 
+## Configuration — `code/admin/public/config.json`
+
+The admin is static files with no server, so its settings are a file it loads as it
+starts, `/admin/config.json` ([react-dev.md](agents/react-dev.md), Settings in the
+admin). Committed, local values only, no secrets — the same two as `partners`, under the
+same names: `API_ADDRESS_TEMPLATE` (`http://{pageHost}:3000/api`) and
+`REQUEST_HOST_HEADER` (`x-request-host`). A missing or unusable one shows the error page.
+
+The admin opens at `http://demo.menulabs.localhost:4400/admin` — Vite serves it under
+`/admin/` and accepts any `*.localhost` host; any other host gets 403.
+
 ---
 
 ## Open questions
 
-- How the admin app (a Vite SPA, no server) is told its settings and its neighbours'
-  base addresses. The Next apps read theirs on the server at request time
-  ([react-dev.md](agents/react-dev.md), Settings in the Next apps); `partners` needs no
-  neighbour's address, because every address it sends a person to comes from the API
-  (ML-0009).
+- How the admin is told its neighbours' base addresses, if it ever needs one. Today it
+  needs none: every address it sends a person to comes from the API (ML-0010), as in
+  `partners` (ML-0009).

@@ -1,0 +1,29 @@
+// The frontends' API SDK, `@menu-labs/shared/api` (ADR-0021). The backend may import
+// only types from here (`import type`). Its files reach each other by package path, as
+// shadcn's do: Turbopack does not map `./client.js` to `client.ts` inside a package,
+// and the backend's `nodenext` check needs an extension on a relative path.
+export {
+  apiAddressFromTemplate,
+  createApiClient,
+  pageHostPlaceholder,
+} from '@menu-labs/shared/api/client';
+export type {
+  ApiClient,
+  ApiClientOptions,
+  ApiResult,
+  HttpMethod,
+  SendToApi,
+} from '@menu-labs/shared/api/client';
+export type {
+  ApiErrorBody,
+  ApiErrorCode,
+  FieldErrors,
+} from '@menu-labs/shared/api/errors';
+export type {
+  ExchangeRequestBody,
+  RedirectData,
+  SessionData,
+  SignInAddressData,
+  SignInRequestBody,
+  SignUpRequestBody,
+} from '@menu-labs/shared/api/auth/auth-types';

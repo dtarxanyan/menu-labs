@@ -6,13 +6,14 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
+import type { ApiErrorCode } from '@menu-labs/shared/api';
 import { HttpAdapterHost } from '@nestjs/core';
 import { ErrorResponse } from './dto/error-response';
 import { ApiError } from './errors/api-error';
 
 // For Nest's own exceptions, which our code never throws but Nest does — an unknown
 // route is its NotFoundException.
-const codesByStatus: Partial<Record<number, string>> = {
+const codesByStatus: Partial<Record<number, ApiErrorCode>> = {
   [HttpStatus.BAD_REQUEST]: 'badRequest',
   [HttpStatus.UNAUTHORIZED]: 'unauthorized',
   [HttpStatus.FORBIDDEN]: 'forbidden',

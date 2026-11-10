@@ -1,0 +1,17 @@
+{
+  "languageSwitcher": {
+    "label": "Լեզու"
+  },
+  "languageNames": {
+    "hy": "Հայերեն",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "errorPage": {
+    "title": "Ինչ-որ բան սխալ գնաց",
+    "tryAgain": "Կրկին փորձել"
+  },
+  "formErrors": {
+    "somethingWentWrong": "Ինչ-որ բան սխալ գնաց, կրկին փորձեք"
+  }
+}

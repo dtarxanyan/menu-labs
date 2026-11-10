@@ -1,0 +1,17 @@
+{
+  "languageSwitcher": {
+    "label": "Язык"
+  },
+  "languageNames": {
+    "hy": "Հայերեն",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "errorPage": {
+    "title": "Что-то пошло не так",
+    "tryAgain": "Попробовать снова"
+  },
+  "formErrors": {
+    "somethingWentWrong": "Что-то пошло не так, попробуйте ещё раз"
+  }
+}

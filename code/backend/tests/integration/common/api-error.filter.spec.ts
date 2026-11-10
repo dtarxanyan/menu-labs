@@ -26,7 +26,7 @@ const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 
 class SampleTakenError extends ApiError {
   constructor() {
-    super(HttpStatus.CONFLICT, 'sampleTaken', { name: ['taken'] });
+    super(HttpStatus.CONFLICT, 'restaurantAddressTaken', { name: ['taken'] });
   }
 }
 
@@ -105,7 +105,7 @@ describe('ApiErrorFilter and the validation pipe, on the real application', () =
   it("sends an ApiError's own body", async () => {
     await get('error-check/api-error').expect(409, {
       statusCode: 409,
-      message: 'sampleTaken',
+      message: 'restaurantAddressTaken',
       fields: { name: ['taken'] },
     });
   });

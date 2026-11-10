@@ -10,10 +10,25 @@
       "menu-labs": "./src/index.ts",
       "types": "./dist/index.d.ts"
     },
+    "./api": {
+      "menu-labs": "./src/api/index.ts",
+      "types": "./dist/api/index.d.ts",
+      "default": "./src/api/index.ts"
+    },
+    "./api/*": {
+      "menu-labs": "./src/api/*.ts",
+      "types": "./dist/api/*.d.ts",
+      "default": "./src/api/*.ts"
+    },
     "./ui/components/*": {
       "menu-labs": "./src/ui/components/*.tsx",
       "types": "./dist/ui/components/*.d.ts",
       "default": "./src/ui/components/*.tsx"
+    },
+    "./ui/*": {
+      "menu-labs": "./src/ui/*.tsx",
+      "types": "./dist/ui/*.d.ts",
+      "default": "./src/ui/*.tsx"
     },
     "./ui/theme.css": "./src/ui/theme.css"
   },
@@ -21,7 +36,16 @@
     "name": "shared"
   },
   "devDependencies": {
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "^14.6.8",
     "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "country-flag-icons": "^1.6.20",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "tailwindcss": "^4.3.5"
   },
   "peerDependencies": {

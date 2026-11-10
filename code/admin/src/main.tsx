@@ -1,6 +1,10 @@
 import { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
-import App from './app/app';
+import { App } from './app/app';
+import { ErrorBoundary } from './app/error-boundary';
+import { HomeScreen } from './home/home-screen';
+import { LanguageProvider } from './language/language-provider';
+import './styles.css';
 
 // Proves this app reaches `shared` through the workspace package, never a relative
 // path (ML-0001). A re-export, because an unused import fails `noUnusedLocals`.
@@ -12,6 +16,12 @@ const root = ReactDOM.createRoot(
 
 root.render(
   <StrictMode>
-    <App />
+    <LanguageProvider>
+      <ErrorBoundary>
+        <App>
+          <HomeScreen />
+        </App>
+      </ErrorBoundary>
+    </LanguageProvider>
   </StrictMode>,
 );

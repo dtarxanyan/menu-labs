@@ -3513,11 +3513,20 @@ __metadata:
   dependencies:
     "@fontsource/noto-sans": "npm:^5.3.0"
     "@fontsource/noto-sans-armenian": "npm:^5.3.0"
+    "@testing-library/dom": "npm:10.4.0"
+    "@testing-library/jest-dom": "npm:^7.0.1"
+    "@testing-library/react": "npm:16.3.0"
+    "@testing-library/user-event": "npm:^14.6.8"
     "@types/react": "npm:^19.0.0"
+    "@types/react-dom": "npm:^19.0.0"
+    "@vitejs/plugin-react": "npm:^6.0.0"
     class-variance-authority: "npm:^0.7.1"
     cn: "npm:^0.5.2"
+    country-flag-icons: "npm:^1.6.20"
     lucide-react: "npm:^1.70.0"
     radix-ui: "npm:^1.8.1"
+    react: "npm:^19.0.0"
+    react-dom: "npm:^19.0.0"
     react-hook-form: "npm:^7.91.0"
     tailwindcss: "npm:^4.3.5"
     tw-animate-css: "npm:^1.4.0"
@@ -7323,6 +7332,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tailwindcss/vite@npm:^4.3.5":
+  version: 4.3.5
+  resolution: "@tailwindcss/vite@npm:4.3.5"
+  dependencies:
+    "@tailwindcss/node": "npm:4.3.5"
+    "@tailwindcss/oxide": "npm:4.3.5"
+    tailwindcss: "npm:4.3.5"
+  peerDependencies:
+    vite: ^5.2.0 || ^6 || ^7 || ^8
+  checksum: 10c0/620c1087da9bc7a27f0b4771c626674f9f22c50d89d064f925072d5cc0721763236b5f5125beb7b815bc0ed58c788920d40e738320beb4c856041a31ddafb032
+  languageName: node
+  linkType: hard
+
 "@testcontainers/postgresql@npm:^12.2.1":
   version: 12.2.1
   resolution: "@testcontainers/postgresql@npm:12.2.1"
@@ -9045,6 +9067,12 @@ __metadata:
   resolution: "admin@workspace:code/admin"
   dependencies:
     "@menu-labs/shared": "workspace:*"
+    "@tailwindcss/vite": "npm:^4.3.5"
+    "@testing-library/jest-dom": "npm:^7.0.1"
+    "@testing-library/user-event": "npm:^14.6.8"
+    country-flag-icons: "npm:^1.6.20"
+    tailwindcss: "npm:^4.3.5"
+    use-intl: "npm:~4.14.9"
   languageName: unknown
   linkType: soft
 
@@ -22065,7 +22093,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"use-intl@npm:^4.14.9":
+"use-intl@npm:^4.14.9, use-intl@npm:~4.14.9":
   version: 4.14.9
   resolution: "use-intl@npm:4.14.9"
   dependencies:

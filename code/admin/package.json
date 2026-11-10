@@ -3,6 +3,14 @@
   "version": "0.0.1",
   "private": true,
   "dependencies": {
-    "@menu-labs/shared": "workspace:*"
+    "@menu-labs/shared": "workspace:*",
+    "country-flag-icons": "^1.6.20",
+    "tailwindcss": "^4.3.5",
+    "use-intl": "~4.14.9"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/user-event": "^14.6.8"
   }
 }

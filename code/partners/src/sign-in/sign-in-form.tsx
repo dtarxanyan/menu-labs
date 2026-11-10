@@ -14,9 +14,8 @@ import { Input } from '@menu-labs/shared/ui/components/input';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
-import { signIn } from '@/api/auth-api';
 import { useApiFormSubmit } from '@/forms/use-api-form-submit';
-import { useSettings } from '@/settings/settings-context';
+import { useApiClient } from '@/api/api-client-context';
 import { signInFormSchema, type SignInFormValues } from './sign-in-form-schema';
 
 const emptyValues: SignInFormValues = { email: '', password: '' };
@@ -33,7 +32,7 @@ export function SignInForm({
 }) {
   const translate = useTranslations('login');
   const translateCommon = useTranslations('common');
-  const settings = useSettings();
+  const getApiClient = useApiClient();
 
   const schema = useMemo(
     () => signInFormSchema((code) => translateCommon(`fieldErrors.${code}`)),
@@ -45,8 +44,7 @@ export function SignInForm({
   });
 
   const { submit, commonError, isSending } = useApiFormSubmit(form, (values) =>
-    signIn(
-      settings,
+    getApiClient().auth.signIn(
       restaurantAddress ? { ...values, restaurant: restaurantAddress } : values,
     ),
   );

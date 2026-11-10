@@ -1,0 +1,244 @@
+// @vitest-environment-options {"url": "http://demo.menulabs.localhost:4400/admin/"}
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { StrictMode } from 'react';
+import { HomeScreen } from '@/home/home-screen';
+import { goToAddress } from '@/home/go-to-address';
+import {
+  createFakeApiClient,
+  FakeApiClientProvider,
+} from '../../support/fake-api-client';
+import {
+  rememberedLanguage,
+  renderInAdmin,
+} from '../../support/render-in-admin';
+
+vi.mock('@/home/go-to-address', () => ({ goToAddress: vi.fn() }));
+
+const apiClient = createFakeApiClient();
+const signInUrl =
+  'http://menulabs.localhost:3000/api/auth/sso?restaurant=demo.menulabs.localhost';
+const demoSession = {
+  email: 'owner@demo.localhost',
+  restaurant: { name: 'Demo Restaurant' },
+};
+
+function openAdminAt(address: string) {
+  window.history.replaceState(null, '', address);
+  renderInAdmin(
+    <StrictMode>
+      <FakeApiClientProvider apiClient={apiClient}>
+        <HomeScreen />
+      </FakeApiClientProvider>
+    </StrictMode>,
+  );
+}
+
+describe('HomeScreen', () => {
+  beforeEach(() => {
+    rememberedLanguage('en');
+    apiClient.auth.getSignInAddress.mockResolvedValue({
+      outcome: 'success',
+      data: { signInUrl },
+    });
+  });
+
+  afterEach(() => {
+    for (const call of Object.values(apiClient.auth)) {
+      call.mockReset();
+    }
+    vi.mocked(goToAddress).mockReset();
+  });
+
+  // AC2 — a valid code signs the Owner in and leaves the address bar
+  it('exchanges the code once, takes it out of the address, and shows who is signed in', async () => {
+    apiClient.auth.exchange.mockResolvedValue({
+      outcome: 'success',
+      data: undefined,
+    });
+    apiClient.auth.getSession.mockResolvedValue({
+      outcome: 'success',
+      data: demoSession,
+    });
+
+    openAdminAt('/admin/?code=one-time&tab=menu');
+
+    // AC1 — the restaurant's name, the email and "Sign out"
+    expect(
+      await screen.findByRole('heading', { name: 'Demo Restaurant' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Signed in as owner@demo.localhost'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Sign out' }),
+    ).toBeInTheDocument();
+    // Rendered in StrictMode, which runs effects twice in development.
+    expect(apiClient.auth.exchange).toHaveBeenCalledTimes(1);
+    expect(apiClient.auth.exchange).toHaveBeenCalledWith({ code: 'one-time' });
+    expect(window.location.pathname).toBe('/admin/');
+    expect(window.location.search).toBe('?tab=menu');
+    expect(document.title).toBe('Restaurant admin');
+  });
+
+  // AC3 — no sign-in here: through the partner's SSO endpoint
+  it.each([[401], [403]])(
+    'goes to sign in through the SSO endpoint when the session answers %s',
+    async (statusCode) => {
+      apiClient.auth.getSession.mockResolvedValue({
+        outcome: 'error',
+        statusCode,
+        message: statusCode === 401 ? 'unauthorized' : 'forbidden',
+      });
+
+      openAdminAt('/admin/');
+
+      await vi.waitFor(() =>
+        expect(goToAddress).toHaveBeenCalledWith(signInUrl),
+      );
+      expect(apiClient.auth.exchange).not.toHaveBeenCalled();
+      expect(screen.getByText('Loading…')).toBeInTheDocument();
+    },
+  );
+
+  // AC3 — a code used, expired or another restaurant's: a fresh one through SSO
+  it('goes to sign in when the code is refused, and drops the code', async () => {
+    apiClient.auth.exchange.mockResolvedValue({
+      outcome: 'error',
+      statusCode: 401,
+      message: 'invalidCode',
+    });
+
+    openAdminAt('/admin/?code=used-already');
+
+    await vi.waitFor(() => expect(goToAddress).toHaveBeenCalledWith(signInUrl));
+    expect(apiClient.auth.getSession).not.toHaveBeenCalled();
+    expect(window.location.search).toBe('');
+  });
+
+  it('shows "Loading…" until the session answers', async () => {
+    apiClient.auth.getSession.mockReturnValue(new Promise(() => undefined));
+
+    openAdminAt('/admin/');
+
+    expect(await screen.findByText('Loading…')).toBeInTheDocument();
+  });
+
+  it('says something went wrong when no answer comes, and tries again', async () => {
+    apiClient.auth.getSession
+      .mockResolvedValueOnce({ outcome: 'networkFailure' })
+      .mockResolvedValueOnce({ outcome: 'success', data: demoSession });
+    const user = userEvent.setup();
+
+    openAdminAt('/admin/');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong, try again',
+    );
+    expect(goToAddress).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(
+      await screen.findByRole('heading', { name: 'Demo Restaurant' }),
+    ).toBeInTheDocument();
+  });
+
+  it('says something went wrong when the sign-in address cannot be had', async () => {
+    apiClient.auth.getSession.mockResolvedValue({
+      outcome: 'error',
+      statusCode: 401,
+      message: 'unauthorized',
+    });
+    apiClient.auth.getSignInAddress.mockResolvedValue({
+      outcome: 'networkFailure',
+    });
+
+    openAdminAt('/admin/');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong, try again',
+    );
+    expect(goToAddress).not.toHaveBeenCalled();
+  });
+
+  it('does not go to sign in when the exchange gets no answer', async () => {
+    apiClient.auth.exchange.mockResolvedValue({ outcome: 'networkFailure' });
+
+    openAdminAt('/admin/?code=one-time');
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(goToAddress).not.toHaveBeenCalled();
+  });
+
+  // AC5 — the screen speaks the admin's language
+  it('is in Armenian when no language is remembered', async () => {
+    rememberedLanguage(undefined);
+    apiClient.auth.getSession.mockResolvedValue({
+      outcome: 'success',
+      data: demoSession,
+    });
+
+    openAdminAt('/admin/');
+
+    expect(
+      await screen.findByRole('button', { name: 'Ելք' }),
+    ).toBeInTheDocument();
+  });
+
+  describe('Sign out', () => {
+    async function openSignedIn() {
+      apiClient.auth.getSession.mockResolvedValue({
+        outcome: 'success',
+        data: demoSession,
+      });
+      openAdminAt('/admin/');
+      return screen.findByRole('button', { name: 'Sign out' });
+    }
+
+    // AC4 — signed out everywhere, this browser lands on the partner's sign-in page
+    it('signs out, then goes to sign in through the SSO endpoint', async () => {
+      apiClient.auth.signOut.mockResolvedValue({
+        outcome: 'success',
+        data: undefined,
+      });
+      const signOutButton = await openSignedIn();
+
+      await userEvent.setup().click(signOutButton);
+
+      expect(apiClient.auth.signOut).toHaveBeenCalledTimes(1);
+      await vi.waitFor(() =>
+        expect(goToAddress).toHaveBeenCalledWith(signInUrl),
+      );
+      expect(screen.getByText('Loading…')).toBeInTheDocument();
+    });
+
+    // AC4 — the other browser: its sign-in already ended
+    it('goes to sign in when the sign-in had already ended (401)', async () => {
+      apiClient.auth.signOut.mockResolvedValue({
+        outcome: 'error',
+        statusCode: 401,
+        message: 'unauthorized',
+      });
+      const signOutButton = await openSignedIn();
+
+      await userEvent.setup().click(signOutButton);
+
+      await vi.waitFor(() =>
+        expect(goToAddress).toHaveBeenCalledWith(signInUrl),
+      );
+    });
+
+    it('says something went wrong when no answer comes, and stays', async () => {
+      apiClient.auth.signOut.mockResolvedValue({ outcome: 'networkFailure' });
+      const signOutButton = await openSignedIn();
+
+      await userEvent.setup().click(signOutButton);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Something went wrong, try again',
+      );
+      expect(goToAddress).not.toHaveBeenCalled();
+    });
+  });
+});

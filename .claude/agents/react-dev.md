@@ -158,7 +158,12 @@ Still open, for the other apps:
   the person has open, and whether cookies go with the call. It knows nothing of React,
   forms or translations.
 - **The app hands the client to its components through a React context**, beside the
-  settings it was built from.
+  settings it was built from. In a Next app the context gives `GetApiClient`, a function
+  that makes the client on first use: a client component is rendered on the server too,
+  where `window` does not exist; first use is always in the browser (ML-0010).
+- **The SDK's own files import each other by package path**
+  (`@menu-labs/shared/api/client`), as shadcn's do — Turbopack does not map `./client.js`
+  to `client.ts` inside a package. Apps import only `@menu-labs/shared/api`.
 - **Browser apps** (`partners`, `admin`): `apiAddressFromTemplate` fills
   `API_ADDRESS_TEMPLATE` with `window.location.hostname`; the request host is the same;
   cookies go with every call (`credentials: 'include'`), so the browser sends and accepts

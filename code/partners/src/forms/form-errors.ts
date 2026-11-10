@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
-import type { ApiResult } from '@/api/api-client';
+import type { ApiResult } from '@menu-labs/shared/api';
 
 /** A call that did not succeed. */
 export type ApiFailure = Exclude<ApiResult<unknown>, { outcome: 'success' }>;

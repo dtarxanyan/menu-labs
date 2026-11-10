@@ -140,7 +140,11 @@ hard to reverse, an ADR — before any Terraform is written against it.
   `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` is `https://{restaurantAddress}/admin`, with no
   port (ML-0006), and `APP_ENV` is `dev`, `stage` or `prod` — never `local`, which turns
   cross-origin calls on (ML-0009). The `partners` app needs `API_ADDRESS_TEMPLATE`
-  (`https://{pageHost}/api`) and `REQUEST_HOST_HEADER`.
+  (`https://{pageHost}/api`) and `REQUEST_HOST_HEADER`. The admin, static on S3, reads
+  the same two from `/admin/config.json` beside its files; the deploy writes that file
+  for each environment, since one build serves them all (ML-0010). `/admin` with no
+  trailing slash — where the API sends a person (SPEC-0001, FR19) — must reach the
+  admin as `/admin/` does; locally a Vite plugin redirects it (ML-0010).
 - How the API's database role is created on RDS, with its password kept out of git. Its
   name is fixed — **`menulabs_app`** — because the migrations grant to it by name; it must
   be neither superuser nor `BYPASSRLS`

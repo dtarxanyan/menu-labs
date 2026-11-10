@@ -10,6 +10,13 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: refreshPage }),
 }));
 
+// The flag — not the chevron or the check mark lucide draws in the same select.
+function flagIn(element: Element) {
+  return [...element.querySelectorAll('svg')].find(
+    (svg) => !svg.classList.contains('lucide'),
+  );
+}
+
 describe('LanguageSwitcher', () => {
   let writtenCookies: string[];
 
@@ -52,9 +59,7 @@ describe('LanguageSwitcher', () => {
     renderWithTexts(<LanguageSwitcher />, 'ru');
 
     const switcher = screen.getByRole('combobox', { name: 'Язык' });
-    expect(
-      switcher.querySelector('[data-testid="flag-ru"]'),
-    ).toBeInTheDocument();
+    expect(flagIn(switcher)).toBeInTheDocument();
   });
 
   it('puts a flag beside every language, hidden from screen readers', async () => {
@@ -63,12 +68,10 @@ describe('LanguageSwitcher', () => {
 
     await user.click(screen.getByRole('combobox', { name: 'Language' }));
 
-    const options = screen.getByRole('listbox');
-    for (const language of ['hy', 'en', 'ru']) {
-      expect(within(options).getByTestId(`flag-${language}`)).toHaveAttribute(
-        'aria-hidden',
-        'true',
-      );
+    const options = within(screen.getByRole('listbox')).getAllByRole('option');
+    expect(options).toHaveLength(3);
+    for (const option of options) {
+      expect(flagIn(option)).toHaveAttribute('aria-hidden', 'true');
     }
   });
 

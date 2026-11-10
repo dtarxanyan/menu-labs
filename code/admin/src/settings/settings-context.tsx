@@ -1,0 +1,27 @@
+import { createContext, useContext, type ReactNode } from 'react';
+import type { BrowserSettings } from './settings';
+
+const SettingsContext = createContext<BrowserSettings | null>(null);
+
+/** Hands the settings loaded from `config.json` to the components. */
+export function SettingsProvider({
+  settings,
+  children,
+}: {
+  settings: BrowserSettings;
+  children: ReactNode;
+}) {
+  return (
+    <SettingsContext.Provider value={settings}>
+      {children}
+    </SettingsContext.Provider>
+  );
+}
+
+export function useSettings(): BrowserSettings {
+  const settings = useContext(SettingsContext);
+  if (!settings) {
+    throw new Error('useSettings is used outside SettingsProvider');
+  }
+  return settings;
+}

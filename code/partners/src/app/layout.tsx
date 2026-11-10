@@ -2,6 +2,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
+import { ApiClientProvider } from '@/api/api-client-context';
 import { LanguageSwitcher } from '@/language/language-switcher';
 import { readBrowserSettings } from '@/settings/settings';
 import { SettingsProvider } from '@/settings/settings-context';
@@ -25,10 +26,12 @@ export default async function RootLayout({
       <body>
         <NextIntlClientProvider>
           <SettingsProvider settings={readBrowserSettings()}>
-            <header className="flex justify-end p-4">
-              <LanguageSwitcher />
-            </header>
-            {children}
+            <ApiClientProvider>
+              <header className="flex justify-end p-4">
+                <LanguageSwitcher />
+              </header>
+              {children}
+            </ApiClientProvider>
           </SettingsProvider>
         </NextIntlClientProvider>
       </body>

@@ -1,3 +1,4 @@
+import type { SignInRequestBody } from '@menu-labs/shared/api';
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
@@ -10,7 +11,7 @@ import { normalizedEmail } from './email.field';
 import { maximumPasswordLength } from './password.fields';
 
 /** `POST /api/auth/sign-in` (SPEC-0001, FR7). */
-export class SignInRequest {
+export class SignInRequest implements SignInRequestBody {
   @Transform(normalizedEmail)
   @IsNotEmpty()
   @IsEmail()

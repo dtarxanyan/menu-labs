@@ -24,10 +24,12 @@ export default [
     },
   },
   {
-    // Files the shadcn CLI generates import each other by package path, as shadcn does in
-    // a monorepo; rewriting them would have to be repeated on every `shadcn add`
-    // (react-dev.md, Styling).
-    files: ['src/ui/components/**'],
+    // These files import each other by package path. shadcn's, as shadcn does in a
+    // monorepo — rewriting them would have to be repeated on every `shadcn add`
+    // (react-dev.md, Styling); ours beside them and the SDK's, because Turbopack does
+    // not map `./x.js` to `x.tsx` inside a package and the `nodenext` check needs the
+    // extension (ML-0010).
+    files: ['src/ui/**', 'src/api/**'],
     rules: {
       '@nx/enforce-module-boundaries': 'off',
     },

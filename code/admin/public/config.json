@@ -1,0 +1,4 @@
+{
+  "API_ADDRESS_TEMPLATE": "http://{pageHost}:3000/api",
+  "REQUEST_HOST_HEADER": "x-request-host"
+}

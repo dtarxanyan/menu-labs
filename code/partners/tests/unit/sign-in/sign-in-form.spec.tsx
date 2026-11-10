@@ -1,18 +1,17 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { signIn } from '@/api/auth-api';
 import { goToAddress } from '@/forms/go-to-address';
-import { SettingsProvider } from '@/settings/settings-context';
 import { SignInForm } from '@/sign-in/sign-in-form';
+import {
+  createFakeApiClient,
+  FakeApiClientProvider,
+} from '../../support/fake-api-client';
 import { renderWithTexts } from '../../support/render-with-texts';
 
-vi.mock('@/api/auth-api', () => ({ signIn: vi.fn() }));
 vi.mock('@/forms/go-to-address', () => ({ goToAddress: vi.fn() }));
 
-const localSettings = {
-  apiAddressTemplate: 'http://{pageHost}:3000/api',
-  requestHostHeader: 'x-request-host',
-};
+const apiClient = createFakeApiClient();
+const signIn = apiClient.auth.signIn;
 const demoAdminAddress =
   'http://demo.menulabs.localhost:4400/admin?code=one-time';
 
@@ -24,9 +23,9 @@ function renderSignInForm({
   language?: 'hy' | 'en' | 'ru';
 } = {}) {
   renderWithTexts(
-    <SettingsProvider settings={localSettings}>
+    <FakeApiClientProvider apiClient={apiClient}>
       <SignInForm restaurantAddress={restaurantAddress} />
-    </SettingsProvider>,
+    </FakeApiClientProvider>,
     language,
   );
   return userEvent.setup();
@@ -66,7 +65,7 @@ describe('SignInForm', () => {
 
     await signInAs(user, ' owner@demo.localhost ', 'demo-owner-password');
 
-    expect(signIn).toHaveBeenCalledWith(localSettings, {
+    expect(signIn).toHaveBeenCalledWith({
       email: 'owner@demo.localhost',
       password: 'demo-owner-password',
     });
@@ -86,7 +85,7 @@ describe('SignInForm', () => {
 
     await signInAs(user, 'owner@demo.localhost', 'demo-owner-password');
 
-    expect(signIn).toHaveBeenCalledWith(localSettings, {
+    expect(signIn).toHaveBeenCalledWith({
       email: 'owner@demo.localhost',
       password: 'demo-owner-password',
       restaurant: 'demo.menulabs.localhost',

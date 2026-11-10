@@ -1,26 +1,25 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { signUp } from '@/api/auth-api';
 import { goToAddress } from '@/forms/go-to-address';
-import { SettingsProvider } from '@/settings/settings-context';
 import { SignUpForm } from '@/sign-up/sign-up-form';
+import {
+  createFakeApiClient,
+  FakeApiClientProvider,
+} from '../../support/fake-api-client';
 import { renderWithTexts } from '../../support/render-with-texts';
 
-vi.mock('@/api/auth-api', () => ({ signUp: vi.fn() }));
 vi.mock('@/forms/go-to-address', () => ({ goToAddress: vi.fn() }));
 
-const localSettings = {
-  apiAddressTemplate: 'http://{pageHost}:3000/api',
-  requestHostHeader: 'x-request-host',
-};
+const apiClient = createFakeApiClient();
+const signUp = apiClient.auth.signUp;
 const adminAddress =
   'http://burger-house.menulabs.localhost:4400/admin?code=one-time';
 
 function renderSignUpForm(language: 'hy' | 'en' | 'ru' = 'en') {
   renderWithTexts(
-    <SettingsProvider settings={localSettings}>
+    <FakeApiClientProvider apiClient={apiClient}>
       <SignUpForm />
-    </SettingsProvider>,
+    </FakeApiClientProvider>,
     language,
   );
   return userEvent.setup();
@@ -80,7 +79,7 @@ describe('SignUpForm', () => {
     await fillIn(user, validValues);
     await user.click(screen.getByRole('button', { name: 'Sign up' }));
 
-    expect(signUp).toHaveBeenCalledWith(localSettings, {
+    expect(signUp).toHaveBeenCalledWith({
       restaurantName: 'Burger House',
       email: 'owner@burger.am',
       password: 'a-long-password',

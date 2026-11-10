@@ -14,9 +14,8 @@ import { Input } from '@menu-labs/shared/ui/components/input';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
-import { signUp } from '@/api/auth-api';
 import { useApiFormSubmit } from '@/forms/use-api-form-submit';
-import { useSettings } from '@/settings/settings-context';
+import { useApiClient } from '@/api/api-client-context';
 import { signUpFormSchema, type SignUpFormValues } from './sign-up-form-schema';
 
 const emptyValues: SignUpFormValues = {
@@ -29,7 +28,7 @@ const emptyValues: SignUpFormValues = {
 export function SignUpForm() {
   const translate = useTranslations('signup');
   const translateCommon = useTranslations('common');
-  const settings = useSettings();
+  const getApiClient = useApiClient();
 
   const schema = useMemo(
     () => signUpFormSchema((code) => translateCommon(`fieldErrors.${code}`)),
@@ -41,7 +40,7 @@ export function SignUpForm() {
   });
 
   const { submit, commonError, isSending } = useApiFormSubmit(form, (values) =>
-    signUp(settings, values),
+    getApiClient().auth.signUp(values),
   );
 
   return (
