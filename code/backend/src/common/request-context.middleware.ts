@@ -7,12 +7,15 @@ import { NotFoundError } from './errors/not-found.error';
 import { normalizeHostname } from './hostname';
 import { rememberRequestHost } from './request-host.decorator';
 
+// A page the browser goes to — a link or a redirect — is always fetched with GET.
+const pageMethod = 'GET';
+
 /**
  * Gives every request its partner and restaurant before anything else runs, from the
- * address the caller names in the request-host header — or, with no header, from the
- * request's own `Host`: a browser going to a page, the SSO endpoint, cannot add a header
- * (ADR-0016, revised in ML-0007). A server app's own host is internal and resolves
- * nothing, so it must send the header.
+ * address the caller names in the request-host header — or, for a `GET` with no header,
+ * from the request's own `Host`: a browser going to a page, the SSO endpoint, cannot add
+ * a header (ADR-0016, revised in ML-0007). A server app's own host is internal and
+ * resolves nothing, so it must send the header.
  */
 @Injectable()
 export class RequestContextMiddleware implements NestMiddleware {
@@ -35,8 +38,15 @@ export class RequestContextMiddleware implements NestMiddleware {
     next: () => void,
   ): Promise<void> {
     const headerHost = request.headers[this.requestHostHeader];
+    // Any other method keeps needing the header: a form on another site cannot send a
+    // header of ours, and a script there must ask first, which we refuse (CORS). Taking
+    // the `Host` for a POST would let such a form sign someone in as another person.
     const requestHost =
-      typeof headerHost === 'string' ? headerHost : request.headers.host;
+      typeof headerHost === 'string'
+        ? headerHost
+        : request.method === pageMethod
+          ? request.headers.host
+          : undefined;
     const scope = requestHost
       ? await this.domainService.resolveScope(requestHost)
       : null;

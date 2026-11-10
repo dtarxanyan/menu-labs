@@ -353,11 +353,13 @@ await this.transaction.run(async () => {
   with `'{*path}'`; `'*'` misses the deeper ones. Found in ML-0004, where `'*'` left
   `GET /api` running with no scope.
 - The scope comes **from the address in the request-host header** — its name is the
-  `REQUEST_HOST_HEADER` setting (`x-request-host`) — **or, with no header, from the
-  request's own `Host`** (revised 2026-11-10, reviewing ML-0007): a browser going to a
-  page, the SSO endpoint, cannot add a header. The header wins when both are there. A
-  server app calls over the internal network, so it must send the header; its own `Host`
-  resolves nothing. The rule that turns an address into a partner and a restaurant is
+  `REQUEST_HOST_HEADER` setting (`x-request-host`) — **or, for a `GET` with no header,
+  from the request's own `Host`** (revised 2026-11-10, ML-0007): a browser going to a
+  page, the SSO endpoint, cannot add a header. The header wins when both are there.
+  **Every other method needs the header**: it is what a form on another site cannot
+  send, so it is the API's guard against forged posts (login CSRF). A server app calls
+  over the internal network, so it must send the header; its own `Host` resolves
+  nothing. The rule that turns an address into a partner and a restaurant is
   `DomainService.resolveScope` (`src/domain/`).
 - **An address that resolves nothing → 404** (`NotFoundException`), and the route never
   runs.

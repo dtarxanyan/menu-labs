@@ -325,6 +325,18 @@ describe('POST /api/auth/sign-in, on the real application', () => {
     await expect(failuresOf('anna')).resolves.toBe(failuresBefore);
   });
 
+  // ML-0007 step 8 — a hidden form on another site, sent as a browser sends it
+  it('refuses a form post with no header, and sets no cookie', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/auth/sign-in')
+      .set('Host', `${partnerP.hostname}:3000`)
+      .type('form')
+      .send({ email: email('anna'), password: passwordOf('anna') })
+      .expect(404, { statusCode: 404, message: 'notFound' });
+
+    expect(setCookieLine(response, ssoTokenCookieName)).toBeUndefined();
+  });
+
   it("answers 401 on a restaurant's address — sign-in is public on a partner domain only", async () => {
     await signIn(asAnna(), restaurantA1.address).expect(401, {
       statusCode: 401,

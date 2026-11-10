@@ -36,7 +36,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 5 | Sign-up starts a session; sign-in | ✅ | ✅ |
 | 6 | The SSO endpoint | ✅ | ✅ |
 | 7 | Exchange, the guard and the session endpoint | ✅ | ✅ |
-| 8 | The `Host` fallback for `GET` only | — | — |
+| 8 | The `Host` fallback for `GET` only | ✅ | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -222,6 +222,18 @@ Notes:
 
 ### Step 8 — The `Host` fallback for `GET` only
 Notes:
+- `RequestContextMiddleware`: the request's own `Host` only for a `GET` with no header
+  (`pageMethod`, named); any other method with no header resolves nothing — 404 before
+  the route — with a comment on why (a cross-site form, CORS).
+- ADR-0016 and `nest-dev.md`, Multi-Tenancy Scoping: the review's revision narrowed to
+  `GET`, and why.
+- Tests: `common/request-context.middleware.spec.ts` — a test route answering any method,
+  so a 404 can only come from the middleware: POST, PUT, PATCH and DELETE with no header
+  and a resolving `Host` get 404 and never run; the same POST with the header runs; a GET
+  with no header still resolves from its `Host`. `auth/sign-in.spec.ts` — a form-encoded
+  sign-in with no header, as a hidden form on another site sends it, gets 404 and no
+  cookie. `auth/sso.spec.ts` still reaches the SSO endpoint with no header.
+- Unit 166, integration 198 (28 files); lint and typecheck green.
 
 ## Deviations
 - **Re-plan (2026-11-10)** — Step 8 added after the docs audit: the review's `Host`

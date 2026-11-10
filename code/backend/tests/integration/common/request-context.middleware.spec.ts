@@ -1,5 +1,13 @@
 import { setTimeout as wait } from 'node:timers/promises';
-import { Controller, Get, Inject, type INestApplication } from '@nestjs/common';
+import {
+  All,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  type INestApplication,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { seedDatabase } from '../../../prisma/seed';
@@ -50,6 +58,14 @@ class ScopeCheckController {
       restaurantIds: restaurants.map((restaurant) => restaurant.id).sort(),
     };
   }
+
+  /** Answers any method, so a 404 can only come from the middleware. */
+  @All('any-method')
+  @HttpCode(HttpStatus.OK)
+  anyMethod() {
+    ScopeCheckController.calls += 1;
+    return { scope: this.scopeContext.currentScope() };
+  }
 }
 
 /** A route at the bare `/api`, which the middleware's route patterns must cover too. */
@@ -79,6 +95,11 @@ describe('RequestContextMiddleware, on the real application', () => {
         publicEndpoint({
           controller: ScopeCheckController,
           method: 'check',
+          publicOn: ['partnerDomain', 'restaurantAddress'],
+        }),
+        publicEndpoint({
+          controller: ScopeCheckController,
+          method: 'anyMethod',
           publicOn: ['partnerDomain', 'restaurantAddress'],
         }),
         publicEndpoint({
@@ -171,7 +192,7 @@ describe('RequestContextMiddleware, on the real application', () => {
   );
 
   // ML-0007 review: a browser going to a page cannot add the header (ADR-0016)
-  it("with no header, resolves the request's own host, port and all", async () => {
+  it('resolves a GET with no header from its own host, port and all', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/scope-check')
       .set('Host', 'Demo.MenuLabs.localhost:3000')
@@ -180,6 +201,36 @@ describe('RequestContextMiddleware, on the real application', () => {
     expect(response.body).toEqual({
       scope: { partnerId: menuLabsPartnerId, restaurantId: demoRestaurantId },
       restaurantIds: [demoRestaurantId],
+    });
+  });
+
+  // ML-0007 step 8: a form on another site cannot send the header, so it must not pass
+  it.each([['POST'], ['PUT'], ['PATCH'], ['DELETE']])(
+    'answers 404 to a %s with no header, however its host resolves, and the route never runs',
+    async (method) => {
+      const callsBefore = ScopeCheckController.calls;
+
+      await request(app.getHttpServer())
+        [method.toLowerCase() as 'post' | 'put' | 'patch' | 'delete'](
+          '/api/scope-check/any-method',
+        )
+        .set('Host', 'demo.menulabs.localhost')
+        .expect(404, notFoundBody);
+
+      expect(ScopeCheckController.calls).toBe(callsBefore);
+    },
+  );
+
+  it('lets the same POST through when it carries the header', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/scope-check/any-method')
+      .set('Host', 'demo.menulabs.localhost')
+      .set(requestHostHeader, 'demo.menulabs.localhost')
+      .expect(200);
+
+    expect(response.body.scope).toEqual({
+      partnerId: menuLabsPartnerId,
+      restaurantId: demoRestaurantId,
     });
   });
 

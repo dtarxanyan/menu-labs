@@ -74,8 +74,12 @@ restaurant. The API resolves:
 **Without the header, the request's own `Host`** (revised 2026-11-10 by the developer,
 reviewing ML-0007). A browser following a link or a redirect — to the SSO endpoint
 ([ADR-0019](ADR-0019-partner-sso-sign-in.md)) — cannot add a header of its own, and its
-`Host` is the domain the person has open. So a request with no header is resolved from
-its `Host`, by the same rules. The header still wins when both are there. A server app
+`Host` is the domain the person has open. So a **`GET`** with no header is resolved from
+its `Host`, by the same rules; the header still wins when both are there. **Every other
+method still needs the header** (narrowed 2026-11-10, ML-0007 docs audit): a form on
+another site can POST to us without it — with our own `Host` — but cannot add a header
+of ours, and a script there must ask first, which the API refuses (CORS). Taking the
+`Host` for a POST would let such a form sign someone in as another person. A server app
 that forgets the header arrives with its internal `Host`, which resolves nothing, and is
 rejected as before.
 
