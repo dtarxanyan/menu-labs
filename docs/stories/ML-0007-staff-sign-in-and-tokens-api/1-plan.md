@@ -244,3 +244,27 @@ re-checked with the developer on 2026-11-10.
   access token (AC9); the route walk — sign-in and SSO public on a partner domain only,
   exchange on a restaurant's address only, session closed everywhere (AC11). Suite green.
 - AC: AC8, AC9, AC11
+
+## Re-plan (2026-11-10, after the docs audit)
+
+The review let a request without `X-Request-Host` be resolved from its own `Host`, so a
+browser can reach the SSO endpoint as a page. The docs audit found that this also lets a
+form on another site POST to sign-in or exchange — Nest reads form bodies — and sign the
+person's browser into someone else's account (login CSRF), which SPEC-0001 §12 rules out
+by relying on the header. The developer decided: **the `Host` only for `GET`**.
+
+### Step 8 — The `Host` fallback for `GET` only
+- Scope: backend
+- What: `RequestContextMiddleware` uses the request's own `Host` only when there is no
+  header **and** the method is `GET` — a page the browser goes to; any other method with
+  no header resolves nothing, 404, as before the review. The comment says why: a header
+  of our own is what a form on another site cannot send, and what makes a cross-site
+  script ask first (CORS). Record the rule in ADR-0016 (the review's revision narrowed)
+  and `nest-dev.md`, Multi-Tenancy Scoping.
+- Verify: `tests/integration/common/request-context.middleware.spec.ts` — `GET` with no
+  header resolves from its `Host`; `POST` with no header and a `Host` that resolves gets
+  404 and the route never runs; the header still wins. `tests/integration/auth/sign-in.spec.ts`
+  — a form-encoded `POST` to sign-in with no header, as a form on another site sends it,
+  gets 404 and sets no cookie. The SSO endpoint still answers a browser with no header.
+  Suite green.
+- AC: AC10 (no address taken from a request it should not be), SPEC-0001 §12

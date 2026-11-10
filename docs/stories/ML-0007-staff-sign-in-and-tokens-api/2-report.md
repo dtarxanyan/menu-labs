@@ -18,10 +18,10 @@ last_updated: 2026-11-10
 
 | Phase | Status |
 |-------|--------|
-| Implement | ✅ |
-| Review | ✅ |
-| Test | ✅ |
-| Document | ⏳ |
+| Implement | ⏳ |
+| Review | — |
+| Test | — |
+| Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -36,6 +36,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 5 | Sign-up starts a session; sign-in | ✅ | ✅ |
 | 6 | The SSO endpoint | ✅ | ✅ |
 | 7 | Exchange, the guard and the session endpoint | ✅ | ✅ |
+| 8 | The `Host` fallback for `GET` only | — | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -219,7 +220,13 @@ Notes:
   routes (AC11).
 - Unit 166, integration 190 (28 files); lint and typecheck green.
 
+### Step 8 — The `Host` fallback for `GET` only
+Notes:
+
 ## Deviations
+- **Re-plan (2026-11-10)** — Step 8 added after the docs audit: the review's `Host`
+  fallback opened login CSRF through form posts; it is narrowed to `GET`. Implement,
+  review, test and document run again for it.
 - **Step 2 — a code is consumed first, its session checked after** (plan decision 5 had
   both in one statement). A repository reads and writes its own table only
   (`nest-dev.md`, Multi-Tenancy Scoping), so `consumeOneTimeCode` cannot look at
@@ -253,7 +260,18 @@ Notes:
   Demo, 403 at another company's restaurant, 401 with no token and on the partner domain. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
-_None yet._
+- **Docs audit (2026-11-10) — the `Host` fallback weakens SPEC-0001 §12.** The spec relies
+  on every call carrying `X-Request-Host`, which a cross-site form cannot send; with the
+  review's fallback a form on another site can POST to sign-in or exchange (Nest accepts
+  form bodies) and sign the person's browser into the attacker's account (login CSRF).
+  The developer chose to fix the code: the request's own `Host` is used only for `GET` —
+  a page the browser goes to — and every other method still needs the header. Also to
+  record in ADR-0016 and `nest-dev.md`, with a test that a `POST` without the header gets
+  404.
+- **Docs audit — SPEC-0001 §14** still holds the cookie-lifetime question answered in
+  planning (400 days, the database decides); the spec needs v1.7 through `/spec`.
+
+  **Re-planned 2026-11-10:** Step 8. The spec's §14 stays for the document phase.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->
