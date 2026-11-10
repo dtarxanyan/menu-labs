@@ -31,7 +31,7 @@ Fixed by the HLD ([overview.md](overview.md) §4),
 | **The restaurant table** — self-scoping, the only one of its kind | `partner_id`, and its own `id` | Partner policy, narrowed to the single row when a restaurant is in context ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)) |
 | **Restaurant-owned** — everything a restaurant owns (menu, orders, …) | `partner_id` **and** `restaurant_id` | Global ORM scope + RLS policy on **both** keys |
 | **Role assignments** — partner-owned, narrowed by the restaurant; the only one of its kind | `partner_id`, and `restaurant_id` that may be empty | Partner policy; when a restaurant is in context, only rows whose `restaurant_id` is empty or is that restaurant. The company is checked by the application ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)) |
-| **Platform-level** — the domain lookup, and the `auth` module's tables | neither | Outside the partner scope ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0017](adr/ADR-0017-single-sign-on-identity.md)); domains are read-only to the API |
+| **Platform-level** — the domain lookup, the `auth` module's tables, and the roles | neither | Outside the partner scope ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0017](adr/ADR-0017-single-sign-on-identity.md), [ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)); domains and roles are read-only to the API |
 
 A table put in the wrong class is a silent isolation hole. This classification is part of
 every spec's data section and is checked at review.

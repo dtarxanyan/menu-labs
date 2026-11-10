@@ -21,7 +21,7 @@ last_updated: 2026-11-10
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | 🚫 |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -134,7 +134,13 @@ Notes:
   the application's check (ADR-0018). <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
-_None yet._
+- **Docs audit (2026-11-10):** SPEC-0001 §8 still gives role assignments a `role` and
+  lists no `roles` table; the code has `role_id` → `roles`, decided in planning
+  (ADR-0018 revised). The developer chose to update the spec: v1.6 through `/spec`.
+  The data model's platform-level class now names `roles` (fixed in the audit).
+
+Blocked on: SPEC-0001 v1.6 — §8 with the `roles` table and role assignments' role taken
+from it; the developer runs `/spec`.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->
