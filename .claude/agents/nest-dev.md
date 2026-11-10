@@ -106,6 +106,25 @@ the exported provider. No events for this.
 
 ---
 
+### Constants and Settings — nothing hard-coded
+**Decided** (2026-11-10, planning ML-0007, at the developer's request).
+
+- **A value with a meaning is never written inline.** A number, a duration, a name or a
+  string that the code depends on gets a named `camelCase` constant —
+  `const cookieLifetimeSeconds = 400 * 24 * 60 * 60`, not `400 * 24 * 60 * 60` in a call.
+  The name says what it is; a comment says why that value, when it is not obvious.
+- **Where a constant lives:** at the top of the file that uses it; exported from the
+  module's own file when other files of that module need it; never in `code/shared/`
+  (types only).
+- **A value that may differ between environments is a setting**, not a constant: a
+  required setting in `code/backend/.env`, checked at startup in
+  `src/config/configuration.ts`. A constant is for what must be the same everywhere — a
+  browser's limit, a hashing parameter, a protocol name.
+- Literal values in tests are fine when they are the data under test; a value the test
+  shares with the code is imported from the code, not copied.
+
+---
+
 ### Application Shutdown
 **Decided** (2026-10-25, ML-0002). `main.ts` calls `app.enableShutdownHooks()`, so the
 API stops cleanly on `SIGTERM` — the signal ECS sends before it replaces or removes a
