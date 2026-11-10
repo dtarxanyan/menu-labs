@@ -32,6 +32,21 @@ export class RestaurantService {
     });
   }
 
+  /** The company of the restaurant `restaurantId`, or null when the scope cannot see it. */
+  findCompanyIdOfRestaurant(restaurantId: string): Promise<string | null> {
+    return this.restaurants.findCompanyIdOfRestaurant(restaurantId);
+  }
+
+  /**
+   * The restaurants of `companyId`, oldest first — with only a partner in scope, all of
+   * them. Sign-in and the SSO endpoint choose among them (SPEC-0001, FR22).
+   */
+  listRestaurantsOfCompany(
+    companyId: string,
+  ): Promise<{ id: string; slug: string }[]> {
+    return this.restaurants.listRestaurantsOfCompany(companyId);
+  }
+
   private async findFreeSlug(base: string): Promise<string> {
     for (let firstNumber = 1; ; firstNumber += slugCandidatesPerQuery) {
       const candidates = Array.from(

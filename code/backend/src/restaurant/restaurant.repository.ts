@@ -13,6 +13,20 @@ export interface RestaurantRepository {
    */
   findRestaurantIdBySlug(slug: string): Promise<string | null>;
 
+  /**
+   * The company of the restaurant `restaurantId`, if the current scope may see it, or
+   * null.
+   */
+  findCompanyIdOfRestaurant(restaurantId: string): Promise<string | null>;
+
+  /**
+   * The restaurants of `companyId` the current scope may see, oldest first. With only a
+   * partner in scope, all of them.
+   */
+  listRestaurantsOfCompany(
+    companyId: string,
+  ): Promise<{ id: string; slug: string }[]>;
+
   /** Which of `slugs` the partner in scope already gives a restaurant. */
   listTakenSlugs(slugs: string[]): Promise<string[]>;
 

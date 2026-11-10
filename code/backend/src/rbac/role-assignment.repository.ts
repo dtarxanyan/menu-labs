@@ -9,6 +9,23 @@ export interface RoleAssignmentRepository {
     restaurantId: string | null;
     roleId: string;
   }): Promise<{ id: string }>;
+
+  /**
+   * Whether `identityId` holds any role assignment in `companyId` that the current scope
+   * may see — at a restaurant's address, a company-level one or that restaurant's.
+   */
+  hasAssignmentInCompany(
+    identityId: string,
+    companyId: string,
+  ): Promise<boolean>;
+
+  /**
+   * The company in which `identityId` holds a company-level assignment under the partner
+   * in scope, or null. A person has one company per partner (ADR-0018).
+   */
+  findCompanyIdOfCompanyLevelAssignment(
+    identityId: string,
+  ): Promise<string | null>;
 }
 
 export const roleAssignmentRepositoryToken = Symbol('RoleAssignmentRepository');

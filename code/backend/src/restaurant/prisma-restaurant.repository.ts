@@ -23,6 +23,27 @@ export class PrismaRestaurantRepository implements RestaurantRepository {
     return restaurant?.id ?? null;
   }
 
+  async findCompanyIdOfRestaurant(
+    restaurantId: string,
+  ): Promise<string | null> {
+    const restaurant = await this.prisma.client.restaurant.findFirst({
+      where: { id: restaurantId },
+      select: { companyId: true },
+    });
+    return restaurant?.companyId ?? null;
+  }
+
+  listRestaurantsOfCompany(
+    companyId: string,
+  ): Promise<{ id: string; slug: string }[]> {
+    // Ids are UUID v7, ordered by time too: they settle two made in the same instant.
+    return this.prisma.client.restaurant.findMany({
+      where: { companyId },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: { id: true, slug: true },
+    });
+  }
+
   async listTakenSlugs(slugs: string[]): Promise<string[]> {
     const restaurants = await this.prisma.client.restaurant.findMany({
       where: { slug: { in: slugs } },

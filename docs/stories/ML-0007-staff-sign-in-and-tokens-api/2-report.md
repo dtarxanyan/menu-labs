@@ -31,8 +31,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | The settings | ✅ | ✅ |
 | 2 | The tables | ✅ | ✅ |
-| 3 | Cookies, redirects, secrets and passwords | ✅ | — |
-| 4 | Access and companies in `rbac` and `restaurant` | — | — |
+| 3 | Cookies, redirects, secrets and passwords | ✅ | ✅ |
+| 4 | Access and companies in `rbac` and `restaurant` | ✅ | — |
 | 5 | Sign-up starts a session; sign-in | — | — |
 | 6 | The SSO endpoint | — | — |
 | 7 | Exchange, the guard and the session endpoint | — | — |
@@ -117,6 +117,23 @@ Notes:
 
 ### Step 4 — Access and companies in `rbac` and `restaurant`
 Notes:
+- `RestaurantService.findCompanyIdOfRestaurant(restaurantId)` — the plan named it
+  `findCompanyIdOfRestaurantInScope()`; taking the id explicitly keeps it from quietly
+  answering for the partner's first restaurant when no restaurant is in scope.
+  `listRestaurantsOfCompany(companyId)` — oldest first, by `created_at` then `id`.
+- `RbacService.hasAccessHere(identityId)` — the restaurant from the scope (an error
+  without one), its company from `restaurant`, then `hasAssignmentInCompany`: the scope
+  narrows to company-level rows and the restaurant's own, the query adds the company.
+  `findCompanyOfCompanyLevelAssignment(identityId)`. `RbacModule` imports
+  `RestaurantModule`.
+- Tests: `rbac/rbac-access.spec.ts` — the company's Owner at both its restaurants; a cook
+  at their restaurant only; another company's Owner under the same partner kept out
+  although their row is visible there; another partner's kept out; no restaurant in
+  scope is an error; the company of a company-level assignment, none for a
+  restaurant-level one or under another partner. `restaurant/restaurants-of-company.spec.ts`
+  — oldest first (the older created second), nothing under another partner, a
+  restaurant's company.
+- Unit 160, integration 145 (25 files); lint and typecheck green.
 
 ### Step 5 — Sign-up starts a session; sign-in
 Notes:
