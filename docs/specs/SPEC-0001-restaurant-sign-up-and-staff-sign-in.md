@@ -2,7 +2,7 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.6
+version: 1.7
 created: 2026-11-01
 updated: 2026-11-10
 ---
@@ -179,7 +179,10 @@ person who signs up becoming the Owner — of a company that may run several res
   it, it is sent only to the partner's host, under `/api`, with `SameSite=Lax`, and
   `Secure` wherever the page is on HTTPS. The session lives **30 days from its last
   use**: every visit to the SSO endpoint and every refresh at a restaurant moves its end
-  to 30 days from then.
+  to 30 days from then. The `ssoToken` and `refreshToken` cookies are kept for 400 days,
+  the longest browsers allow: they only point at the session, and whether it lives is
+  decided by the database on every use — so sliding it on one domain never leaves a dead
+  cookie on another.
 - FR22: The SSO endpoint, on the partner's domain, takes an optional restaurant address
   and sends the browser on:
 
@@ -305,8 +308,11 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
   the same partner. Sign-up creates the company and the restaurant under the partner the
   domain resolves to, never one named in the body.
 - Passwords are hashed with scrypt; tokens and codes are stored only as hashes.
-- Cookies: HttpOnly, SameSite=Lax, host-only, Secure on HTTPS. Every call also carries
-  `X-Request-Host`, which a cross-site form cannot send.
+- Cookies: HttpOnly, SameSite=Lax, host-only, Secure on HTTPS. Every call that is not a
+  `GET` also carries `X-Request-Host`, which a cross-site form cannot send; without it the
+  call is refused. A `GET` with no header — a page the browser goes to, the SSO endpoint
+  — is resolved from its own host, and no `GET` changes anything an outside link could
+  abuse ([ADR-0016](../architecture/adr/ADR-0016-restaurant-subdomains.md)).
 - Redirects only to addresses built from the templates and addresses the API resolved —
   never to one taken from the request (FR19).
 - One sign-in lifetime, in the SSO session; a copied refresh token ends the whole
@@ -333,11 +339,8 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
   signed-in person reaches a handler, while planning ML-0007.
 
 ## 14. Open questions
-- **How long the browser keeps the `ssoToken` cookie.** It can be set again only on the
-  partner's domain, while refreshes at a restaurant slide the session too. If the cookie's
-  lifetime is the session's at the moment it is set, a person who uses only one
-  restaurant for 30 days could be asked for their password at the SSO endpoint while the
-  session still lives. To settle in planning the sign-in story.
+None. How long the browser keeps the `ssoToken` and `refreshToken` cookies was settled
+while planning ML-0007 (FR21).
 
 ## 15. References
 
@@ -362,3 +365,4 @@ Tokens are refreshed by a middleware on any request; there is no refresh endpoin
 | 1.4 | 2026-11-02 | FR2: the restaurant name is 1–120 characters, trimmed; FR4: the transliteration tables (ICAO Doc 9303, BGN/PCGN); §13: the backend patterns decided in ML-0006; §14: both open questions closed (documentation audit of ML-0006) |
 | 1.5 | 2026-11-08 | Companies and partner-domain SSO (ADR-0018, ADR-0019): sign-up creates a company and a company-level Owner assignment instead of a restaurant staff account, and starts an SSO session; sign-in only for company-level assignments, takes an optional restaurant, starts an SSO session; new SSO endpoint (FR22); restaurant tokens belong to the session, which has one sliding 30-day lifetime (FR21); a reused refresh token revokes the whole session; sign-out revokes every session; access needs an assignment in the restaurant's company; redirects from three templates; AC1, AC5, AC6, AC8, AC10, AC11, AC13, AC14, AC16 changed, AC17–AC19 added; status back to draft (developer's decisions, `/architecture` and `/spec` 2026-11-08) |
 | 1.6 | 2026-11-10 | §8: the Roles table — platform-level, global roles created by the migration — and role assignments take their role from it, instead of a role column of their own (developer's decision while planning ML-0011; ADR-0018 revised) |
+| 1.7 | 2026-11-10 | FR21: the `ssoToken` and `refreshToken` cookies are kept 400 days and the database decides whether the session lives — §14's question closed (developer's decision while planning ML-0007); §12: a `GET` with no header is resolved from its own host, every other call still needs `X-Request-Host` (developer's decisions reviewing ML-0007; ADR-0016 revised) |

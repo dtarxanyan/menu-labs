@@ -20,8 +20,8 @@ last_updated: 2026-11-10
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -266,6 +266,10 @@ Notes:
 - **Review of Step 8 (2026-11-10) — 1 finding, fixed:** `nest-dev.md`, Controllers — a
   `GET` never changes data, because with no header another site can trigger one by a link;
   the SSO endpoint is the one recorded exception. No code changed.
+- **Test of Step 8 (2026-11-10)** — no code changed. Unit 166, integration 198, lint and
+  typecheck green. Manual pass clean: a form-encoded sign-in with no header 404 and no
+  cookie; the same sign-in with the header 200 and `ssoToken`; the SSO endpoint reached
+  as a browser does — GET, no header — 302 to Demo's admin with a code.
 - **Test (2026-11-10)** — no code changed. Every acceptance criterion mapped to a test;
   unit 166, integration 192, lint and typecheck green. Manual pass on the local API with
   the seeded owner clean: a wrong password 401; sign-in 200 with `ssoToken` and Demo's
@@ -286,7 +290,10 @@ Notes:
 - **Docs audit — SPEC-0001 §14** still holds the cookie-lifetime question answered in
   planning (400 days, the database decides); the spec needs v1.7 through `/spec`.
 
-  **Re-planned 2026-11-10:** Step 8. The spec's §14 stays for the document phase.
+  **Resolved 2026-11-10:** Step 8 limits the `Host` to `GET`; SPEC-0001 v1.7 closes §14
+  (FR21) and states the `GET` rule in §12. The audit's stale notes — this story's "Open
+  for planning", the `Host` rule in `overview.md` and `.claude/local-development.md` —
+  are fixed.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

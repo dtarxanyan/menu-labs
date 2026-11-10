@@ -49,7 +49,9 @@ write, whether typed in the UI or spoken to the AI, is executed by NestJS.
 Every request arrives on a partner's domain, a restaurant's subdomain of it, or a
 restaurant's own domain. Every call to the API names that address in the
 `X-Request-Host` header, which resolves the partner and the restaurant before
-authentication; the authenticated account is then checked against that context. The
+authentication; the authenticated account is then checked against that context. A
+`GET` with no header — a page the browser goes to, like the SSO endpoint — is resolved
+from its own `Host`; every other method needs the header. The
 API is reached only over the internal network — server apps call it directly, browser
 apps call `/api` on their own domain through a proxy
 ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),

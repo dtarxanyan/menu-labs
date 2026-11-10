@@ -56,6 +56,14 @@ Calling the API by hand needs none — send the header:
 curl -H 'X-Request-Host: demo.menulabs.localhost' http://localhost:3000/api/<path>
 ```
 
+A `GET` with no header is resolved from its own `Host` instead, as when a browser goes to
+the SSO endpoint as a page; any other method with no header gets 404
+([ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)):
+
+```bash
+curl -H 'Host: menulabs.localhost:3000' 'http://localhost:3000/api/auth/sso?restaurant=demo.menulabs.localhost'
+```
+
 ### Apps are told apart by port locally, by host and path in production
 
 In production the apps are split by host, and on a restaurant's host by path; `/api` on

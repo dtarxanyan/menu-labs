@@ -14,7 +14,7 @@ created: 2026-11-01
 ## What to build
 The SSO session on the partner's domain, signing in, the SSO endpoint, turning a code
 into a restaurant's tokens, and recognising a signed-in request (FR5's session, FR7–FR11,
-FR18, FR19, FR21, FR22; [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
+FR18, FR19, FR21, FR22; [ADR-0019](../../../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
 
 - **SSO sessions and tokens:** `sign_ins` (identity, sliding end, revoked) and `tokens`
   (kinds `sso`, `access`, `refresh`, as hashes, each tied to its session) — platform-level,
@@ -66,21 +66,20 @@ FR18, FR19, FR21, FR22; [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-s
 - Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (FR5, FR7–FR11, FR18, FR19, FR21, FR22; AC1, AC5–AC10, AC16–AC19)
 - Depends on: ML-0011 — Companies and role assignments in the API
 - Related: ML-0008 — refresh and sign-out; ML-0009, ML-0010 — the pages
-- Architecture: [ADR-0017](../../architecture/adr/ADR-0017-single-sign-on-identity.md),
-  [ADR-0018](../../architecture/adr/ADR-0018-companies-and-role-assignments.md),
-  [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md),
-  [data-model](../../architecture/data-model.md),
-  [api-contracts](../../architecture/api-contracts.md)
-- Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Permission / Role
+- Architecture: [ADR-0017](../../../architecture/adr/ADR-0017-single-sign-on-identity.md),
+  [ADR-0018](../../../architecture/adr/ADR-0018-companies-and-role-assignments.md),
+  [ADR-0019](../../../architecture/adr/ADR-0019-partner-sso-sign-in.md),
+  [data-model](../../../architecture/data-model.md),
+  [api-contracts](../../../architecture/api-contracts.md)
+- Patterns: [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) — Permission / Role
   System, Redirects, Multi-Tenancy Scoping, Error Handling
 
 ## Notes
 
-### Open for planning
-- **How long the browser keeps `ssoToken`** (SPEC-0001 §14) — the session also slides on
-  refreshes at a restaurant, where the cookie cannot be set again.
-- The decisions in the paused draft of `1-plan.md` were taken before ADR-0018 and
-  ADR-0019; each is re-checked against them.
+### Decided in planning
+Both questions that were open here are answered in `1-plan.md`, "Decisions taken in
+planning": the cookies keep 400 days and the database decides whether the session lives;
+the paused draft was re-checked against ADR-0018 and ADR-0019 with the developer.
 
 ### Explicitly out of scope
 - Refreshing tokens and signing out — ML-0008. Until then an expired access token simply
