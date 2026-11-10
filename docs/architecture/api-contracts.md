@@ -47,7 +47,7 @@ Three constraints now bind every endpoint, before any contract is written:
   the person's language.
 
 **Request and response types live in `@menu-labs/shared/api`**
-([ADR-0021](adr/ADR-0021-frontend-api-sdk.md), proposed): every endpoint's request body
+([ADR-0021](adr/ADR-0021-frontend-api-sdk.md), accepted): every endpoint's request body
 and the `data` of its success, `ApiErrorBody` and the error codes, one file per API
 module. The API's DTO classes `implements` them and its responses are
 `SuccessResponse<…Data>`; the frontends call the API only through the SDK there, typed by

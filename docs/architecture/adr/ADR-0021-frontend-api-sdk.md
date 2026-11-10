@@ -1,6 +1,6 @@
 # ADR-0021: One API SDK for every frontend, in `@menu-labs/shared/api`, typed by the same request and response types the API implements
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-10
 - **Deciders:** <owner>
 

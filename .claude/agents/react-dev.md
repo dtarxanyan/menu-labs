@@ -116,6 +116,11 @@ Identify the category below before writing anything. If the pattern is TBD — s
   its own function so tests can replace it, which jsdom does not allow for
   `window.location`.
 
+**`code/admin/` follows the same rules** (decided 2026-11-10, planning ML-0010) —
+folders by feature (`home/`, `language/`, `settings/`, `api/`), kebab-case files,
+named exports, one exported component per file. A Vite SPA has no server components, so
+`'use client'` does not apply.
+
 ---
 
 ### State Management
@@ -127,6 +132,9 @@ Identify the category below before writing anything. If the pattern is TBD — s
 - **One React context, for the settings** the server read for the request (Settings in
   the Next apps). The language lives in a cookie, read on the server (Translations).
 
+**`code/admin/` the same** (decided 2026-11-10, planning ML-0010): local state only, and
+React contexts for the settings from `config.json` and for the SDK client.
+
 Still open, for the other apps:
 - Local state only (`useState`), or a global store (Redux, Zustand, Jotai)?
 - If global store — what goes in it vs. local state?
@@ -136,7 +144,7 @@ Still open, for the other apps:
 
 ### API Integration
 **Every frontend calls the API through the SDK at `@menu-labs/shared/api`**
-([ADR-0021](../../docs/architecture/adr/ADR-0021-frontend-api-sdk.md), proposed,
+([ADR-0021](../../docs/architecture/adr/ADR-0021-frontend-api-sdk.md), accepted,
 2026-11-10, planning ML-0010). It replaces the per-app client `partners` had in ML-0009.
 
 - **The SDK** holds every request and response type, `createApiClient` and one function
@@ -390,6 +398,15 @@ Still open:
   root is an open question of
   [ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md).
 
+**`code/admin/`** (decided 2026-11-10, planning ML-0010) — the same, on a SPA:
+- **API errors show in place**, no toasts; no answer, a 5xx or a code with no text →
+  "Something went wrong, try again".
+- **One error boundary of our own at the root of the app** — a small class component, no
+  library — showing the same page as `partners`' `error.tsx`: "Something went wrong" in
+  the page's language and "Try again".
+- **While a code is exchanged or the session loads**, the screen shows only a translated
+  "Loading…" — no spinner, no flash of an empty page.
+
 ---
 
 ### Styling
@@ -434,6 +451,10 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
   naming and comment rules; otherwise every `shadcn add` would need the same edits
   again. Everything of ours in `ui` — the theme, the section variants — follows our
   rules.
+- **Our own shared components live outside `components/`**, which is shadcn's alone —
+  `src/ui/<name>.tsx`, imported as `@menu-labs/shared/ui/<name>`
+  (`@menu-labs/shared/ui/language-select`); they follow our rules, lint and Prettier
+  (decided 2026-11-10, planning ML-0010).
 
 ---
 
@@ -448,6 +469,8 @@ the tests share live in `tests/support/`, as in the backend — in `partners`, t
 setup file (`vitest-setup.ts`: jest-dom, and the three DOM methods jsdom lacks and
 Radix's Select calls) and `render-with-texts.tsx`, which renders a component with the
 real texts of a language (decided 2026-11-10, ML-0009).
+`code/admin/` the same (planning ML-0010): `tests/unit/` and `tests/support/`, React
+Testing Library, user-event and jest-dom; the Nx starter test goes with the starter page.
 
 **Decided** (2026-11-10, planning ML-0009):
 
