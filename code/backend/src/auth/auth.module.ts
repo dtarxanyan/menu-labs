@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { CompanyModule } from '../company/company.module';
 import { DatabaseModule } from '../database/database.module';
+import { DomainModule } from '../domain/domain.module';
 import { RbacModule } from '../rbac/rbac.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
 import { AuthController } from './auth.controller';
@@ -22,7 +23,13 @@ import { SignedInGuard } from './signed-in.guard';
 import { tokenRepositoryToken } from './token.repository';
 
 @Module({
-  imports: [DatabaseModule, CompanyModule, RestaurantModule, RbacModule],
+  imports: [
+    DatabaseModule,
+    CompanyModule,
+    DomainModule,
+    RestaurantModule,
+    RbacModule,
+  ],
   controllers: [AuthController],
   providers: [
     { provide: publicEndpointsToken, useValue: publicEndpoints },

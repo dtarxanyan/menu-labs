@@ -44,6 +44,12 @@ export const publicEndpoints: PublicEndpoint[] = [
     method: 'signUp',
     publicOn: 'partnerDomain',
   }),
+  // Company staff sign in on their partner's domain only (ADR-0019).
+  publicEndpoint({
+    controller: AuthController,
+    method: 'signIn',
+    publicOn: 'partnerDomain',
+  }),
 ];
 
 export const publicEndpointsToken = Symbol('PublicEndpoints');

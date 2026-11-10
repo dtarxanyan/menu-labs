@@ -7,6 +7,12 @@ import { AppModule } from '../../../src/app/app.module';
 import { PrismaRoleAssignmentRepository } from '../../../src/rbac/prisma-role-assignment.repository';
 import { roleAssignmentRepositoryToken } from '../../../src/rbac/role-assignment.repository';
 import { createOwnerPrisma } from '../../support/owner-prisma';
+import { hashSecretToken } from '../../../src/auth/secret-token';
+import {
+  longestCookieLifetimeSeconds,
+  ssoTokenCookieName,
+} from '../../../src/auth/session-cookies';
+import { setCookieLine, setCookieValue } from '../../support/cookies';
 import { startTestApp } from '../../support/test-app';
 import {
   removeTestIdentitiesByEmail,
@@ -88,7 +94,7 @@ describe('POST /api/auth/sign-up, on the real application', () => {
     oneTimeCodes: await owner.oneTimeCode.count(),
   });
 
-  // AC1; ML-0011 AC1
+  // AC1; ML-0011 AC1; ML-0007 AC1
   it("creates the identity, a company named after the restaurant, the restaurant in it and the company's Owner, and answers with the admin address and a code", async () => {
     const response = await signUp({
       ...validBody('first'),
@@ -163,6 +169,20 @@ describe('POST /api/auth/sign-up, on the real application', () => {
     expect(secondsToSessionEnd).toBeLessThanOrEqual(
       Number(process.env.SESSION_LIFETIME_SECONDS),
     );
+
+    // ML-0007 AC1: the session's cookie, on the partner's host alone.
+    expect(setCookieLine(response, ssoTokenCookieName)).toMatch(
+      new RegExp(
+        `^${ssoTokenCookieName}=[A-Za-z0-9_-]{43}; Max-Age=${longestCookieLifetimeSeconds}; Path=/api; Expires=[^;]+; HttpOnly; SameSite=Lax$`,
+      ),
+    );
+    const ssoToken = setCookieValue(response, ssoTokenCookieName) as string;
+    await expect(
+      owner.token.findUniqueOrThrow({
+        where: { tokenHash: hashSecretToken(ssoToken) },
+        select: { signInId: true, kind: true, expiresAt: true },
+      }),
+    ).resolves.toEqual({ signInId: signIn.id, kind: 'sso', expiresAt: null });
     const secondsToExpiry =
       (oneTimeCode.expiresAt.getTime() - Date.now()) / 1000;
     expect(secondsToExpiry).toBeGreaterThan(50);

@@ -32,8 +32,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | The settings | ✅ | ✅ |
 | 2 | The tables | ✅ | ✅ |
 | 3 | Cookies, redirects, secrets and passwords | ✅ | ✅ |
-| 4 | Access and companies in `rbac` and `restaurant` | ✅ | — |
-| 5 | Sign-up starts a session; sign-in | — | — |
+| 4 | Access and companies in `rbac` and `restaurant` | ✅ | ✅ |
+| 5 | Sign-up starts a session; sign-in | ✅ | — |
 | 6 | The SSO endpoint | — | — |
 | 7 | Exchange, the guard and the session endpoint | — | — |
 
@@ -137,6 +137,35 @@ Notes:
 
 ### Step 5 — Sign-up starts a session; sign-in
 Notes:
+- `AuthService` rewritten around two shared parts: `startSession` (the `sign_ins` row and
+  its `sso` token, no expiry of its own) and `issueCode` (a code in that session).
+  Sign-up uses both in its unit of work and now answers `{ redirectUrl, ssoToken }`.
+- `signIn`: the block first (429, no password check); the identity by email; the
+  password checked against the stored hash or `throwawayPasswordHash`; the company of a
+  company-level assignment from `rbac`; its restaurants from `restaurant`. No identity,
+  a wrong password or no restaurants of a company here → one failure counted (the limit
+  sets the block) and 401 `wrongEmailOrPassword`. Success clears the failures; the
+  restaurant asked for counts only when `DomainService.resolveScope` gives a restaurant
+  of this partner among the company's, and its normalized host is used; otherwise the
+  oldest. Session, token and code in one unit of work.
+- `AuthController`: `signUp` and `signIn` set `ssoToken` through `SessionCookies` and
+  `@ResponseCookies()`. `signIn` is public on a partner domain. `AuthModule` imports
+  `DomainModule`.
+- DTOs: `SignInRequest` (email normalized; password required, at most 128, no lower
+  limit — a short one is a wrong password; `restaurant` optional), `SignInResponse`; the
+  email transform shared with sign-up in `dto/email.field.ts`; `maximumPasswordLength`
+  named in `password.fields.ts`. Errors: `WrongEmailOrPasswordError`,
+  `TooManyAttemptsError`.
+- Tests: `auth/sign-in.spec.ts` on its own partners — the session, its cookie with every
+  attribute, its `sso` token and the code in it, to the older of two restaurants (AC2,
+  AC6); the restaurant asked for, given in capitals with a port (AC2); another company's,
+  another partner's, an unknown and a non-address restaurant ignored, and nothing from the
+  request in the address (AC10); unknown email, wrong password and restaurant-only staff
+  the same 401, each counted (AC3); another partner's Owner 401; the block after 5 even
+  for the right password, and a success after it forgets the failures (AC4); form errors
+  400 and not counted; 401 on a restaurant's address. `auth/sign-up.spec.ts` checks the
+  `ssoToken` cookie and its token (AC1). `tests/support/cookies.ts` reads `Set-Cookie`.
+- Unit 160, integration 158 (26 files); lint and typecheck green.
 
 ### Step 6 — The SSO endpoint
 Notes:

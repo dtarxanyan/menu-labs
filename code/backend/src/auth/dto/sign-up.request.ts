@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { normalizedEmail } from './email.field';
 import { PasswordFields } from './password.fields';
 
 const trimmed = ({ value }: { value: unknown }) =>
@@ -13,10 +14,7 @@ export class SignUpRequest extends PasswordFields {
   @MaxLength(120)
   restaurantName!: string;
 
-  // Emails are compared in lower case (SPEC-0001, FR3).
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @Transform(normalizedEmail)
   @IsNotEmpty()
   @IsEmail()
   email!: string;
