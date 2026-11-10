@@ -1,13 +1,13 @@
 # Plan: ML-0008 Token refresh and sign-out in the API
 
 ## Acceptance criteria
-- [ ] AC1 — GIVEN an expired access token and a valid refresh token, WHEN any closed request is made, THEN it succeeds, a new pair of cookies is set, the old refresh token no longer works, and the SSO session ends 30 days from now (spec AC11)
-- [ ] AC2 — GIVEN a refresh token that was replaced more than 30 seconds ago, WHEN it is presented again, THEN the whole SSO session is revoked — the request gets 401, and the tokens at the person's other restaurants and the `ssoToken` of that session no longer work (spec AC11)
-- [ ] AC3 — GIVEN a valid refresh token whose SSO session has ended or was revoked, WHEN a request is made, THEN it gets 401 and no new tokens (spec FR10, FR12)
-- [ ] AC4 — GIVEN an Owner signed in on two devices, WHEN they sign out on one, THEN neither device's tokens nor SSO sessions work, and the cookies are cleared on the first (spec AC14)
-- [ ] AC5 — GIVEN `demo.menulabs.localhost`, WHEN `GET /api/auth/sign-in-address` is called with no sign-in, THEN it answers with MenuLabs' SSO endpoint carrying `demo.menulabs.localhost` (spec FR15)
-- [ ] AC6 — GIVEN the route-walking test from ML-0005, WHEN it runs, THEN sign-in-address passes as public on a restaurant's address only, and sign-out is closed everywhere (spec AC9)
-- [ ] AC7 — GIVEN a refresh token replaced less than 30 seconds ago, WHEN it is presented again — several requests left one page at once — THEN the request succeeds with a new access cookie and no refresh cookie, and the session stays alive (spec AC11)
+- [x] AC1 — GIVEN an expired access token and a valid refresh token, WHEN any closed request is made, THEN it succeeds, a new pair of cookies is set, the old refresh token no longer works, and the SSO session ends 30 days from now (spec AC11)
+- [x] AC2 — GIVEN a refresh token that was replaced more than 30 seconds ago, WHEN it is presented again, THEN the whole SSO session is revoked — the request gets 401, and the tokens at the person's other restaurants and the `ssoToken` of that session no longer work (spec AC11)
+- [x] AC3 — GIVEN a valid refresh token whose SSO session has ended or was revoked, WHEN a request is made, THEN it gets 401 and no new tokens (spec FR10, FR12)
+- [x] AC4 — GIVEN an Owner signed in on two devices, WHEN they sign out on one, THEN neither device's tokens nor SSO sessions work, and the cookies are cleared on the first (spec AC14)
+- [x] AC5 — GIVEN `demo.menulabs.localhost`, WHEN `GET /api/auth/sign-in-address` is called with no sign-in, THEN it answers with MenuLabs' SSO endpoint carrying `demo.menulabs.localhost` (spec FR15)
+- [x] AC6 — GIVEN the route-walking test from ML-0005, WHEN it runs, THEN sign-in-address passes as public on a restaurant's address only, and sign-out is closed everywhere (spec AC9)
+- [x] AC7 — GIVEN a refresh token replaced less than 30 seconds ago, WHEN it is presented again — several requests left one page at once — THEN the request succeeds with a new access cookie and no refresh cookie, and the session stays alive (spec AC11)
 
 ## Decisions taken in planning (2026-11-10)
 

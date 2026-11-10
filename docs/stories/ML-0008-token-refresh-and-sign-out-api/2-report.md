@@ -20,8 +20,8 @@ last_updated: 2026-11-10
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -117,7 +117,14 @@ Notes:
   - Docs: the `auth` module description (both services, the two endpoints, the guard's
     refresh), the `domain` description (`findPartnerAddress`,
     `listHostnamesOfPartner`), `api-contracts.md` (sign-out, sign-in-address),
-    `overview.md` §6 (the guard refreshes). <!-- deviations from the plan, story, or (if any) parent spec -->
+    `overview.md` §6 (the guard refreshes).
+- **Test (2026-11-10)** — no code changed. Every acceptance criterion mapped to a test;
+  unit 172, integration 218, lint and typecheck green. Manual pass on the local API with
+  the seeded owner clean: the sign-in address for Demo; an expired access token refreshed
+  on the same request with both cookies; the old refresh token at once — 200, access
+  cookie only; the same as if 31 seconds later — 401, both cookies cleared, the session's
+  new access token dead; signing out on one of two devices — 204, cookies cleared, the
+  other device's tokens dead; sign-out on the partner domain 401. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._
