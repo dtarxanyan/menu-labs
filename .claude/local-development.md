@@ -155,12 +155,23 @@ runs with no setup.
 - `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` (`http://{restaurantAddress}:4400/admin`) — where
   restaurant staff land after signing up or signing in, the same for every partner
   ([ADR-0017](../docs/architecture/adr/ADR-0017-single-sign-on-identity.md));
+- `PARTNER_SIGN_IN_ADDRESS_TEMPLATE` (`http://{partnerAddress}:4200/login`) and
+  `PARTNER_SSO_ADDRESS_TEMPLATE` (`http://{partnerAddress}:3000/api/auth/sso`) — the
+  partner's sign-in page and SSO endpoint
+  ([ADR-0019](../docs/architecture/adr/ADR-0019-partner-sso-sign-in.md));
 - `ONE_TIME_CODE_LIFETIME_SECONDS` (`60`) — how long the code that carries a person to
-  their restaurant's address works.
+  their restaurant's address works;
+- `ACCESS_TOKEN_LIFETIME_SECONDS` (`900`) and `SESSION_LIFETIME_SECONDS` (`2592000`, 30
+  days from the last use) — a restaurant's access token, and the SSO session that its
+  refresh token lives as long as;
+- `SIGN_IN_FAILURE_LIMIT` (`5`) and `SIGN_IN_BLOCK_SECONDS` (`900`) — how many failed
+  sign-ins for one email block it, and for how long;
+- `SECURE_COOKIES` (`false`) — cookies only over HTTPS; `true` on AWS.
 
 The API stops at startup with "Missing required settings" if one of them, or
-`DATABASE_URL`, is missing, and with "Invalid settings" if the template has no
-`{restaurantAddress}` or the lifetime is not a whole number above 0.
+`DATABASE_URL`, is missing, and with "Invalid settings" if a template lacks its
+placeholder, a lifetime, limit or block is not a whole number above 0, or
+`SECURE_COOKIES` is not `true` or `false`.
 
 **Every other `.env.*` file is git-ignored.** Real values for an AWS environment never go
 into a committed file; on AWS the values are given to the container directly.

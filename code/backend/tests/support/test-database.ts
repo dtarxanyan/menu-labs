@@ -6,6 +6,7 @@ import {
   PostgreSqlContainer,
   StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
+import { requiredSettings } from '../../src/config/configuration';
 
 const backendRoot = join(__dirname, '..', '..');
 const createAppRoleScript = join(
@@ -68,13 +69,12 @@ export async function startTestDatabase(): Promise<void> {
   const address = `${container.getHost()}:${container.getPort()}/${databaseName}`;
   process.env.MIGRATION_DATABASE_URL = `postgresql://${ownerUser}:${ownerPassword}@${address}`;
   process.env.DATABASE_URL = `postgresql://${appUser}:${appPassword}@${address}`;
-  process.env.REQUEST_HOST_HEADER = setting('REQUEST_HOST_HEADER');
-  process.env.RESTAURANT_ADMIN_ADDRESS_TEMPLATE = setting(
-    'RESTAURANT_ADMIN_ADDRESS_TEMPLATE',
-  );
-  process.env.ONE_TIME_CODE_LIFETIME_SECONDS = setting(
-    'ONE_TIME_CODE_LIFETIME_SECONDS',
-  );
+  // Every other API setting comes from the local file; the database's are set above.
+  for (const name of requiredSettings) {
+    if (name !== 'DATABASE_URL') {
+      process.env[name] = setting(name);
+    }
+  }
   containerHolder.testDatabaseContainer = container;
 
   // The same command a deploy runs, so the tests see exactly the migrations' result.
