@@ -9,10 +9,15 @@ export const defaultLanguage: Language = 'hy';
 /** The cookie the chosen language is remembered in. */
 export const languageCookieName = 'language';
 
-/** The longest browsers keep a cookie — the same reason as the sign-in cookies. */
+/**
+ * 400 days, the longest browsers keep a cookie: the choice should outlast any gap
+ * between visits.
+ */
 export const languageCookieLifetimeSeconds = 400 * 24 * 60 * 60;
 
 /** The cookie's value when it names a language we speak; anything else is Armenian. */
 export function languageFromCookie(cookieValue: string | undefined): Language {
-  return languages.find((language) => language === cookieValue) ?? defaultLanguage;
+  return (
+    languages.find((language) => language === cookieValue) ?? defaultLanguage
+  );
 }

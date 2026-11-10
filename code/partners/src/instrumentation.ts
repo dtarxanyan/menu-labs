@@ -2,9 +2,8 @@
 export async function register(): Promise<void> {
   // Loaded only on Node: stopping uses `process.exit`, which the Edge runtime lacks.
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    const { stopWithoutSettings } = await import(
-      './settings/stop-without-settings'
-    );
+    const { stopWithoutSettings } =
+      await import('./settings/stop-without-settings');
     stopWithoutSettings();
   }
 }

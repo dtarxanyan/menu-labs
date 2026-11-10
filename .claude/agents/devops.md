@@ -166,10 +166,11 @@ task definition and the ALB target group, in Terraform.
 3. Stage `runtime` copies `node_modules` from `dependencies` and `main.js` from `dist`,
    and runs `node main.js`.
 
-The backend container needs **`DATABASE_URL`** — the API's role, never the owner — and
-**`REQUEST_HOST_HEADER`** (`x-request-host`, ADR-0016), and stops at startup with
-"Missing required settings" without either. There is no `.env` in the
-image; `.dockerignore` keeps it out.
+The backend container needs **every setting `.claude/local-development.md` lists** —
+`DATABASE_URL` with the API's role, never the owner — and stops at startup with
+"Missing required settings" without one. **`APP_ENV` is `dev`, `stage` or `prod` on AWS,
+never `local`**: `local` lets any website call the API with the person's cookies
+(SPEC-0001, FR20). There is no `.env` in the image; `.dockerignore` keeps it out.
 
 Nx's `prune` targets (`prune-lockfile`, `copy-workspace-modules`) are **not used**, and
 were removed from `code/backend/package.json` — do not add them back. On Nx 23.2.1 with
@@ -204,6 +205,13 @@ into it though the server never loads it, so the config excludes it with
 then `.next/static` and `public` to where the standalone server expects them, sets
 `HOSTNAME=0.0.0.0` (otherwise the server listens on the container's name only), and runs
 the standalone `server.js`.
+
+**`next build` copies the app's committed `.env` into `.next/standalone/`.**
+`.dockerignore` takes it back out (`code/*/.next/standalone/**/.env`): in the image,
+local values would quietly stand in for a setting missing on AWS. The `partners`
+container needs **`API_ADDRESS_TEMPLATE`** (`https://{pageHost}/api` on AWS) and
+**`REQUEST_HOST_HEADER`** (`x-request-host`), and exits with code 1 and "Missing required
+settings" without one (ML-0009).
 
 **Images for AWS are built on Linux, on the same CPU architecture as Fargate.** Standalone
 copies libraries exactly as they are installed on the build machine, including ones

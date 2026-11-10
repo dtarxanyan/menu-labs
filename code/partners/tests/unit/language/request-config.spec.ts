@@ -1,6 +1,8 @@
 import { textsByLanguage } from '../../support/render-with-texts';
 
-const languageCookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
+const languageCookie = vi.hoisted(() => ({
+  value: undefined as string | undefined,
+}));
 
 vi.mock('next/headers', () => ({
   cookies: async () => ({
@@ -18,9 +20,8 @@ vi.mock('next-intl/server', () => ({
 }));
 
 async function requestConfig() {
-  const { default: createRequestConfig } = await import(
-    '@/language/request-config'
-  );
+  const { default: createRequestConfig } =
+    await import('@/language/request-config');
   return (createRequestConfig as unknown as () => Promise<unknown>)();
 }
 

@@ -6,7 +6,11 @@ const localSettings = {
   requestHostHeader: 'x-request-host',
 };
 
-function answer(status: number, body?: unknown, contentType = 'application/json') {
+function answer(
+  status: number,
+  body?: unknown,
+  contentType = 'application/json',
+) {
   return new Response(body === undefined ? null : JSON.stringify(body), {
     status,
     headers: { 'content-type': contentType },
@@ -64,10 +68,16 @@ describe('postToApi', () => {
 
   it('gives back the data of a success', async () => {
     fetchMock.mockResolvedValue(
-      answer(200, { data: { redirectUrl: 'http://demo.menulabs.localhost:4400/admin?code=c' } }),
+      answer(200, {
+        data: {
+          redirectUrl: 'http://demo.menulabs.localhost:4400/admin?code=c',
+        },
+      }),
     );
 
-    await expect(postToApi(localSettings, '/auth/sign-in', {})).resolves.toEqual({
+    await expect(
+      postToApi(localSettings, '/auth/sign-in', {}),
+    ).resolves.toEqual({
       outcome: 'success',
       data: { redirectUrl: 'http://demo.menulabs.localhost:4400/admin?code=c' },
     });
@@ -82,7 +92,9 @@ describe('postToApi', () => {
       }),
     );
 
-    await expect(postToApi(localSettings, '/auth/sign-up', {})).resolves.toEqual({
+    await expect(
+      postToApi(localSettings, '/auth/sign-up', {}),
+    ).resolves.toEqual({
       outcome: 'error',
       statusCode: 400,
       message: 'validationFailed',
@@ -98,7 +110,9 @@ describe('postToApi', () => {
       }),
     );
 
-    await expect(postToApi(localSettings, '/auth/sign-up', {})).resolves.toEqual({
+    await expect(
+      postToApi(localSettings, '/auth/sign-up', {}),
+    ).resolves.toEqual({
       outcome: 'error',
       statusCode: 502,
       message: undefined,
@@ -109,7 +123,9 @@ describe('postToApi', () => {
   it('says the network failed when no answer comes', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
-    await expect(postToApi(localSettings, '/auth/sign-up', {})).resolves.toEqual({
+    await expect(
+      postToApi(localSettings, '/auth/sign-up', {}),
+    ).resolves.toEqual({
       outcome: 'networkFailure',
     });
   });

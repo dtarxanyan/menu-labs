@@ -15,13 +15,12 @@ export type BrowserSettings = {
 type Environment = Record<string, string | undefined>;
 
 /**
- * Checked once when the server starts, so a missing or unusable setting stops it with a
- * clear message, as the API does, instead of failing on the first page that needs it.
+ * Run as the server starts, so a missing or unusable setting stops it with a clear
+ * message, as the API does, instead of failing on the first page that needs it; and
+ * again by `readBrowserSettings`, before it hands the values on.
  */
 export function checkSettings(environment: Environment): void {
-  const missingSettings = requiredSettings.filter(
-    (name) => !environment[name],
-  );
+  const missingSettings = requiredSettings.filter((name) => !environment[name]);
   if (missingSettings.length > 0) {
     throw new Error(`Missing required settings: ${missingSettings.join(', ')}`);
   }

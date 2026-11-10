@@ -16,7 +16,9 @@ describe('the error page', () => {
     const tryAgain = vi.fn();
     renderWithTexts(<ErrorPage reset={tryAgain} />, 'en');
 
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(tryAgain).toHaveBeenCalledTimes(1);
   });

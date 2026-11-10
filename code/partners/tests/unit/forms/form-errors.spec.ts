@@ -5,7 +5,10 @@ import commonInEnglish from '../../../intl/common/en.json';
 
 // The real English texts, looked up the way the forms look them up.
 const errorText: ErrorText = (key) => {
-  const [group, code] = key.split('.') as [keyof typeof commonInEnglish, string];
+  const [group, code] = key.split('.') as [
+    keyof typeof commonInEnglish,
+    string,
+  ];
   return (commonInEnglish[group] as Record<string, string> | undefined)?.[code];
 };
 
@@ -28,7 +31,10 @@ describe('applyApiError', () => {
           outcome: 'error',
           statusCode: 400,
           message: 'validationFailed',
-          fields: { email: ['invalidEmail'], password: ['tooShort', 'notText'] },
+          fields: {
+            email: ['invalidEmail'],
+            password: ['tooShort', 'notText'],
+          },
         },
         errorText,
       );
@@ -50,7 +56,11 @@ describe('applyApiError', () => {
     expect(
       applyApiError(
         form.current,
-        { outcome: 'error', statusCode: 409, message: 'emailAlreadyRegistered' },
+        {
+          outcome: 'error',
+          statusCode: 409,
+          message: 'emailAlreadyRegistered',
+        },
         errorText,
       ),
     ).toBe('This email is already registered');

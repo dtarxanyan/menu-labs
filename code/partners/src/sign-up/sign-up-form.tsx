@@ -12,11 +12,10 @@ import {
 } from '@menu-labs/shared/ui/components/form';
 import { Input } from '@menu-labs/shared/ui/components/input';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { signUp } from '@/api/auth-api';
-import { applyApiError } from '@/forms/form-errors';
-import { goToAddress } from '@/forms/go-to-address';
+import { useApiFormSubmit } from '@/forms/use-api-form-submit';
 import { useSettings } from '@/settings/settings-context';
 import { signUpFormSchema, type SignUpFormValues } from './sign-up-form-schema';
 
@@ -31,10 +30,6 @@ export function SignUpForm() {
   const translate = useTranslations('signup');
   const translateCommon = useTranslations('common');
   const settings = useSettings();
-  const [commonError, setCommonError] = useState<string>();
-  // Stays true once the API answered with where to go, so the form is not sent again
-  // while the browser leaves for the restaurant's admin.
-  const [isLeaving, setIsLeaving] = useState(false);
 
   const schema = useMemo(
     () => signUpFormSchema((code) => translateCommon(`fieldErrors.${code}`)),
@@ -45,22 +40,9 @@ export function SignUpForm() {
     defaultValues: emptyValues,
   });
 
-  async function submit(values: SignUpFormValues) {
-    setCommonError(undefined);
-    const result = await signUp(settings, values);
-    if (result.outcome === 'success') {
-      setIsLeaving(true);
-      goToAddress(result.data.redirectUrl);
-      return;
-    }
-    setCommonError(
-      applyApiError(form, result, (key) =>
-        translateCommon.has(key) ? translateCommon(key) : undefined,
-      ),
-    );
-  }
-
-  const isSending = form.formState.isSubmitting || isLeaving;
+  const { submit, commonError, isSending } = useApiFormSubmit(form, (values) =>
+    signUp(settings, values),
+  );
 
   return (
     <Form {...form}>

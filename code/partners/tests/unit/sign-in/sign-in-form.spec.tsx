@@ -13,14 +13,16 @@ const localSettings = {
   apiAddressTemplate: 'http://{pageHost}:3000/api',
   requestHostHeader: 'x-request-host',
 };
-const demoAdminAddress = 'http://demo.menulabs.localhost:4400/admin?code=one-time';
+const demoAdminAddress =
+  'http://demo.menulabs.localhost:4400/admin?code=one-time';
 
-function renderSignInForm(
-  { restaurantAddress, language = 'en' }: {
-    restaurantAddress?: string;
-    language?: 'hy' | 'en' | 'ru';
-  } = {},
-) {
+function renderSignInForm({
+  restaurantAddress,
+  language = 'en',
+}: {
+  restaurantAddress?: string;
+  language?: 'hy' | 'en' | 'ru';
+} = {}) {
   renderWithTexts(
     <SettingsProvider settings={localSettings}>
       <SignInForm restaurantAddress={restaurantAddress} />
@@ -78,7 +80,9 @@ describe('SignInForm', () => {
       outcome: 'success',
       data: { redirectUrl: demoAdminAddress },
     });
-    const user = renderSignInForm({ restaurantAddress: 'demo.menulabs.localhost' });
+    const user = renderSignInForm({
+      restaurantAddress: 'demo.menulabs.localhost',
+    });
 
     await signInAs(user, 'owner@demo.localhost', 'demo-owner-password');
 

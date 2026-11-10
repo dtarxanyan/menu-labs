@@ -23,7 +23,11 @@ describe('the auth endpoints', () => {
 
     await signUp(localSettings, request);
 
-    expect(postToApi).toHaveBeenCalledWith(localSettings, '/auth/sign-up', request);
+    expect(postToApi).toHaveBeenCalledWith(
+      localSettings,
+      '/auth/sign-up',
+      request,
+    );
   });
 
   it('signs in at /auth/sign-in, with the restaurant asking when there is one', async () => {
@@ -35,6 +39,10 @@ describe('the auth endpoints', () => {
 
     await signIn(localSettings, request);
 
-    expect(postToApi).toHaveBeenCalledWith(localSettings, '/auth/sign-in', request);
+    expect(postToApi).toHaveBeenCalledWith(
+      localSettings,
+      '/auth/sign-in',
+      request,
+    );
   });
 });

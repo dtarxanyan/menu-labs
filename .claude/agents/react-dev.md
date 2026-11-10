@@ -95,7 +95,11 @@ Identify the category below before writing anything. If the pattern is TBD — s
     language/   language-switcher.tsx, the language cookie
     settings/   reading settings on the server, the React context for the browser
     api/        api-client.ts, auth-api.ts (API Integration)
+    forms/      what every form shares: field-rules.ts (the API's limits and codes),
+                form-errors.ts, use-api-form-submit.ts, go-to-address.ts (Forms)
   ```
+  A folder for what several features share is named after what it holds (`forms/`),
+  never `utils/` or `common/`.
 - **File names in kebab-case**, as in the backend (`sign-up-form.tsx`); components in
   PascalCase (`SignUpForm`).
 - **Named exports.** `export default` only where Next requires it — `page.tsx`,
@@ -104,6 +108,13 @@ Identify the category below before writing anything. If the pattern is TBD — s
   sit beside it, not exported.
 - **Server components by default.** `'use client'` only where state or the browser is
   needed — forms, the language switcher.
+- **A value a server component needs never lives in a `'use client'` file.** Imported
+  from one, it arrives as a client reference, not the value — so a constant both sides
+  use gets a plain file of its own (`sign-in/restaurant-parameter.ts`, ML-0009).
+- **Leaving for another app's address** — the restaurant's admin — goes through
+  `goToAddress` (`forms/go-to-address.ts`), a whole-page `window.location.assign`;
+  its own function so tests can replace it, which jsdom does not allow for
+  `window.location`.
 
 ---
 
@@ -222,7 +233,13 @@ Key questions to resolve:
     `emailAlreadyRegistered`), a network failure, `internalError`. Shown in addition to
     field errors, never instead of them.
 - **While the request is in flight the submit button is disabled**, so a form is never
-  sent twice.
+  sent twice — and it stays disabled once the API has said where to go, while the
+  browser leaves.
+- **In the code** (ML-0009): every form submits through `useApiFormSubmit`
+  (`forms/use-api-form-submit.ts`), which goes where the API said or hands the failure to
+  `applyApiError` (`forms/form-errors.ts`). The Zod schema is built with the page's
+  texts, not codes, because shadcn's `FormMessage` shows a message as it is; the API's
+  limits and the codes live in `forms/field-rules.ts`.
 
 ---
 
@@ -367,7 +384,11 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
 
 **Where tests live** (decided 2026-10-25, ML-0003): `tests/unit/` in each app, folders
 mirroring `src/`, files `*.spec.ts`. The frontends have no integration tests. The specs
-Nx generated in `specs/` move there in the first story that touches each app.
+Nx generated in `specs/` move there in the first story that touches each app. Helpers
+the tests share live in `tests/support/`, as in the backend — in `partners`, the Vitest
+setup file (`vitest-setup.ts`: jest-dom, and the three DOM methods jsdom lacks and
+Radix's Select calls) and `render-with-texts.tsx`, which renders a component with the
+real texts of a language (decided 2026-11-10, ML-0009).
 
 **Decided** (2026-11-10, planning ML-0009):
 

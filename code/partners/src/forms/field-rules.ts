@@ -6,11 +6,7 @@ export const maximumPasswordLength = 128;
 
 /** The codes the browser's checks fail with — the same as the API's. */
 export type FieldErrorCode =
-  | 'required'
-  | 'invalidEmail'
-  | 'tooShort'
-  | 'tooLong'
-  | 'doesNotMatch';
+  'required' | 'invalidEmail' | 'tooShort' | 'tooLong' | 'doesNotMatch';
 
 /** The text for each code, in the page's language. */
 export type FieldErrorText = (code: FieldErrorCode) => string;

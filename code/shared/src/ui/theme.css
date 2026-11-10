@@ -2,23 +2,23 @@
  * The platform's default theme (ADR-0020). Components take colours, radius and font only
  * from these variables, so branding changes their values and never a component.
  */
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
 /* Latin and Cyrillic from Noto Sans, Armenian from Noto Sans Armenian — one design. */
-@import "@fontsource/noto-sans/400.css";
-@import "@fontsource/noto-sans/500.css";
-@import "@fontsource/noto-sans/600.css";
-@import "@fontsource/noto-sans-armenian/400.css";
-@import "@fontsource/noto-sans-armenian/500.css";
-@import "@fontsource/noto-sans-armenian/600.css";
+@import '@fontsource/noto-sans/400.css';
+@import '@fontsource/noto-sans/500.css';
+@import '@fontsource/noto-sans/600.css';
+@import '@fontsource/noto-sans-armenian/400.css';
+@import '@fontsource/noto-sans-armenian/500.css';
+@import '@fontsource/noto-sans-armenian/600.css';
 
 /* Every app that imports the theme also builds the classes the shared components use. */
 @source "./components";
 
 /* Not inline, so the font is a variable on :root that branding can set like the colours. */
 @theme {
-  --font-sans: "Noto Sans", "Noto Sans Armenian", sans-serif;
+  --font-sans: 'Noto Sans', 'Noto Sans Armenian', sans-serif;
 }
 
 :root {

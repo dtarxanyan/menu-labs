@@ -14,9 +14,21 @@ import type { Language } from '@/language/languages';
 
 /** The real texts of every page, by language, as the request config loads them. */
 export const textsByLanguage = {
-  hy: { common: commonInArmenian, signup: signUpInArmenian, login: signInInArmenian },
-  en: { common: commonInEnglish, signup: signUpInEnglish, login: signInInEnglish },
-  ru: { common: commonInRussian, signup: signUpInRussian, login: signInInRussian },
+  hy: {
+    common: commonInArmenian,
+    signup: signUpInArmenian,
+    login: signInInArmenian,
+  },
+  en: {
+    common: commonInEnglish,
+    signup: signUpInEnglish,
+    login: signInInEnglish,
+  },
+  ru: {
+    common: commonInRussian,
+    signup: signUpInRussian,
+    login: signInInRussian,
+  },
 };
 
 /** Renders a client component with the real texts of one language, as the layout does. */

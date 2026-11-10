@@ -26,9 +26,9 @@ describe('settings', () => {
       expect(() =>
         checkSettings({ ...completeEnvironment, [name]: undefined }),
       ).toThrow(`Missing required settings: ${name}`);
-      expect(() => checkSettings({ ...completeEnvironment, [name]: '' })).toThrow(
-        `Missing required settings: ${name}`,
-      );
+      expect(() =>
+        checkSettings({ ...completeEnvironment, [name]: '' }),
+      ).toThrow(`Missing required settings: ${name}`);
     },
   );
 

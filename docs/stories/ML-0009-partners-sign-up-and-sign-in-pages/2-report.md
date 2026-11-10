@@ -19,8 +19,8 @@ last_updated: 2026-11-10
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -249,6 +249,28 @@ Notes:
 - **Step 3: the server stops by `process.exit(1)`** in
   `src/settings/stop-without-settings.ts`, not by throwing from `register()`, which Next
   only logs.
+- **Review (2026-11-10): 8 findings, all fixed** at the developer's word — 0 critical,
+  0 high, 4 medium, 4 low. Code changed after verification:
+  - Steps 6, 7: the submit flow both forms repeated — common error, the "leaving" state,
+    the error-text lookup — moved to `src/forms/use-api-form-submit.ts`
+    (`useApiFormSubmit`). Both forms' tests unchanged and green.
+  - Steps 3, 4: comments made accurate — `checkSettings` (also run per request by
+    `readBrowserSettings`), `languageCookieLifetimeSeconds` (why 400 days); Step 2: why
+    `code/shared/tsconfig.json` has `paths` (the shadcn CLI only).
+  - All steps: Prettier run over the story's files. `.prettierignore` now skips the
+    shadcn-generated `code/shared/src/ui/components`, and its last line — two entries
+    run together (`.nx/self-healingcode/backend/src/generated`) — is split, so Prisma's
+    generated client is ignored again.
+  - Docs: `devops.md` — the backend needs every local setting, `APP_ENV` never `local` on
+    AWS; Next copies `.env` into standalone and `.dockerignore` takes it out; the
+    `partners` container's two settings. `infrastructure.md` (Runtime) — the same for
+    AWS. `react-dev.md` — `forms/` in Component Structure, no value a server component
+    needs in a `'use client'` file, `goToAddress`; Forms "in the code"; `tests/support/`
+    for the frontends.
+  - After the fixes: lint, typecheck, unit tests green on all 5 projects (61 in
+    `partners`); integration 222 green; `partners` builds; Prettier clean.
+- **The Armenian and Russian texts** in `code/partners/intl/` were approved by the
+  developer during review (2026-11-10).
 
 ## Open issues
 _None yet._

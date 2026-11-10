@@ -29,7 +29,10 @@ describe('stopWithoutSettings', () => {
   });
 
   it('lets the server run when every setting is there', () => {
-    vi.stubEnv('API_ADDRESS_TEMPLATE', completeEnvironment.API_ADDRESS_TEMPLATE);
+    vi.stubEnv(
+      'API_ADDRESS_TEMPLATE',
+      completeEnvironment.API_ADDRESS_TEMPLATE,
+    );
     vi.stubEnv('REQUEST_HOST_HEADER', completeEnvironment.REQUEST_HOST_HEADER);
 
     stopWithoutSettings();

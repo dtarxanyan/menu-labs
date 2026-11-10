@@ -111,7 +111,9 @@ describe('cross-origin calls with any other APP_ENV', () => {
     const response = await preflight(app);
 
     expect(response.headers['access-control-allow-origin']).toBeUndefined();
-    expect(response.headers['access-control-allow-credentials']).toBeUndefined();
+    expect(
+      response.headers['access-control-allow-credentials'],
+    ).toBeUndefined();
   });
 
   // AC6

@@ -8,10 +8,10 @@
     }
   ],
   "compilerOptions": {
+    // Read only by the shadcn CLI, to know where `@menu-labs/shared/ui/...` in
+    // components.json puts a component. Builds resolve it through package.json exports.
     "paths": {
-      "@menu-labs/shared/ui/*": [
-        "./src/ui/*"
-      ]
+      "@menu-labs/shared/ui/*": ["./src/ui/*"]
     }
   }
 }

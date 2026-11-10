@@ -13,7 +13,8 @@ const localSettings = {
   apiAddressTemplate: 'http://{pageHost}:3000/api',
   requestHostHeader: 'x-request-host',
 };
-const adminAddress = 'http://burger-house.menulabs.localhost:4400/admin?code=one-time';
+const adminAddress =
+  'http://burger-house.menulabs.localhost:4400/admin?code=one-time';
 
 function renderSignUpForm(language: 'hy' | 'en' | 'ru' = 'en') {
   renderWithTexts(
@@ -27,7 +28,9 @@ function renderSignUpForm(language: 'hy' | 'en' | 'ru' = 'en') {
 
 async function fillIn(
   user: ReturnType<typeof userEvent.setup>,
-  values: Partial<Record<'name' | 'email' | 'password' | 'confirmation', string>>,
+  values: Partial<
+    Record<'name' | 'email' | 'password' | 'confirmation', string>
+  >,
 ) {
   const fields = {
     name: 'Restaurant name',
@@ -36,7 +39,10 @@ async function fillIn(
     confirmation: 'Repeat the password',
   } as const;
   for (const [field, value] of Object.entries(values)) {
-    await user.type(screen.getByLabelText(fields[field as keyof typeof fields]), value);
+    await user.type(
+      screen.getByLabelText(fields[field as keyof typeof fields]),
+      value,
+    );
   }
 }
 
@@ -97,7 +103,11 @@ describe('SignUpForm', () => {
 
   // AC2
   it.each([
-    ['a bad email', { ...validValues, email: 'not-an-email' }, 'Enter a valid email'],
+    [
+      'a bad email',
+      { ...validValues, email: 'not-an-email' },
+      'Enter a valid email',
+    ],
     [
       'a 7-character password',
       { ...validValues, password: 'seven77', confirmation: 'seven77' },
@@ -105,7 +115,11 @@ describe('SignUpForm', () => {
     ],
     [
       'a 129-character password',
-      { ...validValues, password: 'p'.repeat(129), confirmation: 'p'.repeat(129) },
+      {
+        ...validValues,
+        password: 'p'.repeat(129),
+        confirmation: 'p'.repeat(129),
+      },
       'Too long',
     ],
     [
@@ -113,7 +127,11 @@ describe('SignUpForm', () => {
       { ...validValues, confirmation: 'another-password' },
       'Does not match the password',
     ],
-    ['a 121-character name', { ...validValues, name: 'n'.repeat(121) }, 'Too long'],
+    [
+      'a 121-character name',
+      { ...validValues, name: 'n'.repeat(121) },
+      'Too long',
+    ],
   ])('refuses %s in the browser', async (_case, values, message) => {
     const user = renderSignUpForm();
 
@@ -173,8 +191,9 @@ describe('SignUpForm', () => {
   });
 
   it('keeps the button disabled while the request is in flight', async () => {
-    let answerSignUp: (result: Awaited<ReturnType<typeof signUp>>) => void = () =>
-      undefined;
+    let answerSignUp: (
+      result: Awaited<ReturnType<typeof signUp>>,
+    ) => void = () => undefined;
     vi.mocked(signUp).mockReturnValue(
       new Promise((resolve) => {
         answerSignUp = resolve;

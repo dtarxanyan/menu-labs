@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { maximumPasswordLength, type FieldErrorText } from '@/forms/field-rules';
+import {
+  maximumPasswordLength,
+  type FieldErrorText,
+} from '@/forms/field-rules';
 
 /** Built with the texts of the page's language, which the form shows under each field. */
 export function signInFormSchema(fieldErrorText: FieldErrorText) {
