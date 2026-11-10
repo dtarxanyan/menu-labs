@@ -7,16 +7,33 @@ import {
   type IdentityRepository,
 } from '../../../src/auth/identity.repository';
 import {
+  failedSignInRepositoryToken,
+  type FailedSignInRepository,
+} from '../../../src/auth/failed-sign-in.repository';
+import {
   oneTimeCodeRepositoryToken,
   type OneTimeCodeRepository,
 } from '../../../src/auth/one-time-code.repository';
+import {
+  signInRepositoryToken,
+  type SignInRepository,
+} from '../../../src/auth/sign-in.repository';
+import {
+  tokenRepositoryToken,
+  type TokenRepository,
+} from '../../../src/auth/token.repository';
 import { createDatabaseTestingModule } from '../../support/database-module';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import {
   createTestPartner,
   createTestRestaurant,
+  removeTestIdentitiesByEmail,
   removeTestPartner,
 } from '../../support/test-data';
+
+const minuteInMilliseconds = 60_000;
+const minuteFromNow = () => new Date(Date.now() + minuteInMilliseconds);
+const minuteAgo = () => new Date(Date.now() - minuteInMilliseconds);
 
 describe('the auth repositories, on the real database as the API role', () => {
   const owner = createOwnerPrisma();
@@ -24,24 +41,47 @@ describe('the auth repositories, on the real database as the API role', () => {
   let testingModule: TestingModule;
   let identities: IdentityRepository;
   let oneTimeCodes: OneTimeCodeRepository;
+  let signIns: SignInRepository;
+  let tokens: TokenRepository;
+  let failedSignIns: FailedSignInRepository;
   let partnerId: string;
   let restaurantId: string;
+  let otherRestaurantId: string;
 
   beforeAll(async () => {
     testingModule = await createDatabaseTestingModule(AuthModule);
     await testingModule.init();
     identities = testingModule.get(identityRepositoryToken);
     oneTimeCodes = testingModule.get(oneTimeCodeRepositoryToken);
+    signIns = testingModule.get(signInRepositoryToken);
+    tokens = testingModule.get(tokenRepositoryToken);
+    failedSignIns = testingModule.get(failedSignInRepositoryToken);
     ({ partnerId } = await createTestPartner(owner));
     ({ restaurantId } = await createTestRestaurant(owner, partnerId));
+    ({ restaurantId: otherRestaurantId } = await createTestRestaurant(
+      owner,
+      partnerId,
+    ));
   });
 
-  afterAll(async () => {
-    const testIdentities = { email: { endsWith: `@${emailDomain}` } };
-    await owner.oneTimeCode.deleteMany({
-      where: { identity: testIdentities },
+  // An identity with a live SSO session, as sign-up and sign-in leave them.
+  const createSignedIn = async (label: string) => {
+    const { id: identityId } = await identities.createIdentity({
+      email: `${label}@${emailDomain}`,
+      passwordHash: 'hash',
     });
-    await owner.identity.deleteMany({ where: testIdentities });
+    const { id: signInId } = await signIns.createSignIn({
+      identityId,
+      expiresAt: minuteFromNow(),
+    });
+    return { identityId, signInId };
+  };
+
+  afterAll(async () => {
+    await owner.failedSignIn.deleteMany({
+      where: { email: { endsWith: `@${emailDomain}` } },
+    });
+    await removeTestIdentitiesByEmail(owner, `@${emailDomain}`);
     await removeTestPartner(owner, partnerId);
     await owner.$disconnect();
     await testingModule.close();
@@ -77,25 +117,232 @@ describe('the auth repositories, on the real database as the API role', () => {
     ).rejects.toThrow(EmailAlreadyRegisteredError);
   });
 
-  it("stores a one-time code's hash for one identity at one restaurant", async () => {
-    const { id: identityId } = await identities.createIdentity({
-      email: `with-code@${emailDomain}`,
-      passwordHash: 'hash',
-    });
-    const expiresAt = new Date(Date.now() + 60_000);
-
-    await oneTimeCodes.createOneTimeCode({
-      codeHash: `hash-${randomUUID()}`,
-      identityId,
-      restaurantId,
-      expiresAt,
+  it('finds an identity by its email, and its email by its id', async () => {
+    const { id } = await identities.createIdentity({
+      email: `found@${emailDomain}`,
+      passwordHash: 'stored-hash',
     });
 
     await expect(
-      owner.oneTimeCode.findMany({
-        where: { identityId },
-        select: { restaurantId: true, expiresAt: true, usedAt: true },
-      }),
-    ).resolves.toEqual([{ restaurantId, expiresAt, usedAt: null }]);
+      identities.findIdentityByEmail(`found@${emailDomain}`),
+    ).resolves.toEqual({ id, passwordHash: 'stored-hash' });
+    await expect(
+      identities.findIdentityByEmail(`nobody@${emailDomain}`),
+    ).resolves.toBeNull();
+    await expect(identities.findEmailById(id)).resolves.toBe(
+      `found@${emailDomain}`,
+    );
+  });
+
+  describe('one-time codes', () => {
+    it("stores a code's hash for one identity at one restaurant, in its session", async () => {
+      const { identityId, signInId } = await createSignedIn('with-code');
+      const expiresAt = minuteFromNow();
+
+      await oneTimeCodes.createOneTimeCode({
+        codeHash: `hash-${randomUUID()}`,
+        identityId,
+        restaurantId,
+        signInId,
+        expiresAt,
+      });
+
+      await expect(
+        owner.oneTimeCode.findMany({
+          where: { identityId },
+          select: {
+            restaurantId: true,
+            signInId: true,
+            expiresAt: true,
+            usedAt: true,
+          },
+        }),
+      ).resolves.toEqual([{ restaurantId, signInId, expiresAt, usedAt: null }]);
+    });
+
+    it('uses a code up once, only at its restaurant, only before it expires', async () => {
+      const { identityId, signInId } = await createSignedIn('consumed');
+      const codeHash = `hash-${randomUUID()}`;
+      const expiredCodeHash = `hash-${randomUUID()}`;
+      await oneTimeCodes.createOneTimeCode({
+        codeHash,
+        identityId,
+        restaurantId,
+        signInId,
+        expiresAt: minuteFromNow(),
+      });
+      await oneTimeCodes.createOneTimeCode({
+        codeHash: expiredCodeHash,
+        identityId,
+        restaurantId,
+        signInId,
+        expiresAt: minuteAgo(),
+      });
+
+      // At another restaurant it is refused and left unused.
+      await expect(
+        oneTimeCodes.consumeOneTimeCode(
+          codeHash,
+          otherRestaurantId,
+          new Date(),
+        ),
+      ).resolves.toBeNull();
+      await expect(
+        oneTimeCodes.consumeOneTimeCode(codeHash, restaurantId, new Date()),
+      ).resolves.toEqual({ identityId, signInId });
+      await expect(
+        oneTimeCodes.consumeOneTimeCode(codeHash, restaurantId, new Date()),
+      ).resolves.toBeNull();
+      await expect(
+        oneTimeCodes.consumeOneTimeCode(
+          expiredCodeHash,
+          restaurantId,
+          new Date(),
+        ),
+      ).resolves.toBeNull();
+    });
+
+    it('lets only one of two exchanges of the same code at the same moment through', async () => {
+      const { identityId, signInId } = await createSignedIn('raced-code');
+      const codeHash = `hash-${randomUUID()}`;
+      await oneTimeCodes.createOneTimeCode({
+        codeHash,
+        identityId,
+        restaurantId,
+        signInId,
+        expiresAt: minuteFromNow(),
+      });
+
+      const results = await Promise.all([
+        oneTimeCodes.consumeOneTimeCode(codeHash, restaurantId, new Date()),
+        oneTimeCodes.consumeOneTimeCode(codeHash, restaurantId, new Date()),
+      ]);
+
+      expect(results.filter((result) => result !== null)).toHaveLength(1);
+    });
+  });
+
+  describe('SSO sessions', () => {
+    it('finds a live session, and not one revoked or ended', async () => {
+      const { identityId, signInId } = await createSignedIn('live');
+      const { signInId: endedSignInId } = await createSignedIn('ended');
+      const { signInId: revokedSignInId } = await createSignedIn('revoked');
+      await owner.signIn.update({
+        where: { id: endedSignInId },
+        data: { expiresAt: minuteAgo() },
+      });
+      await owner.signIn.update({
+        where: { id: revokedSignInId },
+        data: { revokedAt: new Date() },
+      });
+
+      await expect(
+        signIns.findLiveSignIn(signInId, new Date()),
+      ).resolves.toEqual({ identityId });
+      await expect(
+        signIns.findLiveSignIn(endedSignInId, new Date()),
+      ).resolves.toBeNull();
+      await expect(
+        signIns.findLiveSignIn(revokedSignInId, new Date()),
+      ).resolves.toBeNull();
+    });
+
+    it('slides a live session, and never brings an ended one back', async () => {
+      const { signInId } = await createSignedIn('slid');
+      const { signInId: endedSignInId } = await createSignedIn('not-slid');
+      await owner.signIn.update({
+        where: { id: endedSignInId },
+        data: { expiresAt: minuteAgo() },
+      });
+      const newEnd = new Date(Date.now() + 10 * minuteInMilliseconds);
+
+      await expect(
+        signIns.slideSignIn(signInId, new Date(), newEnd),
+      ).resolves.toBe(true);
+      await expect(
+        signIns.slideSignIn(endedSignInId, new Date(), newEnd),
+      ).resolves.toBe(false);
+      await expect(
+        owner.signIn.findUniqueOrThrow({ where: { id: signInId } }),
+      ).resolves.toMatchObject({ expiresAt: newEnd });
+      await expect(
+        signIns.findLiveSignIn(endedSignInId, new Date()),
+      ).resolves.toBeNull();
+    });
+  });
+
+  describe('tokens', () => {
+    it('finds a usable token by its hash and kind, and not one expired, replaced or of another kind', async () => {
+      const { signInId } = await createSignedIn('tokens');
+      const ssoHash = `hash-${randomUUID()}`;
+      const expiredAccessHash = `hash-${randomUUID()}`;
+      const replacedRefreshHash = `hash-${randomUUID()}`;
+      await tokens.createToken({
+        signInId,
+        kind: 'sso',
+        tokenHash: ssoHash,
+        expiresAt: null,
+      });
+      await tokens.createToken({
+        signInId,
+        kind: 'access',
+        tokenHash: expiredAccessHash,
+        expiresAt: minuteAgo(),
+      });
+      await tokens.createToken({
+        signInId,
+        kind: 'refresh',
+        tokenHash: replacedRefreshHash,
+        expiresAt: null,
+      });
+      await owner.token.update({
+        where: { tokenHash: replacedRefreshHash },
+        data: { replacedAt: new Date() },
+      });
+
+      await expect(
+        tokens.findUsableToken(ssoHash, 'sso', new Date()),
+      ).resolves.toEqual({ signInId });
+      await expect(
+        tokens.findUsableToken(ssoHash, 'access', new Date()),
+      ).resolves.toBeNull();
+      await expect(
+        tokens.findUsableToken(expiredAccessHash, 'access', new Date()),
+      ).resolves.toBeNull();
+      await expect(
+        tokens.findUsableToken(replacedRefreshHash, 'refresh', new Date()),
+      ).resolves.toBeNull();
+    });
+  });
+
+  describe('failed sign-ins', () => {
+    it('counts every failure, also when they come at the same moment', async () => {
+      const email = `counted@${emailDomain}`;
+
+      await expect(failedSignIns.countFailure(email)).resolves.toBe(1);
+      const counts = await Promise.all(
+        Array.from({ length: 4 }, () => failedSignIns.countFailure(email)),
+      );
+
+      expect([...counts].sort()).toEqual([2, 3, 4, 5]);
+    });
+
+    it('blocks an email and starts its count again, and forgets it after a success', async () => {
+      const email = `blocked@${emailDomain}`;
+      const blockedUntil = minuteFromNow();
+      await failedSignIns.countFailure(email);
+
+      await failedSignIns.blockEmail(email, blockedUntil);
+
+      await expect(failedSignIns.findBlockedUntil(email)).resolves.toEqual(
+        blockedUntil,
+      );
+      await expect(failedSignIns.countFailure(email)).resolves.toBe(1);
+      await failedSignIns.clearFailures(email);
+      await expect(failedSignIns.findBlockedUntil(email)).resolves.toBeNull();
+      await expect(
+        owner.failedSignIn.count({ where: { email } }),
+      ).resolves.toBe(0);
+    });
   });
 });

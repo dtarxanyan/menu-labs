@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CompanyService } from '../company/company.service';
-import { restaurantAddressPlaceholder } from '../config/configuration';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
 import { RbacService } from '../rbac/rbac.service';
@@ -17,29 +16,39 @@ import {
   type OneTimeCodeRepository,
 } from './one-time-code.repository';
 import { hashPassword } from './password';
+import { RedirectAddresses } from './redirect-addresses';
+import {
+  signInRepositoryToken,
+  type SignInRepository,
+} from './sign-in.repository';
+
+const millisecondsPerSecond = 1000;
 
 @Injectable()
 export class AuthService {
-  private readonly restaurantAdminAddressTemplate: string;
   private readonly oneTimeCodeLifetimeSeconds: number;
+  private readonly sessionLifetimeSeconds: number;
 
   constructor(
     @Inject(identityRepositoryToken)
     private readonly identities: IdentityRepository,
     @Inject(oneTimeCodeRepositoryToken)
     private readonly oneTimeCodes: OneTimeCodeRepository,
+    @Inject(signInRepositoryToken)
+    private readonly signIns: SignInRepository,
     private readonly companyService: CompanyService,
     private readonly restaurantService: RestaurantService,
     private readonly rbacService: RbacService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
+    private readonly redirectAddresses: RedirectAddresses,
     configService: ConfigService,
   ) {
-    this.restaurantAdminAddressTemplate = configService.getOrThrow<string>(
-      'RESTAURANT_ADMIN_ADDRESS_TEMPLATE',
-    );
     this.oneTimeCodeLifetimeSeconds = Number(
       configService.getOrThrow<string>('ONE_TIME_CODE_LIFETIME_SECONDS'),
+    );
+    this.sessionLifetimeSeconds = Number(
+      configService.getOrThrow<string>('SESSION_LIFETIME_SECONDS'),
     );
   }
 
@@ -67,6 +76,14 @@ export class AuthService {
         email: signUpRequest.email,
         passwordHash,
       });
+      // The new Owner is signed in at once, and the code carries them into this SSO
+      // session (ADR-0019).
+      const signIn = await this.signIns.createSignIn({
+        identityId: identity.id,
+        expiresAt: new Date(
+          Date.now() + this.sessionLifetimeSeconds * millisecondsPerSecond,
+        ),
+      });
       // The partner alone, never a restaurant: the new one is not in any scope yet.
       const newRestaurant = await this.scopeContext.runWithScope(
         { partnerId },
@@ -90,8 +107,10 @@ export class AuthService {
             codeHash,
             identityId: identity.id,
             restaurantId: newRestaurant.id,
+            signInId: signIn.id,
             expiresAt: new Date(
-              Date.now() + this.oneTimeCodeLifetimeSeconds * 1000,
+              Date.now() +
+                this.oneTimeCodeLifetimeSeconds * millisecondsPerSecond,
             ),
           });
         },
@@ -100,26 +119,10 @@ export class AuthService {
     });
 
     return {
-      redirectUrl: this.restaurantAdminAddress(
+      redirectUrl: this.redirectAddresses.restaurantAdmin(
         `${restaurant.slug}.${partnerHost}`,
         code,
       ),
     };
-  }
-
-  // Built only from the setting — never from anything in the request — so nobody can be
-  // sent elsewhere (SPEC-0001, FR19).
-  private restaurantAdminAddress(
-    restaurantAddress: string,
-    code: string,
-  ): string {
-    const address = new URL(
-      this.restaurantAdminAddressTemplate.replaceAll(
-        restaurantAddressPlaceholder,
-        restaurantAddress,
-      ),
-    );
-    address.searchParams.set('code', code);
-    return address.toString();
   }
 }

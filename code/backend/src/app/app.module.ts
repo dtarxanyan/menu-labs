@@ -5,6 +5,7 @@ import {
   type NestModule,
 } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import cookieParser from 'cookie-parser';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { AuthModule } from '../auth/auth.module';
 import { ApiErrorFilter } from '../common/api-error.filter';
@@ -35,8 +36,9 @@ export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
     // Every route, root included. Under the `/api` prefix, Nest 11 matches `/api/...`
     // with `{*path}` and the bare `/api` only with `/`; `*` alone misses deeper routes.
+    // Cookies are read first, so the guard and `@RequestCookie()` find them (ML-0007).
     consumer
-      .apply(RequestContextMiddleware)
+      .apply(cookieParser(), RequestContextMiddleware)
       .forRoutes(
         { path: '/', method: RequestMethod.ALL },
         { path: '{*path}', method: RequestMethod.ALL },

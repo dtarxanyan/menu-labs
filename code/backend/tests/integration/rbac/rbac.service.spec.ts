@@ -7,6 +7,7 @@ import { createOwnerPrisma } from '../../support/owner-prisma';
 import {
   createTestPartner,
   createTestRestaurant,
+  removeTestIdentitiesByEmail,
   removeTestPartner,
 } from '../../support/test-data';
 
@@ -44,9 +45,7 @@ describe('RbacService.assignCompanyOwner, on the real database', () => {
   afterAll(async () => {
     // Also removes the identities that hold a role there.
     await removeTestPartner(owner, partnerId);
-    await owner.identity.deleteMany({
-      where: { email: { endsWith: `-${partnerId}@example.com` } },
-    });
+    await removeTestIdentitiesByEmail(owner, `-${partnerId}@example.com`);
     await owner.$disconnect();
     await testingModule.close();
   });

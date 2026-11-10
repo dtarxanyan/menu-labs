@@ -24,4 +24,21 @@ export class PrismaIdentityRepository implements IdentityRepository {
       throw error;
     }
   }
+
+  findIdentityByEmail(
+    email: string,
+  ): Promise<{ id: string; passwordHash: string } | null> {
+    return this.prisma.client.identity.findUnique({
+      where: { email },
+      select: { id: true, passwordHash: true },
+    });
+  }
+
+  async findEmailById(identityId: string): Promise<string | null> {
+    const identity = await this.prisma.client.identity.findUnique({
+      where: { id: identityId },
+      select: { email: true },
+    });
+    return identity?.email ?? null;
+  }
 }

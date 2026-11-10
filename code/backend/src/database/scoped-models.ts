@@ -28,6 +28,9 @@ export const scopeRules: Record<Prisma.ModelName, ScopeRule> = {
   Restaurant: 'restaurant',
   Identity: 'platform',
   Role: 'platform',
+  SignIn: 'platform',
+  Token: 'platform',
+  FailedSignIn: 'platform',
   RoleAssignment: 'partnerOwnedNarrowedByRestaurant',
   OneTimeCode: 'platform',
 };

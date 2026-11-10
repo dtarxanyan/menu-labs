@@ -1,6 +1,10 @@
 import { Client } from 'pg';
 import { createOwnerPrisma } from '../../support/owner-prisma';
-import { createTestPartner, removeTestPartner } from '../../support/test-data';
+import {
+  createTestPartner,
+  removeTestIdentities,
+  removeTestPartner,
+} from '../../support/test-data';
 
 async function connect(connectionString: string | undefined): Promise<Client> {
   const client = new Client({ connectionString });
@@ -29,7 +33,7 @@ describe('the identities and one-time code tables', () => {
 
   afterAll(async () => {
     await removeTestPartner(owner, partnerId);
-    await owner.identity.delete({ where: { id: staffIdentityId } });
+    await removeTestIdentities(owner, [staffIdentityId]);
     await owner.$disconnect();
     await ownerSql.end();
   });
@@ -67,7 +71,7 @@ describe('the identities and one-time code tables', () => {
     ]);
   });
 
-  it('give the API role only SELECT and INSERT on each', async () => {
+  it('give the API role SELECT and INSERT on each, and UPDATE on codes to mark them used', async () => {
     const { rows } = await ownerSql.query<{
       table_name: string;
       privilege_type: string;
@@ -76,12 +80,13 @@ describe('the identities and one-time code tables', () => {
       [newTables],
     );
 
-    expect(rows).toEqual(
-      newTables.flatMap((table) => [
-        { table_name: table, privilege_type: 'INSERT' },
-        { table_name: table, privilege_type: 'SELECT' },
-      ]),
-    );
+    expect(rows).toEqual([
+      { table_name: 'identities', privilege_type: 'INSERT' },
+      { table_name: 'identities', privilege_type: 'SELECT' },
+      { table_name: 'one_time_codes', privilege_type: 'INSERT' },
+      { table_name: 'one_time_codes', privilege_type: 'SELECT' },
+      { table_name: 'one_time_codes', privilege_type: 'UPDATE' },
+    ]);
   });
 
   it('refuse an email that is not in lower case', async () => {

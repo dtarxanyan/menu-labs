@@ -96,8 +96,70 @@ model Identity {
   updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   roleAssignments RoleAssignment[]
   oneTimeCodes    OneTimeCode[]
+  signIns         SignIn[]
 
   @@map("identities")
+}
+
+/// Platform-level: an SSO session — the one place a sign-in's lifetime lives (ADR-0019).
+/// Only `auth` touches it.
+model SignIn {
+  id           String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  identityId   String        @map("identity_id") @db.Uuid
+  /// Moved forward on every use: the session lives this long after its last use.
+  expiresAt    DateTime      @map("expires_at") @db.Timestamptz
+  /// Empty until signing out, or a copied refresh token, ends it.
+  revokedAt    DateTime?     @map("revoked_at") @db.Timestamptz
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  identity     Identity      @relation(fields: [identityId], references: [id])
+  tokens       Token[]
+  oneTimeCodes OneTimeCode[]
+
+  @@index([identityId])
+  @@map("sign_ins")
+}
+
+/// `sso` is the partner domain's cookie; `access` and `refresh` a restaurant's.
+enum TokenKind {
+  sso
+  access
+  refresh
+
+  @@map("tokens_kind")
+}
+
+/// Platform-level: the tokens of an SSO session, as hashes (ADR-0019). Only `auth`
+/// touches it.
+model Token {
+  id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  signInId   String    @map("sign_in_id") @db.Uuid
+  kind       TokenKind
+  /// SHA-256 of the token; the token itself is never stored.
+  tokenHash  String    @unique @map("token_hash")
+  /// Only an access token's; the others live as long as their session.
+  expiresAt  DateTime? @map("expires_at") @db.Timestamptz
+  /// Only a refresh token's: when a new one replaced it.
+  replacedAt DateTime? @map("replaced_at") @db.Timestamptz
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  signIn     SignIn    @relation(fields: [signInId], references: [id])
+
+  @@index([signInId])
+  @@map("tokens")
+}
+
+/// Platform-level: failed sign-ins per email, for the block (SPEC-0001, FR9). Only `auth`
+/// touches it.
+model FailedSignIn {
+  id           String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  /// Stored in lower case only, like `identities.email`.
+  email        String    @unique
+  failureCount Int       @default(0) @map("failure_count")
+  blockedUntil DateTime? @map("blocked_until") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("failed_sign_ins")
 }
 
 /// Platform-level: the roles, global to the platform and not tied to any table
@@ -153,14 +215,18 @@ model OneTimeCode {
   identityId   String     @map("identity_id") @db.Uuid
   /// The only restaurant the code signs in to.
   restaurantId String     @map("restaurant_id") @db.Uuid
+  /// The SSO session it was issued from; the tokens it is exchanged for belong to it.
+  signInId     String     @map("sign_in_id") @db.Uuid
   expiresAt    DateTime   @map("expires_at") @db.Timestamptz
   /// Empty until the code is exchanged.
   usedAt       DateTime?  @map("used_at") @db.Timestamptz
   createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
   identity     Identity   @relation(fields: [identityId], references: [id])
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  signIn       SignIn     @relation(fields: [signInId], references: [id])
 
   @@index([identityId])
   @@index([restaurantId])
+  @@index([signInId])
   @@map("one_time_codes")
 }

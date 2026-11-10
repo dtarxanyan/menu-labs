@@ -8,7 +8,10 @@ import { PrismaRoleAssignmentRepository } from '../../../src/rbac/prisma-role-as
 import { roleAssignmentRepositoryToken } from '../../../src/rbac/role-assignment.repository';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { startTestApp } from '../../support/test-app';
-import { removeTestPartner } from '../../support/test-data';
+import {
+  removeTestIdentitiesByEmail,
+  removeTestPartner,
+} from '../../support/test-data';
 
 // The global setup copies it from code/backend/.env.
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
@@ -58,9 +61,7 @@ describe('POST /api/auth/sign-up, on the real application', () => {
 
   afterAll(async () => {
     await removeTestPartner(owner, menuLabsPartnerId);
-    await owner.identity.deleteMany({
-      where: { email: { endsWith: `@${emailDomain}` } },
-    });
+    await removeTestIdentitiesByEmail(owner, `@${emailDomain}`);
     await owner.$disconnect();
     await app.close();
   });
@@ -148,6 +149,20 @@ describe('POST /api/auth/sign-up, on the real application', () => {
       restaurantId: restaurant.id,
       usedAt: null,
     });
+    // ML-0007: the new Owner is signed in at once, and the code carries them into that
+    // SSO session, which lives 30 days.
+    const signIn = await owner.signIn.findUniqueOrThrow({
+      where: { id: oneTimeCode.signInId },
+    });
+    expect(signIn).toMatchObject({ identityId: identity.id, revokedAt: null });
+    const secondsToSessionEnd =
+      (signIn.expiresAt.getTime() - Date.now()) / 1000;
+    expect(secondsToSessionEnd).toBeGreaterThan(
+      Number(process.env.SESSION_LIFETIME_SECONDS) - 60,
+    );
+    expect(secondsToSessionEnd).toBeLessThanOrEqual(
+      Number(process.env.SESSION_LIFETIME_SECONDS),
+    );
     const secondsToExpiry =
       (oneTimeCode.expiresAt.getTime() - Date.now()) / 1000;
     expect(secondsToExpiry).toBeGreaterThan(50);

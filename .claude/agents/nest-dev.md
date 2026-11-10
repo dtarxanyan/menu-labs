@@ -181,6 +181,16 @@ Authorization: the global `SignedInGuard` (Permission / Role System).
 - What a handler needs from the request that is not input — the address it was called
   on — comes through a parameter decorator from `src/common/` (`@RequestHost()`), never
   from `@Req()`.
+- **Cookies** (decided 2026-11-10, planning ML-0007): read one with
+  `@RequestCookie('name')` — a cookie is not form input, so it is not a DTO; set or clear
+  them through `@ResponseCookies()`, which gives `set(name, value, options)` and
+  `clear(name, options)` and nothing else of the response. Never `@Res()`: the handler
+  does not hold Express's response. `cookie-parser` is applied in `AppModule`, before the
+  request-context middleware. A module keeps its cookie names and attributes in one file
+  of its own (`src/auth/session-cookies.ts`); no cookie ever has a `Domain`.
+- **A redirect** is Nest's `@Redirect()`, with its status written out
+  (`@Redirect(undefined, HttpStatus.FOUND)`); the handler returns `{ url }`, built where
+  redirects are built (Redirects).
 
 ---
 
@@ -473,6 +483,12 @@ company, a row with a restaurant reaches that one. At a restaurant's address, a 
 person needs a row in **that restaurant's company** that is at company level or for this
 restaurant — the company is compared by the application, because the scoping does not
 narrow by it. No row → **403**.
+
+**Checks are by permission, never by role** (decided 2026-11-10, planning ML-0007). A
+role is only a way to hand out a set of permissions. No role name is used outside
+`rbac`: the guard asks `rbac` whether the person has access here, and what reaches a
+handler, or a response, will be permissions — once `role_permissions` exists. Until then
+`rbac` answers only whether there is access at all.
 
 **The signed-in person reaches the handler through the request** (decided 2026-11-07,
 planning ML-0007): the guard stores who it is, and the handler reads it with a parameter

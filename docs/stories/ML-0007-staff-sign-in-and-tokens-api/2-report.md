@@ -29,9 +29,9 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The settings | ✅ | — |
-| 2 | The tables | — | — |
-| 3 | Cookies, redirects, secrets and passwords | — | — |
+| 1 | The settings | ✅ | ✅ |
+| 2 | The tables | ✅ | ✅ |
+| 3 | Cookies, redirects, secrets and passwords | ✅ | — |
 | 4 | Access and companies in `rbac` and `restaurant` | — | — |
 | 5 | Sign-up starts a session; sign-in | — | — |
 | 6 | The SSO endpoint | — | — |
@@ -61,9 +61,59 @@ Notes:
 
 ### Step 2 — The tables
 Notes:
+- Migration `20261110200000_add_sign_ins_tokens_and_failed_sign_ins`, written from
+  `prisma migrate diff` with the old codes deleted first (a required column on a table
+  with rows): `sign_ins`, `tokens` with enum `tokens_kind`, `failed_sign_ins` with a
+  lower-case CHECK on `email`; `one_time_codes.sign_in_id` required, with its foreign key
+  and index; grants as planned. Applied locally; `migrate diff` empty.
+- `scoped-models.ts`: `SignIn`, `Token`, `FailedSignIn` are `platform`.
+- Repositories in `auth`: `SignInRepository` (`createSignIn`, `findLiveSignIn`,
+  `slideSignIn` — one `updateMany` that only touches a live session),
+  `TokenRepository` (`createToken`, `findUsableToken` — unexpired, not replaced, of that
+  kind), `FailedSignInRepository` (`findBlockedUntil`, `countFailure` — one upsert with an
+  increment, `blockEmail`, `clearFailures`); `IdentityRepository.findIdentityByEmail`,
+  `findEmailById`; `OneTimeCodeRepository.createOneTimeCode` takes `signInId`,
+  `consumeOneTimeCode` is one `updateManyAndReturn`.
+- Sign-up creates the SSO session in its unit of work and puts its code in it.
+  `millisecondsPerSecond` named in `AuthService` (Constants and Settings).
+- Tests: `database/session-tables.spec.ts` (no RLS, grants, the three kinds, a repeated
+  token hash and an upper-case email refused, a code needs a session);
+  `auth/auth-repositories.spec.ts` (identity lookups; a code used once, only at its
+  restaurant, only before it expires, and once of two at the same moment; live, ended
+  and revoked sessions; sliding never revives an ended session; usable tokens; failures
+  counted at the same moment, block and clear); `auth/sign-up.spec.ts` checks the
+  session and its 30 days. `removeTestIdentities` / `removeTestIdentitiesByEmail` in
+  `tests/support/test-data.ts` remove sessions and tokens with identities.
+- Unit 144, integration 131 (22 files); lint and typecheck green.
 
 ### Step 3 — Cookies, redirects, secrets and passwords
 Notes:
+- Dependencies, exact versions: `cookie-parser` 1.4.7, `@types/cookie-parser` 1.4.10.
+  `cookie-parser` runs before `RequestContextMiddleware` on every route (`AppModule`).
+- `src/common/`: `ForbiddenError` (403 `forbidden`); `@RequestCookie(name)`;
+  `@ResponseCookies()` with `set` / `clear` and the `CookieOptions` type — never a
+  `Domain`.
+- `src/auth/session-cookies.ts`: the three cookie names, `longestCookieLifetimeSeconds`
+  (400 days, named, with why), and `SessionCookies` — `setSsoToken`,
+  `setRestaurantTokens`, `options(maxAgeSeconds)`: `HttpOnly`, `SameSite=Lax`,
+  `Path=/api`, `Secure` from `SECURE_COOKIES`.
+- `src/auth/redirect-addresses.ts`: `RedirectAddresses` — `restaurantAdmin`,
+  `partnerSignIn`, `partnerSso`, with the parameter names `codeParameter` and
+  `restaurantParameter`. Sign-up now builds its address here; the private builder in
+  `AuthService` is gone.
+- `src/auth/secret-token.ts`: `createSecretToken` / `hashSecretToken`; `one-time-code.ts`
+  uses them, same format as before.
+- `src/auth/password.ts`: `verifyPassword` (the hash's own parameters,
+  `timingSafeEqual`, unknown forms never match) and `throwawayPasswordHash` — the hash of
+  a random password, generated once. The scrypt numbers that were inline (128, 2, the
+  scheme and separator) are named.
+- `nest-dev.md`: Controllers — cookies and redirects; Permission / Role System — checks
+  are by permission, never by role.
+- Tests: unit `redirect-addresses`, `session-cookies`, `secret-token`, `password`
+  (verify, older parameters, the throwaway hash, malformed hashes); integration
+  `common/cookies.spec.ts` through a test-only controller — a cookie read, one missing,
+  one set with every attribute and one cleared, no `Domain`.
+- Unit 160, integration 134 (23 files); lint and typecheck green.
 
 ### Step 4 — Access and companies in `rbac` and `restaurant`
 Notes:
@@ -78,7 +128,12 @@ Notes:
 Notes:
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 2 — a code is consumed first, its session checked after** (plan decision 5 had
+  both in one statement). A repository reads and writes its own table only
+  (`nest-dev.md`, Multi-Tenancy Scoping), so `consumeOneTimeCode` cannot look at
+  `sign_ins`; `exchange` (Step 7) checks the session with `SignInRepository` right
+  after. A code consumed for a dead session is lost, which changes nothing: it could
+  not have signed anyone in. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

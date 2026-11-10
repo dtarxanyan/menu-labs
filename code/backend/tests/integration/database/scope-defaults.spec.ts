@@ -4,6 +4,7 @@ import {
   createTestPartner,
   createTestRestaurant,
   findRoleId,
+  removeTestIdentities,
   removeTestPartner,
 } from '../../support/test-data';
 
@@ -38,7 +39,7 @@ describe('the owner columns default to the context', () => {
   afterAll(async () => {
     await removeTestPartner(owner, partnerId);
     // Already gone when it holds a role there; not when that test failed.
-    await owner.identity.deleteMany({ where: { id: identityId } });
+    await removeTestIdentities(owner, [identityId]);
     await owner.$disconnect();
     await api.end();
   });

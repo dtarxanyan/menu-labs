@@ -9,6 +9,7 @@ import {
   createTestPartner,
   createTestRestaurant,
   findRoleId,
+  removeTestIdentities,
   removeTestPartner,
 } from '../../support/test-data';
 
@@ -134,7 +135,7 @@ describe('the companies, roles and role assignments tables', () => {
     // Also removes the identities that hold a role there.
     await removeTestPartner(owner, partnerA);
     await removeTestPartner(owner, partnerB);
-    await owner.identity.deleteMany({ where: { id: { in: identityIds } } });
+    await removeTestIdentities(owner, identityIds);
     await owner.$disconnect();
     await ownerSql.end();
     await api.end();

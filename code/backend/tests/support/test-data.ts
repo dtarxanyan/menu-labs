@@ -57,6 +57,41 @@ export async function findRoleId(
 }
 
 /**
+ * Removes identities with everything that hangs on them — their one-time codes, their
+ * SSO sessions and those sessions' tokens. Their role assignments go with their partner.
+ */
+export async function removeTestIdentities(
+  owner: PrismaClient,
+  identityIds: string[],
+): Promise<void> {
+  await owner.oneTimeCode.deleteMany({
+    where: { identityId: { in: identityIds } },
+  });
+  await owner.token.deleteMany({
+    where: { signIn: { identityId: { in: identityIds } } },
+  });
+  await owner.signIn.deleteMany({
+    where: { identityId: { in: identityIds } },
+  });
+  await owner.identity.deleteMany({ where: { id: { in: identityIds } } });
+}
+
+/** `removeTestIdentities` for every identity whose email ends with `emailEnding`. */
+export async function removeTestIdentitiesByEmail(
+  owner: PrismaClient,
+  emailEnding: string,
+): Promise<void> {
+  const identities = await owner.identity.findMany({
+    where: { email: { endsWith: emailEnding } },
+    select: { id: true },
+  });
+  await removeTestIdentities(
+    owner,
+    identities.map((identity) => identity.id),
+  );
+}
+
+/**
  * Removes a test partner with everything under it, and the identities that hold a role
  * there — test identities belong to no other partner.
  */
@@ -68,16 +103,14 @@ export async function removeTestPartner(
     where: { partnerId },
     select: { identityId: true },
   });
-  const identityIds = roleAssignments.map(
-    (roleAssignment) => roleAssignment.identityId,
-  );
   await owner.oneTimeCode.deleteMany({
-    where: {
-      OR: [{ restaurant: { partnerId } }, { identityId: { in: identityIds } }],
-    },
+    where: { restaurant: { partnerId } },
   });
   await owner.roleAssignment.deleteMany({ where: { partnerId } });
-  await owner.identity.deleteMany({ where: { id: { in: identityIds } } });
+  await removeTestIdentities(
+    owner,
+    roleAssignments.map((roleAssignment) => roleAssignment.identityId),
+  );
   await owner.restaurant.deleteMany({ where: { partnerId } });
   await owner.company.deleteMany({ where: { partnerId } });
   await owner.domain.deleteMany({ where: { partnerId } });
