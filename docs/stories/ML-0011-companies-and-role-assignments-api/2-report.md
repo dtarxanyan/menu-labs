@@ -18,8 +18,8 @@ last_updated: 2026-11-10
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -31,7 +31,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | The scope rule for role assignments | ✅ | ✅ |
 | 2 | Companies, roles and role assignments; sign-up moved onto them | ✅ | ✅ |
-| 3 | The seed: Demo's company and a local owner | ✅ | — |
+| 3 | The seed: Demo's company and a local owner | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
