@@ -62,6 +62,12 @@ export const publicEndpoints: PublicEndpoint[] = [
     method: 'exchange',
     publicOn: 'restaurantAddress',
   }),
+  // Asked by a restaurant's admin exactly when nobody is signed in there (FR15).
+  publicEndpoint({
+    controller: AuthController,
+    method: 'signInAddress',
+    publicOn: 'restaurantAddress',
+  }),
 ];
 
 export const publicEndpointsToken = Symbol('PublicEndpoints');

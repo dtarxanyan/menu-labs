@@ -14,6 +14,7 @@ import { ResponseCookies } from '../common/response-cookies.decorator';
 import { AuthService } from './auth.service';
 import { ExchangeRequest } from './dto/exchange.request';
 import { SessionResponse } from './dto/session.response';
+import { SignInAddressResponse } from './dto/sign-in-address.response';
 import { SignInRequest } from './dto/sign-in.request';
 import { SignInResponse } from './dto/sign-in.response';
 import { SignUpRequest } from './dto/sign-up.request';
@@ -91,6 +92,26 @@ export class AuthController {
       exchangeRequest.code,
     );
     this.sessionCookies.setRestaurantTokens(responseCookies, restaurantTokens);
+  }
+
+  @Post('sign-out')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async signOut(
+    @SignedInStaff() signedInStaff: SignedInStaff,
+    @ResponseCookies() responseCookies: ResponseCookies,
+  ): Promise<void> {
+    await this.authService.signOut(signedInStaff);
+    this.sessionCookies.clearRestaurantTokens(responseCookies);
+  }
+
+  @Get('sign-in-address')
+  @HttpCode(HttpStatus.OK)
+  async signInAddress(
+    @RequestHost() restaurantHost: string,
+  ): Promise<SignInAddressResponse> {
+    return new SignInAddressResponse(
+      await this.authService.findSignInAddress(restaurantHost),
+    );
   }
 
   @Get('session')

@@ -31,8 +31,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | The grace setting | ✅ | ✅ |
 | 2 | Repositories and the partner's address | ✅ | ✅ |
-| 3 | Refresh in the guard | ✅ | — |
-| 4 | Sign-out and the sign-in address | — | — |
+| 3 | Refresh in the guard | ✅ | ✅ |
+| 4 | Sign-out and the sign-in address | ✅ | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -93,6 +93,18 @@ Notes:
 
 ### Step 4 — Sign-out and the sign-in address
 Notes:
+- `AuthService.signOut` — every live session of the identity revoked;
+  `findSignInAddress(restaurantHost)` — `RedirectAddresses.partnerSso` with the partner's
+  domain from `DomainService.findPartnerAddress` and the request's own address.
+- `AuthController`: `POST sign-out` (204, closed; clears both restaurant cookies),
+  `GET sign-in-address` (200, `SignInAddressResponse`, public on a restaurant's address).
+- Tests: `auth/sign-out-and-sign-in-address.spec.ts` — signing out on one of two devices
+  kills both devices' access and refresh tokens and their `ssoToken`, clears this one's
+  cookies, and leaves another person signed in (AC4); signing out with an expired access
+  token refreshes first; 401 with no sign-in and on a partner domain; `sign-in-address` at
+  `demo.menulabs.localhost` answers MenuLabs' SSO endpoint carrying it (AC5), 401 on a
+  partner domain (AC6). The route walk passes with both routes (AC6).
+- Unit 172, integration 218 (31 files); lint and typecheck green.
 
 ## Deviations
 _None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->

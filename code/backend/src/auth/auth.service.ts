@@ -461,6 +461,35 @@ export class AuthService {
     });
   }
 
+  /**
+   * Signs the person out everywhere (SPEC-0001, FR16): every SSO session of the identity
+   * is revoked, and with them every token, at every restaurant, on every device.
+   */
+  async signOut(signedInStaff: SignedInStaff): Promise<void> {
+    await this.signIns.revokeSignInsOfIdentity(
+      signedInStaff.identityId,
+      new Date(),
+    );
+  }
+
+  /**
+   * The partner's SSO endpoint, carrying this restaurant's address — where its admin
+   * sends someone who is not signed in (SPEC-0001, FR15).
+   */
+  async findSignInAddress(
+    restaurantHost: string,
+  ): Promise<{ signInUrl: string }> {
+    const partnerAddress = await this.domainService.findPartnerAddress(
+      this.partnerInScope(),
+    );
+    return {
+      signInUrl: this.redirectAddresses.partnerSso(
+        partnerAddress,
+        restaurantHost,
+      ),
+    };
+  }
+
   /** The signed-in person's email and the restaurant in scope (SPEC-0001, FR14). */
   async findSession(
     signedInStaff: SignedInStaff,
