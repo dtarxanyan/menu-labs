@@ -244,10 +244,7 @@ one screen, `/admin`; signing in, signed in and leaving to sign in are states of
 one component picks what to show. The router is chosen in the first story that gives the
 admin a second page, against what that page needs.
 
-Remaining pattern: _TBD — ask the user._
-
-The two apps route differently — the guest app uses Next's own routing, the admin app
-needs a router library.
+Still open: _which router library the admin uses — ask the user_ in that first story.
 
 Key questions to resolve:
 - **Guest app:** How does the `<restaurant>` path segment map

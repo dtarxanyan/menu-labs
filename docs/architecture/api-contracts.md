@@ -71,5 +71,3 @@ list says where.
 | `GET /api/auth/session`         | — (closed)         | SPEC-0001 §9 — built in ML-0007                                                                                          |
 | `POST /api/auth/sign-out`       | — (closed)         | SPEC-0001 §9 — built in ML-0008                                                                                          |
 | `GET /api/auth/sign-in-address` | restaurant address | SPEC-0001 §9 — built in ML-0008                                                                                          |
-
-The other endpoints of SPEC-0001 §9 are added here as their stories build them.
