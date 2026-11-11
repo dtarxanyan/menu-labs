@@ -15,6 +15,11 @@
 > **Amended by [ADR-0021](ADR-0021-frontend-api-sdk.md)** (accepted). `shared` also holds
 > the frontends' API SDK, at `@menu-labs/shared/api`. "No API calls" below still holds for
 > the UI components; the backend may `import type` from the SDK, nothing else.
+>
+> **Note after [ADR-0023](ADR-0023-menu-editing-on-the-guest-page.md)** (proposed). The
+> "chosen variant per section" below is a chosen variant per kind of component of the
+> menu — the list of dishes, a header, a dish, an image — one each for now, chosen on the
+> menu page itself.
 
 ## Context
 

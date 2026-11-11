@@ -232,6 +232,8 @@ host gets 403.
 
 ## Open questions
 
-- How the admin is told its neighbours' base addresses, if it ever needs one. Today it
-  needs none: every address it sends a person to comes from the API (ML-0010), as in
-  `partners` (ML-0009).
+- How the admin is told its neighbours' base addresses. Until now it needed none: every
+  address it sends a person to comes from the API (ML-0010), as in `partners` (ML-0009).
+  Menu editing adds a link from the admin to the menu page in `customers`, on another
+  port locally ([ADR-0023](../docs/architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md)) —
+  decided in the first story that adds it.

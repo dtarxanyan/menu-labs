@@ -169,7 +169,6 @@ isolation. Restaurants live inside a partner and are isolated from each other as
 - **AI metering model** — how Admin AI add-on usage is measured and priced.
 - **Guest AI limits per tier** — needs deeper investigation (usage caps, throttling, feature gating).
 - **Subscription tiers** — how many, and what each includes.
-- **Restaurant onboarding flow** — the steps of signing up through the partner link, what is verified, and what gets provisioned. This is the next thing to spec.
 - **Adding a second restaurant to a company** — sign-up refuses an email that is already
   registered, so it needs a way to add a restaurant while signed in.
 - **The restaurant list on the partner's domain**, where a company's staff see their

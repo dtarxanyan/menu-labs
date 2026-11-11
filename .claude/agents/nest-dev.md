@@ -520,8 +520,27 @@ handler, or a response, will be permissions — once `role_permissions` exists. 
 planning ML-0007): the guard stores who it is, and the handler reads it with a parameter
 decorator. Not through `AsyncLocalStorage` (Multi-Tenancy Scoping).
 
-Key questions to resolve (with staff invites):
-- How each role's rights are checked per action — `role_permissions`, later.
+**Permissions per action — gates and policies** (decided 2026-11-11,
+[ADR-0022](../../docs/architecture/adr/ADR-0022-permissions-gates-and-policies.md),
+proposed; not built yet):
+- `permissions` and `role_permissions`, platform-level, rows from the migrations; one
+  permission per role for now — `has_full_owner_access`, `has_full_admin_access`,
+  `has_full_cook_access`, `has_full_accountant_access`.
+- An action's name comes from Nest, never by hand: the controller's name without
+  `Controller`, lower-case first letter, a dot, the method — `menu.updateDish`.
+- A config maps each closed controller method to its policy, built with a typed helper
+  like `publicEndpoint(...)`. A **gate** takes the action, the person and parameters,
+  finds the policy and runs it. A **policy** takes the person — their permissions here —
+  and, when needed, the records, and checks the permission and ownership the scoping
+  does not already guarantee.
+- The global guard runs the gate without a record after the sign-in check; a no is
+  **403**. A service that needs the record runs the gate again once it has loaded it.
+- Public routes stay on the public list and skip the gates. A test fails any route that
+  is neither public nor in the config.
+- `GET /api/rbac/allowed-actions` (closed) gives a frontend the actions allowed here.
+
+Still open (ADR-0022): where the config and the policies live; the policies of today's
+closed routes; how a frontend asks about one record.
 
 ---
 

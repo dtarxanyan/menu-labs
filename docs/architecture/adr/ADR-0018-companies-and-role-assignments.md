@@ -4,6 +4,10 @@
 - **Date:** 2026-11-08
 - **Deciders:** <owner>
 
+> **Amended by [ADR-0022](ADR-0022-permissions-gates-and-policies.md)** (proposed).
+> `permissions` and `role_permissions` are added now, one permission per role to start;
+> every closed route is checked by its policy. Role assignments are unchanged.
+
 ## Context
 
 Until now a restaurant stood alone inside its partner, and each staff account belonged to

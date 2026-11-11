@@ -8,6 +8,11 @@
 > question of where shared UI lives is answered: `@menu-labs/shared/ui`, used by the
 > Next apps and the admin SPA alike, styled with Tailwind CSS and shadcn/ui.
 
+> **Amended by [ADR-0023](ADR-0023-menu-editing-on-the-guest-page.md)** (proposed). The menu
+> is edited on this app's page: the server still renders only the guest's page, and an
+> edit mode in the browser serves those whose permissions allow it. The two rules below
+> stand.
+
 ## Context
 
 The frontend framework was never given an ADR of its own. The backend got one

@@ -13,13 +13,18 @@ that menu by QR code or NFC tap ([PRD](PRD.md)).
 ## Order of work
 
 Agreed with the developer on 2026-10-25; reordered by the developer on 2026-11-01 —
-sign-in and restaurant sign-up before the guest menu.
+sign-in and restaurant sign-up before the guest menu; on 2026-11-11 the guest menu and menu editing
+became items 4–9, one spec each.
 
 | # | Item | What it delivers | Starts with | Status | Links |
 |---|------|------------------|-------------|--------|-------|
-| 4 | Guest menu | The menu model and the guest menu page in `customers`, opened from a QR or NFC link | `/spec` | Not started | — |
-| 5 | Menu editing in the admin app | A restaurant manages its own menu | `/spec` | Not started | — |
-| 6 | Email sending | Password reset and email confirmation, which sign-in leaves out until emails can be sent ([ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md)). Before a second partner joins | `/architecture` | Not started | — |
+| 4 | Menu: display and editing | One menu for guests and the admin, the admin's with editing tools: categories, dishes in several categories each with its own order there, reordering by drag and drop or by position, hiding a dish; the 404 page and the partner domain's root; Demo Restaurant's menu. Leaves room for branding, section variants and voice later | `/architecture` — where editing lives — then `/spec` | In progress | [ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md), [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md) |
+| 5 | Ingredients and their attributes | Optional ingredients per dish; attributes such as allergens and diet, suggested by AI when an ingredient is added; guests see them on the dish | `/architecture` — the AI layer — then `/spec` | Not started | — |
+| 6 | Menu translation by AI | The menu's texts in Armenian, English and Russian | `/spec` | Not started | — |
+| 7 | Prices in other currencies | Rates from an outside service, refreshed as often as a setting says | `/architecture` — the rates service — then `/spec` | Not started | — |
+| 8 | Orders | A guest places an order; the kitchen sees it per position on its own displays | `/spec` | Not started | — |
+| 9 | Order printing | Orders printed on small kitchen printers | `/architecture` — how a web app prints — then `/spec` | Not started | — |
+| 10 | Email sending | Password reset and email confirmation, which sign-in leaves out until emails can be sent ([ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md)). Before a second partner joins | `/architecture` | Not started | — |
 
 _Status: Not started · In progress · Done. When a spec, story or ADR is created for an
 item, its link goes in the last column; the item is Done when all of them are finished._
