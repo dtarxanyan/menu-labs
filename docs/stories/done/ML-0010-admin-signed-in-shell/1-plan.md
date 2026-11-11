@@ -10,10 +10,10 @@
 ## Decisions taken in planning (2026-11-10)
 
 Every pattern the admin needed was decided with the developer and recorded — in
-[`react-dev.md`](../../../.claude/agents/react-dev.md) (Routing, Settings in the admin,
+[`react-dev.md`](../../../../.claude/agents/react-dev.md) (Routing, Settings in the admin,
 Translations, Component Structure, State Management, Error Handling, Styling, Testing,
-API Integration) and [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — and in
-[ADR-0021](../../architecture/adr/ADR-0021-frontend-api-sdk.md) (accepted), the frontend
+API Integration) and [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) — and in
+[ADR-0021](../../../architecture/adr/ADR-0021-frontend-api-sdk.md) (accepted), the frontend
 API SDK. What this story adds on top:
 
 1. **The story's scope widens** (the developer's decisions): the SDK in `shared`, the

@@ -49,6 +49,9 @@ whether they may act at a restaurant is the `rbac` module's answer.
   restaurants and a restaurant's name.
 - `rbac` — `RbacService`: the company's Owner at sign-up, the company a person signs in
   to, and access at a restaurant.
+- `@menu-labs/shared/api` — types only (`import type`): the request bodies its DTOs
+  implement, the `data` of its answers and the error codes, shared with the frontends'
+  SDK ([ADR-0021](../../adr/ADR-0021-frontend-api-sdk.md)).
 
 ## Rules
 

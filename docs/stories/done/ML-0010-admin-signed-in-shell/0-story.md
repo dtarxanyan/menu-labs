@@ -23,7 +23,7 @@ The admin at `<restaurant address>/admin`, just far enough to show who is signed
   endpoint carrying this restaurant's address — and go there. With a live SSO session the
   person comes straight back with a code; without one they sign in on the partner's page
   first, then come back to this restaurant's admin (FR15,
-  [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
+  [ADR-0019](../../../architecture/adr/ADR-0019-partner-sso-sign-in.md)).
 - **"Sign out":** sign out everywhere, then the partner's sign-in page (FR16).
 - **Languages:** Armenian by default, Armenian / English / Russian, remembered in the
   browser (FR17).
@@ -42,11 +42,11 @@ The admin at `<restaurant address>/admin`, just far enough to show who is signed
 - Depends on: ML-0007 — exchange, session and the SSO endpoint; ML-0008 — refresh,
   sign-out, sign-in address; ML-0009 — the sign-in page it sends people to, and how the apps call
   the API
-- Architecture: [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md),
-  [ADR-0017](../../architecture/adr/ADR-0017-single-sign-on-identity.md),
-  [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)
-- Local setup: [local-development](../../../.claude/local-development.md) — ports, hosts
-- Patterns: [`react-dev.md`](../../../.claude/agents/react-dev.md) — the SPA's routing
+- Architecture: [ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md),
+  [ADR-0017](../../../architecture/adr/ADR-0017-single-sign-on-identity.md),
+  [ADR-0019](../../../architecture/adr/ADR-0019-partner-sso-sign-in.md)
+- Local setup: [local-development](../../../../.claude/local-development.md) — ports, hosts
+- Patterns: [`react-dev.md`](../../../../.claude/agents/react-dev.md) — the SPA's routing
   (TBD) and whatever ML-0009 decides
 
 ## Notes

@@ -2,9 +2,9 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.9
+version: 1.10
 created: 2026-11-01
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # SPEC-0001: Restaurant sign-up and staff sign-in
@@ -336,14 +336,16 @@ Tokens are refreshed by the guard on any closed request; there is no refresh end
   [ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md),
   [ADR-0018](../architecture/adr/ADR-0018-companies-and-role-assignments.md),
   [ADR-0019](../architecture/adr/ADR-0019-partner-sso-sign-in.md),
-  [ADR-0020](../architecture/adr/ADR-0020-frontend-design-system.md).
+  [ADR-0020](../architecture/adr/ADR-0020-frontend-design-system.md),
+  [ADR-0021](../architecture/adr/ADR-0021-frontend-api-sdk.md).
 - Patterns: in `nest-dev.md`, permissions per role are still TBD. Request validation,
   controllers, serialization, errors and work across several statements were decided
   while planning ML-0006; redirects, and how the signed-in person reaches a handler,
   while planning ML-0007. In `react-dev.md`, what the sign-up and sign-in pages need —
   components, settings, calling the API, forms, translations, errors, styling, tests —
-  was decided while planning ML-0009, on the design system of ADR-0020; the admin's
-  router is still TBD (ML-0010).
+  was decided while planning ML-0009, on the design system of ADR-0020; the admin's —
+  no router yet, its settings from `config.json`, its translations — while planning
+  ML-0010, every app calling the API through the SDK of ADR-0021.
 
 ## 14. Open questions
 None. How long the browser keeps the `ssoToken` and `refreshToken` cookies was settled
@@ -354,7 +356,7 @@ while planning ML-0007 (FR21).
 ### Architecture
 - Data model: Accounts, Sign-in, `companies`, `restaurants` — [data-model](../architecture/data-model.md)
 - API contracts: the three constraints on every endpoint — [api-contracts](../architecture/api-contracts.md)
-- ADRs: ADR-0010, ADR-0011, ADR-0014, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0020
+- ADRs: ADR-0010, ADR-0011, ADR-0014, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0020, ADR-0021
 
 ### Product
 - PRD goals: self-service onboarding through the partner's link; the Owner is whoever
@@ -375,3 +377,4 @@ while planning ML-0007 (FR21).
 | 1.7 | 2026-11-10 | FR21: the `ssoToken` and `refreshToken` cookies are kept 400 days and the database decides whether the session lives — §14's question closed (developer's decision while planning ML-0007); §12: a `GET` with no header is resolved from its own host, every other call still needs `X-Request-Host` (developer's decisions reviewing ML-0007; ADR-0016 revised) |
 | 1.8 | 2026-11-10 | FR12, AC11, §9: the guard refreshes, not a middleware; a replaced refresh token presented again within 30 seconds gets a new access token only, later it revokes the session; a failed refresh clears the restaurant's cookies; FR18: the window is a setting (developer's decisions while planning ML-0008) |
 | 1.9 | 2026-11-10 | §13: the frontend patterns the sign-up and sign-in pages need are decided (planning ML-0009), on the design system of ADR-0020, added to §13 and §15; no requirement or acceptance criterion changed (documentation audit of ML-0009) |
+| 1.10 | 2026-11-11 | §13: the admin's patterns are decided (planning ML-0010) — no router yet — and every app calls the API through the SDK of ADR-0021, added to §13 and §15; no requirement or acceptance criterion changed (documentation audit of ML-0010) |

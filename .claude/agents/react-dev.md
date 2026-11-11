@@ -316,6 +316,9 @@ in their first story.
   anything else Armenian — read in the browser, so one rule holds in both apps.
 - **Where the texts live:** `code/admin/intl/<screen>/<lang>.json`, and
   `code/admin/intl/common/<lang>.json`; the one screen today is `home`.
+- **Every text is in the bundle**, all three languages — a few kilobytes — so a switch
+  needs no request: `LanguageProvider` remembers the choice and the texts change in
+  place, with no reload (ML-0010).
 - **Each address remembers its own language.** The cookie belongs to its host, so a
   language chosen on the partner's sign-in page does not reach a restaurant's admin.
   Carrying it across is a later improvement, not in the spec.
