@@ -32,7 +32,7 @@ Three constraints now bind every endpoint, before any contract is written:
   ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)). A test checks every route.
   Once the gates are built, every closed route is also checked by its own policy, and a
   no is **403**; a route with no policy fails a test
-  ([ADR-0022](adr/ADR-0022-permissions-gates-and-policies.md), proposed).
+  ([ADR-0022](adr/ADR-0022-permissions-gates-and-policies.md), accepted).
 - **Redirects only to addresses the API builds**
   ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)). Any address an endpoint sends a
   person to — in a 302 or in a `redirectUrl` — is built from a template setting and an

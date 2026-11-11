@@ -522,7 +522,7 @@ decorator. Not through `AsyncLocalStorage` (Multi-Tenancy Scoping).
 
 **Permissions per action — gates and policies** (decided 2026-11-11,
 [ADR-0022](../../docs/architecture/adr/ADR-0022-permissions-gates-and-policies.md),
-proposed; not built yet):
+accepted; not built yet):
 - `permissions` and `role_permissions`, platform-level, rows from the migrations; one
   permission per role for now — `has_full_owner_access`, `has_full_admin_access`,
   `has_full_cook_access`, `has_full_accountant_access`.

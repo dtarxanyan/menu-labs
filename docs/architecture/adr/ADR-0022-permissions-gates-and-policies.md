@@ -1,6 +1,6 @@
 # ADR-0022: Permissions through gates and policies, one policy per closed route, and the allowed actions sent to the frontends
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-11
 - **Deciders:** <owner>
 

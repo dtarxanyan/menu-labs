@@ -4,7 +4,7 @@
 - **Date:** 2026-11-08
 - **Deciders:** <owner>
 
-> **Amended by [ADR-0022](ADR-0022-permissions-gates-and-policies.md)** (proposed).
+> **Amended by [ADR-0022](ADR-0022-permissions-gates-and-policies.md)** (accepted).
 > `permissions` and `role_permissions` are added now, one permission per role to start;
 > every closed route is checked by its policy. Role assignments are unchanged.
 

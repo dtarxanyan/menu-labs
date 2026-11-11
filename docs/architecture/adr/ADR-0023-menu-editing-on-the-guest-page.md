@@ -1,6 +1,6 @@
 # ADR-0023: The menu is edited on the guest's own page, every edit saved at once and kept in a history
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-11
 - **Deciders:** <owner>
 
