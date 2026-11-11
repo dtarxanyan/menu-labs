@@ -2,7 +2,7 @@
 story: ML-0010
 spec: SPEC-0001
 started: 2026-11-10
-last_updated: 2026-11-10
+last_updated: 2026-11-11
 ---
 
 # Report: ML-0010 The admin, signed in
@@ -20,8 +20,8 @@ last_updated: 2026-11-10
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -245,6 +245,14 @@ Notes:
     `/admin` redirect and `127.0.0.1`; `react-dev.md` — `app/` among the admin's folders.
   - After the fixes: lint, typecheck, unit tests green on all 5 projects (`admin` 39);
     integration 222; `admin`, `partners`, `shared`, `backend` build; Prettier clean.
+- **Test (2026-11-11): no code changed.** Every acceptance criterion maps to a test —
+  AC1 across `home-screen.spec.tsx` (name, email, "Sign out") and `app.spec.tsx` (the
+  switcher); AC3 and AC4 on the admin's side, the API's side in the earlier stories'
+  SSO and sign-out tests. Suite: `shared` 19, `admin` 39, `partners` 55, `customers` 1,
+  backend unit 181 and integration 222; lint, typecheck, builds green. Manual pass by
+  the developer, clean: a new restaurant's sign-up lands in its working admin; its Owner
+  opening Demo Restaurant's admin (403) goes through SSO to their own restaurant; "Back"
+  after signing in offers no used code.
 - **Planning: a 403 on the session is treated as a 401** — the spec covers only "not
   signed in" (FR15); confirmed by the developer, 2026-11-10.
 

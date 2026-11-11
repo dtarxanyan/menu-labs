@@ -1,11 +1,11 @@
 # Plan: ML-0010 The admin, signed in
 
 ## Acceptance criteria
-- [ ] AC1 — GIVEN a signed-in Owner, WHEN the admin opens, THEN it shows the restaurant's name, the email, the language switcher and "Sign out" (spec AC12)
-- [ ] AC2 — GIVEN the admin opened with a valid code, WHEN it loads, THEN the Owner is signed in and the code is no longer in the address bar (spec AC8)
-- [ ] AC3 — GIVEN no valid sign-in at Demo Restaurant and no SSO session, WHEN `demo.menulabs.localhost:4400/admin` opens, THEN the browser goes through MenuLabs' SSO endpoint to its sign-in page, and after signing in there it is back in Demo Restaurant's admin; AND GIVEN a live SSO session of the Owner, THEN it is back in the admin without a password being asked (spec AC13)
-- [ ] AC4 — GIVEN an Owner signed in in two browsers, WHEN they press "Sign out" in one, THEN that one is on the partner's sign-in page, and the other is sent there on its next request (spec AC14)
-- [ ] AC5 — GIVEN the admin opened for the first time, WHEN it renders, THEN it is in Armenian; AND WHEN English or Russian is chosen, THEN it switches and stays so on the next visit (spec AC15)
+- [x] AC1 — GIVEN a signed-in Owner, WHEN the admin opens, THEN it shows the restaurant's name, the email, the language switcher and "Sign out" (spec AC12)
+- [x] AC2 — GIVEN the admin opened with a valid code, WHEN it loads, THEN the Owner is signed in and the code is no longer in the address bar (spec AC8)
+- [x] AC3 — GIVEN no valid sign-in at Demo Restaurant and no SSO session, WHEN `demo.menulabs.localhost:4400/admin` opens, THEN the browser goes through MenuLabs' SSO endpoint to its sign-in page, and after signing in there it is back in Demo Restaurant's admin; AND GIVEN a live SSO session of the Owner, THEN it is back in the admin without a password being asked (spec AC13)
+- [x] AC4 — GIVEN an Owner signed in in two browsers, WHEN they press "Sign out" in one, THEN that one is on the partner's sign-in page, and the other is sent there on its next request (spec AC14)
+- [x] AC5 — GIVEN the admin opened for the first time, WHEN it renders, THEN it is in Armenian; AND WHEN English or Russian is chosen, THEN it switches and stays so on the next visit (spec AC15)
 
 ## Decisions taken in planning (2026-11-10)
 
