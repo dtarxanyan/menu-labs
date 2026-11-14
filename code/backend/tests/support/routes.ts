@@ -158,3 +158,28 @@ export function findRoutesWithoutPolicy(app: INestApplication): string[] {
         `${route.httpMethod} ${route.path} (${actionNameOf(route.controller, route.method)})`,
     );
 }
+
+/**
+ * The controller class names that more than one class of the application uses — each as
+ * "Name: path, path". Action names come from the class name, so two such classes would
+ * share them, and one could run under the other's policy (ADR-0022).
+ */
+export function findControllerNamesUsedTwice(app: INestApplication): string[] {
+  const classesByName = new Map<string, Type<unknown>[]>();
+  for (const controller of new Set(
+    listRoutes(app).map((route) => route.controller),
+  )) {
+    classesByName.set(controller.name, [
+      ...(classesByName.get(controller.name) ?? []),
+      controller,
+    ]);
+  }
+  return [...classesByName]
+    .filter(([, classes]) => classes.length > 1)
+    .map(
+      ([name, classes]) =>
+        `${name}: ${classes
+          .map((controller) => Reflect.getMetadata(PATH_METADATA, controller))
+          .join(', ')}`,
+    );
+}

@@ -708,6 +708,13 @@ code/backend/tests/
   restaurant address, and fails naming any route that answers without 401 where it is
   not public. A second test proves the walker itself catches a route the guard does not
   cover. A new route needs nothing in either test.
+- **Every closed route has a policy** (ML-0014) — proven by
+  `tests/integration/rbac/every-route-has-a-policy.spec.ts`, with
+  `findRoutesWithoutPolicy` and `findControllerNamesUsedTwice` (`tests/support/routes.ts`).
+  It fails naming any route on no public list that has no entry in the config, and any
+  controller name two classes share, since they would share action names
+  ([ADR-0022](../../docs/architecture/adr/ADR-0022-permissions-gates-and-policies.md)).
+  A new closed route needs its config entry, nothing in the test.
 - **An HTTP test loads `code/backend/.env`**, because the real `AppModule` does. A value
   in the environment wins over the file, so the global setup must put **every setting
   that leads to an outside service** — today the database — into the environment

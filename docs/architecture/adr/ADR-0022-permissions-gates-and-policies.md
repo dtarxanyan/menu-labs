@@ -4,6 +4,11 @@
 - **Date:** 2026-11-11
 - **Deciders:** <owner>
 
+> **Note, 2026-11-14 (ML-0014).** Two open questions are answered in
+> [`nest-dev.md`](../../../.claude/agents/nest-dev.md) (Permission / Role System): the
+> config and the policies live in `rbac`; today's closed routes share `basePolicy`. How a
+> frontend asks about one record stays open.
+
 ## Context
 
 Until now the API asks one question of a signed-in person at a restaurant: do they hold
@@ -110,9 +115,10 @@ with no role here, simply sees the page without staff tools.
   order.
 - **The policies of the routes closed today** — `GET /api/auth/session`,
   `POST /api/auth/sign-out` — and of `GET /api/rbac/allowed-actions` itself. Decided when
-  the gates are built.
+  the gates are built — answered, see the note above.
 - **Where the config and the policies live** — one file in `rbac`, or each module's
-  next to its controller. Decided when the gates are built, in `nest-dev.md`.
+  next to its controller. Decided when the gates are built, in `nest-dev.md` — answered,
+  see the note above.
 
 ## Alternatives considered
 

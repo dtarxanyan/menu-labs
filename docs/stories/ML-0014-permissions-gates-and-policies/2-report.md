@@ -2,7 +2,7 @@
 story: ML-0014
 spec: SPEC-0002
 started: 2026-11-14
-last_updated: 2026-11-14
+last_updated: 2026-11-15
 ---
 
 # Report: ML-0014 Permissions through gates and policies
@@ -19,8 +19,8 @@ last_updated: 2026-11-14
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -130,6 +130,16 @@ green; backend integration 243 green.
   (`tests/support/fake-api-client.tsx`) gained an `rbac` group with
   `getAllowedActions: vi.fn()`. Not in the plan: they are typed to satisfy `ApiClient`,
   so the new group broke both apps' typecheck without it.
+- **Review — Step 5's route test also checks controller names.** Action names come from
+  the class name, so two controller classes of one name would share them and one could
+  run under the other's policy. `findControllerNamesUsedTwice` in
+  `tests/support/routes.ts` and two tests in `every-route-has-a-policy.spec.ts`: the real
+  app has none; a name two classes share is named with their paths. The developer chose
+  the test over prefixing action names with the module, which would amend ADR-0022.
+- **Review — docs.** The modules index lists `permissions` and `role_permissions` for
+  `rbac`; ADR-0022 has a note that two of its open questions are answered in
+  `nest-dev.md`; the `rbac` module doc no longer lists files for the config;
+  `nest-dev.md` Testing describes the policy route test.
 
 ## Open issues
 _None yet._

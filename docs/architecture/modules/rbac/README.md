@@ -34,10 +34,10 @@ none reads its tables. It does not sign anyone in — that is the `auth` module.
 - `PermissionGate` — `allows(actionName, person)`: runs the action's policy, no policy →
   no; `allowedActions(person)`: every action whose policy says yes (ADR-0022). The
   global guard in `auth` runs it on every closed route.
-- **The config of route policies** — `src/rbac/route-policies.ts`, one
-  `routePolicy({ controller, method, policy })` per closed route, provided under
-  `routePoliciesToken`; the policies in `src/rbac/policies.ts`, the permission names in
-  `src/rbac/permissions.ts`, action names from `actionNameOf` (`src/rbac/action-name.ts`).
+- **The config of route policies** — one entry per closed route, each naming its
+  controller method and its policy; a route on no public list without one fails the
+  route test ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role
+  System).
 
 ## Depends on
 
