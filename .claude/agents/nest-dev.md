@@ -329,15 +329,25 @@ it. The table's policy still refuses a row for another restaurant.
 
 **What the application filter does not cover** — only Row-Level Security does, so these are
 not used in application code until a pattern for them is written here:
-- **Nested relations.** The extension sees the top-level operation only. An `include` or
-  `select` of a relation, or a nested write (`data: { restaurants: { create: … } }`), is not
-  narrowed by it — the policy still applies, because it runs inside the same transaction.
-  A repository reads and writes its own table only.
-  **Except reading platform-level tables** (decided 2026-11-14, planning ML-0014): a
-  `select` through relations may reach tables classed `platform` in `scoped-models.ts`,
-  which have nothing to narrow — e.g. a role assignment's role, its permissions and their
-  names, in one query. Never a partner- or restaurant-owned table, and never a nested
-  write.
+- **Nested relations** (rule rewritten 2026-11-15, planning ML-0015). The extension sees
+  the top-level operation only: an `include` or `select` of a relation is not narrowed by
+  it — the policy still applies, because it runs inside the same transaction.
+  **Reading through a relation is allowed when the related rows can never be wider than
+  the parent row the scope already let through:**
+  - a table classed `platform` in `scoped-models.ts` — nothing to narrow (a role
+    assignment's role and its permissions);
+  - a row of the same class as its parent, tied to it by a composite foreign key that
+    holds the scope's columns — `(…, partner_id)` for partner-owned, `(…, restaurant_id)`
+    for restaurant-owned — so it is in the parent's partner and restaurant by
+    construction (a menu's translations, a category's places in menus).
+
+  **Not allowed:** from a platform row to scoped rows (an identity's role assignments —
+  every partner's), and from a wider row to rows narrowed by the restaurant (a company's
+  restaurants or role assignments, a partner's anything restaurant-owned). Those are read
+  from their own table, by their own repository.
+  **Nested writes are never used** (`data: { restaurants: { create: … } }`): the
+  extension cannot set the scope on them or refuse a move. Each table is written by its
+  own repository, together in a unit of work.
 - **`$transaction`.** Never called by application code; work that spans several
   statements uses a unit of work (below).
 
@@ -453,9 +463,55 @@ image; a bad migration by a new one.
 **Enums** (decided 2026-11-01, ML-0006): a fixed list of values is a **Postgres enum**,
 declared in `schema.prisma`. Its type is named `snake_case` after the table and then the
 column, with `@@map`; its values are `camelCase`, the same in code and in the database.
-None exists today: roles, the first list, became a table (Permission / Role System).
+The first is **`language`** (decided 2026-11-15, planning ML-0015): its values are
+ISO 639-1 codes — `hy`, `en`, `ru` — which are also BCP 47 language tags, so they go to
+`Intl`, `use-intl` and `Accept-Language` as they are. It is named `language`, not after a
+table and column, because several tables share it (the restaurant's language, every
+translation table) — the one exception to the naming rule. Other standards the same way:
+a time zone is its IANA name in `text` (`Asia/Yerevan`), a currency its ISO 4217 code in
+`text` with a `CHECK` on three capital letters (`AMD`) — lists too long or too changing
+for an enum.
 
-**Soft deletes:** decided per table, in its spec.
+**Soft deletes** (decided 2026-11-15, planning ML-0015; which tables, in their spec):
+- A nullable `deleted_at timestamptz`; empty on a live row. Who deleted it is in the
+  history, not a column.
+- **A Client Extension hides deleted rows, like Eloquent's `SoftDeletes`**
+  (`src/database/soft-delete.extension.ts`), for the models listed in
+  `scoped-models.ts`. On reads and updates it adds `deletedAt: null`; a `delete` becomes
+  an `update` setting `deletedAt` to now. **A query whose `where` names `deletedAt`
+  itself is left alone** — that is how a repository reads the deleted rows or brings one
+  back (Eloquent's `withTrashed` / `onlyTrashed`).
+- A uniqueness rule a deleted row must not block is a **partial unique index**
+  `… WHERE deleted_at IS NULL`, hand-written in the migration. A rule deleted rows must
+  keep holding is a plain unique index (a menu's slug, so an old QR code never leads into
+  another menu).
+- The API deletes with `DELETE`, and brings back with its own operation.
+
+**Texts in several languages** (decided 2026-11-15, planning ML-0015): a translation table
+per table, `<table singular>_translations` — the row, `language`, and the texts — of
+the same class as its parent and tied to it by `(…_id, restaurant_id)`, unique
+(`…_id`, `language`). Only filled languages have a row. Read through the relation
+(Multi-Tenancy Scoping, Nested relations), written by its own repository.
+**The API answers one language**: the `Accept-Language` header (BCP 47), read with
+`@RequestLanguage()` (`src/common/`) — the first tag whose language is supported, else
+none — and every text comes back as one string, in that language or else in the
+restaurant's. Only an edit form reads all languages of one record, with no fallback.
+
+**Order among siblings** (decided 2026-11-15, planning ML-0015): an integer `position`,
+1 for the first. A move shifts the rows between the old and the new place by one, in a
+unit of work; a position below 1 puts the row first, past the end last. Deleting closes
+the gap and the deleted row keeps its old position; bringing it back opens the gap
+there again.
+
+**An edit's history** (decided 2026-11-15, planning ML-0015;
+[ADR-0023](../../docs/architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md)): the
+`menu-history` module's `MenuHistoryService.record(editor, recordsBefore, recordsAfter)`,
+called by the service that makes the edit, **in the same unit of work**. Before and after
+hold every row the edit changed — shifted siblings too — grouped by table:
+`{ "menus": [...], "menu_translations": [...] }`. The editor is
+`{ identityId, actionName }`: the controller takes the action's name from
+`@CurrentAction()` (`src/rbac/`, built on `actionNameOf`) and the identity from
+`@SignedInStaff()`, and passes both on — never a name written by hand.
 
 ---
 
