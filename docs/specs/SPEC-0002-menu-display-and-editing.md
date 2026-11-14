@@ -2,9 +2,9 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.2
+version: 1.3
 created: 2026-11-13
-updated: 2026-11-14
+updated: 2026-11-15
 ---
 
 # SPEC-0002: Menu display and editing
@@ -343,8 +343,12 @@ request and answer shapes are settled in the plan.
   `.env.example` before the Cloudflare key is used. Its own story.
 - **The `pages` module** (FR30–FR33): ADR-0026 — every address across apps.
 - Patterns not yet decided: in `react-dev.md`, the `customers` patterns (Server and client
-  components, data loading); in `nest-dev.md`, soft delete and the gates' open questions
-  (ADR-0022). Decided while planning the first stories.
+  components, data loading); in `nest-dev.md`, soft delete. Decided while planning the
+  first stories.
+- The gates' open questions (ADR-0022): where the config and the policies live, and the
+  policies of the routes closed before this spec, were answered planning ML-0014 and are
+  in `nest-dev.md` (Permission / Role System). How a frontend asks about one record stays
+  open, decided at the first case that needs it.
 
 ## 14. Open questions
 - How order is stored so an item can go between two others without renumbering the whole
@@ -374,3 +378,4 @@ request and answer shapes are settled in the plan.
 | 1.0 | 2026-11-13 | Initial draft |
 | 1.1 | 2026-11-14 | FR8, §8, §13: images through the image service of ADR-0024; secrets out of git, ADR-0025 (`/architecture` 2026-11-14) |
 | 1.2 | 2026-11-14 | Several menus per restaurant at `/menu/<slug>`, and the restaurant's home page listing them; a "published" flag on the restaurant and each menu; categories in several menus with a flag and a window per menu; time windows refuse a start equal to the end; positions past the ends; restore rules for dishes, categories and menus; an accountant sees only the guest's pages; addresses across apps from `GET /api/pages/links` (ADR-0026); the six open questions of 1.1 closed, two new (developer's answers, 2026-11-14) |
+| 1.3 | 2026-11-15 | §13: two of the gates' open questions answered while planning ML-0014 — where the config and the policies live, and the policies of the routes closed before this spec (recorded in `nest-dev.md`) |

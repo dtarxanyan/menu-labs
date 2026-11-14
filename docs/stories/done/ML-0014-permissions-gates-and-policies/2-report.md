@@ -21,7 +21,7 @@ last_updated: 2026-11-15
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -142,7 +142,14 @@ green; backend integration 243 green.
   `nest-dev.md` Testing describes the policy route test.
 
 ## Open issues
-_None yet._
+- **Document — SPEC-0002 §13 is stale** (developer, 2026-11-15: "fix it"). It says the
+  gates' open questions (ADR-0022) are not decided yet; two of them were answered while
+  planning this story and are recorded in `nest-dev.md` and a note in ADR-0022 — where
+  the config and the policies live (`rbac`), and today's closed routes' policy
+  (`basePolicy`). A spec changes only through `/spec`, with a version bump and a
+  changelog entry.
+
+  **Resolved 2026-11-15:** SPEC-0002 v1.3 updates §13 through `/spec`.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

@@ -6,14 +6,24 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **Company** — a business inside a Partner that owns one or more Restaurants. It groups them; it is not a level of isolation.
 - **Restaurant** — one restaurant, inside a Partner and a Company. The second level of isolation.
 - **Domain** — a web address (hostname), such as `menulabs.com`, that a Partner is reached on. Not the business-logic sense of the word.
-- **Slug** — a Restaurant's short name in its address: `demo` in `demo.menulabs.com`. Unique within its Partner.
+- **Slug** — a short name in an address: `demo` in `demo.menulabs.com` for a Restaurant, `main` in `/menu/main` for a Menu.
+- **Restaurant address** — a Restaurant's own web address: its Slug under its Partner's Domain, such as `demo.menulabs.com`. Not the Partner's Domain itself.
 - **Position** — a kitchen station (e.g. hot dishes) that receives its part of an order.
 - **Cabinet** — a registered guest's personal account area.
 - **User** — a staff member who holds a Role assignment in a Company or in one of its Restaurants, and works in the Admin Interface. A Guest is not a User, and neither is a Partner.
-- **Role** — a User's access level: Owner, Admin, Cook, or Accountant. The Role decides what the User can see and do in the Admin Interface.
+- **Role** — a User's access level: Owner, Admin, Cook, or Accountant. It hands the User a set of Permissions.
 - **Role assignment** — a person's Role in a whole Company, or in one of its Restaurants.
-- **Admin Interface** — the web dashboard staff use to run a Restaurant. Open to every Role, with each Role seeing only its own part. Despite the name, it is not limited to the Admin role.
+- **Permission** — one thing a User is allowed to do. A Role is a set of Permissions.
+- **Admin Interface** — the web dashboard staff use to run a Restaurant. Despite the name, it is not only for the Admin role.
 - **Identity** — a person's one sign-in for the whole platform: an email and a password. Every account the person holds — staff, guest — belongs to it.
 - **SSO session** — one sign-in of a person, with one lifetime, from which their sign-in at each Restaurant is issued.
 - **One-time code** — a short-lived code, usable once, that carries a signed-in person from their Partner's Domain to their Restaurant's address.
 - **Guest** — a diner using the guest-facing app via NFC/QR; may be anonymous or registered (see Cabinet). A Guest is not a User and has no Role.
+- **Menu** — one of a Restaurant's menus, made of Categories and their Dishes, at its own address. Not the whole of what the Restaurant offers.
+- **Category** — a group of Dishes inside Menus. One Category can be in several Menus.
+- **Dish** — one item of a Menu, with a name and a price. One Dish can be in several Categories.
+- **Published** — open to Guests; said of a Restaurant or a Menu. Differs from Hidden, which is said of a Category or a Dish.
+- **Hidden** — switched off for Guests by staff; said of a Category or a Dish. Differs from Published, which is said of a Restaurant or a Menu.
+- **Edit mode** — the Restaurant's guest pages with editing tools turned on, for staff whose Permissions allow it. Not the Admin Interface.
+- **Menu history** — the record of every edit of a Restaurant's Menus, Categories and Dishes: what was done, by whom, when.
+- **Component variant** — one of the looks a kind of page component can take, chosen per Restaurant.
