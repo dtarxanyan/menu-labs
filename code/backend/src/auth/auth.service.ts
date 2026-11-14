@@ -29,7 +29,7 @@ import {
   throwawayPasswordHash,
   verifyPassword,
 } from './password';
-import { RedirectAddresses } from './redirect-addresses';
+import { PageAddresses } from '../pages/page-addresses';
 import { SessionService } from './session.service';
 
 const millisecondsPerSecond = 1000;
@@ -41,9 +41,9 @@ type ChosenRestaurant = { id: string; address: string };
 type SignedInAnswer = { redirectUrl: string; ssoToken: string };
 
 /**
- * Who a person is and where they go: sign-up, sign-in on the partner's domain, the SSO
- * endpoint and the sign-in address. The session and a restaurant's tokens are
- * `SessionService`'s.
+ * Who a person is and where they go: sign-up, sign-in on the partner's domain and the
+ * SSO endpoint. The session and a restaurant's tokens are `SessionService`'s; the
+ * addresses, the `pages` module's.
  */
 @Injectable()
 export class AuthService {
@@ -64,7 +64,7 @@ export class AuthService {
     private readonly domainService: DomainService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
-    private readonly redirectAddresses: RedirectAddresses,
+    private readonly pageAddresses: PageAddresses,
     private readonly sessionService: SessionService,
     configService: ConfigService,
   ) {
@@ -135,7 +135,7 @@ export class AuthService {
     );
 
     return {
-      redirectUrl: this.redirectAddresses.restaurantAdmin(
+      redirectUrl: this.pageAddresses.restaurantAdmin(
         `${restaurant.slug}.${partnerHost}`,
         code,
       ),
@@ -209,10 +209,7 @@ export class AuthService {
     });
 
     return {
-      redirectUrl: this.redirectAddresses.restaurantAdmin(
-        restaurant.address,
-        code,
-      ),
+      redirectUrl: this.pageAddresses.restaurantAdmin(restaurant.address, code),
       ssoToken,
     };
   }
@@ -236,7 +233,7 @@ export class AuthService {
       ? await this.resolveRestaurantOfPartner(requestedAddress, partnerId)
       : null;
     const toSignIn = {
-      url: this.redirectAddresses.partnerSignIn(
+      url: this.pageAddresses.partnerSignIn(
         partnerHost,
         requestedRestaurant?.address,
       ),
@@ -276,26 +273,8 @@ export class AuthService {
       return toSignIn;
     }
     return {
-      url: this.redirectAddresses.restaurantAdmin(restaurant.address, code),
+      url: this.pageAddresses.restaurantAdmin(restaurant.address, code),
       ssoToken,
-    };
-  }
-
-  /**
-   * The partner's SSO endpoint, carrying this restaurant's address — where its admin
-   * sends someone who is not signed in (SPEC-0001, FR15).
-   */
-  async findSignInAddress(
-    restaurantHost: string,
-  ): Promise<{ signInUrl: string }> {
-    const partnerAddress = await this.domainService.findPartnerAddress(
-      this.partnerInScope(),
-    );
-    return {
-      signInUrl: this.redirectAddresses.partnerSso(
-        partnerAddress,
-        restaurantHost,
-      ),
     };
   }
 

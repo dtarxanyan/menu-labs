@@ -54,11 +54,6 @@ describe('the auth endpoints', () => {
     ],
     ['getSession', () => auth.getSession(), ['GET', '/auth/session']],
     ['signOut', () => auth.signOut(), ['POST', '/auth/sign-out']],
-    [
-      'getSignInAddress',
-      () => auth.getSignInAddress(),
-      ['GET', '/auth/sign-in-address'],
-    ],
   ])('%s calls its endpoint', async (_name, call, expectedArguments) => {
     await call();
 

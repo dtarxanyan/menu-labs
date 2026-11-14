@@ -105,17 +105,20 @@ describe('the API client', () => {
   });
 
   it('gives back the data of a success', async () => {
+    const partnerLinks = {
+      homeUrl: 'http://menulabs.localhost:4200/',
+      signUpUrl: 'http://menulabs.localhost:4200/signup',
+      signInUrl: 'http://menulabs.localhost:4200/login',
+    };
     fetchMock.mockResolvedValue(
-      jsonAnswer(200, {
-        data: { signInUrl: 'http://menulabs.localhost:3000/api/auth/sso' },
-      }),
+      jsonAnswer(200, { data: { partner: partnerLinks } }),
     );
 
     await expect(
-      createApiClient(browserOptions).auth.getSignInAddress(),
+      createApiClient(browserOptions).pages.getLinks(),
     ).resolves.toEqual({
       outcome: 'success',
-      data: { signInUrl: 'http://menulabs.localhost:3000/api/auth/sso' },
+      data: { partner: partnerLinks },
     });
   });
 

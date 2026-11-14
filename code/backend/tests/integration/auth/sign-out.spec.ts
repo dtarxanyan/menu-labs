@@ -5,7 +5,7 @@ import request from 'supertest';
 import { seedDatabase } from '../../../prisma/seed';
 import { AppModule } from '../../../src/app/app.module';
 import { hashPassword } from '../../../src/auth/password';
-import { codeParameter } from '../../../src/auth/redirect-addresses';
+import { codeParameter } from '../../../src/pages/page-addresses';
 import { hashSecretToken } from '../../../src/auth/secret-token';
 import {
   accessTokenCookieName,
@@ -27,7 +27,7 @@ import {
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 const unauthorized = { statusCode: 401, message: 'unauthorized' };
 
-describe('POST /api/auth/sign-out and GET /api/auth/sign-in-address, on the real application', () => {
+describe('POST /api/auth/sign-out, on the real application', () => {
   const owner = createOwnerPrisma();
   const emailDomain = `${randomUUID()}.example.com`;
   let app: INestApplication;
@@ -192,26 +192,11 @@ describe('POST /api/auth/sign-out and GET /api/auth/sign-in-address, on the real
     });
   });
 
-  describe('sign-in-address', () => {
-    // AC5
-    it("answers MenuLabs' SSO endpoint carrying demo.menulabs.localhost, with no sign-in", async () => {
-      await request(app.getHttpServer())
-        .get('/api/auth/sign-in-address')
-        .set(requestHostHeader, 'demo.menulabs.localhost')
-        .expect(200, {
-          data: {
-            signInUrl:
-              'http://menulabs.localhost:3000/api/auth/sso?restaurant=demo.menulabs.localhost',
-          },
-        });
-    });
-
-    // AC6 — public on a restaurant's address only
-    it('answers 401 on a partner domain', async () => {
-      await request(app.getHttpServer())
-        .get('/api/auth/sign-in-address')
-        .set(requestHostHeader, 'menulabs.localhost')
-        .expect(401, unauthorized);
-    });
+  // AC3 — replaced by restaurant.signInUrl of GET /api/pages/links (ADR-0026)
+  it('no longer answers GET /api/auth/sign-in-address', async () => {
+    await request(app.getHttpServer())
+      .get('/api/auth/sign-in-address')
+      .set(requestHostHeader, 'demo.menulabs.localhost')
+      .expect(404);
   });
 });

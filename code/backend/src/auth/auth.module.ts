@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { CompanyModule } from '../company/company.module';
 import { DatabaseModule } from '../database/database.module';
 import { DomainModule } from '../domain/domain.module';
+import { PagesModule } from '../pages/pages.module';
 import { RbacModule } from '../rbac/rbac.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
 import { AuthController } from './auth.controller';
@@ -16,7 +17,6 @@ import { PrismaOneTimeCodeRepository } from './prisma-one-time-code.repository';
 import { PrismaSignInRepository } from './prisma-sign-in.repository';
 import { PrismaTokenRepository } from './prisma-token.repository';
 import { publicEndpoints, publicEndpointsToken } from './public-endpoints';
-import { RedirectAddresses } from './redirect-addresses';
 import { SessionService } from './session.service';
 import { SessionCookies } from './session-cookies';
 import { signInRepositoryToken } from './sign-in.repository';
@@ -30,6 +30,7 @@ import { tokenRepositoryToken } from './token.repository';
     DomainModule,
     RestaurantModule,
     RbacModule,
+    PagesModule,
   ],
   controllers: [AuthController],
   providers: [
@@ -37,7 +38,6 @@ import { tokenRepositoryToken } from './token.repository';
     { provide: APP_GUARD, useClass: SignedInGuard },
     AuthService,
     SessionService,
-    RedirectAddresses,
     SessionCookies,
     { provide: identityRepositoryToken, useClass: PrismaIdentityRepository },
     {

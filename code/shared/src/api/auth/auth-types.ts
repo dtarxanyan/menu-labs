@@ -31,8 +31,3 @@ export type SessionData = {
   email: string;
   restaurant: { name: string };
 };
-
-/** `GET /api/auth/sign-in-address` — where a restaurant's admin sends a person to sign in. */
-export type SignInAddressData = {
-  signInUrl: string;
-};

@@ -3,9 +3,10 @@ import { join } from 'node:path';
 export const requiredSettings = [
   'DATABASE_URL',
   'REQUEST_HOST_HEADER',
+  'PARTNER_SITE_ADDRESS_TEMPLATE',
+  'RESTAURANT_SITE_ADDRESS_TEMPLATE',
   'RESTAURANT_ADMIN_ADDRESS_TEMPLATE',
-  'PARTNER_SIGN_IN_ADDRESS_TEMPLATE',
-  'PARTNER_SSO_ADDRESS_TEMPLATE',
+  'API_ADDRESS_TEMPLATE',
   'ONE_TIME_CODE_LIFETIME_SECONDS',
   'ACCESS_TOKEN_LIFETIME_SECONDS',
   'SESSION_LIFETIME_SECONDS',
@@ -24,11 +25,14 @@ export const appEnvironments = ['local', 'dev', 'stage', 'prod'] as const;
 /** A developer's machine — the one environment that allows cross-origin calls. */
 export const localAppEnvironment = 'local';
 
-/** The place in RESTAURANT_ADMIN_ADDRESS_TEMPLATE that the restaurant's address fills. */
+/** The place in a restaurant app's base address that the restaurant's address fills. */
 export const restaurantAddressPlaceholder = '{restaurantAddress}';
 
-/** The place in the partner's address templates that the partner's address fills. */
+/** The place in the partner site's base address that the partner's address fills. */
 export const partnerAddressPlaceholder = '{partnerAddress}';
+
+/** The place in the API's base address that any address it is reached on fills. */
+export const apiAddressPlaceholder = '{address}';
 
 const wholeNumberAboveZero = /^[1-9]\d*$/;
 
@@ -38,15 +42,19 @@ function invalidSettingReason(
   value: string,
 ): string | null {
   switch (name) {
+    case 'RESTAURANT_SITE_ADDRESS_TEMPLATE':
     case 'RESTAURANT_ADMIN_ADDRESS_TEMPLATE':
       return value.includes(restaurantAddressPlaceholder)
         ? null
         : `must contain ${restaurantAddressPlaceholder}`;
-    case 'PARTNER_SIGN_IN_ADDRESS_TEMPLATE':
-    case 'PARTNER_SSO_ADDRESS_TEMPLATE':
+    case 'PARTNER_SITE_ADDRESS_TEMPLATE':
       return value.includes(partnerAddressPlaceholder)
         ? null
         : `must contain ${partnerAddressPlaceholder}`;
+    case 'API_ADDRESS_TEMPLATE':
+      return value.includes(apiAddressPlaceholder)
+        ? null
+        : `must contain ${apiAddressPlaceholder}`;
     case 'ONE_TIME_CODE_LIFETIME_SECONDS':
     case 'ACCESS_TOKEN_LIFETIME_SECONDS':
     case 'SESSION_LIFETIME_SECONDS':

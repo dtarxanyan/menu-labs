@@ -8,9 +8,10 @@ describe('validateSettings', () => {
   const completeSettings = {
     DATABASE_URL: 'postgresql://somewhere/menulabs',
     REQUEST_HOST_HEADER: 'x-request-host',
+    PARTNER_SITE_ADDRESS_TEMPLATE: 'http://{partnerAddress}:4200',
+    RESTAURANT_SITE_ADDRESS_TEMPLATE: 'http://{restaurantAddress}:4300',
     RESTAURANT_ADMIN_ADDRESS_TEMPLATE: 'http://{restaurantAddress}:4400/admin',
-    PARTNER_SIGN_IN_ADDRESS_TEMPLATE: 'http://{partnerAddress}:4200/login',
-    PARTNER_SSO_ADDRESS_TEMPLATE: 'http://{partnerAddress}:3000/api/auth/sso',
+    API_ADDRESS_TEMPLATE: 'http://{address}:3000/api',
     ONE_TIME_CODE_LIFETIME_SECONDS: '60',
     ACCESS_TOKEN_LIFETIME_SECONDS: '900',
     SESSION_LIFETIME_SECONDS: '2592000',
@@ -44,17 +45,6 @@ describe('validateSettings', () => {
   it('names every missing setting at once', () => {
     expect(() => validateSettings({})).toThrow(
       `Missing required settings: ${requiredSettings.join(', ')}`,
-    );
-  });
-
-  it('stops the API when the address template has no place for the restaurant', () => {
-    expect(() =>
-      validateSettings({
-        ...completeSettings,
-        RESTAURANT_ADMIN_ADDRESS_TEMPLATE: 'http://menulabs.localhost/admin',
-      }),
-    ).toThrow(
-      'Invalid settings: RESTAURANT_ADMIN_ADDRESS_TEMPLATE must contain {restaurantAddress}',
     );
   });
 
@@ -124,18 +114,30 @@ describe('validateSettings', () => {
     expect(validateSettings(settings)).toBe(settings);
   });
 
+  // AC6
   it.each([
     [
-      'PARTNER_SIGN_IN_ADDRESS_TEMPLATE',
-      'http://menulabs.localhost:4200/login',
+      'PARTNER_SITE_ADDRESS_TEMPLATE',
+      'http://menulabs.localhost:4200',
+      '{partnerAddress}',
     ],
     [
-      'PARTNER_SSO_ADDRESS_TEMPLATE',
-      'http://menulabs.localhost:3000/api/auth/sso',
+      'RESTAURANT_SITE_ADDRESS_TEMPLATE',
+      'http://demo.menulabs.localhost:4300',
+      '{restaurantAddress}',
     ],
-  ])('stops the API when %s has no place for the partner', (name, template) => {
-    expect(() =>
-      validateSettings({ ...completeSettings, [name]: template }),
-    ).toThrow(`Invalid settings: ${name} must contain {partnerAddress}`);
-  });
+    [
+      'RESTAURANT_ADMIN_ADDRESS_TEMPLATE',
+      'http://demo.menulabs.localhost:4400/admin',
+      '{restaurantAddress}',
+    ],
+    ['API_ADDRESS_TEMPLATE', 'http://localhost:3000/api', '{address}'],
+  ])(
+    'stops the API when %s has no place for the address it is given',
+    (name, template, placeholder) => {
+      expect(() =>
+        validateSettings({ ...completeSettings, [name]: template }),
+      ).toThrow(`Invalid settings: ${name} must contain ${placeholder}`);
+    },
+  );
 });

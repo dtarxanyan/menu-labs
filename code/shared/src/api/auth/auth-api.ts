@@ -3,7 +3,6 @@ import type {
   ExchangeRequestBody,
   RedirectData,
   SessionData,
-  SignInAddressData,
   SignInRequestBody,
   SignUpRequestBody,
 } from '@menu-labs/shared/api/auth/auth-types';
@@ -19,7 +18,5 @@ export function authApi(send: SendToApi) {
       send<undefined>('POST', '/auth/exchange', requestBody),
     getSession: () => send<SessionData>('GET', '/auth/session'),
     signOut: () => send<undefined>('POST', '/auth/sign-out'),
-    getSignInAddress: () =>
-      send<SignInAddressData>('GET', '/auth/sign-in-address'),
   };
 }

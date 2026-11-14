@@ -34,13 +34,19 @@ export function useAdminSession() {
   const hasStarted = useRef(false);
 
   const goToSignIn = useCallback(async () => {
-    const signInAddress = await apiClient.auth.getSignInAddress();
-    if (signInAddress.outcome !== 'success') {
+    // The restaurant's sign-in address is among its page links (ADR-0026); with no
+    // restaurant block the address is not a restaurant's, and there is nowhere to go.
+    const links = await apiClient.pages.getLinks();
+    const signInUrl =
+      links.outcome === 'success'
+        ? links.data.restaurant?.signInUrl
+        : undefined;
+    if (!signInUrl) {
       setAdminSession({ status: 'failed' });
       return;
     }
     setAdminSession({ status: 'leaving' });
-    goToAddress(signInAddress.data.signInUrl);
+    goToAddress(signInUrl);
   }, [apiClient]);
 
   const load = useCallback(async () => {

@@ -4,6 +4,10 @@
 - **Date:** 2026-11-10
 - **Deciders:** <owner>
 
+> **Note, 2026-11-14 (ML-0013, [ADR-0026](ADR-0026-pages-module.md)).** `getSignInAddress`
+> and `SignInAddressData` are gone; the SDK has a `pages` group, `api.pages.getLinks()`,
+> typed by `PageLinksData`. The rest stands.
+
 ## Context
 
 The first frontend (ML-0009, `code/partners/`) got its own API client: the API's address

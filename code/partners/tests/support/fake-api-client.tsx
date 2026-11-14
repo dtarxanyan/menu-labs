@@ -11,7 +11,9 @@ export function createFakeApiClient() {
       exchange: vi.fn<ApiClient['auth']['exchange']>(),
       getSession: vi.fn<ApiClient['auth']['getSession']>(),
       signOut: vi.fn<ApiClient['auth']['signOut']>(),
-      getSignInAddress: vi.fn<ApiClient['auth']['getSignInAddress']>(),
+    },
+    pages: {
+      getLinks: vi.fn<ApiClient['pages']['getLinks']>(),
     },
   } satisfies ApiClient;
 }

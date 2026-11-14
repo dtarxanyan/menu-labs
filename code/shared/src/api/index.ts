@@ -23,7 +23,11 @@ export type {
   ExchangeRequestBody,
   RedirectData,
   SessionData,
-  SignInAddressData,
   SignInRequestBody,
   SignUpRequestBody,
 } from '@menu-labs/shared/api/auth/auth-types';
+export type {
+  PageLinksData,
+  PartnerPageLinks,
+  RestaurantPageLinks,
+} from '@menu-labs/shared/api/pages/pages-types';

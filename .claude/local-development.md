@@ -178,13 +178,13 @@ machine and never need a secret.
 **The API's other settings live there too**, all required:
 - `REQUEST_HOST_HEADER` (`x-request-host`) — the header every caller names its address
   in ([ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md));
-- `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` (`http://{restaurantAddress}:4400/admin`) — where
-  restaurant staff land after signing up or signing in, the same for every partner
-  ([ADR-0017](../docs/architecture/adr/ADR-0017-single-sign-on-identity.md));
-- `PARTNER_SIGN_IN_ADDRESS_TEMPLATE` (`http://{partnerAddress}:4200/login`) and
-  `PARTNER_SSO_ADDRESS_TEMPLATE` (`http://{partnerAddress}:3000/api/auth/sso`) — the
-  partner's sign-in page and SSO endpoint
-  ([ADR-0019](../docs/architecture/adr/ADR-0019-partner-sso-sign-in.md));
+- the base address of each app, read only by the `pages` module, which adds each page's
+  path ([ADR-0026](../docs/architecture/adr/ADR-0026-pages-module.md)) — the same for
+  every partner: `PARTNER_SITE_ADDRESS_TEMPLATE` (`http://{partnerAddress}:4200`),
+  `RESTAURANT_SITE_ADDRESS_TEMPLATE` (`http://{restaurantAddress}:4300`),
+  `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` (`http://{restaurantAddress}:4400/admin`) and
+  `API_ADDRESS_TEMPLATE` (`http://{address}:3000/api`, for the SSO endpoint). Not the
+  frontends' `API_ADDRESS_TEMPLATE`, which has `{pageHost}`;
 - `ONE_TIME_CODE_LIFETIME_SECONDS` (`60`) — how long the code that carries a person to
   their restaurant's address works;
 - `ACCESS_TOKEN_LIFETIME_SECONDS` (`900`) and `SESSION_LIFETIME_SECONDS` (`2592000`, 30
@@ -202,7 +202,7 @@ machine and never need a secret.
   behave.
 
 The API stops at startup with "Missing required settings" if one of them, or
-`DATABASE_URL`, is missing, and with "Invalid settings" if a template lacks its
+`DATABASE_URL`, is missing, and with "Invalid settings" if an address template lacks its
 placeholder, a lifetime, limit or block is not a whole number above 0,
 `SECURE_COOKIES` is not `true` or `false`, or `APP_ENV` is not one of its four values.
 

@@ -8,7 +8,7 @@ import { hashPassword } from '../../../src/auth/password';
 import {
   codeParameter,
   restaurantParameter,
-} from '../../../src/auth/redirect-addresses';
+} from '../../../src/pages/page-addresses';
 import { hashSecretToken } from '../../../src/auth/secret-token';
 import {
   longestCookieLifetimeSeconds,

@@ -24,9 +24,9 @@ whether they may act at a restaurant is the `rbac` module's answer.
 
 - Endpoints (`AuthController`, [SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9):
   `POST sign-up`, `POST sign-in`, `GET sso` — public on a partner domain;
-  `POST exchange`, `GET sign-in-address` — public on a restaurant's address;
+  `POST exchange` — public on a restaurant's address;
   `GET session`, `POST sign-out` — closed.
-- Two services: `AuthService` — sign-up, sign-in, the SSO endpoint, the sign-in address;
+- Two services: `AuthService` — sign-up, sign-in, the SSO endpoint;
   `SessionService` — the SSO session and a restaurant's tokens: exchange, refresh,
   sign-out everywhere.
 - `SignedInGuard` — registered for the whole application (`APP_GUARD`): at a restaurant's
@@ -44,11 +44,13 @@ whether they may act at a restaurant is the `rbac` module's answer.
   an exchange are all or nothing.
 - `company` — `CompanyService`, to create the company at sign-up.
 - `domain` — `DomainService`, to check the restaurant a sign-in or the SSO endpoint is
-  asked for, and the partner's domain for the sign-in address.
+  asked for.
 - `restaurant` — `RestaurantService`: the restaurant and its slug at sign-up; a company's
   restaurants and a restaurant's name.
 - `rbac` — `RbacService`: the company's Owner at sign-up, the company a person signs in
   to, and access at a restaurant.
+- `pages` — `PageAddresses`: every address it answers with or sends a person to
+  ([ADR-0026](../../adr/ADR-0026-pages-module.md)).
 - `@menu-labs/shared/api` — types only (`import type`): the request bodies its DTOs
   implement, the `data` of its answers and the error codes, shared with the frontends'
   SDK ([ADR-0021](../../adr/ADR-0021-frontend-api-sdk.md)).
@@ -58,9 +60,8 @@ whether they may act at a restaurant is the `rbac` module's answer.
 - A route not on the public list for the request's kind of address needs a sign-in
   ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role System);
   every route is checked by the closed-by-default test (Testing).
-- Every address a person is sent to is built by `RedirectAddresses` from a template
-  setting and an address the API resolved — never from the request (`nest-dev.md`,
-  Redirects).
+- Every address a person is sent to comes from `pages` — never from the request
+  (`nest-dev.md`, Redirects).
 - Cookies are set only through `SessionCookies`: `HttpOnly`, `SameSite=Lax`,
   `Path=/api`, never a `Domain` (`nest-dev.md`, Controllers).
 - An unknown email is checked against a throwaway hash, so it answers as slowly as a

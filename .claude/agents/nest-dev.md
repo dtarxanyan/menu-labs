@@ -571,18 +571,23 @@ closed routes; how a frontend asks about one record.
   restaurant's from a parameter checked with `DomainService.resolveScope` as a
   restaurant of this partner. The normalised resolved address goes in, never the raw
   string.
-- **One class in the `auth` module builds them all** — every target, from its template.
+- **One class builds them all — `PageAddresses` in the `pages` module** (ML-0013,
+  [ADR-0026](../../docs/architecture/adr/ADR-0026-pages-module.md)) — every target.
   A test checks that nothing from the request reaches an address unchecked, and that
   another partner's restaurant in a parameter is ignored.
-- Each template is a required setting with its placeholder, checked at startup like
-  `RESTAURANT_ADMIN_ADDRESS_TEMPLATE`.
-
-**Moving to the `pages` module** (decided 2026-11-14,
-[ADR-0026](../../docs/architecture/adr/ADR-0026-pages-module.md), accepted; not built yet):
-the class moves from `auth` to `pages`, which knows every page by name and its path in
-code; its settings become one base address per app (`PARTNER_SITE_ADDRESS_TEMPLATE`,
-`RESTAURANT_SITE_ADDRESS_TEMPLATE`, `RESTAURANT_ADMIN_ADDRESS_TEMPLATE`,
-`API_ADDRESS_TEMPLATE`), read by `pages` alone.
+- **A page is a name, its app and its path, in one table in `PageAddresses`.** The
+  path is code; the app's **base address** is a required setting with its placeholder —
+  `PARTNER_SITE_ADDRESS_TEMPLATE`, `RESTAURANT_SITE_ADDRESS_TEMPLATE`,
+  `RESTAURANT_ADMIN_ADDRESS_TEMPLATE`, `API_ADDRESS_TEMPLATE` — checked at startup and
+  read by `pages` alone. A page is added to the table by the story that first links to
+  it, never ahead.
+- **A path is changed together with its app's route, in one commit.** Nothing catches a
+  mismatch automatically — the paths are in the backend, the routes are folders in the
+  frontends, and `code/shared` holds no constants (decided 2026-11-14, planning ML-0013).
+  The integration tests pin every address the API answers with; the manual pass opens
+  them; E2E tests, when they come, will check the pages.
+- **The frontends get addresses from `GET /api/pages/links`**, never from a template of
+  their own.
 
 ---
 

@@ -1,4 +1,5 @@
 import type { Type } from '@nestjs/common';
+import { PagesController } from '../pages/pages.controller';
 import { AuthController } from './auth.controller';
 
 /** Where a request arrives: a restaurant in scope makes it a restaurant address. */
@@ -62,11 +63,12 @@ export const publicEndpoints: PublicEndpoint[] = [
     method: 'exchange',
     publicOn: 'restaurantAddress',
   }),
-  // Asked by a restaurant's admin exactly when nobody is signed in there (FR15).
+  // Links to the partner's and the restaurant's pages: nothing in them is secret, and a
+  // guest, a 404 page and an admin nobody is signed in to need them (ADR-0026).
   publicEndpoint({
-    controller: AuthController,
-    method: 'signInAddress',
-    publicOn: 'restaurantAddress',
+    controller: PagesController,
+    method: 'links',
+    publicOn: ['partnerDomain', 'restaurantAddress'],
   }),
 ];
 

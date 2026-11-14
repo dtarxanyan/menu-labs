@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../../../src/app/app.module';
 import { hashPassword } from '../../../src/auth/password';
-import { codeParameter } from '../../../src/auth/redirect-addresses';
+import { codeParameter } from '../../../src/pages/page-addresses';
 import { hashSecretToken } from '../../../src/auth/secret-token';
 import {
   accessTokenCookieName,

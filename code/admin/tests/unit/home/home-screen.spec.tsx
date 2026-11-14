@@ -18,6 +18,19 @@ vi.mock('@/home/go-to-address', () => ({ goToAddress: vi.fn() }));
 const apiClient = createFakeApiClient();
 const signInUrl =
   'http://menulabs.localhost:3000/api/auth/sso?restaurant=demo.menulabs.localhost';
+// The links on Demo Restaurant's address; the admin needs only the sign-in one.
+const demoLinks = {
+  partner: {
+    homeUrl: 'http://menulabs.localhost:4200/',
+    signUpUrl: 'http://menulabs.localhost:4200/signup',
+    signInUrl: 'http://menulabs.localhost:4200/login',
+  },
+  restaurant: {
+    homeUrl: 'http://demo.menulabs.localhost:4300/',
+    adminUrl: 'http://demo.menulabs.localhost:4400/admin',
+    signInUrl,
+  },
+};
 const demoSession = {
   email: 'owner@demo.localhost',
   restaurant: { name: 'Demo Restaurant' },
@@ -37,14 +50,17 @@ function openAdminAt(address: string) {
 describe('HomeScreen', () => {
   beforeEach(() => {
     rememberedLanguage('en');
-    apiClient.auth.getSignInAddress.mockResolvedValue({
+    apiClient.pages.getLinks.mockResolvedValue({
       outcome: 'success',
-      data: { signInUrl },
+      data: demoLinks,
     });
   });
 
   afterEach(() => {
-    for (const call of Object.values(apiClient.auth)) {
+    for (const call of [
+      ...Object.values(apiClient.auth),
+      ...Object.values(apiClient.pages),
+    ]) {
       call.mockReset();
     }
     vi.mocked(goToAddress).mockReset();
@@ -150,8 +166,28 @@ describe('HomeScreen', () => {
       statusCode: 401,
       message: 'unauthorized',
     });
-    apiClient.auth.getSignInAddress.mockResolvedValue({
+    apiClient.pages.getLinks.mockResolvedValue({
       outcome: 'networkFailure',
+    });
+
+    openAdminAt('/admin/');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong, try again',
+    );
+    expect(goToAddress).not.toHaveBeenCalled();
+  });
+
+  // AC3 — links with no restaurant block name no restaurant to sign in to
+  it('says something went wrong when the links name no restaurant', async () => {
+    apiClient.auth.getSession.mockResolvedValue({
+      outcome: 'error',
+      statusCode: 401,
+      message: 'unauthorized',
+    });
+    apiClient.pages.getLinks.mockResolvedValue({
+      outcome: 'success',
+      data: { partner: demoLinks.partner },
     });
 
     openAdminAt('/admin/');

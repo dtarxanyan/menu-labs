@@ -138,8 +138,11 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 - How the Lambdas read their secrets. The Fargate tasks get theirs from AWS Secrets
   Manager, injected at start ([ADR-0025](adr/ADR-0025-secrets-out-of-git.md)). The API needs every setting `.claude/local-development.md` lists; on AWS
-  `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` is `https://{restaurantAddress}/admin`, with no
-  port (ML-0006), and `APP_ENV` is `dev`, `stage` or `prod` — never `local`, which turns
+  the `pages` module's base addresses have https and no port —
+  `PARTNER_SITE_ADDRESS_TEMPLATE` `https://{partnerAddress}`,
+  `RESTAURANT_SITE_ADDRESS_TEMPLATE` `https://{restaurantAddress}`,
+  `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` `https://{restaurantAddress}/admin`,
+  `API_ADDRESS_TEMPLATE` `https://{address}/api` (ML-0013), and `APP_ENV` is `dev`, `stage` or `prod` — never `local`, which turns
   cross-origin calls on (ML-0009). The `partners` app needs `API_ADDRESS_TEMPLATE`
   (`https://{pageHost}/api`) and `REQUEST_HOST_HEADER`. The admin, static on S3, reads
   the same two from `/admin/config.json` beside its files; the deploy writes that file
