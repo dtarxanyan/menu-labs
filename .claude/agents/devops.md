@@ -97,12 +97,20 @@ Key questions to resolve:
 ---
 
 ### Secrets & Configuration
-_Pattern: TBD — ask the user._
+**Decided** (2026-11-14,
+[ADR-0025](../../docs/architecture/adr/ADR-0025-secrets-out-of-git.md), proposed):
+- **AWS Secrets Manager**, one secret per app and environment — `menu-labs/<env>/<app>`.
+- The Fargate task definition injects each secret's values as environment variables at
+  start (`secrets`); the code never calls Secrets Manager itself.
+- Settings that are not secret are plain environment variables in the task definition,
+  set through Terraform.
+- The values come from the developer's own `env.<environment>` files, never in git; the
+  developer puts them into Secrets Manager. Terraform creates the secret, never its value.
+- No automatic rotation; a key is changed by hand.
+- Locally: `.env` is git-ignored, `.env.example` committed with every setting's name and
+  no secret value.
 
-Key questions to resolve:
-- Secrets Manager, SSM Parameter Store, or something else?
-- How does a Fargate task read a secret — injected at task definition, or fetched at runtime?
-- How does a secret get rotated, and who does it?
+Still open: how the Lambdas read their secrets.
 
 ---
 

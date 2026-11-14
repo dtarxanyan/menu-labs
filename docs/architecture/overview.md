@@ -139,6 +139,8 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | Frontend API SDK           | One client for every frontend at `@menu-labs/shared/api`, with every request and response type; the API's DTOs implement the same types; the backend imports only types from it. Amends ADR-0009, ADR-0020                                                                                                        | [ADR-0021](adr/ADR-0021-frontend-api-sdk.md) (accepted)               |
 | Permissions                | Permissions through `role_permissions`, one per role for now; every closed route has a policy in one config, run by a gate from the guard and from services; action names taken from Nest; the frontends get the allowed actions. Amends ADR-0018                                                                 | [ADR-0022](adr/ADR-0022-permissions-gates-and-policies.md) (accepted) |
 | Menu editing               | The menu is edited on the guest's page in `customers`: the server renders the guest's page, an edit mode in the browser for those allowed; every edit one API operation, saved at once, kept in a menu history; a chosen variant per kind of component. Amends ADR-0013                                           | [ADR-0023](adr/ADR-0023-menu-editing-on-the-guest-page.md) (accepted) |
+| Images                     | One `images` module, the provider a driver behind an interface — Cloudflare Images only for now; direct upload from the browser; sizes are named presets cut on the fly                                                                                                                                           | [ADR-0024](adr/ADR-0024-image-service.md) (proposed)                  |
+| Secrets                    | `.env` out of git, `.env.example` committed; AWS Secrets Manager injected by ECS on AWS                                                                                                                                                                                                                           | [ADR-0025](adr/ADR-0025-secrets-out-of-git.md) (proposed)             |
 | Workspace tooling          | Node 24, Yarn 4 via Corepack, exact Nx version; Jest (backend) and Vitest (frontends); ESLint + Prettier; App Router for the Next apps; Vite for admin                                                                                                                                                            | [ADR-0015](adr/ADR-0015-workspace-tooling.md) (accepted)              |
 
 ---
@@ -248,7 +250,8 @@ This is the single most safety-critical property of the system and is called out
    menu, the choice of one of its **predefined variants**. It never creates or changes a
    component or its HTML (per PRD non-goal).
 3. The NestJS API checks every value's form — a colour, a number, a name from the list —
-   and persists it for the restaurant (S3 for images). `customers` writes the values
+   and persists it for the restaurant (images through the `images` module,
+   [ADR-0024](adr/ADR-0024-image-service.md)). `customers` writes the values
    into a `<style>` on `:root` at render time and renders the chosen variants.
 
 ### 5.4 Realtime update (notify-then-fetch)
@@ -291,10 +294,11 @@ This is the single most safety-critical property of the system and is called out
   into domain code ([ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)).
 - **Payments** — behind a payment-gateway abstraction; Armenian local provider first,
   Stripe as a possible secondary. Provider selection is a PRD open question.
-- **Object storage** — S3 for branding images and other assets, keyed by **partner and
-  restaurant**. Branding belongs to a restaurant, not to the partner, so keying by partner
-  alone would put every restaurant's assets in one namespace
-  ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)).
+- **Images** — Cloudflare Images behind the `images` module's driver, each image a row
+  keyed by **partner and restaurant**: branding belongs to a restaurant, not to the
+  partner ([ADR-0010](adr/ADR-0010-partner-as-tenant.md),
+  [ADR-0024](adr/ADR-0024-image-service.md)). Other files get their own service and
+  storage when the first one is needed.
 - **Observability & billing metering** — subscription + AI add-on metering points captured
   at the AI Lambda boundary and reconciled in NestJS. Metering model is a PRD open question.
 

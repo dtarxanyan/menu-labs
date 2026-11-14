@@ -2,9 +2,9 @@
 id: SPEC-0002
 title: Menu display and editing
 status: draft
-version: 1.0
+version: 1.1
 created: 2026-11-13
-updated: 2026-11-13
+updated: 2026-11-14
 ---
 
 # SPEC-0002: Menu display and editing
@@ -86,8 +86,9 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 - FR7: A category's time window is one window a day — a start and an end time in the
   restaurant's time zone — and may cross midnight (22:00 to 02:00). A category with no
   window is always in its time.
-- FR8: Images of categories and dishes are kept by the file service of an ADR still to be
-  written; how they are uploaded and in which sizes comes from it (§13).
+- FR8: Images of categories and dishes go through the image service
+  ([ADR-0024](../architecture/adr/ADR-0024-image-service.md)): uploaded straight from the
+  browser — JPEG, PNG, WebP or HEIC, at most 10 MB — and shown at named sizes.
 
 **What a guest sees** — at `<restaurant address>/`, rendered on the server by `customers`
 with no cache.
@@ -189,6 +190,7 @@ the plan.
 | Dishes | Restaurant-owned | New | Name and description per language, price, image, shown flag, deleted mark |
 | Dishes in categories | Restaurant-owned | New | A dish, a category, and the dish's order in that category |
 | Menu history | Restaurant-owned | New | Action name, the identity who made it, when, records before and after (ADR-0023) |
+| Images | Restaurant-owned | New | One row per image, as ADR-0024 has it |
 | Component variants | Restaurant-owned | New | The chosen variant for each kind of component (ADR-0023) |
 | `permissions`, `role_permissions` | Platform-level, read-only to the API | New | The four permissions and which role holds which (ADR-0022) |
 
@@ -258,12 +260,14 @@ request and answer shapes are settled in the plan.
   [ADR-0020](../architecture/adr/ADR-0020-frontend-design-system.md),
   [ADR-0021](../architecture/adr/ADR-0021-frontend-api-sdk.md),
   [ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md),
-  [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md).
-- **An ADR for a file service, not yet written:** one service for files, its driver
-  switchable between Cloudflare Images and AWS S3, keeping one image in several sizes.
-  Images (FR8) wait for it. Written through `/architecture` right after this spec.
-- **Secrets out of git:** `.env` files leave the repository for a committed
-  `.env.example`, so a real key — such as Cloudflare's — never lands in git. Its own story.
+  [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md),
+  [ADR-0024](../architecture/adr/ADR-0024-image-service.md),
+  [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md).
+- **Images** (FR8): [ADR-0024](../architecture/adr/ADR-0024-image-service.md) — the
+  `images` module, Cloudflare Images behind a driver.
+- **Secrets out of git:** [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md) —
+  `.env` files leave the repository for a committed `.env.example` before the Cloudflare
+  key is used. Its own story.
 - Patterns not yet decided: in `react-dev.md`, the `customers` patterns (Server and client
   components, data loading); in `nest-dev.md`, soft delete and the gates' open questions
   (ADR-0022). Decided while planning the first stories.
@@ -282,7 +286,7 @@ request and answer shapes are settled in the plan.
 ### Architecture
 - Data model: Table classification, Menu, Permissions — [data-model](../architecture/data-model.md)
 - API contracts: the constraints on every endpoint, `GET /api/rbac/allowed-actions` — [api-contracts](../architecture/api-contracts.md)
-- ADRs: ADR-0010, ADR-0013, ADR-0016, ADR-0019, ADR-0020, ADR-0021, ADR-0022, ADR-0023
+- ADRs: ADR-0010, ADR-0013, ADR-0016, ADR-0019, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025
 
 ### Product
 - PRD goals: guests open the menu by NFC or QR in their language; staff manage the menu
@@ -294,3 +298,4 @@ request and answer shapes are settled in the plan.
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-11-13 | Initial draft |
+| 1.1 | 2026-11-14 | FR8, §8, §13: images through the image service of ADR-0024; secrets out of git, ADR-0025 (`/architecture` 2026-11-14) |

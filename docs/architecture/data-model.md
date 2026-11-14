@@ -99,6 +99,9 @@ accepted); the tables and columns come with the menu's spec.
 - **The menu's history** — one restaurant-owned table (`partner_id` and `restaurant_id`):
   for every edit, the action's name, the identity who made it, when, and the changed
   records before and after, as JSON.
+- **Images** — restaurant-owned, one row per image: the provider's id, its status
+  (pending, ready, unused), who uploaded it and when; dishes and categories point at a row.
+  No sizes are stored ([ADR-0024](adr/ADR-0024-image-service.md), proposed).
 - **A chosen variant per kind of component** — restaurant-owned: for each kind of menu
   component, the variant the restaurant uses; one each for now.
 
