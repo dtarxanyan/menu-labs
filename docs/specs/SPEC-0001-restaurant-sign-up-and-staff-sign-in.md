@@ -2,9 +2,9 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.10
+version: 1.11
 created: 2026-11-01
-updated: 2026-11-11
+updated: 2026-11-14
 ---
 
 # SPEC-0001: Restaurant sign-up and staff sign-in
@@ -141,7 +141,8 @@ person who signs up becoming the Owner — of a company that may run several res
   switcher and "Sign out".
 - FR15: Not signed in — no tokens, or the refresh token no longer valid — it sends the
   person to the partner's SSO endpoint (FR22) carrying this restaurant's address; it gets
-  that address from the API. With a valid SSO session the person comes straight back
+  that address from the API, as `restaurant.signInUrl` of `GET /api/pages/links`
+  ([ADR-0026](../architecture/adr/ADR-0026-pages-module.md)). With a valid SSO session the person comes straight back
   with a code; without one they sign in first, and then come back to this restaurant's
   admin.
 - FR16: "Sign out" revokes **every SSO session** of the identity — and with them every
@@ -157,10 +158,11 @@ person who signs up becoming the Owner — of a company that may run several res
 - FR18: The access token's lifetime, the SSO session's lifetime, the code's lifetime,
   the number of failures, the length of the block and the refresh token's 30-second
   window are settings, not constants in code.
-- FR19: Every address the API sends a person to is built from a template setting, the
-  same for every partner, and an address the API resolved and checked itself — never
-  taken from the request
-  ([ADR-0019](../architecture/adr/ADR-0019-partner-sso-sign-in.md)):
+- FR19: Every address the API sends a person to is built by the `pages` module from the
+  base address of the app that serves the page — a setting, the same for every partner —
+  the page's path, and an address the API resolved and checked itself — never taken from
+  the request ([ADR-0019](../architecture/adr/ADR-0019-partner-sso-sign-in.md),
+  [ADR-0026](../architecture/adr/ADR-0026-pages-module.md)):
   - the restaurant's admin — `{restaurantAddress}/admin` with the environment's scheme
     and port (locally `http://{restaurantAddress}:4400/admin`);
   - the partner's sign-in page — locally `http://{partnerAddress}:4200/login`;
@@ -253,7 +255,7 @@ pages turn codes into text in the person's language ([api-contracts](../architec
 | `POST /api/auth/sign-in` | partner domain | `email`, `password`, `restaurant` (optional, a restaurant address) | 200 `{ data: { redirectUrl } }`, `ssoToken` cookie set | 400, 401, 429 |
 | `GET /api/auth/sso` | partner domain | query `restaurant` (optional, a restaurant address) | 302 to an address from FR22 | — |
 | `POST /api/auth/exchange` | restaurant address | `code` | 204, cookies set | 400, 401 |
-| `GET /api/auth/sign-in-address` | restaurant address | — | 200 `{ data: { signInUrl } }` — the SSO endpoint carrying this restaurant's address | — |
+| `GET /api/pages/links` | partner domain, restaurant address | — | 200 `{ data: { partner: { homeUrl, signUpUrl, signInUrl }, restaurant?: { homeUrl, adminUrl, signInUrl } } }` — `restaurant.signInUrl` is the SSO endpoint carrying this restaurant's address (ADR-0026) | — |
 | `GET /api/auth/session` | — (closed) | — | 200 `{ data: { email, restaurant: { name } } }` | 401, 403 |
 | `POST /api/auth/sign-out` | — (closed) | — | 204, cookies cleared | 401, 403 |
 
@@ -337,7 +339,8 @@ Tokens are refreshed by the guard on any closed request; there is no refresh end
   [ADR-0018](../architecture/adr/ADR-0018-companies-and-role-assignments.md),
   [ADR-0019](../architecture/adr/ADR-0019-partner-sso-sign-in.md),
   [ADR-0020](../architecture/adr/ADR-0020-frontend-design-system.md),
-  [ADR-0021](../architecture/adr/ADR-0021-frontend-api-sdk.md).
+  [ADR-0021](../architecture/adr/ADR-0021-frontend-api-sdk.md),
+  [ADR-0026](../architecture/adr/ADR-0026-pages-module.md).
 - Patterns: in `nest-dev.md`, permissions per role are still TBD. Request validation,
   controllers, serialization, errors and work across several statements were decided
   while planning ML-0006; redirects, and how the signed-in person reaches a handler,
@@ -356,7 +359,7 @@ while planning ML-0007 (FR21).
 ### Architecture
 - Data model: Accounts, Sign-in, `companies`, `restaurants` — [data-model](../architecture/data-model.md)
 - API contracts: the three constraints on every endpoint — [api-contracts](../architecture/api-contracts.md)
-- ADRs: ADR-0010, ADR-0011, ADR-0014, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0020, ADR-0021
+- ADRs: ADR-0010, ADR-0011, ADR-0014, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0020, ADR-0021, ADR-0026
 
 ### Product
 - PRD goals: self-service onboarding through the partner's link; the Owner is whoever
@@ -378,3 +381,4 @@ while planning ML-0007 (FR21).
 | 1.8 | 2026-11-10 | FR12, AC11, §9: the guard refreshes, not a middleware; a replaced refresh token presented again within 30 seconds gets a new access token only, later it revokes the session; a failed refresh clears the restaurant's cookies; FR18: the window is a setting (developer's decisions while planning ML-0008) |
 | 1.9 | 2026-11-10 | §13: the frontend patterns the sign-up and sign-in pages need are decided (planning ML-0009), on the design system of ADR-0020, added to §13 and §15; no requirement or acceptance criterion changed (documentation audit of ML-0009) |
 | 1.10 | 2026-11-11 | §13: the admin's patterns are decided (planning ML-0010) — no router yet — and every app calls the API through the SDK of ADR-0021, added to §13 and §15; no requirement or acceptance criterion changed (documentation audit of ML-0010) |
+| 1.11 | 2026-11-14 | FR15, FR19, §9, §13, §15: addresses are built by the `pages` module from one base address per app; `GET /api/auth/sign-in-address` is replaced by `GET /api/pages/links`, whose `restaurant.signInUrl` the admin uses; the addresses themselves do not change (ADR-0026, `/architecture` 2026-11-14) |
