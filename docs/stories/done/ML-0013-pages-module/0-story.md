@@ -14,7 +14,7 @@ created: 2026-11-14
 
 ## What to build
 One `pages` module that knows every page and builds every address
-([ADR-0026](../../architecture/adr/ADR-0026-pages-module.md); SPEC-0001 v1.11, FR15,
+([ADR-0026](../../../architecture/adr/ADR-0026-pages-module.md); SPEC-0001 v1.11, FR15,
 FR19, §9).
 
 - **The module:** each page by name — `partnerHome`, `signUp`, `signIn`, the SSO
@@ -39,9 +39,9 @@ FR19, §9).
 
 ## References
 - Spec: SPEC-0001 — Restaurant sign-up and staff sign-in (v1.11: FR15, FR19, §9; AC1, AC5, AC13, AC16, AC17)
-- Architecture: [ADR-0026](../../architecture/adr/ADR-0026-pages-module.md),
-  [ADR-0019](../../architecture/adr/ADR-0019-partner-sso-sign-in.md)
-- Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Redirects
+- Architecture: [ADR-0026](../../../architecture/adr/ADR-0026-pages-module.md),
+  [ADR-0019](../../../architecture/adr/ADR-0019-partner-sso-sign-in.md)
+- Patterns: [`nest-dev.md`](../../../../.claude/agents/nest-dev.md) — Redirects
 - Related: ML-0018 and ML-0019 — the guest pages and the edit mode use the links
 
 ## Notes

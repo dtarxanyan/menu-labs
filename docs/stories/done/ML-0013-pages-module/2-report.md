@@ -21,7 +21,7 @@ last_updated: 2026-11-14
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -29,10 +29,10 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The `pages` module builds every address | ✅ | — |
-| 2 | `GET /api/pages/links`, and `sign-in-address` removed | ✅ | — |
-| 3 | The SDK and the admin use the links | ✅ | — |
-| 4 | Docs | ✅ | — |
+| 1 | The `pages` module builds every address | ✅ | ✅ |
+| 2 | `GET /api/pages/links`, and `sign-in-address` removed | ✅ | ✅ |
+| 3 | The SDK and the admin use the links | ✅ | ✅ |
+| 4 | Docs | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -100,9 +100,10 @@ frontends); a note in ADR-0021.
   AC5 — the sign-up, sign-in and SSO integration tests, unchanged, and
   `page-addresses.spec.ts`;
   AC6 — `tests/unit/config/configuration.spec.ts`, each base address's placeholder.
-- **Blocked on: the developer's checklist** — the manual pass and each step's
-  verification, which the developer kept for the end (see Deviations). Then the docs
-  check is closed and the story archived.
+- **Checklist done (2026-11-14):** the developer ran the manual pass — admin sign-in
+  through MenuLabs, return without a password, sign-up — and confirmed every step.
+  Claude ran the suites and the live API checks (links for both addresses, unknown
+  address → 404, `sign-in-address` → 404, SSO redirect).
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->
