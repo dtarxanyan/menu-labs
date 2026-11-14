@@ -1,7 +1,7 @@
 ---
 id: SPEC-0002
 title: Menu display and editing
-status: draft
+status: done
 version: 1.2
 created: 2026-11-13
 updated: 2026-11-14

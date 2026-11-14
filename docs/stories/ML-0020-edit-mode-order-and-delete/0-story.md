@@ -1,0 +1,41 @@
+---
+id: ML-0020
+title: Edit mode — order, delete and bring back
+parent_spec: SPEC-0002
+depends_on: [ML-0019]
+linked_stories: []
+created: 2026-11-14
+---
+
+# ML-0020: Edit mode — order, delete and bring back
+
+**Scope:** frontend — `code/customers/`, `code/shared/`
+
+## What to build
+Putting things in order and taking them away, on the pages in edit mode (SPEC-0002 FR9,
+FR23–FR25).
+
+- **Reorder** menus, categories in a menu and dishes in a category: drag and drop on a
+  computer or a tablet; on every screen, typing a position or "up" and "down".
+- **Places:** put a category into a menu or take it out; a dish into a category or out.
+- **Delete and bring back** menus, categories and dishes; where staff see what was
+  deleted, settled in this story.
+- **"No menu"** and **"No category"**: what is left outside, and putting it back.
+
+## Acceptance criteria
+- [ ] AC1 — GIVEN a category in two menus, WHEN it is dragged to another place in one, THEN its place in the other does not change (spec AC5)
+- [ ] AC2 — GIVEN a phone, WHEN a dish's position is typed or "up" is pressed, THEN it moves; AND drag and drop is not offered there
+- [ ] AC3 — GIVEN five dishes, WHEN 9 is typed for one and 0 for another, THEN the first goes last and the second first (spec AC19)
+- [ ] AC4 — GIVEN a dish, a category and a menu, WHEN each is deleted and brought back, THEN each ends where spec AC21–AC23 say, on the page
+- [ ] AC5 — GIVEN a category's only menu deleted, WHEN edit mode shows "No menu", THEN the category is there and can be put into a menu (spec AC23)
+
+## References
+- Spec: SPEC-0002 — Menu display and editing (FR9, FR23–FR25; AC5, AC19, AC21–AC23)
+- Depends on: ML-0019 — edit mode
+
+## Notes
+- Touch screens: long press and scrolling while dragging are why phones type positions
+  instead.
+
+### Explicitly out of scope
+- A screen of the history, undo and redo.
