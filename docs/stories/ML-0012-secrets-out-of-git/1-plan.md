@@ -2,10 +2,10 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN the repository, WHEN `git ls-files` is run, THEN no `.env` file is tracked, and `code/backend/.env.example` and `code/partners/.env.example` are
-- [ ] AC2 — GIVEN a fresh clone, WHEN each `.env.example` is copied to `.env` and the apps are started as `local-development.md` says, THEN they run as before
-- [ ] AC3 — GIVEN a `.env` missing a required setting, WHEN the app starts, THEN it stops with "Missing required settings" naming it
-- [ ] AC4 — GIVEN a new `.env` in any app folder, WHEN `git status` is run, THEN it is not offered for commit
+- [x] AC1 — GIVEN the repository, WHEN `git ls-files` is run, THEN no `.env` file is tracked, and `code/backend/.env.example` and `code/partners/.env.example` are
+- [x] AC2 — GIVEN a fresh clone, WHEN each `.env.example` is copied to `.env` and the apps are started as `local-development.md` says, THEN they run as before
+- [x] AC3 — GIVEN a `.env` missing a required setting, WHEN the app starts, THEN it stops with "Missing required settings" naming it
+- [x] AC4 — GIVEN a new `.env` in any app folder, WHEN `git status` is run, THEN it is not offered for commit
 
 ## Design (LLD)
 

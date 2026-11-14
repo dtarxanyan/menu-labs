@@ -18,9 +18,9 @@ last_updated: 2026-11-14
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
-| Document | — |
+| Review | ✅ |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -68,7 +68,14 @@ Images) and the `compose.yaml` comment follow. No test: documentation only.
   `local-development.md` says.
 
 ## Open issues
-_None yet._
+- **Test (2026-11-14): AC1, AC2 and AC4 have no automated test.** AC3 is covered by the
+  existing settings tests (`code/backend/tests/unit/config/configuration.spec.ts`,
+  `code/partners/tests/unit/settings/stop-without-settings.spec.ts`). AC1 and AC4 were
+  checked by hand with `git ls-files` and `git status` (both as expected), AC2 by the
+  developer starting the apps in step 1.
+
+  **Resolved 2026-11-14:** the developer accepted the command checks for these git and
+  setup criteria; no automated test is added.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->
