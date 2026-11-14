@@ -17,8 +17,8 @@ last_updated: 2026-11-14
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -30,7 +30,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | Move the files and ignore `.env` | ✅ | ✅ |
 | 2 | The backend's tests read `.env.example` | ✅ | ✅ |
-| 3 | Docs | ✅ | — |
+| 3 | Docs | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
