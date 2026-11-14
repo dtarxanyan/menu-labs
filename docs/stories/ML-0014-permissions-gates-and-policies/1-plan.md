@@ -2,12 +2,12 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN the migrations, WHEN they run, THEN the four permissions exist and each role holds its one
-- [ ] AC2 — GIVEN a closed route with no policy in the config, WHEN the test suite runs, THEN the route test fails naming it
-- [ ] AC3 — GIVEN the Owner of Demo Restaurant signed in there, WHEN the allowed actions are read, THEN they list every action the Owner's policies allow, by Nest-derived name
-- [ ] AC4 — GIVEN no sign-in, WHEN the allowed actions are read, THEN the answer is 401; AND GIVEN a person with no role in the restaurant's company, THEN 403 (spec AC15, API side)
-- [ ] AC5 — GIVEN a closed route whose policy says no for this person, WHEN it is called, THEN it is refused with 403 and the handler does not run
-- [ ] AC6 — GIVEN the session and sign-out routes, WHEN the Owner calls them, THEN they work as before this story (SPEC-0001 AC12, AC14)
+- [x] AC1 — GIVEN the migrations, WHEN they run, THEN the four permissions exist and each role holds its one
+- [x] AC2 — GIVEN a closed route with no policy in the config, WHEN the test suite runs, THEN the route test fails naming it
+- [x] AC3 — GIVEN the Owner of Demo Restaurant signed in there, WHEN the allowed actions are read, THEN they list every action the Owner's policies allow, by Nest-derived name
+- [x] AC4 — GIVEN no sign-in, WHEN the allowed actions are read, THEN the answer is 401; AND GIVEN a person with no role in the restaurant's company, THEN 403 (spec AC15, API side)
+- [x] AC5 — GIVEN a closed route whose policy says no for this person, WHEN it is called, THEN it is refused with 403 and the handler does not run
+- [x] AC6 — GIVEN the session and sign-out routes, WHEN the Owner calls them, THEN they work as before this story (SPEC-0001 AC12, AC14)
 
 ## Decisions taken while planning (developer, 2026-11-14)
 
