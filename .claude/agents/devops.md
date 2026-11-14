@@ -214,7 +214,7 @@ then `.next/static` and `public` to where the standalone server expects them, se
 `HOSTNAME=0.0.0.0` (otherwise the server listens on the container's name only), and runs
 the standalone `server.js`.
 
-**`next build` copies the app's committed `.env` into `.next/standalone/`.**
+**`next build` copies the app's `.env` — the developer's local copy — into `.next/standalone/`.**
 `.dockerignore` takes it back out (`code/*/.next/standalone/**/.env`): in the image,
 local values would quietly stand in for a setting missing on AWS. The `partners`
 container needs **`API_ADDRESS_TEMPLATE`** (`https://{pageHost}/api` on AWS) and

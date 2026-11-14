@@ -28,9 +28,9 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | Move the files and ignore `.env` | — | — |
-| 2 | The backend's tests read `.env.example` | — | — |
-| 3 | Docs | — | — |
+| 1 | Move the files and ignore `.env` | ✅ | ✅ |
+| 2 | The backend's tests read `.env.example` | ✅ | ✅ |
+| 3 | Docs | ✅ | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -38,16 +38,34 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 ## Step notes
 
 ### Step 1 — Move the files and ignore `.env`
-Notes:
+Notes: both files moved with `git mv`, values untouched (not read). `.gitignore` now ignores
+`**/.env` and `**/.env.*` except `!**/.env.example`; checked with `git check-ignore` — `.env`
+in every app and `.env.local` ignored, `.env.example` not. No automated test: the criteria
+are git and startup checks, and the missing-setting stop (AC3) is already covered by the
+API's settings tests and `partners`' `stop-without-settings` tests.
 
 ### Step 2 — The backend's tests read `.env.example`
-Notes:
+Notes: `startTestDatabase` parses `code/backend/.env.example` (constant
+`localSettingsExample`); its comments, its error message and five test files' comments name
+that file. The integration suite itself is the check: 32 suites, 222 tests pass; the unit
+suite, 14 suites, 181 tests.
 
 ### Step 3 — Docs
-Notes:
+Notes: `local-development.md` gets a section on `.env` files — copy the examples on a
+fresh clone, add a new setting to both, no fallback for `prisma generate` — and the
+backend and `partners` sections no longer say the file is committed; the backend's tests
+read the example. `react-dev.md` (Settings in the Next apps), `devops.md` (Container
+Images) and the `compose.yaml` comment follow. No test: documentation only.
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+<!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 2's check "the suite still passes with `code/backend/.env` renamed away" is
+  dropped** (2026-11-14, the developer's choice). The tests no longer need `.env`, but Nx
+  runs `prisma generate` before them, and `prisma.config.ts` takes
+  `MIGRATION_DATABASE_URL` from `.env` only. The developer chose not to let Prisma fall
+  back to `.env.example`: a missing setting should fail, not be quietly replaced by local
+  values. A machine — or a CI job — copies `.env.example` to `.env` first, as
+  `local-development.md` says.
 
 ## Open issues
 _None yet._

@@ -149,13 +149,31 @@ docker compose down       # stop — data is kept
 docker compose down -v    # stop and delete the data
 ```
 
+## Configuration — `.env` files
+
+**No `.env` file is in git** ([ADR-0025](../docs/architecture/adr/ADR-0025-secrets-out-of-git.md)):
+a developer's own may hold a secret. Each app that has one commits a `.env.example`
+instead — every setting's name, today's local values, and no secret value. On a fresh
+clone, copy them once:
+
+```bash
+cp code/backend/.env.example code/backend/.env
+cp code/partners/.env.example code/partners/.env
+```
+
+Then fill in your own secrets, when a setting needs one — never a production key. A
+setting added to a `.env` is added to its `.env.example` in the same change. Without a
+`.env` the apps stop naming what is missing, and `prisma generate` — run before the
+backend's tests — fails: there is no fallback to the example (ML-0012).
+
 ## Configuration — `code/backend/.env`
 
-**All database credentials live in `code/backend/.env`, and it is committed.** Compose
-reads it (`env_file`) to set up Postgres; the API reads it through `@nestjs/config`;
-Prisma's migrations and seed read it through `prisma.config.ts`. Its values are local
-only — the port is bound to this machine and the data is throwaway — so a fresh clone
-runs with no setup.
+**All database credentials live in `code/backend/.env`.** Compose reads it (`env_file`)
+to set up Postgres; the API reads it through `@nestjs/config`; Prisma's migrations and
+seed read it through `prisma.config.ts`. Its values are local only — the port is bound to
+this machine and the data is throwaway. **The backend's tests read
+`code/backend/.env.example`**, not a developer's own file, so they run the same on every
+machine and never need a secret.
 
 **The API's other settings live there too**, all required:
 - `REQUEST_HOST_HEADER` (`x-request-host`) — the header every caller names its address
@@ -188,9 +206,9 @@ The API stops at startup with "Missing required settings" if one of them, or
 placeholder, a lifetime, limit or block is not a whole number above 0,
 `SECURE_COOKIES` is not `true` or `false`, or `APP_ENV` is not one of its four values.
 
-**Every other `.env` and `.env.*` file is git-ignored** — `code/partners/.env` (below) is
-the one other committed. Real values for an AWS environment never go
-into a committed file; on AWS the values are given to the container directly.
+**Every `.env` and `.env.*` file is git-ignored**, `.env.example` excepted. Real values for
+an AWS environment never go into a committed file; on AWS they come from AWS Secrets
+Manager and the task definition (ADR-0025).
 
 ```bash
 yarn workspace backend prisma migrate dev   # apply migrations to the local database
@@ -203,7 +221,7 @@ sign-up makes one (ML-0011). Known on purpose and local only: the seed never run
 
 ## Configuration — `code/partners/.env`
 
-Committed too, local values only, no secrets
+Copied from `code/partners/.env.example`, local values only, no secrets
 ([react-dev.md](agents/react-dev.md), Settings in the Next apps). Next reads it on the
 server at request time — never baked into the build — and both are required:
 

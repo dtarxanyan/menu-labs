@@ -192,8 +192,8 @@ Still open, for the other apps:
 - **A value that differs between environments is a setting**, read on the server **at
   request time** — never a `NEXT_PUBLIC_…` variable, which is baked in at build time and
   would need one image per environment. One image runs on dev, stage and prod.
-- **Local values live in `code/partners/.env`, committed** like `code/backend/.env` —
-  no secrets in it. On AWS the values are given to the container.
+- **Local values live in `code/partners/.env`**, a developer's copy of the committed
+  `code/partners/.env.example` — no secrets in it; no `.env` is in git (ADR-0025). On AWS the values are given to the container.
 - **Required settings are checked at server start** in `instrumentation.ts`; a missing
   one stops the server with "Missing required settings", as the API does.
 - **A setting the browser needs** is passed from the root layout to client components

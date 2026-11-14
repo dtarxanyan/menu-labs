@@ -38,11 +38,11 @@ vite.config.*.timestamp*
 # Next.js regenerates this on every build and dev run
 next-env.d.ts
 
-# Environment files — only the apps' local .env files, which hold local values, are committed
+# Environment files never enter git — a developer's own .env may hold a secret
+# (ADR-0025). Only each app's .env.example is committed, with local values and no secret.
 **/.env
-!code/backend/.env
-!code/partners/.env
-.env.*
+**/.env.*
+!**/.env.example
 
 # Prisma client — generated from code/backend/prisma/schema.prisma by `prisma generate`
 code/backend/src/generated/

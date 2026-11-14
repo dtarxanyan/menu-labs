@@ -27,7 +27,7 @@ import { createOwnerPrisma } from '../../support/owner-prisma';
 import { startTestApp } from '../../support/test-app';
 import { createTestCompany, removeTestPartner } from '../../support/test-data';
 
-// The global setup copies it from code/backend/.env.
+// The global setup copies it from code/backend/.env.example.
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 
 const notFoundBody = { statusCode: 404, message: 'notFound' };

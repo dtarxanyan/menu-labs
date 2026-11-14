@@ -9,6 +9,8 @@ import {
 import { requiredSettings } from '../../src/config/configuration';
 
 const backendRoot = join(__dirname, '..', '..');
+// The committed example, never a developer's own .env (ADR-0025).
+const localSettingsExample = '.env.example';
 const createAppRoleScript = join(
   backendRoot,
   '..',
@@ -26,19 +28,21 @@ const containerHolder = globalThis as {
 
 /**
  * Starts a clean Postgres 18 with the same database, roles and passwords as
- * code/backend/.env, applies the migrations, and points DATABASE_URL and
+ * code/backend/.env.example, applies the migrations, and points DATABASE_URL and
  * MIGRATION_DATABASE_URL at it, so every test worker — and anything that reads those
- * settings — uses it. The API's other settings are taken from code/backend/.env too.
+ * settings — uses it. The API's other settings are taken from code/backend/.env.example
+ * too: the committed file, not a developer's own .env, so the tests run the same on every
+ * machine and never need a secret (ADR-0025).
  */
 export async function startTestDatabase(): Promise<void> {
   // Parsed, not loaded: loading would point process.env at the local database.
   const localSettings = parseEnv(
-    readFileSync(join(backendRoot, '.env'), 'utf-8'),
+    readFileSync(join(backendRoot, localSettingsExample), 'utf-8'),
   );
   const setting = (name: string): string => {
     const value = localSettings[name];
     if (!value) {
-      throw new Error(`code/backend/.env has no ${name}`);
+      throw new Error(`code/backend/${localSettingsExample} has no ${name}`);
     }
     return value;
   };
@@ -69,7 +73,7 @@ export async function startTestDatabase(): Promise<void> {
   const address = `${container.getHost()}:${container.getPort()}/${databaseName}`;
   process.env.MIGRATION_DATABASE_URL = `postgresql://${ownerUser}:${ownerPassword}@${address}`;
   process.env.DATABASE_URL = `postgresql://${appUser}:${appPassword}@${address}`;
-  // Every other API setting comes from the local file; the database's are set above.
+  // Every other API setting comes from the example file; the database's are set above.
   for (const name of requiredSettings) {
     if (name !== 'DATABASE_URL') {
       process.env[name] = setting(name);
