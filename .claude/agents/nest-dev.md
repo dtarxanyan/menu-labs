@@ -577,6 +577,13 @@ closed routes; how a frontend asks about one record.
 - Each template is a required setting with its placeholder, checked at startup like
   `RESTAURANT_ADMIN_ADDRESS_TEMPLATE`.
 
+**Moving to the `pages` module** (decided 2026-11-14,
+[ADR-0026](../../docs/architecture/adr/ADR-0026-pages-module.md), accepted; not built yet):
+the class moves from `auth` to `pages`, which knows every page by name and its path in
+code; its settings become one base address per app (`PARTNER_SITE_ADDRESS_TEMPLATE`,
+`RESTAURANT_SITE_ADDRESS_TEMPLATE`, `RESTAURANT_ADMIN_ADDRESS_TEMPLATE`,
+`API_ADDRESS_TEMPLATE`), read by `pages` alone.
+
 ---
 
 ### Error Handling

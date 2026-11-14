@@ -101,7 +101,7 @@ choosing will be done on this same page.
 ## Open questions
 
 - **How the admin learns the menu page's address** locally, where the port differs.
-  Decided in the first story that adds the link.
+  Answered by [ADR-0026](ADR-0026-pages-module.md): from `GET /api/pages/links`.
 - **How staff get what guests do not see**, such as hidden dishes — the guest's
   endpoint, or a closed one of its own. Decided in the spec.
 - **How long the history is kept.** Not decided; nothing is deleted until it is.

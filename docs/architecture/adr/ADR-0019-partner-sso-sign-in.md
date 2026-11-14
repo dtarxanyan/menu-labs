@@ -4,6 +4,12 @@
 - **Date:** 2026-11-08
 - **Deciders:** <owner>
 
+> **Amended by [ADR-0026](ADR-0026-pages-module.md)** (accepted). The addresses are built
+> by the `pages` module, not `auth`, from one base address per app
+> (`PARTNER_SITE_ADDRESS_TEMPLATE`, `API_ADDRESS_TEMPLATE`, …) instead of one template per
+> target; `GET /api/auth/sign-in-address` gives way to `GET /api/pages/links`. The rule
+> that no address is taken from the request stands.
+
 ## Context
 
 [ADR-0017](ADR-0017-single-sign-on-identity.md) gave every person one identity and one

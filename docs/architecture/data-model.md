@@ -101,7 +101,7 @@ accepted); the tables and columns come with the menu's spec.
   records before and after, as JSON.
 - **Images** — restaurant-owned, one row per image: the provider's id, its status
   (pending, ready, unused), who uploaded it and when; dishes and categories point at a row.
-  No sizes are stored ([ADR-0024](adr/ADR-0024-image-service.md), proposed).
+  No sizes are stored ([ADR-0024](adr/ADR-0024-image-service.md), accepted).
 - **A chosen variant per kind of component** — restaurant-owned: for each kind of menu
   component, the variant the restaurant uses; one each for now.
 

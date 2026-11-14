@@ -36,7 +36,9 @@ Three constraints now bind every endpoint, before any contract is written:
 - **Redirects only to addresses the API builds**
   ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)). Any address an endpoint sends a
   person to — in a 302 or in a `redirectUrl` — is built from a template setting and an
-  address the API resolved itself, in one class in the `auth` module. None is taken from
+  address the API resolved itself, in one class in the `auth` module — moving to the
+  `pages` module, which builds every address from one base address per app
+  ([ADR-0026](adr/ADR-0026-pages-module.md)). None is taken from
   the request.
 
 **Response bodies** (decided 2026-11-01, planning ML-0006; patterns in
@@ -65,13 +67,14 @@ those fields explicitly, never by returning a restaurant record.
 Each contract — request, response and errors — is written in its feature's spec; this
 list says where.
 
-| Method and path                 | Public on          | Spec                                                                                                                     |
-| ------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `POST /api/auth/sign-up`        | partner domain     | [SPEC-0001](../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9 — built in ML-0006, the SSO cookie in ML-0007 |
-| `POST /api/auth/sign-in`        | partner domain     | SPEC-0001 §9 — built in ML-0007                                                                                          |
-| `GET /api/auth/sso`             | partner domain     | SPEC-0001 §9, FR22 — built in ML-0007                                                                                    |
-| `POST /api/auth/exchange`       | restaurant address | SPEC-0001 §9 — built in ML-0007                                                                                          |
-| `GET /api/auth/session`         | — (closed)         | SPEC-0001 §9 — built in ML-0007                                                                                          |
-| `POST /api/auth/sign-out`       | — (closed)         | SPEC-0001 §9 — built in ML-0008                                                                                          |
-| `GET /api/auth/sign-in-address` | restaurant address | SPEC-0001 §9 — built in ML-0008                                                                                          |
-| `GET /api/rbac/allowed-actions` | — (closed)         | Not specified yet — [ADR-0022](adr/ADR-0022-permissions-gates-and-policies.md): the actions allowed to this person here  |
+| Method and path                 | Public on                          | Spec                                                                                                                                            |
+| ------------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/sign-up`        | partner domain                     | [SPEC-0001](../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) §9 — built in ML-0006, the SSO cookie in ML-0007                        |
+| `POST /api/auth/sign-in`        | partner domain                     | SPEC-0001 §9 — built in ML-0007                                                                                                                 |
+| `GET /api/auth/sso`             | partner domain                     | SPEC-0001 §9, FR22 — built in ML-0007                                                                                                           |
+| `POST /api/auth/exchange`       | restaurant address                 | SPEC-0001 §9 — built in ML-0007                                                                                                                 |
+| `GET /api/auth/session`         | — (closed)                         | SPEC-0001 §9 — built in ML-0007                                                                                                                 |
+| `POST /api/auth/sign-out`       | — (closed)                         | SPEC-0001 §9 — built in ML-0008                                                                                                                 |
+| `GET /api/auth/sign-in-address` | restaurant address                 | SPEC-0001 §9 — built in ML-0008 — to be replaced by `restaurant.signInUrl` of `GET /api/pages/links` ([ADR-0026](adr/ADR-0026-pages-module.md)) |
+| `GET /api/pages/links`          | partner domain, restaurant address | Not specified yet — [ADR-0026](adr/ADR-0026-pages-module.md): the addresses of the partner's and the restaurant's pages                         |
+| `GET /api/rbac/allowed-actions` | — (closed)                         | Not specified yet — [ADR-0022](adr/ADR-0022-permissions-gates-and-policies.md): the actions allowed to this person here                         |

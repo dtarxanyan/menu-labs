@@ -235,5 +235,7 @@ host gets 403.
 - How the admin is told its neighbours' base addresses. Until now it needed none: every
   address it sends a person to comes from the API (ML-0010), as in `partners` (ML-0009).
   Menu editing adds a link from the admin to the menu page in `customers`, on another
-  port locally ([ADR-0023](../docs/architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md)) —
-  decided in the first story that adds it.
+  port locally ([ADR-0023](../docs/architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md)).
+  Answered by [ADR-0026](../docs/architecture/adr/ADR-0026-pages-module.md): every app gets
+  the addresses from `GET /api/pages/links`; the settings change with the story that
+  builds the `pages` module.

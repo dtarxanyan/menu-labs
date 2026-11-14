@@ -98,7 +98,7 @@ Key questions to resolve:
 
 ### Secrets & Configuration
 **Decided** (2026-11-14,
-[ADR-0025](../../docs/architecture/adr/ADR-0025-secrets-out-of-git.md), proposed):
+[ADR-0025](../../docs/architecture/adr/ADR-0025-secrets-out-of-git.md), accepted):
 - **AWS Secrets Manager**, one secret per app and environment — `menu-labs/<env>/<app>`.
 - The Fargate task definition injects each secret's values as environment variables at
   start (`secrets`); the code never calls Secrets Manager itself.

@@ -1,6 +1,6 @@
 # ADR-0025: Secrets stay out of git — `.env` files ignored, `.env.example` committed, AWS Secrets Manager on AWS
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-14
 - **Deciders:** <owner>
 

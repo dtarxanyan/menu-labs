@@ -1,6 +1,6 @@
 # ADR-0024: Images through one service with swappable drivers — Cloudflare Images first, uploaded straight from the browser, every size cut on the fly
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-14
 - **Deciders:** <owner>
 
