@@ -12,7 +12,7 @@ created: 2026-11-14
 
 ## What to build
 `.env` files leave git, so a real key — the Cloudflare token first — can never be
-committed ([ADR-0025](../../architecture/adr/ADR-0025-secrets-out-of-git.md)).
+committed ([ADR-0025](../../../architecture/adr/ADR-0025-secrets-out-of-git.md)).
 
 - `code/backend/.env` and `code/partners/.env` are removed from git and ignored.
 - Each gets a committed `.env.example` with today's local values and every setting's
@@ -29,8 +29,8 @@ committed ([ADR-0025](../../architecture/adr/ADR-0025-secrets-out-of-git.md)).
 - [ ] AC4 — GIVEN a new `.env` in any app folder, WHEN `git status` is run, THEN it is not offered for commit
 
 ## References
-- Architecture: [ADR-0025](../../architecture/adr/ADR-0025-secrets-out-of-git.md)
-- Local setup: [local-development](../../../.claude/local-development.md)
+- Architecture: [ADR-0025](../../../architecture/adr/ADR-0025-secrets-out-of-git.md)
+- Local setup: [local-development](../../../../.claude/local-development.md)
 - Related: ML-0017 — images, the first secret
 
 ## Notes
