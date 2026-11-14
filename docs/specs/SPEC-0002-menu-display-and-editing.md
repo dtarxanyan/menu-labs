@@ -2,7 +2,7 @@
 id: SPEC-0002
 title: Menu display and editing
 status: draft
-version: 1.1
+version: 1.2
 created: 2026-11-13
 updated: 2026-11-14
 ---
@@ -10,15 +10,17 @@ updated: 2026-11-14
 # SPEC-0002: Menu display and editing
 
 ## 1. Overview
-A restaurant's menu — categories and dishes — shown to guests at the restaurant's address,
-and edited by its staff on that same page. There is one menu page, in `code/customers/`:
-the server always renders the guest's page, and a person whose permissions allow it turns
-on an edit mode in the browser and edits in place
+A restaurant's menus — each made of categories and dishes — shown to guests at the
+restaurant's address, and edited by its staff on those same pages. A restaurant has a
+home page at `/` listing its menus, and each menu has its own address, `/menu/<slug>`, so
+each can have its own QR code. The pages are in `code/customers/`: the server always
+renders the guest's page, and a person whose permissions allow it turns on an edit mode
+in the browser and edits in place
 ([ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md)); what each
 person may do comes from their permissions
-([ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md)). It also
-brings the 404 page of an unknown restaurant address, the partner's page at the root of
-its domain, and Demo Restaurant's menu.
+([ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md)). Nothing
+reaches guests until the restaurant and the menu are published. It also brings the 404
+page, the partner's page at the root of its domain, and Demo Restaurant's menus.
 
 ## 2. Problem statement
 A restaurant can sign up and sign in ([SPEC-0001](SPEC-0001-restaurant-sign-up-and-staff-sign-in.md)),
@@ -27,15 +29,20 @@ instantly by NFC or QR, in their own language — and its admin goal of managing
 without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) both start here.
 
 ## 3. Goals
-- A guest opens the restaurant's address and sees its menu, in Armenian, English or
-  Russian.
-- Staff edit the menu where guests see it, so what they edit is exactly what guests get.
+- A guest opens a restaurant's address or one of its menus and sees it, in Armenian,
+  English or Russian.
+- Staff edit the menus where guests see them, so what they edit is exactly what guests
+  get.
+- A restaurant prepares its menus in peace and shows them only when it publishes them.
 - Reordering is easy: drag and drop, or typing a position.
 - Every edit is kept, with who made it, so it can be shown and undone later.
-- The menu is built so branding, a choice of component variants, ingredients, labels,
-  translation by AI and voice can come later without rebuilding it.
+- The pages are built so branding, a landing page, a choice of component variants,
+  ingredients, labels, translation by AI and voice can come later without rebuilding
+  them.
 
 ## 4. Non-goals
+- The restaurant's landing page — templates, changeable components, theme editing on its
+  home page. Its own spec; here the home page only lists the menus.
 - Ingredients and labels such as "spicy" — the ingredients spec. This spec only leaves
   room for labels on a dish.
 - Translating the menu by AI, and its "Translate using AI" tool — the translation spec.
@@ -44,140 +51,190 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 - A screen showing the history, undo and redo.
 - Choosing a component variant in the frontend, and branding.
 - Editing by voice.
-- Days of the week in a category's time window.
+- Days of the week in a time window.
+- Hiding a dish in one category only; a dish is hidden everywhere at once.
 - Changing a restaurant's time zone, currency or language.
 - Guest accounts and guest sign-in.
-- Caching the menu page.
+- Caching the pages.
 - A table number in the QR or NFC link.
 
 ## 5. User stories
-- As a Guest, I open the restaurant's address from a QR code or an NFC tag and see its
-  menu in my language, so that I can choose what to eat.
-- As an Owner or Admin, I turn on edit mode on the menu page and change categories and
-  dishes in place, so that what I edit is what guests see.
-- As an Owner or Admin, I drag a dish or a category to its place, or type its position,
-  so that the menu is in the order I want.
+- As a Guest, I open a restaurant's menu from a QR code or an NFC tag and see it in my
+  language, so that I can choose what to eat.
+- As an Owner or Admin, I prepare menus, categories and dishes, and publish them when they
+  are ready, so that guests never see work in progress.
+- As an Owner or Admin, I turn on edit mode on the restaurant's pages and change menus,
+  categories and dishes in place, so that what I edit is what guests see.
+- As an Owner or Admin, I drag a dish, a category or a menu to its place, or type its
+  position, so that everything is in the order I want.
+- As an Owner or Admin, I show a category in one menu but not in another, or at other
+  hours there.
 - As a Cook, I switch a dish off when it runs out, so that guests stop seeing it.
-- As an Owner, I bring back a dish or a category deleted by mistake.
+- As an Owner, I bring back a menu, a category or a dish deleted by mistake.
 - As a visitor of the partner's domain, I see what the service is and how to register a
   restaurant or sign in.
 
 ## 6. Functional requirements
 
 **The restaurant**
-- FR1: A restaurant has a time zone, a currency and a language. Sign-up sets them to
-  `Asia/Yerevan`, AMD and Armenian; restaurants that exist already get the same. Nobody
-  can change them yet.
+- FR1: A restaurant has a time zone, a currency, a language and a "published" flag.
+  Sign-up sets `Asia/Yerevan`, AMD, Armenian, and not published; restaurants that exist
+  already get the same, and the seed publishes Demo Restaurant. Nobody can change the
+  time zone, currency or language yet.
+- FR2: A new restaurant gets one menu, "Main menu" — «Հիմնական մենյու», «Основное меню» —
+  at `/menu/main`, not published. Restaurants that exist already get it too.
+
+**Menus**
+- FR3: A menu has a name, an optional description, a "published" flag, and an order among
+  the restaurant's menus.
+- FR4: A menu's address is `/menu/<slug>`. The slug is made from the name when the menu is
+  created, by the rules of a restaurant's slug (SPEC-0001, FR4), unique within the
+  restaurant, and never changes — even when the menu is renamed — since printed QR codes
+  point at it.
 
 **Categories and dishes**
-- FR2: A category has a name, an optional description, an optional image, a "shown to
+- FR5: A category has a name, an optional description, an optional image, a "shown to
   guests" flag, and an optional time window.
-- FR3: A dish has a name, an optional description, a price, an optional image and a
+- FR6: A dish has a name, an optional description, a price, an optional image and a
   "shown to guests" flag.
-- FR4: Names are 1 to 120 characters, spaces at either end removed; a description is at
+- FR7: Names are 1 to 120 characters, spaces at either end removed; a description is at
   most 500 characters. The price is a whole number from 0 to 10 000 000, in the
   restaurant's currency. Each failing field is named in the answer.
-- FR5: Names and descriptions are kept per language — Armenian, English, Russian. Only the
-  restaurant's language is required. The input is one field with its own language picker,
-  unrelated to the language of the page, and opens in the restaurant's language.
-- FR6: A dish can be in several categories. Categories have an order; inside each
-  category its dishes have an order, and a dish's place in one category does not depend
-  on its place in another.
-- FR7: A category's time window is one window a day — a start and an end time in the
-  restaurant's time zone — and may cross midnight (22:00 to 02:00). A category with no
-  window is always in its time.
-- FR8: Images of categories and dishes go through the image service
+- FR8: Names and descriptions — of menus, categories and dishes — are kept per language:
+  Armenian, English, Russian. Only the restaurant's language is required. The input is one
+  field with its own language picker, unrelated to the language of the page, and opens in
+  the restaurant's language.
+- FR9: A category can be in several menus, and a dish in several categories. Each menu
+  orders its categories, and each category orders its dishes; a place in one does not
+  depend on a place in another.
+- FR10: A category's place in a menu has its own "shown" flag and an optional time window
+  of its own. The category's own flag hides it from every menu; the place's flag hides it
+  from that menu only. A window on the place replaces the category's window in that menu.
+- FR11: A time window is one window a day, a start and an end in the restaurant's time
+  zone, in 24-hour format. The end is after the start as a person reads it — 22:00 to
+  02:00 runs across midnight. A start equal to its end is refused. With no window, a
+  category is always in its time.
+- FR12: Images of categories and dishes go through the image service
   ([ADR-0024](../architecture/adr/ADR-0024-image-service.md)): uploaded straight from the
   browser — JPEG, PNG, WebP or HEIC, at most 10 MB — and shown at named sizes.
 
-**What a guest sees** — at `<restaurant address>/`, rendered on the server by `customers`
-with no cache.
-- FR9: The page shows the restaurant's name, a language switcher, and its categories in
-  their order, each with its dishes in their order. A dish in several categories shows in
-  each.
-- FR10: A guest sees only categories that are shown, not deleted, in their time
-  window now, and that hold at least one dish a guest sees; and only dishes that are
-  shown, not deleted, and in at least one such category.
-- FR11: The page is in Armenian on a first visit; choosing English or Russian switches it
-  and keeps it on the next visit, as on the sign-up and sign-in pages (SPEC-0001, FR17).
-  Each text shows in the page's language, or in the restaurant's language when it has
-  none in that one.
-- FR12: The guest's menu is read through an endpoint open without a sign-in on a
-  restaurant's address. It answers only what FR10 lets a guest see.
+**What a guest sees** — rendered on the server by `customers`, with no cache.
+- FR13: The restaurant's home page, `<restaurant address>/`, shows its name, a language
+  switcher, and its published menus in their order, as links. It does not jump to a menu,
+  even when there is only one. With no published menu it says "Menu coming soon".
+- FR14: A menu's page, `/menu/<slug>`, shows the menu's name, a language switcher, and the
+  categories a guest sees in their order, each with its dishes in their order. A dish in
+  several categories shows in each. With no category a guest sees, it says "Nothing in
+  this menu right now".
+- FR15: In a menu a guest sees a category that is shown, shown in that menu, not deleted,
+  in its window now — the place's, else the category's — and that holds at least one dish
+  a guest sees; and a dish that is shown, not deleted, and in such a category.
+- FR16: A restaurant that is not published answers every page with the 404 of FR33, as an
+  unknown address does. A menu that is not published, or is deleted, answers its address
+  with that 404 and is not listed on the home page.
+- FR17: The pages are in Armenian on a first visit; choosing English or Russian switches
+  them and keeps it on the next visit, as on the sign-up and sign-in pages (SPEC-0001,
+  FR17). Each text shows in the page's language, or in the restaurant's language when it
+  has none in that one.
+- FR18: Guests read the home page and the menus through endpoints open without a sign-in
+  on a restaurant's address. They answer only what FR13–FR16 let a guest see.
 
 **Edit mode**
-- FR13: In the browser, the page asks for the allowed actions
-  (`GET /api/rbac/allowed-actions`, ADR-0022). When an editing action is among them it
-  shows an "Edit mode" button and a "To admin" link; otherwise — a guest, nobody signed in,
-  a 401 or a 403 — neither. The editing tools are loaded only when edit mode is on.
-- FR14: In edit mode the menu is read through a closed endpoint of its own. It answers
-  everything not deleted, marking what a guest does not see and why: hidden, in no
-  category, outside its time window, or an empty category. Both endpoints share one
-  reading of the menu, differing only in the filter.
-- FR15: Each edit is its own API operation and is saved at once — no draft, no
-  "publish". Guests see it on their next load. When two people edit at once, the last
-  save wins.
-- FR16: Staff can create, change and delete categories and dishes; put a dish into a
-  category or take it out; and show or hide a category or a dish.
-- FR17: Categories, and dishes within a category, are reordered by drag and drop on a
-  computer or a tablet, and on every screen by typing a position or with "up" and "down".
-- FR18: Deleting is soft: the category or dish stays stored, marked deleted, and staff can
-  bring it back. A deleted row never blocks a uniqueness rule. Deleting a dish takes it
-  out of every category; deleting a category leaves its dishes in their other categories.
-  Bringing back a category brings back its links to dishes that still exist, in their old
-  order.
-- FR19: A dish in no category is kept, and is shown in edit mode under "No category",
-  from where it can be put into a category.
-- FR20: Every edit writes a row in the menu's history: the action's name, who made it,
+- FR19: In the browser, the home page and the menu pages ask for the allowed actions
+  (`GET /api/rbac/allowed-actions`, ADR-0022). When an editing action is among them they
+  show an "Edit mode" button and a "To admin" link; otherwise — a guest, nobody signed
+  in, a 401 or a 403 — neither. The editing tools are loaded only when edit mode is on.
+- FR20: In edit mode the pages are read through closed endpoints of their own. They answer
+  everything not deleted, marking what a guest does not see and why: not published,
+  hidden, hidden in this menu, outside its time window, empty, in no menu, in no
+  category. Unpublished restaurants and menus are shown at their own addresses, marked
+  "not published". Each pair of guest and staff endpoints shares one reading, differing
+  only in the filter.
+- FR21: Each edit is its own API operation and is saved at once — no draft. Once the
+  restaurant and the menu are published, guests see an edit on their next load. When two
+  people edit at once, the last save wins.
+- FR22: Staff can create, change and delete menus, categories and dishes; publish and
+  unpublish the restaurant and each menu; put a category into a menu or take it out, and
+  set its flag and window there; put a dish into a category or take it out; and show or
+  hide a category or a dish.
+- FR23: Menus, categories within a menu, and dishes within a category are reordered by
+  drag and drop on a computer or a tablet, and on every screen by typing a position or
+  with "up" and "down". Positions are whole numbers; one past the end puts the item last,
+  one below 1 puts it first.
+- FR24: Deleting is soft: the menu, category or dish stays stored, marked deleted, and
+  staff can bring it back. A deleted row never blocks a uniqueness rule — except a
+  menu's slug, which stays taken while its deleted menu is stored, so an old QR code never
+  leads into another menu.
+  - Deleting a dish takes it out of every category. Bringing it back puts it back into
+    those of its categories that still exist, at its old positions; whatever is there
+    moves down one.
+  - Deleting a category takes it out of every menu and leaves its dishes in their other
+    categories. Bringing it back brings back its places in menus and its links to dishes
+    that still exist, in their old order.
+  - Deleting a menu removes only its places for categories; the categories stay. Bringing
+    it back brings those places back, in their old order.
+- FR25: A category in no menu is kept and shown in edit mode under "No menu"; a dish in no
+  category, under "No category". From there each can be put back.
+- FR26: Every edit writes a row in the menu's history: the action's name, who made it,
   when, and the changed records before and after.
-- FR21: When the sign-in ends during editing, the page sends the person to the partner's
+- FR27: When the sign-in ends during editing, the page sends the person to the partner's
   SSO endpoint carrying the restaurant's address, as the admin does (SPEC-0001, FR15).
 
 **Who may do what** (ADR-0022)
-- FR22: `has_full_owner_access` and `has_full_admin_access` allow every edit of FR16–FR19.
-  `has_full_cook_access` allows only showing and hiding a dish. `has_full_accountant_access`
-  allows no edit.
+- FR28: `has_full_owner_access` and `has_full_admin_access` allow every edit of
+  FR22–FR25. `has_full_cook_access` allows only showing and hiding a dish.
+  `has_full_accountant_access` allows no edit and no staff endpoint: an accountant sees
+  what a guest sees.
 
 **Component variants** (ADR-0023)
-- FR23: The menu is drawn from components of several kinds — such as the list of dishes,
-  a header, a dish, an image. For each kind a restaurant has a chosen variant, stored by
-  the API, and starts with the default one; for now each kind has one variant. Both menu
-  endpoints carry the chosen variants, and the page draws each component by its variant.
-  Nothing changes a variant yet.
+- FR29: The pages are drawn from components of several kinds — such as the list of menus,
+  the list of dishes, a header, a dish, an image. For each kind a restaurant has a chosen
+  variant, stored by the API, and starts with the default one; for now each kind has one
+  variant. Every page endpoint carries the chosen variants, and the page draws each
+  component by its variant. Nothing changes a variant yet.
 
-**Around the menu**
-- FR24: The admin gets a "Menu" item that leads to the restaurant's menu page.
-- FR25: An address under a partner's domain that names no restaurant gets HTTP 404 and a
+**Around the menu** — addresses across apps come from `GET /api/pages/links`
+([ADR-0026](../architecture/adr/ADR-0026-pages-module.md)).
+- FR30: The admin gets a "Menu" item that leads to the restaurant's home page
+  (`restaurant.homeUrl`).
+- FR31: "To admin" leads to `restaurant.adminUrl`.
+- FR32: Links inside the guest pages — the home page to a menu — are paths on the same
+  address.
+- FR33: An address under a partner's domain that names no restaurant gets HTTP 404 and a
   plain "404" page — not "restaurant not found" — in the three languages, with a link to
   the partner's page.
-- FR26: The root of a partner's domain shows the partner's page, in `code/partners/`: the
+- FR34: The root of a partner's domain shows the partner's page, in `code/partners/`: the
   partner's name, a few lines about the service, "Register a restaurant" and "Sign in", in
   the three languages. It is a marketing page and must be attractive; its design is
   settled in its story.
-- FR27: Demo Restaurant gets a menu in the seed that shows everything this spec does. Its
-  contents are settled in the story.
+- FR35: Demo Restaurant gets menus in the seed that show everything this spec does,
+  published. Their contents are settled in the story.
 
 ## 7. UX flow
 Layout and the editing tools' look are settled in the stories.
 
 **A guest**
-1. The guest scans the QR code at the table and lands on `demo.menulabs.com/`, in
+1. The guest scans the QR code on the bar and lands on `demo.menulabs.com/menu/bar`, in
    Armenian.
-2. They see the restaurant's name and the categories now in their time — "Breakfast"
-   only before noon.
+2. They see the menu's name and the categories now in their time there.
 3. They switch to English; texts with no English show in Armenian.
+4. At `demo.menulabs.com/` they see the restaurant's published menus and open another.
+
+**Preparing a restaurant**
+1. A new Owner, signed in to the admin, chooses "Menu" and lands on the home page; it is
+   marked "not published", and guests get 404 there.
+2. They turn on edit mode, fill "Main menu", add a "Bar" menu, and upload images.
+3. When ready they publish the restaurant and both menus; guests now see them.
 
 **Editing**
-1. The Owner, signed in to the admin, chooses "Menu" and lands on the menu page.
-2. The page finds an editing action among their allowed actions and shows "Edit mode".
-3. In edit mode they see hidden dishes and empty categories marked, and "No category".
-4. They rename a dish in the field's English tab, drag "Desserts" above "Drinks", and hide
-   a dish; each change is saved as it is made.
-5. They choose "To admin" to go back.
+1. The Owner renames a dish in the field's English tab, drags "Desserts" above "Drinks"
+   in "Main menu", and hides "Breakfast" in "Bar" only; each change is saved as it is
+   made.
+2. They choose "To admin" to go back.
 
 **A cook**
-1. A dish runs out; the cook opens the menu page, turns on edit mode and hides it.
-2. Nothing else on the page can be edited by them.
+1. A dish runs out; the cook opens a menu, turns on edit mode and hides the dish.
+2. Nothing else can be edited by them.
 
 ## 8. Data
 Classes per [data-model](../architecture/data-model.md); tables and columns are settled in
@@ -185,8 +242,10 @@ the plan.
 
 | Table | Class | New / changed | Holds |
 |---|---|---|---|
-| `restaurants` | The restaurant table | Changed | Its time zone, currency and language (FR1) |
-| Categories | Restaurant-owned | New | Name and description per language, image, shown flag, time window, order, deleted mark |
+| `restaurants` | The restaurant table | Changed | Its time zone, currency, language and "published" flag (FR1) |
+| Menus | Restaurant-owned | New | Name and description per language, slug, published flag, order, deleted mark |
+| Categories | Restaurant-owned | New | Name and description per language, image, shown flag, time window, deleted mark |
+| Categories in menus (`menu_categories`) | Restaurant-owned | New | A category, a menu, its order there, its shown flag and time window there |
 | Dishes | Restaurant-owned | New | Name and description per language, price, image, shown flag, deleted mark |
 | Dishes in categories | Restaurant-owned | New | A dish, a category, and the dish's order in that category |
 | Menu history | Restaurant-owned | New | Action name, the identity who made it, when, records before and after (ADR-0023) |
@@ -200,59 +259,74 @@ request and answer shapes are settled in the plan.
 
 | Endpoint | Public on | What it does |
 |---|---|---|
-| Guest menu | restaurant address | The menu as a guest sees it now (FR10, FR12), with the chosen variants |
-| Staff menu | — (closed) | Everything not deleted, with what a guest does not see marked (FR14), with the chosen variants |
+| Guest home page | restaurant address | The published menus, in order, with the chosen variants (FR13, FR18) |
+| Guest menu | restaurant address | One published menu as a guest sees it now (FR14–FR16, FR18), with the chosen variants |
+| Staff home page and staff menu | — (closed) | Everything not deleted, with what a guest does not see marked (FR20), with the chosen variants |
 | `GET /api/rbac/allowed-actions` | — (closed) | The actions allowed to this person here (ADR-0022) |
-| Category and dish operations | — (closed) | One per edit of FR16–FR19, each with its policy; errors 400 naming each failing field, 401, 403, 404 |
+| `GET /api/pages/links` | partner domain, restaurant address | The addresses of the partner's and the restaurant's pages (ADR-0026) |
+| Menu, category and dish operations | — (closed) | One per edit of FR22–FR25, each with its policy; errors 400 naming each failing field, 401, 403, 404 |
 
 ## 10. Acceptance criteria
-- [ ] AC1 — GIVEN a restaurant signed up after this spec, WHEN it is stored, THEN its time zone is `Asia/Yerevan`, its currency AMD and its language Armenian (FR1)
-- [ ] AC2 — GIVEN a dish or a category with an empty or 121-character name, a 501-character description, a price of -1, 10 000 001 or 1.5, or no text in the restaurant's language, WHEN it is saved, THEN it is refused with 400 naming each failing field, and nothing changes (FR4, FR5)
-- [ ] AC3 — GIVEN a dish in "Mains" at position 1 and in "Popular" at position 3, WHEN it is moved to position 2 in "Mains", THEN its position in "Popular" is still 3 (FR6, FR17)
-- [ ] AC4 — GIVEN "Breakfast" with the window 08:00–12:00 and "Bar" with 22:00–02:00, WHEN the guest menu is read at 07:59, 08:00, 11:59, 12:00, 23:00 and 01:00 restaurant time, THEN "Breakfast" is there only at 08:00 and 11:59, and "Bar" only at 23:00 and 01:00 (FR7, FR10)
-- [ ] AC5 — GIVEN a hidden dish, a deleted dish, a dish in no category, a hidden category, a category with only hidden dishes and a category outside its window, WHEN the guest menu is read, THEN none of them is in the answer (FR10, FR12)
-- [ ] AC6 — GIVEN the same menu, WHEN the staff menu is read with editing permission, THEN each is there except the deleted dish, marked with why a guest does not see it (FR14)
-- [ ] AC7 — GIVEN a dish named only in Armenian and the page in English, WHEN a guest opens the menu, THEN the dish shows its Armenian name (FR11)
-- [ ] AC8 — GIVEN a guest with no sign-in, a 403 or a 401 from the allowed actions, WHEN the menu page opens, THEN there is no "Edit mode" and no "To admin", and the editing tools are not downloaded (FR13)
-- [ ] AC9 — GIVEN an Owner signed in at the restaurant, WHEN the menu page opens, THEN "Edit mode" and "To admin" are shown; AND in edit mode the Owner can create, change, reorder, hide and delete categories and dishes (FR13, FR16, FR17, FR22)
-- [ ] AC10 — GIVEN a person with only `has_full_cook_access`, WHEN they hide or show a dish, THEN it succeeds; AND WHEN they try any other edit, THEN it is refused with 403 (FR22)
-- [ ] AC11 — GIVEN a person with only `has_full_accountant_access`, WHEN they try any edit, THEN it is refused with 403 (FR22)
-- [ ] AC12 — GIVEN two edits of one dish's name, saved one after the other, WHEN the dish is read, THEN it has the second name; AND the history holds both edits, each with who made it, when, and the dish before and after (FR15, FR20)
-- [ ] AC13 — GIVEN a dish in two categories, WHEN it is deleted and then brought back, THEN while deleted it is in neither and stays stored; AND a new dish can take any value the deleted one held without breaking a uniqueness rule (FR18)
-- [ ] AC14 — GIVEN a category holding two dishes, one of them also in another category, WHEN the category is deleted, THEN the second dish stays in its other category and the first is under "No category" in edit mode; AND WHEN the category is brought back, THEN both are in it again, in their old order (FR18, FR19)
-- [ ] AC15 — GIVEN the menu page in edit mode, WHEN the sign-in ends and the next edit gets 401, THEN the person is sent to the partner's SSO endpoint carrying the restaurant's address (FR21)
-- [ ] AC16 — GIVEN any restaurant, WHEN either menu endpoint is read, THEN the answer carries a chosen variant for every kind of component (FR23)
-- [ ] AC17 — GIVEN the admin of a restaurant, WHEN "Menu" is chosen, THEN the restaurant's menu page opens (FR24)
-- [ ] AC18 — GIVEN `nosuch.menulabs.com/`, WHEN it is opened, THEN the answer is HTTP 404 with the "404" page and a link to the partner's page (FR25)
-- [ ] AC19 — GIVEN `menulabs.com/`, WHEN it is opened, THEN the partner's page shows, with "Register a restaurant" leading to `/signup` and "Sign in" to `/login` (FR26)
-- [ ] AC20 — GIVEN a restaurant, WHEN a guest endpoint, a closed endpoint or an edit names a category or a dish of another restaurant, THEN it is not found (FR12, FR14, FR16)
+- [ ] AC1 — GIVEN a restaurant signed up after this spec, WHEN it is stored, THEN its time zone is `Asia/Yerevan`, its currency AMD, its language Armenian, it is not published, and it has one unpublished "Main menu" at `/menu/main` (FR1, FR2)
+- [ ] AC2 — GIVEN a menu, a dish or a category with an empty or 121-character name, a 501-character description, a price of -1, 10 000 001 or 1.5, or no text in the restaurant's language, WHEN it is saved, THEN it is refused with 400 naming each failing field, and nothing changes (FR7, FR8)
+- [ ] AC3 — GIVEN a menu "Бар" created, WHEN it is renamed "Night bar", THEN its address is `/menu/bar` before and after (FR4)
+- [ ] AC4 — GIVEN a deleted menu at `/menu/bar`, WHEN a new menu named "Bar" is created, THEN it does not get `/menu/bar`; AND `/menu/bar` answers 404 (FR4, FR16, FR24)
+- [ ] AC5 — GIVEN "Desserts" in "Main menu" at position 1 and in "Bar" at position 3, and a dish in "Mains" at position 1 and in "Popular" at position 3, WHEN each is moved to position 2 in its first place, THEN each is still at 3 in its second (FR9, FR23)
+- [ ] AC6 — GIVEN "Breakfast" with the window 08:00–12:00, its place in "Hotel" with 07:00–11:00, and "Bar" with 22:00–02:00, WHEN the guest menus are read at 07:30, 11:30, 23:00 and 01:00 restaurant time, THEN "Breakfast" is in "Main menu" only at 11:30 and in "Hotel" only at 07:30, and "Bar" only at 23:00 and 01:00 (FR10, FR11, FR15)
+- [ ] AC7 — GIVEN a window whose start equals its end, WHEN it is saved, THEN it is refused with 400 naming the field (FR11)
+- [ ] AC8 — GIVEN a category hidden in "Bar" only, WHEN both menus are read by a guest, THEN it is in "Main menu" and not in "Bar"; AND GIVEN the category itself hidden, THEN it is in neither (FR10, FR15)
+- [ ] AC9 — GIVEN a hidden dish, a deleted dish, a dish in no category, a category in no menu, a category with only hidden dishes and a category outside its window, WHEN the guest menu is read, THEN none of them is in the answer (FR15, FR18)
+- [ ] AC10 — GIVEN the same menu, WHEN the staff menu is read with editing permission, THEN each is there except the deleted dish, marked with why a guest does not see it (FR20)
+- [ ] AC11 — GIVEN a restaurant not published, WHEN a guest opens `/` or any of its menus, THEN the answer is the 404 page, the same as for an unknown address; AND an Owner signed in there sees the pages marked "not published" in edit mode (FR16, FR20)
+- [ ] AC12 — GIVEN a published restaurant with one published and one unpublished menu, WHEN a guest opens `/`, THEN only the published menu is listed and no jump happens; AND the unpublished menu's address answers 404 (FR13, FR16)
+- [ ] AC13 — GIVEN a published restaurant with no published menu, and a published menu with no category a guest sees, WHEN a guest opens them, THEN they answer 200 with "Menu coming soon" and "Nothing in this menu right now" (FR13, FR14)
+- [ ] AC14 — GIVEN a dish named only in Armenian and the page in English, WHEN a guest opens the menu, THEN the dish shows its Armenian name (FR17)
+- [ ] AC15 — GIVEN a guest with no sign-in, a 403 or a 401 from the allowed actions, WHEN a page opens, THEN there is no "Edit mode" and no "To admin", and the editing tools are not downloaded (FR19)
+- [ ] AC16 — GIVEN an Owner signed in at the restaurant, WHEN a page opens, THEN "Edit mode" and "To admin" are shown; AND in edit mode the Owner can create, change, reorder, publish, hide and delete menus, categories and dishes (FR19, FR22, FR23, FR28)
+- [ ] AC17 — GIVEN a person with only `has_full_cook_access`, WHEN they hide or show a dish, THEN it succeeds; AND WHEN they try any other edit, THEN it is refused with 403 (FR28)
+- [ ] AC18 — GIVEN a person with only `has_full_accountant_access`, WHEN they read a staff endpoint or try any edit, THEN it is refused with 403 (FR28)
+- [ ] AC19 — GIVEN five dishes in a category, WHEN one is moved to position 9 and another to position 0, THEN the first is last and the second is first (FR23)
+- [ ] AC20 — GIVEN two edits of one dish's name, saved one after the other, WHEN the dish is read, THEN it has the second name; AND the history holds both edits, each with who made it, when, and the dish before and after (FR21, FR26)
+- [ ] AC21 — GIVEN a dish at position 2 in "Mains" and 4 in "Popular", WHEN it is deleted, another dish takes position 2 in "Mains", and the first is brought back, THEN while deleted it is in neither and stays stored; AND after, it is at 2 in "Mains" — the other at 3 — and at 4 in "Popular" (FR24)
+- [ ] AC22 — GIVEN a category holding two dishes, one of them also in another category, WHEN the category is deleted, THEN the second dish stays in its other category and the first is under "No category" in edit mode; AND WHEN the category is brought back, THEN both are in it again, in their old order, and it is back in its menus (FR24, FR25)
+- [ ] AC23 — GIVEN a menu with three categories, WHEN it is deleted, THEN the categories still exist, under "No menu" if they are in no other; AND WHEN it is brought back, THEN they are in it again, in their old order (FR24, FR25)
+- [ ] AC24 — GIVEN a page in edit mode, WHEN the sign-in ends and the next edit gets 401, THEN the person is sent to the partner's SSO endpoint carrying the restaurant's address (FR27)
+- [ ] AC25 — GIVEN any restaurant, WHEN any page endpoint is read, THEN the answer carries a chosen variant for every kind of component (FR29)
+- [ ] AC26 — GIVEN the admin of a restaurant, WHEN "Menu" is chosen, THEN the restaurant's home page opens; AND "To admin" there leads back to the admin (FR30, FR31)
+- [ ] AC27 — GIVEN `nosuch.menulabs.com/`, WHEN it is opened, THEN the answer is HTTP 404 with the "404" page and a link to the partner's page (FR33)
+- [ ] AC28 — GIVEN `menulabs.com/`, WHEN it is opened, THEN the partner's page shows, with "Register a restaurant" leading to `/signup` and "Sign in" to `/login` (FR34)
+- [ ] AC29 — GIVEN a restaurant, WHEN a guest endpoint, a closed endpoint or an edit names a menu, a category or a dish of another restaurant, THEN it is not found (FR18, FR20, FR22)
 
 ## 11. Edge cases & error states
-- An edit of a category or dish deleted meanwhile by someone else — 404.
-- A dish whose every category is hidden or out of its window — not seen by guests, though
-  itself shown.
-- A guest's page opened just before a category's window closes keeps showing it until it
+- An edit of a menu, category or dish deleted meanwhile by someone else — 404.
+- A dish whose every category is hidden, out of its window or in no published menu — not
+  seen by guests, though itself shown.
+- A guest's page opened just before a window closes keeps showing the category until it
   is loaded again.
-- A cook in edit mode sees the menu as staff do but can change only whether a dish is
+- A cook in edit mode sees the pages as staff do but can change only whether a dish is
   shown.
+- A restaurant unpublished while guests have its pages open — their next load gets 404.
 
 ## 12. Security & permissions
-- Role required: none for the guest menu; for the staff menu and every edit, a permission
-  its policy accepts (FR22). Policies check permissions, never roles (ADR-0022).
+- Role required: none for the guest pages; for the staff endpoints and every edit, a
+  permission its policy accepts (FR28). Policies check permissions, never roles
+  (ADR-0022).
 - Partner scoping: every menu table is restaurant-owned and carries `partner_id` and
   `restaurant_id`, enforced in the app scope and the database policies
-  ([ADR-0010](../architecture/adr/ADR-0010-partner-as-tenant.md)); a category or dish of
-  another restaurant is never found (AC20).
+  ([ADR-0010](../architecture/adr/ADR-0010-partner-as-tenant.md)); a menu, category or
+  dish of another restaurant is never found (AC29).
 - The server render of `customers` holds nothing only staff may see, and asserts nobody's
   identity ([ADR-0013](../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md), ADR-0023).
-  Hidden things leave the API only through the closed staff endpoint.
+  Hidden and unpublished things leave the API only through the closed staff endpoints.
+- An unpublished restaurant answers as an unknown address does, so a guest cannot tell it
+  exists.
 - The edit mode only decides what is shown; every edit is checked by the API.
 - Every call that is not a `GET` carries `X-Request-Host`, as on every endpoint
   ([ADR-0016](../architecture/adr/ADR-0016-restaurant-subdomains.md)).
 
 ## 13. Dependencies
 - Specs: [SPEC-0001](SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) — sign-in, the
-  SSO endpoint, the admin.
+  SSO endpoint, the admin; v1.11 for `GET /api/pages/links`.
 - ADRs: [ADR-0010](../architecture/adr/ADR-0010-partner-as-tenant.md),
   [ADR-0013](../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md),
   [ADR-0016](../architecture/adr/ADR-0016-restaurant-subdomains.md),
@@ -262,31 +336,31 @@ request and answer shapes are settled in the plan.
   [ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md),
   [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md),
   [ADR-0024](../architecture/adr/ADR-0024-image-service.md),
-  [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md).
-- **Images** (FR8): [ADR-0024](../architecture/adr/ADR-0024-image-service.md) — the
-  `images` module, Cloudflare Images behind a driver.
-- **Secrets out of git:** [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md) —
-  `.env` files leave the repository for a committed `.env.example` before the Cloudflare
-  key is used. Its own story.
+  [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md),
+  [ADR-0026](../architecture/adr/ADR-0026-pages-module.md).
+- **Images** (FR12): ADR-0024 — the `images` module, Cloudflare Images behind a driver.
+- **Secrets out of git:** ADR-0025 — `.env` files leave the repository for a committed
+  `.env.example` before the Cloudflare key is used. Its own story.
+- **The `pages` module** (FR30–FR33): ADR-0026 — every address across apps.
 - Patterns not yet decided: in `react-dev.md`, the `customers` patterns (Server and client
   components, data loading); in `nest-dev.md`, soft delete and the gates' open questions
   (ADR-0022). Decided while planning the first stories.
 
 ## 14. Open questions
-- What a guest sees when the restaurant has nothing to show — no category a guest sees.
-- Whether a person with `has_full_accountant_access` reads the staff menu, or only the
-  guest's.
-- Whether bringing back a dish puts it back into its categories, at its old positions.
-- Whether a time window whose start equals its end is refused.
-- What a typed position past the end, or below 1, does.
-- How the admin learns the menu page's address locally, where the port differs (ADR-0023).
+- How order is stored so an item can go between two others without renumbering the whole
+  list (such as fractional keys). Staff see positions 1, 2, 3 either way. Decided in the
+  plan.
+- How the 404 page on an address that resolves to no restaurant gets the partner's page
+  address, since `GET /api/pages/links` cannot resolve such an address — and how
+  `pages/links` answers for an unpublished restaurant without revealing it exists.
+  Decided in the plan.
 
 ## 15. References
 
 ### Architecture
 - Data model: Table classification, Menu, Permissions — [data-model](../architecture/data-model.md)
-- API contracts: the constraints on every endpoint, `GET /api/rbac/allowed-actions` — [api-contracts](../architecture/api-contracts.md)
-- ADRs: ADR-0010, ADR-0013, ADR-0016, ADR-0019, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025
+- API contracts: the constraints on every endpoint, `GET /api/rbac/allowed-actions`, `GET /api/pages/links` — [api-contracts](../architecture/api-contracts.md)
+- ADRs: ADR-0010, ADR-0013, ADR-0016, ADR-0019, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026
 
 ### Product
 - PRD goals: guests open the menu by NFC or QR in their language; staff manage the menu
@@ -299,3 +373,4 @@ request and answer shapes are settled in the plan.
 |---------|------|--------|
 | 1.0 | 2026-11-13 | Initial draft |
 | 1.1 | 2026-11-14 | FR8, §8, §13: images through the image service of ADR-0024; secrets out of git, ADR-0025 (`/architecture` 2026-11-14) |
+| 1.2 | 2026-11-14 | Several menus per restaurant at `/menu/<slug>`, and the restaurant's home page listing them; a "published" flag on the restaurant and each menu; categories in several menus with a flag and a window per menu; time windows refuse a start equal to the end; positions past the ends; restore rules for dishes, categories and menus; an accountant sees only the guest's pages; addresses across apps from `GET /api/pages/links` (ADR-0026); the six open questions of 1.1 closed, two new (developer's answers, 2026-11-14) |
