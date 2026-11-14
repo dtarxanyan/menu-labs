@@ -333,6 +333,11 @@ not used in application code until a pattern for them is written here:
   `select` of a relation, or a nested write (`data: { restaurants: { create: … } }`), is not
   narrowed by it — the policy still applies, because it runs inside the same transaction.
   A repository reads and writes its own table only.
+  **Except reading platform-level tables** (decided 2026-11-14, planning ML-0014): a
+  `select` through relations may reach tables classed `platform` in `scoped-models.ts`,
+  which have nothing to narrow — e.g. a role assignment's role, its permissions and their
+  names, in one query. Never a partner- or restaurant-owned table, and never a nested
+  write.
 - **`$transaction`.** Never called by application code; work that spans several
   statements uses a unit of work (below).
 
@@ -539,8 +544,18 @@ accepted; not built yet):
   is neither public nor in the config.
 - `GET /api/rbac/allowed-actions` (closed) gives a frontend the actions allowed here.
 
-Still open (ADR-0022): where the config and the policies live; the policies of today's
-closed routes; how a frontend asks about one record.
+**Where they live** (decided 2026-11-14, planning ML-0014): all in `rbac`. The policies
+in `src/rbac/policies.ts`; the config in one file, `src/rbac/route-policies.ts`, every
+entry built with `routePolicy({ controller, method, policy })` and provided by
+`RbacModule` under `routePoliciesToken` — as `auth` provides the public list, so a test
+adds its own entry with `overrideProvider`. Only `rbac.module.ts` imports the config
+file: `rbac` → a controller → its service → `rbac` must never close a cycle of imports.
+
+**Today's closed routes** (decided 2026-11-14, planning ML-0014): the session, sign-out
+and the allowed actions share `basePolicy` — any one of the four permissions, so every
+staff member keeps them and a person with no role here gets 403.
+
+Still open (ADR-0022): how a frontend asks about one record.
 
 ---
 
