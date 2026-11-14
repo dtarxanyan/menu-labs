@@ -13,7 +13,9 @@ import type { SignedInStaff } from '../../../src/auth/signed-in-staff.decorator'
 import { SignedInGuard } from '../../../src/auth/signed-in.guard';
 import { ForbiddenError } from '../../../src/common/errors/forbidden.error';
 import { UnauthorizedError } from '../../../src/common/errors/unauthorized.error';
+import { PermissionGate } from '../../../src/rbac/permission-gate';
 import type { RbacService } from '../../../src/rbac/rbac.service';
+import { routePolicy } from '../../../src/rbac/route-policy';
 import {
   ScopeContextService,
   type Scope,
@@ -26,6 +28,10 @@ class MenuController {
 
   editMenu() {
     return 'edited';
+  }
+
+  archiveMenu() {
+    return 'archived';
   }
 }
 
@@ -55,9 +61,10 @@ const anna: SignedInStaff = { identityId: 'anna', signInId: 'annas-session' };
 const rotatingRefreshToken = 'rotating-refresh-token';
 const lateRefreshToken = 'late-refresh-token';
 
-// The token checks and the access check stand in for auth and rbac: Anna's access token
+// The token checks and the permissions stand in for auth and rbac: Anna's access token
 // is the only valid one, her rotating refresh token gets a new pair, her late one only an
-// access token, and only she has access.
+// access token; her permissions here are what the test says. The gate is the real one:
+// editing the menu needs the editor's permission, archiving it has no policy.
 const sessionService = {
   findSignedInStaff: async (accessToken: string | undefined) =>
     accessToken === validAccessToken ? anna : null,
@@ -86,8 +93,21 @@ const sessionCookies = {
     cookieCalls.push(`access ${accessToken}`),
   clearRestaurantTokens: () => cookieCalls.push('cleared'),
 } as unknown as SessionCookies;
+const editorPermission = 'can_edit';
+const permissionGate = new PermissionGate([
+  routePolicy({
+    controller: MenuController,
+    method: 'editMenu',
+    policy: (person) => person.permissions.has(editorPermission),
+  }),
+]);
 const rbacServiceAllowing = (allowed: boolean) =>
-  ({ hasAccessHere: async () => allowed }) as unknown as RbacService;
+  ({
+    findPersonHere: async (identityId: string) => ({
+      identityId,
+      permissions: new Set(allowed ? [editorPermission] : []),
+    }),
+  }) as unknown as RbacService;
 
 describe('SignedInGuard', () => {
   const scopeContext = new ScopeContextService();
@@ -102,6 +122,7 @@ describe('SignedInGuard', () => {
       scopeContext,
       sessionService,
       rbacServiceAllowing(true),
+      permissionGate,
       sessionCookies,
     );
     return scope
@@ -177,25 +198,30 @@ describe('SignedInGuard', () => {
   });
 
   describe('a closed endpoint at a restaurant', () => {
-    const checkClosed = (cookies: object | undefined, allowed = true) => {
+    const checkClosed = (
+      cookies: object | undefined,
+      allowed = true,
+      method: keyof MenuController = 'editMenu',
+    ) => {
       const request = { cookies };
       const guard = new SignedInGuard(
         [],
         scopeContext,
         sessionService,
         rbacServiceAllowing(allowed),
+        permissionGate,
         sessionCookies,
       );
       return {
         request,
         result: scopeContext.runWithScope(restaurantAddress, () =>
-          guard.canActivate(contextFor('editMenu', request)),
+          guard.canActivate(contextFor(method, request)),
         ),
       };
     };
 
-    // AC9
-    it('lets in a valid access token whose person has access here, and keeps who they are', async () => {
+    // AC5
+    it("lets in a valid access token whose person the route's policy allows, and keeps who they are", async () => {
       const { request, result } = checkClosed({
         [accessTokenCookieName]: validAccessToken,
       });
@@ -204,11 +230,24 @@ describe('SignedInGuard', () => {
       expect(Object.getOwnPropertySymbols(request)).toHaveLength(1);
     });
 
-    // AC9
-    it('answers 403 when the person has no access here', async () => {
+    // AC5
+    it("answers 403 when the route's policy says no for the person", async () => {
+      const { request, result } = checkClosed(
+        { [accessTokenCookieName]: validAccessToken },
+        false,
+      );
+
+      await expect(result).rejects.toThrow(ForbiddenError);
+      expect(Object.getOwnPropertySymbols(request)).toHaveLength(0);
+    });
+
+    it('answers 403 to a closed route with no policy, whatever the person may do', async () => {
       await expect(
-        checkClosed({ [accessTokenCookieName]: validAccessToken }, false)
-          .result,
+        checkClosed(
+          { [accessTokenCookieName]: validAccessToken },
+          true,
+          'archiveMenu',
+        ).result,
       ).rejects.toThrow(ForbiddenError);
     });
 
@@ -255,7 +294,7 @@ describe('SignedInGuard', () => {
       expect(cookieCalls).toEqual(['cleared']);
     });
 
-    it('still checks access after a refresh', async () => {
+    it("still runs the route's policy after a refresh", async () => {
       await expect(
         checkClosed({ [refreshTokenCookieName]: rotatingRefreshToken }, false)
           .result,
@@ -268,6 +307,7 @@ describe('SignedInGuard', () => {
         scopeContext,
         sessionService,
         rbacServiceAllowing(true),
+        permissionGate,
         sessionCookies,
       );
 

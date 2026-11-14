@@ -517,9 +517,9 @@ narrow by it. No row → **403**.
 
 **Checks are by permission, never by role** (decided 2026-11-10, planning ML-0007). A
 role is only a way to hand out a set of permissions. No role name is used outside
-`rbac`: the guard asks `rbac` whether the person has access here, and what reaches a
-handler, or a response, will be permissions — once `role_permissions` exists. Until then
-`rbac` answers only whether there is access at all.
+`rbac`: the guard asks `rbac` for the person's permissions here and runs the route's
+policy through the gate (gates and policies, below); what reaches a response is
+permissions or allowed actions, never a role.
 
 **The signed-in person reaches the handler through the request** (decided 2026-11-07,
 planning ML-0007): the guard stores who it is, and the handler reads it with a parameter
@@ -527,17 +527,29 @@ decorator. Not through `AsyncLocalStorage` (Multi-Tenancy Scoping).
 
 **Permissions per action — gates and policies** (decided 2026-11-11,
 [ADR-0022](../../docs/architecture/adr/ADR-0022-permissions-gates-and-policies.md),
-accepted; not built yet):
+accepted; built in ML-0014):
 - `permissions` and `role_permissions`, platform-level, rows from the migrations; one
-  permission per role for now — `has_full_owner_access`, `has_full_admin_access`,
-  `has_full_cook_access`, `has_full_accountant_access`.
-- An action's name comes from Nest, never by hand: the controller's name without
-  `Controller`, lower-case first letter, a dot, the method — `menu.updateDish`.
-- A config maps each closed controller method to its policy, built with a typed helper
-  like `publicEndpoint(...)`. A **gate** takes the action, the person and parameters,
-  finds the policy and runs it. A **policy** takes the person — their permissions here —
-  and, when needed, the records, and checks the permission and ownership the scoping
-  does not already guarantee.
+  permission per role for now. Their names are constants in `src/rbac/permissions.ts`
+  (`hasFullOwnerAccess = 'has_full_owner_access'`, …) — a policy never writes one inline.
+- **The person a policy decides on** is `PersonHere` (`src/rbac/policies.ts`):
+  `{ identityId, permissions: ReadonlySet<string> }`, from
+  `RbacService.findPersonHere(identityId)` — the permissions of their role assignments
+  in the company of the restaurant in scope. No role there → an empty set.
+- **An action's name comes from Nest**, never by hand: `actionNameOf(controller,
+  method)` (`src/rbac/action-name.ts`) — the class name without `Controller`, lower-case
+  first letter, a dot, the method: `MenuController`, `updateDish` → `menu.updateDish`. A
+  class not named `<Resource>Controller` is an error.
+- **A policy** is `(person: PersonHere) => boolean`, a named `const` in
+  `src/rbac/policies.ts`, checking permissions, never a role. A policy that needs a
+  record is designed with the first action that needs one.
+- **The config:** one entry per closed controller method, built with
+  `routePolicy({ controller, method, policy })`; the helper, the `RoutePolicy` type and
+  `routePoliciesToken` are in `src/rbac/route-policy.ts`, which imports no controller, so
+  the gate and anything that injects it can use them without a cycle.
+- **The gate** is `PermissionGate` (`src/rbac/permission-gate.ts`), exported by
+  `RbacModule`: `allows(actionName, person)` — no policy for the action → no;
+  `allowedActions(person)` — every action whose policy says yes. Two entries for one
+  action stop the application at startup.
 - The global guard runs the gate without a record after the sign-in check; a no is
   **403**. A service that needs the record runs the gate again once it has loaded it.
 - Public routes stay on the public list and skip the gates. A test fails any route that

@@ -11,6 +11,8 @@ import { readCookie } from '../common/request-cookie.decorator';
 import { responseCookiesOf } from '../common/response-cookies.decorator';
 import { UnauthorizedError } from '../common/errors/unauthorized.error';
 import { ScopeContextService } from '../database/scope-context.service';
+import { actionNameOf } from '../rbac/action-name';
+import { PermissionGate } from '../rbac/permission-gate';
 import { RbacService } from '../rbac/rbac.service';
 import { SessionService } from './session.service';
 import {
@@ -32,9 +34,9 @@ import {
  * Closes every route that is not public on the kind of address the request arrived on
  * (ADR-0017). At a restaurant's address it lets in a valid access token of a live SSO
  * session — or, without one, refreshes from the refresh token on the same request
- * (SPEC-0001, FR12) — else 401; then a person with access to this restaurant — else 403
- * — and keeps who they are for `@SignedInStaff()`. Registered for the whole application
- * by `auth`.
+ * (SPEC-0001, FR12) — else 401; then the route's policy, through the gate, for the
+ * person's permissions here — a no, or no policy, is 403 (ADR-0022) — and keeps who they
+ * are for `@SignedInStaff()`. Registered for the whole application by `auth`.
  */
 @Injectable()
 export class SignedInGuard implements CanActivate {
@@ -44,6 +46,7 @@ export class SignedInGuard implements CanActivate {
     private readonly scopeContext: ScopeContextService,
     private readonly sessionService: SessionService,
     private readonly rbacService: RbacService,
+    private readonly permissionGate: PermissionGate,
     private readonly sessionCookies: SessionCookies,
   ) {}
 
@@ -81,7 +84,16 @@ export class SignedInGuard implements CanActivate {
     if (!signedInStaff) {
       throw new UnauthorizedError();
     }
-    if (!(await this.rbacService.hasAccessHere(signedInStaff.identityId))) {
+    const person = await this.rbacService.findPersonHere(
+      signedInStaff.identityId,
+    );
+    // Without a record: a service that needs one runs the gate again (ADR-0022).
+    if (
+      !this.permissionGate.allows(
+        actionNameOf(controller, handler.name),
+        person,
+      )
+    ) {
       throw new ForbiddenError();
     }
     rememberSignedInStaff(request, signedInStaff);

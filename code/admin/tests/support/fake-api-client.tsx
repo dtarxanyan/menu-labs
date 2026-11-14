@@ -15,6 +15,9 @@ export function createFakeApiClient() {
     pages: {
       getLinks: vi.fn<ApiClient['pages']['getLinks']>(),
     },
+    rbac: {
+      getAllowedActions: vi.fn<ApiClient['rbac']['getAllowedActions']>(),
+    },
   } satisfies ApiClient;
 }
 

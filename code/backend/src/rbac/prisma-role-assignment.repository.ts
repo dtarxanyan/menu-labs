@@ -19,16 +19,31 @@ export class PrismaRoleAssignmentRepository implements RoleAssignmentRepository 
     });
   }
 
-  async hasAssignmentInCompany(
+  async findPermissionNamesInCompany(
     identityId: string,
     companyId: string,
-  ): Promise<boolean> {
+  ): Promise<string[]> {
     // The scope narrows to company-level rows and the restaurant's own; the company is
-    // this filter's, because the scope does not know it (ADR-0018).
-    const assignmentCount = await this.prisma.client.roleAssignment.count({
+    // this filter's, because the scope does not know it (ADR-0018). Roles and permissions
+    // are platform-level, so reading them through the relations loses no scoping
+    // (nest-dev.md, Multi-Tenancy Scoping).
+    const roleAssignments = await this.prisma.client.roleAssignment.findMany({
       where: { identityId, companyId },
+      select: {
+        role: {
+          select: {
+            rolePermissions: {
+              select: { permission: { select: { name: true } } },
+            },
+          },
+        },
+      },
     });
-    return assignmentCount > 0;
+    return roleAssignments.flatMap((roleAssignment) =>
+      roleAssignment.role.rolePermissions.map(
+        (rolePermission) => rolePermission.permission.name,
+      ),
+    );
   }
 
   async findCompanyIdOfCompanyLevelAssignment(

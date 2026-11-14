@@ -8,6 +8,10 @@
 > and `SignInAddressData` are gone; the SDK has a `pages` group, `api.pages.getLinks()`,
 > typed by `PageLinksData`. The rest stands.
 
+> **Note, 2026-11-14 (ML-0014, [ADR-0022](ADR-0022-permissions-gates-and-policies.md)).**
+> The SDK has an `rbac` group, `api.rbac.getAllowedActions()`, typed by
+> `AllowedActionsData`.
+
 ## Context
 
 The first frontend (ML-0009, `code/partners/`) got its own API client: the API's address

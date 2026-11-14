@@ -14,25 +14,42 @@ none reads its tables. It does not sign anyone in — that is the `auth` module.
 | ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `roles`            | platform-level                                               | Global roles, found by their unique `name`. Rows come with the migrations; the API's role may only read                                                                                           |
 | `role_assignments` | role assignments — partner-owned, narrowed by the restaurant | An empty restaurant means the whole company. At a restaurant's address only company-level rows and that restaurant's are seen; the company is the application's check. An exact repeat is refused |
+| `permissions`      | platform-level                                               | Global permissions, found by their unique `name`; one per role for now (ADR-0022). Rows come with the migrations; the API's role may only read                                                    |
+| `role_permissions` | platform-level                                               | Which role holds which permission; unique (`role_id`, `permission_id`). Rows come with the migrations; the API's role may only read                                                               |
 
 ## What it provides
 
+- `GET /api/rbac/allowed-actions` (closed, `RbacController`) — the actions the person
+  may perform at the restaurant of the address: `{ data: { actions: string[] } }`
+  (ADR-0022; type `AllowedActionsData`). A frontend treats a 401 or a 403 as none.
 - `RbacService` — `assignCompanyOwner(identityId, companyId)`: a company-level `owner`
   assignment under the partner in scope
   ([SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md), FR5);
-  `hasAccessHere(identityId)`: whether the person holds a role in the company of the
-  restaurant in scope — yes or no, never a role's name (ML-0007);
+  `findPersonHere(identityId)`: the person with the permissions their role assignments
+  hand them in the company of the restaurant in scope — none when they hold no role
+  there, and never a role's name (ADR-0022); `findAllowedActions(identityId)`: what the
+  gate allows them there;
   `findCompanyOfCompanyLevelAssignment(identityId)`: the company a person signs in to on
   the partner's domain, or none.
+- `PermissionGate` — `allows(actionName, person)`: runs the action's policy, no policy →
+  no; `allowedActions(person)`: every action whose policy says yes (ADR-0022). The
+  global guard in `auth` runs it on every closed route.
+- **The config of route policies** — `src/rbac/route-policies.ts`, one
+  `routePolicy({ controller, method, policy })` per closed route, provided under
+  `routePoliciesToken`; the policies in `src/rbac/policies.ts`, the permission names in
+  `src/rbac/permissions.ts`, action names from `actionNameOf` (`src/rbac/action-name.ts`).
 
 ## Depends on
 
 - `database` — `PrismaService`; the scope it reads.
 - `restaurant` — `RestaurantService`, for the company of the restaurant in scope.
+- `auth` — `@SignedInStaff()`, for the allowed actions; `AuthController`, named in the
+  config of route policies. Only `rbac.module.ts` reaches a controller, so no cycle of
+  imports forms.
 
 ## Rules
 
-- Every permission check belongs here, and `role_permissions` will too
+- Every permission check belongs here, and so do `permissions` and `role_permissions`
   ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role System).
 - A role assignment's restaurant is never taken from the scope; the code passes it, or
   leaves it empty for the whole company (`nest-dev.md`, Multi-Tenancy Scoping).

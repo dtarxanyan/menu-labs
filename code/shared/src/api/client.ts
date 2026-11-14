@@ -1,5 +1,6 @@
 import { authApi } from '@menu-labs/shared/api/auth/auth-api';
 import { pagesApi } from '@menu-labs/shared/api/pages/pages-api';
+import { rbacApi } from '@menu-labs/shared/api/rbac/rbac-api';
 import type {
   ApiErrorBody,
   ApiErrorCode,
@@ -56,7 +57,7 @@ export function apiAddressFromTemplate(
 /** One client per app, with a group of functions per API module. */
 export function createApiClient(options: ApiClientOptions) {
   const send = createSender(options);
-  return { auth: authApi(send), pages: pagesApi(send) };
+  return { auth: authApi(send), pages: pagesApi(send), rbac: rbacApi(send) };
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;

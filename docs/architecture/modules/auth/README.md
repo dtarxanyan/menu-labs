@@ -32,8 +32,10 @@ whether they may act at a restaurant is the `rbac` module's answer.
 - `SignedInGuard` — registered for the whole application (`APP_GUARD`): at a restaurant's
   address a valid access token of a live session — or, without one, a refresh from the
   refresh token on the same request (a token replaced within 30 seconds gets an access
-  token only; later it revokes the session) — else 401 with the cookies cleared; then a
-  person `rbac` lets in, else 403. On a partner domain every closed route is 401.
+  token only; later it revokes the session) — else 401 with the cookies cleared; then
+  the route's policy, run by `rbac`'s `PermissionGate` on the person's permissions here
+  — a no, or no policy for the route, is 403 and the handler does not run (ADR-0022). On
+  a partner domain every closed route is 401.
 - `@SignedInStaff()` — who the guard let in, for a closed endpoint's handler.
 - The list of public endpoints (token `publicEndpointsToken`), each entry built with
   `publicEndpoint({ controller, method, publicOn })`.
@@ -48,7 +50,7 @@ whether they may act at a restaurant is the `rbac` module's answer.
 - `restaurant` — `RestaurantService`: the restaurant and its slug at sign-up; a company's
   restaurants and a restaurant's name.
 - `rbac` — `RbacService`: the company's Owner at sign-up, the company a person signs in
-  to, and access at a restaurant.
+  to, and a person's permissions at a restaurant; `PermissionGate`: the route's policy.
 - `pages` — `PageAddresses`: every address it answers with or sends a person to
   ([ADR-0026](../../adr/ADR-0026-pages-module.md)).
 - `@menu-labs/shared/api` — types only (`import type`): the request bodies its DTOs

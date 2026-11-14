@@ -13,6 +13,11 @@ import {
   type AddressKind,
   type PublicEndpoint,
 } from '../../src/auth/public-endpoints';
+import { actionNameOf } from '../../src/rbac/action-name';
+import {
+  routePoliciesToken,
+  type RoutePolicy,
+} from '../../src/rbac/route-policy';
 
 export type Route = {
   httpMethod: string;
@@ -124,4 +129,32 @@ export async function findRoutesOpenWithoutSignIn(
     }
   }
   return openRoutes;
+}
+
+/**
+ * The routes on no public list that have no policy in the config (ADR-0022) — each named
+ * as "METHOD /path (action)". A route public on one kind of address only is on the list,
+ * so it skips the gates; on the other kind it is refused, with no policy, by the gate.
+ */
+export function findRoutesWithoutPolicy(app: INestApplication): string[] {
+  const publicEndpoints: PublicEndpoint[] = app.get(publicEndpointsToken);
+  const routePolicies: RoutePolicy[] = app.get(routePoliciesToken);
+  const isListed = (
+    route: Route,
+    entries: { controller: Type<unknown>; method: string }[],
+  ) =>
+    entries.some(
+      (entry) =>
+        entry.controller === route.controller && entry.method === route.method,
+    );
+
+  return listRoutes(app)
+    .filter(
+      (route) =>
+        !isListed(route, publicEndpoints) && !isListed(route, routePolicies),
+    )
+    .map(
+      (route) =>
+        `${route.httpMethod} ${route.path} (${actionNameOf(route.controller, route.method)})`,
+    );
 }

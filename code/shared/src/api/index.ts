@@ -31,3 +31,4 @@ export type {
   PartnerPageLinks,
   RestaurantPageLinks,
 } from '@menu-labs/shared/api/pages/pages-types';
+export type { AllowedActionsData } from '@menu-labs/shared/api/rbac/rbac-types';

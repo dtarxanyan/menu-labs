@@ -11,13 +11,14 @@ export interface RoleAssignmentRepository {
   }): Promise<{ id: string }>;
 
   /**
-   * Whether `identityId` holds any role assignment in `companyId` that the current scope
-   * may see — at a restaurant's address, a company-level one or that restaurant's.
+   * The names of the permissions `identityId` holds through its role assignments in
+   * `companyId` that the current scope may see — at a restaurant's address, the
+   * company-level ones and that restaurant's. A name may repeat when two roles share it.
    */
-  hasAssignmentInCompany(
+  findPermissionNamesInCompany(
     identityId: string,
     companyId: string,
-  ): Promise<boolean>;
+  ): Promise<string[]>;
 
   /**
    * The company in which `identityId` holds a company-level assignment under the partner

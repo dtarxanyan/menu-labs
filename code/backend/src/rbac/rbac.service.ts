@@ -5,13 +5,15 @@ import {
   roleAssignmentRepositoryToken,
   type RoleAssignmentRepository,
 } from './role-assignment.repository';
+import { PermissionGate } from './permission-gate';
+import type { PersonHere } from './policies';
 import { roleRepositoryToken, type RoleRepository } from './role.repository';
 
 const ownerRoleName = 'owner';
 
 /**
- * Who holds which role where, and every check of what they may do (ADR-0018). The only
- * module that touches roles and role assignments.
+ * Who holds which role where, and every check of what they may do (ADR-0018, ADR-0022).
+ * The only module that touches roles, role assignments and permissions.
  */
 @Injectable()
 export class RbacService {
@@ -22,26 +24,40 @@ export class RbacService {
     private readonly roleAssignments: RoleAssignmentRepository,
     private readonly restaurantService: RestaurantService,
     private readonly scopeContext: ScopeContextService,
+    private readonly permissionGate: PermissionGate,
   ) {}
 
   /**
-   * Whether `identityId` may use the restaurant in scope: a role assignment in that
-   * restaurant's company, at company level or for this restaurant (ADR-0018). Only yes or
-   * no — what they may do there comes with `role_permissions`, as permissions, never as
-   * role names (nest-dev.md, Permission / Role System).
+   * `identityId` at the restaurant in scope, with the permissions of their role
+   * assignments in that restaurant's company — at company level or for this restaurant
+   * (ADR-0018, ADR-0022). None when they hold no role there.
    */
-  async hasAccessHere(identityId: string): Promise<boolean> {
+  async findPersonHere(identityId: string): Promise<PersonHere> {
     const restaurantId = this.scopeContext.currentScope()?.restaurantId;
     if (!restaurantId) {
-      // The guard asks only at a restaurant's address; reaching here without one is a bug.
-      throw new Error('Access is checked only with a restaurant in scope');
+      // Permissions are asked only at a restaurant's address; reaching here without one is
+      // a bug.
+      throw new Error('Permissions are read only with a restaurant in scope');
     }
     const companyId =
       await this.restaurantService.findCompanyIdOfRestaurant(restaurantId);
-    if (!companyId) {
-      return false;
-    }
-    return this.roleAssignments.hasAssignmentInCompany(identityId, companyId);
+    const permissionNames = companyId
+      ? await this.roleAssignments.findPermissionNamesInCompany(
+          identityId,
+          companyId,
+        )
+      : [];
+    return { identityId, permissions: new Set(permissionNames) };
+  }
+
+  /**
+   * Every action `identityId` may perform at the restaurant in scope — what their
+   * policies allow, checked by the same gate the guard runs (ADR-0022).
+   */
+  async findAllowedActions(identityId: string): Promise<string[]> {
+    return this.permissionGate.allowedActions(
+      await this.findPersonHere(identityId),
+    );
   }
 
   /**

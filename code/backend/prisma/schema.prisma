@@ -171,8 +171,38 @@ model Role {
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   roleAssignments RoleAssignment[]
+  rolePermissions RolePermission[]
 
   @@map("roles")
+}
+
+/// Platform-level: the permissions, global to the platform (ADR-0022). Its rows come with
+/// the migrations; a policy checks a permission by its name, never a role.
+model Permission {
+  id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  /// The permission's key, such as `has_full_owner_access`.
+  name            String           @unique
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+/// Platform-level: which role holds which permission (ADR-0022). Its rows come with the
+/// migrations.
+model RolePermission {
+  id           String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  role         Role       @relation(fields: [roleId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
 }
 
 /// A person's role in a whole company, or in one of its restaurants (ADR-0018). The

@@ -1,18 +1,10 @@
 import type { Type } from '@nestjs/common';
+import type { MethodName } from '../common/method-name';
 import { PagesController } from '../pages/pages.controller';
 import { AuthController } from './auth.controller';
 
 /** Where a request arrives: a restaurant in scope makes it a restaurant address. */
 export type AddressKind = 'partnerDomain' | 'restaurantAddress';
-
-type MethodName<Controller> = {
-  [Key in keyof Controller]: Controller[Key] extends (
-    ...methodArguments: never[]
-  ) => unknown
-    ? Key
-    : never;
-}[keyof Controller] &
-  string;
 
 /** An endpoint anyone may call, without signing in, on the kinds of address listed. */
 export type PublicEndpoint = {
