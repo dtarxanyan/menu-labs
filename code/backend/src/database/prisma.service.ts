@@ -5,15 +5,25 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
 import { createScopeExtension, type RawSqlClient } from './scope.extension';
 import { ScopeContextService } from './scope-context.service';
+import {
+  createSoftDeleteExtension,
+  type ModelClient,
+} from './soft-delete.extension';
 
 function createScopedPrismaClient(
   databaseUrl: string,
   scopeContext: ScopeContextService,
   currentTransaction: () => RawSqlClient | undefined,
+  currentClient: () => ModelClient,
 ) {
   return new PrismaClient({
     adapter: new PrismaPg({ connectionString: databaseUrl }),
-  }).$extends(createScopeExtension(scopeContext, currentTransaction));
+  })
+    // Soft delete first, so it sees the caller's call before the scope wraps it in a
+    // transaction: a delete it turns into an update is called afresh, and must not be
+    // started from inside that transaction.
+    .$extends(createSoftDeleteExtension(currentClient))
+    .$extends(createScopeExtension(scopeContext, currentTransaction));
 }
 
 export type ScopedPrismaClient = ReturnType<typeof createScopedPrismaClient>;
@@ -25,7 +35,8 @@ export type ScopedTransactionClient = Parameters<
 
 /**
  * The API's only way to the database. It connects as the API's role, which Row-Level
- * Security applies to, and every query through `client` is scoped.
+ * Security applies to, and every query through `client` is scoped and skips soft-deleted
+ * rows.
  */
 @Injectable()
 export class PrismaService implements OnApplicationShutdown {
@@ -38,6 +49,7 @@ export class PrismaService implements OnApplicationShutdown {
       configService.getOrThrow<string>('DATABASE_URL'),
       scopeContext,
       () => this.transactionStorage.getStore(),
+      () => this.client as unknown as ModelClient,
     );
   }
 

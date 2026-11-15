@@ -9,6 +9,7 @@ import {
   createTestCompany,
   createTestPartner,
   removeTestPartner,
+  testRestaurantSettings,
 } from '../../support/test-data';
 
 class StopHere extends Error {}
@@ -55,6 +56,7 @@ describe('TransactionService, on the real database as the API role', () => {
         name: slug,
         slug,
         companyId,
+        ...testRestaurantSettings,
       } as Prisma.RestaurantUncheckedCreateInput,
       select: { id: true },
     });

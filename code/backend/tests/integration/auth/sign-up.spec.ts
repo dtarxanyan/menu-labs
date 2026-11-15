@@ -250,6 +250,31 @@ describe('POST /api/auth/sign-up, on the real application', () => {
   );
 
   // AC3
+  // ML-0015 AC1 — spec AC1, the restaurant's half
+  it('gives the new restaurant the time zone Asia/Yerevan, AMD, Armenian, and leaves it unpublished', async () => {
+    await signUp({
+      ...validBody('settings'),
+      restaurantName: 'Settings Grill',
+    }).expect(201);
+
+    await expect(
+      owner.restaurant.findFirstOrThrow({
+        where: { partnerId: menuLabsPartnerId, slug: 'settings-grill' },
+        select: {
+          timeZone: true,
+          currency: true,
+          language: true,
+          published: true,
+        },
+      }),
+    ).resolves.toEqual({
+      timeZone: 'Asia/Yerevan',
+      currency: 'AMD',
+      language: 'hy',
+      published: false,
+    });
+  });
+
   it('answers 409 to an email already on the platform, in any letter case, and creates nothing', async () => {
     await signUp(validBody('taken')).expect(201);
     const rowsBefore = await countRows();

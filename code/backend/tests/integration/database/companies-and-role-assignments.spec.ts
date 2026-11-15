@@ -11,6 +11,7 @@ import {
   findRoleId,
   removeTestIdentities,
   removeTestPartner,
+  testRestaurantSettingsSql,
 } from '../../support/test-data';
 
 const sorted = (ids: string[]) => [...ids].sort();
@@ -364,7 +365,7 @@ describe('the companies, roles and role assignments tables', () => {
     it("refuse a restaurant in another partner's company", async () => {
       await expect(
         ownerSql.query(
-          `insert into restaurants (partner_id, company_id, name, slug) values ('${partnerA}', '${companyB}', 'Crossed', 'crossed')`,
+          `insert into restaurants (partner_id, company_id, name, slug, ${testRestaurantSettingsSql.columns}) values ('${partnerA}', '${companyB}', 'Crossed', 'crossed', ${testRestaurantSettingsSql.values})`,
         ),
       ).rejects.toThrow('restaurants_company_id_partner_id_fkey');
     });

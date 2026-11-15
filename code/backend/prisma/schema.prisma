@@ -60,23 +60,47 @@ model Company {
 
 /// Self-scoping: a partner sees all its restaurants, a restaurant sees only itself
 /// (ADR-0010).
+/// A language, as its ISO 639-1 code — also a BCP 47 tag (nest-dev.md, Migrations). Shared
+/// by every table that holds one, so named for itself, not for a table.
+enum Language {
+  hy
+  en
+  ru
+
+  @@map("language")
+}
+
 model Restaurant {
-  id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  partnerId       String           @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
-  name            String
+  id               String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId        String            @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  name             String
   /// This restaurant's part of the address: `demo` in demo.menulabs.localhost (ADR-0016).
-  slug            String
-  companyId       String           @map("company_id") @db.Uuid
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  partner         Partner          @relation(fields: [partnerId], references: [id])
+  slug             String
+  companyId        String            @map("company_id") @db.Uuid
+  /// IANA name, such as `Asia/Yerevan`: the time windows are counted in it (SPEC-0002, FR11).
+  timeZone         String            @map("time_zone")
+  /// ISO 4217 code, such as `AMD`: prices are in it (SPEC-0002, FR7).
+  currency         String
+  /// The language every text must have, and the one shown when a text lacks the page's.
+  language         Language
+  /// Guests see nothing of an unpublished restaurant (SPEC-0002, FR16).
+  published        Boolean
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  partner          Partner           @relation(fields: [partnerId], references: [id])
   /// Through the partner too, so a restaurant cannot belong to another partner's company.
-  company         Company          @relation(fields: [companyId, partnerId], references: [id, partnerId], onUpdate: Restrict)
-  roleAssignments RoleAssignment[]
-  oneTimeCodes    OneTimeCode[]
+  company          Company           @relation(fields: [companyId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+  roleAssignments  RoleAssignment[]
+  oneTimeCodes     OneTimeCode[]
+  menus            Menu[]
+  menuTranslations MenuTranslation[]
+  menuHistory      MenuHistory[]
 
   // Also serves every lookup by partner, so partner_id needs no index of its own.
   @@unique([partnerId, slug])
+  // The target of the foreign keys that keep a restaurant-owned row in its restaurant's
+  // partner (ML-0015 planning).
+  @@unique([id, partnerId])
   // The target of the foreign key that keeps a role assignment's restaurant inside its
   // company (ML-0011 planning).
   @@unique([id, companyId])
@@ -97,6 +121,7 @@ model Identity {
   roleAssignments RoleAssignment[]
   oneTimeCodes    OneTimeCode[]
   signIns         SignIn[]
+  menuHistory     MenuHistory[]
 
   @@map("identities")
 }
@@ -259,4 +284,74 @@ model OneTimeCode {
   @@index([restaurantId])
   @@index([signInId])
   @@map("one_time_codes")
+}
+
+/// One of a restaurant's menus, at `/menu/<slug>` (SPEC-0002, FR3, FR4). Restaurant-owned;
+/// soft-deleted, and its texts are in `menu_translations`.
+model Menu {
+  id           String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String            @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId String            @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  /// Made from the name once, never changed: printed QR codes point at it (FR4).
+  slug         String
+  published    Boolean
+  /// 1 for the first among the restaurant's menus; a deleted menu keeps its old one.
+  position     Int
+  deletedAt    DateTime?         @map("deleted_at") @db.Timestamptz
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  /// Through the partner too, so a menu is always in its restaurant's partner.
+  restaurant   Restaurant        @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+  translations MenuTranslation[]
+
+  // Deleted menus included: an old QR code never leads into another menu (FR24).
+  @@unique([restaurantId, slug])
+  // The target of the foreign key that keeps a translation in its menu's restaurant.
+  @@unique([id, restaurantId])
+  @@index([restaurantId, partnerId])
+  @@map("menus")
+}
+
+/// A menu's name and description in one language (nest-dev.md, Migrations). Only filled
+/// languages have a row.
+model MenuTranslation {
+  id           String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String     @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId String     @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  menuId       String     @map("menu_id") @db.Uuid
+  language     Language
+  name         String
+  description  String?
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  /// Through the restaurant, so a translation is always in its menu's restaurant.
+  menu         Menu       @relation(fields: [menuId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
+  restaurant   Restaurant @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+
+  @@unique([menuId, language])
+  @@index([menuId, restaurantId])
+  @@index([restaurantId, partnerId])
+  @@map("menu_translations")
+}
+
+/// Every edit of a restaurant's menus: the action, who made it, when, and the rows it
+/// changed before and after (ADR-0023). Written with the edit, never changed.
+model MenuHistory {
+  id            String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId     String     @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId  String     @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  /// Nest's name of the action, such as `menu.saveTexts` (ADR-0022).
+  actionName    String     @map("action_name")
+  identityId    String     @map("identity_id") @db.Uuid
+  /// The changed rows, grouped by table: `{ "menus": [...], "menu_translations": [...] }`.
+  recordsBefore Json       @map("records_before")
+  recordsAfter  Json       @map("records_after")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  restaurant    Restaurant @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+  identity      Identity   @relation(fields: [identityId], references: [id])
+
+  @@index([restaurantId, partnerId])
+  @@index([identityId])
+  @@map("menu_history")
 }

@@ -480,7 +480,11 @@ for an enum.
   `scoped-models.ts`. On reads and updates it adds `deletedAt: null`; a `delete` becomes
   an `update` setting `deletedAt` to now. **A query whose `where` names `deletedAt`
   itself is left alone** — that is how a repository reads the deleted rows or brings one
-  back (Eloquent's `withTrashed` / `onlyTrashed`).
+  back (Eloquent's `withTrashed` / `onlyTrashed`). It is applied **before** the scope
+  extension: the update it turns a delete into is called afresh, through the whole
+  client (or the open unit of work), and must not start from inside the transaction the
+  scope wraps a call in — it hangs (found in ML-0015). Like the scope, it does not see
+  relations: a soft-deleted row reached through an `include` is not hidden.
 - A uniqueness rule a deleted row must not block is a **partial unique index**
   `… WHERE deleted_at IS NULL`, hand-written in the migration. A rule deleted rows must
   keep holding is a plain unique index (a menu's slug, so an old QR code never leads into

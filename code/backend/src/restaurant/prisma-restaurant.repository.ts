@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { isUniqueViolation } from '../database/unique-violation';
-import type { Restaurant } from '../generated/prisma/client';
+import type { Language, Restaurant } from '../generated/prisma/client';
 import { RestaurantAddressTakenError } from './errors/restaurant-address-taken.error';
 import type { RestaurantRepository } from './restaurant.repository';
 
@@ -64,6 +64,10 @@ export class PrismaRestaurantRepository implements RestaurantRepository {
     name: string;
     slug: string;
     companyId: string;
+    timeZone: string;
+    currency: string;
+    language: Language;
+    published: boolean;
   }): Promise<{ id: string; slug: string }> {
     try {
       // No partnerId: the scope gives it (nest-dev.md, Multi-Tenancy Scoping).

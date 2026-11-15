@@ -13,6 +13,7 @@ import {
   createTestCompany,
   createTestPartner,
   removeTestPartner,
+  testRestaurantSettings,
 } from '../../support/test-data';
 
 describe('RestaurantService.createRestaurant, on the real database', () => {
@@ -111,6 +112,7 @@ describe('RestaurantService.createRestaurant, on the real database', () => {
         companyId: companyIds[partnerId],
         name: 'Busy',
         slug: index === 0 ? 'busy' : `busy-${index + 1}`,
+        ...testRestaurantSettings,
       })),
     });
 
@@ -129,6 +131,7 @@ describe('RestaurantService.createRestaurant, on the real database', () => {
           name: 'Raced',
           slug: 'raced',
           companyId: companyIds[partnerId],
+          ...testRestaurantSettings,
         }),
       ),
     ).rejects.toThrow(RestaurantAddressTakenError);

@@ -124,4 +124,77 @@ describe('the seed', () => {
       owner.roleAssignment.count({ where: { partnerId: partners[0].id } }),
     ).resolves.toBe(1);
   });
+
+  // SPEC-0002 FR1 — published on every run, as the migration left it unpublished
+  it('publishes Demo Restaurant, and publishes it again when run once more', async () => {
+    await seedDatabase(owner);
+    const demo = await owner.restaurant.findFirstOrThrow({
+      where: {
+        slug: 'demo',
+        partner: { domains: { some: { hostname: 'menulabs.localhost' } } },
+      },
+      select: {
+        id: true,
+        published: true,
+        timeZone: true,
+        currency: true,
+        language: true,
+      },
+    });
+    expect(demo).toMatchObject({
+      published: true,
+      timeZone: 'Asia/Yerevan',
+      currency: 'AMD',
+      language: 'hy',
+    });
+
+    await owner.restaurant.update({
+      where: { id: demo.id },
+      data: { published: false },
+    });
+    await seedDatabase(owner);
+
+    await expect(
+      owner.restaurant.findUniqueOrThrow({
+        where: { id: demo.id },
+        select: { published: true },
+      }),
+    ).resolves.toEqual({ published: true });
+  });
+
+  // SPEC-0002 FR2 — Demo gets "Main menu" as every restaurant does, once
+  it('gives Demo Restaurant one unpublished "Main menu" at main, in the three languages, on every run', async () => {
+    await seedDatabase(owner);
+    await seedDatabase(owner);
+
+    const menus = await owner.menu.findMany({
+      where: {
+        restaurant: {
+          slug: 'demo',
+          partner: { domains: { some: { hostname: 'menulabs.localhost' } } },
+        },
+      },
+      select: {
+        slug: true,
+        published: true,
+        position: true,
+        translations: {
+          select: { language: true, name: true },
+          orderBy: { language: 'asc' },
+        },
+      },
+    });
+    expect(menus).toEqual([
+      {
+        slug: 'main',
+        published: false,
+        position: 1,
+        translations: [
+          { language: 'hy', name: 'Հիմնական մենյու' },
+          { language: 'en', name: 'Main menu' },
+          { language: 'ru', name: 'Основное меню' },
+        ],
+      },
+    ]);
+  });
 });

@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { Language } from '../generated/prisma/client';
 import {
   restaurantRepositoryToken,
   type RestaurantRepository,
@@ -7,6 +8,13 @@ import { reservedSlugs, slugBase, slugCandidate } from './slug';
 
 // Candidates checked per query; a name taken more than this many times is rare.
 const slugCandidatesPerQuery = 20;
+
+// What every new restaurant starts with (SPEC-0002, FR1). Nobody can change them yet;
+// unpublished, so guests see nothing until the restaurant is ready.
+const newRestaurantTimeZone = 'Asia/Yerevan';
+const newRestaurantCurrency = 'AMD';
+const newRestaurantLanguage: Language = 'hy';
+const newRestaurantPublished = false;
 
 @Injectable()
 export class RestaurantService {
@@ -17,7 +25,8 @@ export class RestaurantService {
 
   /**
    * A new restaurant in `companyId`, under the partner in scope, its slug made from its
-   * name (SPEC-0001, FR4). Another sign-up taking the same slug at the same moment makes
+   * name (SPEC-0001, FR4), with the settings every new restaurant starts with
+   * (SPEC-0002, FR1). Another sign-up taking the same slug at the same moment makes
    * this throw `RestaurantAddressTakenError`; it is not retried (SPEC-0001, §11).
    */
   async createRestaurant(
@@ -29,6 +38,10 @@ export class RestaurantService {
       name: restaurantName,
       slug,
       companyId,
+      timeZone: newRestaurantTimeZone,
+      currency: newRestaurantCurrency,
+      language: newRestaurantLanguage,
+      published: newRestaurantPublished,
     });
   }
 

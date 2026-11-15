@@ -25,6 +25,23 @@ export async function createTestCompany(
   return { companyId: company.id };
 }
 
+/**
+ * The settings a restaurant row must have (SPEC-0002, FR1) — what sign-up gives, written
+ * here for rows a test inserts itself.
+ */
+export const testRestaurantSettings = {
+  timeZone: 'Asia/Yerevan',
+  currency: 'AMD',
+  language: 'hy',
+  published: false,
+} as const;
+
+/** The same settings, as columns and values for a test's own SQL insert. */
+export const testRestaurantSettingsSql = {
+  columns: 'time_zone, currency, language, published',
+  values: "'Asia/Yerevan', 'AMD', 'hy', false",
+};
+
 /** A restaurant in `companyId`, or in a company of its own when none is given. */
 export async function createTestRestaurant(
   owner: PrismaClient,
@@ -39,6 +56,7 @@ export async function createTestRestaurant(
       companyId: restaurantCompanyId,
       name: 'Test Restaurant',
       slug: `r-${randomUUID()}`,
+      ...testRestaurantSettings,
     },
     select: { id: true },
   });
@@ -106,6 +124,10 @@ export async function removeTestPartner(
   await owner.oneTimeCode.deleteMany({
     where: { restaurant: { partnerId } },
   });
+  // Before the identities they name and the restaurants they belong to.
+  await owner.menuHistory.deleteMany({ where: { partnerId } });
+  await owner.menuTranslation.deleteMany({ where: { partnerId } });
+  await owner.menu.deleteMany({ where: { partnerId } });
   await owner.roleAssignment.deleteMany({ where: { partnerId } });
   await removeTestIdentities(
     owner,

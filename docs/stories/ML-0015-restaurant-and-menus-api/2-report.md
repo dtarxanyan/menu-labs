@@ -29,9 +29,9 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The restaurant's settings | — | — |
-| 2 | Menu tables, "Main menu" for existing restaurants | — | — |
-| 3 | Soft delete, like Eloquent | — | — |
+| 1 | The restaurant's settings | ✅ | ✅ |
+| 2 | Menu tables, "Main menu" for existing restaurants | ✅ | ✅ |
+| 3 | Soft delete, like Eloquent | ✅ | ✅ |
 | 4 | Slug helpers, `@RequestLanguage()`, `@CurrentAction()`, the history module | — | — |
 | 5 | Menus: create, texts, "Main menu" at sign-up | — | — |
 | 6 | Reading: the guest's and the staff's home page, the deleted list | — | — |
@@ -44,13 +44,57 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 ## Step notes
 
 ### Step 1 — The restaurant's settings
-Notes:
+Notes: Migration `20261114214815_add_restaurant_settings` — enum `language`; the four
+columns added empty, filled for existing rows, then `NOT NULL`, no default; `CHECK`
+`restaurants_currency_iso_4217`. `RestaurantService.createRestaurant` sets them from named
+constants. The seed creates Demo with them and publishes Demo on every run — the
+migration leaves every restaurant unpublished, Demo on a developer's database included.
+Tests: sign-up stores the four values (AC1); a database migrated up to just before this
+migration gets them filled for an existing restaurant and then requires them; `amd`,
+`AMDX`, `AM`, `A1D` refused as currency; `fr` refused as language; the seed publishes
+Demo, again after it is unpublished. Every test that inserts a restaurant itself now
+passes the settings — `testRestaurantSettings` and `testRestaurantSettingsSql` in
+`tests/support/test-data.ts`. Data model row updated. Backend typecheck, lint, unit (200)
+and integration (253) green.
 
 ### Step 2 — Menu tables, "Main menu" for existing restaurants
-Notes:
+Notes: Migration `20261114230000_add_menus` — `menus`, `menu_translations`,
+`menu_history`; each tied to its restaurant by (`restaurant_id`, `partner_id`) — for which
+`restaurants` gets unique (`id`, `partner_id`) — and translations to their menu by
+(`menu_id`, `restaurant_id`); `CHECK` `menus_position_from_one`; the restaurant-owned
+policy on all three; grants `menus` S/I/U, `menu_translations` S/I/U/D, `menu_history`
+S/I; "Main menu" with its three translations for every existing restaurant, no history.
+The SQL came from `prisma migrate diff`: `migrate dev` refuses to run without a terminal
+when it has a warning to confirm (the new unique key). No drift after. Models and
+`scoped-models.ts` (all three restaurant-owned). The seed gives Demo "Main menu" when it
+has none — on a fresh database Demo is created after the migrations. `removeTestPartner`
+removes history, translations and menus first. Tests:
+`tests/integration/database/menu-tables.spec.ts` — the policy shows only the
+restaurant's own rows of each table, none with only a partner or no context (AC9); RLS
+forced on all three; the grants; a translation for another restaurant's menu and a menu
+in another partner than its restaurant's refused; a deleted menu's slug stays taken
+(AC4); a position below 1 and a second translation in one language refused; a database
+migrated to just before gets "Main menu" in three languages and no history (AC1); the
+seed gives Demo one "Main menu", also when run twice. Data model: the Menu section lists
+the three tables. Backend typecheck, lint, unit (200) and integration (266) green.
 
 ### Step 3 — Soft delete, like Eloquent
-Notes:
+Notes: `src/database/soft-delete.extension.ts` — `addSoftDeleteToCall` (reads, updates and
+upserts get `deletedAt: null` AND-ed on unless the `where` names `deletedAt` at any depth
+of AND/OR/NOT; `delete` → `update`, `deleteMany` → `updateMany`, marking `deletedAt`;
+creates untouched; an unknown operation refused) and `createSoftDeleteExtension`, which
+calls the converted operation afresh through `PrismaService.client`, so it gets the
+scope and the open unit of work. `softDeletedModels` = `Menu` in `scoped-models.ts`.
+Applied **before** the scope extension: the other way round the converted call started
+inside the scope's batch transaction and hung. Tests: unit
+`tests/unit/database/soft-delete.extension.spec.ts` (22); integration
+`tests/integration/database/soft-delete.extension.spec.ts` — a delete keeps the row
+marked; hidden from `findMany`, `findUnique`, `count`; an update of a deleted row
+changes nothing; listed and brought back by naming `deletedAt` (AC4, the mechanism);
+another restaurant's menu untouched by a delete; a delete inside a failed unit of work
+undone; a translation (not soft-deleted) really removed. Docs: `nest-dev.md` (order and
+relations), the `database` module doc. Backend typecheck, lint, unit (222) and
+integration (273) green.
 
 ### Step 4 — Slug helpers, `@RequestLanguage()`, `@CurrentAction()`, the history module
 Notes:
@@ -68,7 +112,17 @@ Notes:
 Notes:
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 1 — one migration per step**, not one for the story: this one adds the
+  restaurant's settings; the menu tables come in Step 2's own. Each step then migrates
+  and verifies on its own.
+- **Step 1 — every test that inserts a restaurant itself changed** (nine places), not
+  only the test helper the plan named: with no default in the database, each insert must
+  pass the four settings.
+- **Step 2 — the seed gives Demo "Main menu".** The plan expected the migration to; on a
+  fresh database the seed creates Demo after the migrations, so it adds the menu when
+  Demo has none.
+- **Step 2 — `restaurants` gets unique (`id`, `partner_id`)**, the target of the
+  restaurant-owned tables' composite keys; not named in the plan.
 
 ## Open issues
 _None yet._

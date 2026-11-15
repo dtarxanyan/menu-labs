@@ -13,6 +13,7 @@ import {
   createTestPartner,
   createTestRestaurant,
   removeTestPartner,
+  testRestaurantSettings,
 } from '../../support/test-data';
 
 const sorted = (ids: string[]) => [...ids].sort();
@@ -149,6 +150,7 @@ describe('PrismaRestaurantRepository', () => {
           companyId: companyB,
           name: 'Same Slug',
           slug: sharedSlug,
+          ...testRestaurantSettings,
         },
       }));
     });
@@ -180,6 +182,7 @@ describe('PrismaRestaurantRepository', () => {
             companyId: companyB,
             name: 'Created In Scope',
             slug: `created-${restaurantB1}`,
+            ...testRestaurantSettings,
           },
           select: { id: true },
         }),

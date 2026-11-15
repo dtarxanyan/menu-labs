@@ -35,4 +35,15 @@ export const scopeRules: Record<Prisma.ModelName, ScopeRule> = {
   FailedSignIn: 'platform',
   RoleAssignment: 'partnerOwnedNarrowedByRestaurant',
   OneTimeCode: 'platform',
+  Menu: 'restaurantOwned',
+  MenuTranslation: 'restaurantOwned',
+  MenuHistory: 'restaurantOwned',
 };
+
+/**
+ * The models whose rows are soft-deleted: a delete marks `deletedAt`, and reads and
+ * updates skip such rows unless they name `deletedAt` themselves (nest-dev.md,
+ * Migrations — soft deletes).
+ */
+export const softDeletedModels: ReadonlySet<Prisma.ModelName> =
+  new Set<Prisma.ModelName>(['Menu']);

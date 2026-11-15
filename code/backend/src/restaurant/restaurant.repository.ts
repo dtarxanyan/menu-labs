@@ -1,4 +1,4 @@
-import type { Restaurant } from '../generated/prisma/client';
+import type { Language, Restaurant } from '../generated/prisma/client';
 
 export interface RestaurantRepository {
   /**
@@ -41,6 +41,10 @@ export interface RestaurantRepository {
     name: string;
     slug: string;
     companyId: string;
+    timeZone: string;
+    currency: string;
+    language: Language;
+    published: boolean;
   }): Promise<{ id: string; slug: string }>;
 }
 

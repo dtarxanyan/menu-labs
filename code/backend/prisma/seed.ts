@@ -52,6 +52,10 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
             create: {
               name: 'Demo Restaurant',
               slug: 'demo',
+              timeZone: 'Asia/Yerevan',
+              currency: 'AMD',
+              language: 'hy',
+              published: true,
             },
           },
         },
@@ -59,7 +63,65 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
       })
     ).id;
 
+  // Published on every run, not only when created: the migration that added the flag
+  // left every restaurant unpublished, Demo included (SPEC-0002, FR1).
+  await prisma.restaurant.update({
+    where: {
+      partnerId_slug: { partnerId: menuLabsPartnerId, slug: 'demo' },
+    },
+    data: { published: true },
+  });
+
+  await seedDemoMainMenu(prisma, menuLabsPartnerId);
   await seedDemoOwner(prisma, menuLabsPartnerId, demoCompanyId);
+}
+
+/**
+ * Demo's "Main menu", as sign-up gives every restaurant (SPEC-0002, FR2). The migration
+ * gives it to a Demo that already exists; a fresh database gets Demo only here, after the
+ * migrations.
+ */
+async function seedDemoMainMenu(
+  prisma: PrismaClient,
+  menuLabsPartnerId: string,
+): Promise<void> {
+  const demo = await prisma.restaurant.findUniqueOrThrow({
+    where: {
+      partnerId_slug: { partnerId: menuLabsPartnerId, slug: 'demo' },
+    },
+    select: { id: true },
+  });
+  const mainMenu = await prisma.menu.findUnique({
+    where: { restaurantId_slug: { restaurantId: demo.id, slug: 'main' } },
+    select: { id: true },
+  });
+  if (mainMenu) {
+    return;
+  }
+  await prisma.menu.create({
+    data: {
+      partnerId: menuLabsPartnerId,
+      restaurantId: demo.id,
+      slug: 'main',
+      published: false,
+      position: 1,
+      translations: {
+        create: [
+          {
+            partnerId: menuLabsPartnerId,
+            language: 'hy',
+            name: 'Հիմնական մենյու',
+          },
+          { partnerId: menuLabsPartnerId, language: 'en', name: 'Main menu' },
+          {
+            partnerId: menuLabsPartnerId,
+            language: 'ru',
+            name: 'Основное меню',
+          },
+        ],
+      },
+    },
+  });
 }
 
 /** Demo's Owner, at company level — the same as sign-up makes (ADR-0018). */

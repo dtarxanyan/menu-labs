@@ -17,8 +17,10 @@ the classes in the [data model](../../data-model.md).
 ## What it provides
 
 - `PrismaService` — `client`, the Prisma client every repository uses. It connects as
-  `menulabs_app` and scopes every query. Inside a unit of work, `client` is that
-  transaction's client.
+  `menulabs_app`, scopes every query, and hides soft-deleted rows of the models listed
+  for it — a `delete` marks them instead ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md),
+  Migrations — soft deletes). Inside a unit of work, `client` is that transaction's
+  client.
 - `TransactionService` — `run(work)`, a unit of work for services: everything `work`
   writes is kept together, or nothing is (ML-0006).
 - `ScopeContextService` — `runWithScope(scope, work)` sets the partner, and optionally the

@@ -6,6 +6,7 @@ import {
   findRoleId,
   removeTestIdentities,
   removeTestPartner,
+  testRestaurantSettingsSql,
 } from '../../support/test-data';
 
 // The owner columns default to the context, so a write that leaves them out takes the
@@ -68,7 +69,7 @@ describe('the owner columns default to the context', () => {
   it("fills a restaurant's partner from the context", async () => {
     const [restaurant] = await asApiWithContext<{ partner_id: string }>(
       { partnerId },
-      `insert into restaurants (name, slug, company_id) values ('Defaulted', 'defaulted', '${companyId}') returning partner_id`,
+      `insert into restaurants (name, slug, company_id, ${testRestaurantSettingsSql.columns}) values ('Defaulted', 'defaulted', '${companyId}', ${testRestaurantSettingsSql.values}) returning partner_id`,
     );
 
     expect(restaurant.partner_id).toBe(partnerId);
@@ -104,7 +105,7 @@ describe('the owner columns default to the context', () => {
     await expect(
       asApiWithContext(
         {},
-        `insert into restaurants (name, slug, company_id) values ('Nobody', 'nobody', '${companyId}') returning id`,
+        `insert into restaurants (name, slug, company_id, ${testRestaurantSettingsSql.columns}) values ('Nobody', 'nobody', '${companyId}', ${testRestaurantSettingsSql.values}) returning id`,
       ),
     ).rejects.toThrow('row-level security');
   });
@@ -112,7 +113,7 @@ describe('the owner columns default to the context', () => {
   // The owner is past Row-Level Security; the empty default still stops the row.
   it('leaves the column empty, and so refused, when nothing sets the context', async () => {
     await expect(
-      owner.$executeRaw`insert into restaurants (name, slug, company_id) values ('Nobody', 'nobody', ${companyId}::uuid)`,
+      owner.$executeRaw`insert into restaurants (name, slug, company_id, time_zone, currency, language, published) values ('Nobody', 'nobody', ${companyId}::uuid, 'Asia/Yerevan', 'AMD', 'hy', false)`,
     ).rejects.toThrow('null value in column "partner_id"');
   });
 });
