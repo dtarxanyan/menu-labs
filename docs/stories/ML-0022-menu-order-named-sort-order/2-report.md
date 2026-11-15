@@ -18,8 +18,8 @@ last_updated: 2026-11-15
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -63,7 +63,9 @@ Deviations) (AC3).
 
 ## Deviations
 - **Step 1 — the test of the `…_add_menus` migration keeps `position`**: it checks the
-  database right after that migration, before the rename; a comment says so. <!-- deviations from the plan, story, or (if any) parent spec -->
+  database right after that migration, before the rename; a comment says so.
+- **Review — one finding, fixed**: the glossary had no "Sort order", now a word of the
+  spec and the page; added beside Position, saying how they differ. No code changed. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._
