@@ -200,6 +200,14 @@ Authorization: the global `SignedInGuard` (Permission / Role System).
 ### Controllers
 **Decided** (2026-11-01, ML-0006).
 
+- **Paths by audience** (proposed 2026-11-15,
+  [ADR-0028](../../docs/architecture/adr/ADR-0028-api-paths-by-audience.md) — binding
+  once accepted; the routes built move in their own story before ML-0016): a controller's
+  path starts with its audience — `public/`, `staff/`, later `client/`, `partner/` — set
+  once on the class; one controller per resource and audience (`PublicMenuController`,
+  `StaffMenuController`), in the management module's `public/` or `staff/` folder with its
+  own `dto/`. Only sign-in (`auth`), `pages/links` and `rbac/allowed-actions` keep
+  `/api/<resource>`. The prefix grants nothing: the guard and the policy decide.
 - **One controller per resource**; a module may hold several. Named after the resource,
   `<Resource>Controller` in `<resource>.controller.ts`. The `auth` module is one
   `AuthController` (path `auth`) by the developer's choice.

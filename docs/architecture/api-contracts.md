@@ -68,6 +68,13 @@ When the partner surface is built, partner endpoints may expose only a closed li
 each restaurant — name, join date, city/address, active-or-suspended, plan — by selecting
 those fields explicitly, never by returning a restaurant record.
 
+**Paths by audience** (proposed,
+[ADR-0028](adr/ADR-0028-api-paths-by-audience.md)): every endpoint moves under its
+audience's prefix — `/api/public/…` for a guest with no sign-in, `/api/staff/…` for a
+restaurant's staff, later `/api/client/…` and `/api/partner/…`; sign-in, page links and
+the allowed actions keep `/api/<resource>/…`. The table below shows the paths as built;
+they change in the story that moves them, before ML-0016.
+
 ## Endpoints
 
 Each contract — request, response and errors — is written in its feature's spec; this

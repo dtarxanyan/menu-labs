@@ -25,7 +25,7 @@ became items 4–9, one spec each.
 | 8 | Orders | A guest places an order; the kitchen sees it per position on its own displays | `/spec` | Not started | — |
 | 9 | Order printing | Orders printed on small kitchen printers | `/architecture` — how a web app prints — then `/spec` | Not started | — |
 | 10 | Email sending | Password reset and email confirmation, which sign-in leaves out until emails can be sent ([ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md)). Before a second partner joins | `/architecture` | Not started | — |
-| 11 | API paths by audience | Every endpoint under the prefix of who calls it — `public`, `client`, `staff`, `partner`, `common` — and the endpoints built before moved there (developer's wish, 2026-11-15, planning ML-0016) | `/architecture` — an ADR — then a story moving the endpoints; done before ML-0016, right after the module boundaries of [ADR-0027](../architecture/adr/ADR-0027-management-and-plain-modules.md) (developer, 2026-11-15) | Not started | — |
+| 11 | API paths by audience | Every endpoint under the prefix of who calls it — `public`, `client`, `staff`, `partner`, `common` — and the endpoints built before moved there (developer's wish, 2026-11-15, planning ML-0016) | `/architecture` — an ADR — then a story moving the endpoints; done before ML-0016, right after the module boundaries of [ADR-0027](../architecture/adr/ADR-0027-management-and-plain-modules.md) (developer, 2026-11-15) | In progress | [ADR-0028](../architecture/adr/ADR-0028-api-paths-by-audience.md) |
 
 _Status: Not started · In progress · Done. When a spec, story or ADR is created for an
 item, its link goes in the last column; the item is Done when all of them are finished._
