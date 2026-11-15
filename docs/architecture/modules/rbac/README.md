@@ -38,6 +38,8 @@ none reads its tables. It does not sign anyone in — that is the `auth` module.
   controller method and its policy; a route on no public list without one fails the
   route test ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role
   System).
+- `@CurrentAction()` — the name of the action a handler performs, as the gate names it,
+  for the history of an edit (nest-dev.md, An edit's history).
 
 ## Depends on
 

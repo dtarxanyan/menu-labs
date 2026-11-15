@@ -42,8 +42,9 @@ comes from the `database` module's scope, never from a parameter.
   [`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Multi-Tenancy Scoping).
 - A restaurant belongs to its partner permanently (ADR-0010).
 - **The slug** ([SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md),
-  FR4) is made in `slug.ts`:
-  - the name is transliterated by our own tables (`transliteration.ts`) — Russian by
+  FR4) is made by the helpers in `src/common/slug.ts`; the reserved list is the
+  module's own, `reserved-slugs.ts`:
+  - the name is transliterated by our own tables (`src/common/transliteration.ts`) — Russian by
     ICAO Doc 9303, Armenian by BGN/PCGN without apostrophes; accented Latin letters lose
     their accents;
   - lower case, hyphens between words, at most 63 characters cut at a word boundary;

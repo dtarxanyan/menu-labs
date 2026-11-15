@@ -18,7 +18,7 @@ last_updated: 2026-11-15
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
+| Implement | 🚫 |
 | Review | — |
 | Test | — |
 | Document | — |
@@ -32,7 +32,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | The restaurant's settings | ✅ | ✅ |
 | 2 | Menu tables, "Main menu" for existing restaurants | ✅ | ✅ |
 | 3 | Soft delete, like Eloquent | ✅ | ✅ |
-| 4 | Slug helpers, `@RequestLanguage()`, `@CurrentAction()`, the history module | — | — |
+| 4 | Slug helpers, `@RequestLanguage()`, `@CurrentAction()`, the history module | ✅ | — |
 | 5 | Menus: create, texts, "Main menu" at sign-up | — | — |
 | 6 | Reading: the guest's and the staff's home page, the deleted list | — | — |
 | 7 | Order, publishing, delete and restore; the restaurant's publishing | — | — |
@@ -97,7 +97,21 @@ relations), the `database` module doc. Backend typecheck, lint, unit (222) and
 integration (273) green.
 
 ### Step 4 — Slug helpers, `@RequestLanguage()`, `@CurrentAction()`, the history module
-Notes:
+Notes: `slugBase`, `slugCandidate` and `transliterate` moved to `src/common/slug.ts` and
+`src/common/transliteration.ts` unchanged (the `restaurant` fallback for a name with no
+letters included); `reservedSlugs` to `src/restaurant/reserved-slugs.ts`, its test to
+`tests/unit/restaurant/reserved-slugs.spec.ts`. `src/common/request-language.decorator.ts`
+— `requestLanguageOf(header)` and `@RequestLanguage()`: the first tag, in the order
+written, whose primary language is in the `language` enum. `src/rbac/current-action.decorator.ts`
+— `@CurrentAction()` from `actionNameOf(class, handler)`, as the guard; its first use and
+test come in Step 5 (the history row names `menu.create`). `src/menu-history/` — module,
+`MenuHistoryService.record`, `Editor`, `HistoryRecords`, repository by token. Tests: unit
+`tests/unit/common/request-language.decorator.spec.ts` (8), the slug tests moved;
+integration `tests/integration/menu-history/menu-history.service.spec.ts` — one row with
+the editor, the action and both sides in the restaurant in scope (AC8, the mechanism);
+nothing after a rollback; another restaurant of the partner in scope gets it. Docs: the
+`menu-history` module doc and index row; `restaurant` and `rbac` module docs. Backend
+typecheck, lint, unit (230) and integration (276) green.
 
 ### Step 5 — Menus: create, texts, "Main menu" at sign-up
 Notes:
@@ -125,7 +139,16 @@ Notes:
   restaurant-owned tables' composite keys; not named in the plan.
 
 ## Open issues
-_None yet._
+- **Names allow any character** (found in Step 4, developer's decision 2026-11-15): a name
+  with no letter or digit (`🍔🍔`) gets an empty slug, and SPEC-0001 turns it into
+  `restaurant` — wrong for a menu. The developer chose one rule for every name, menu and
+  restaurant: Latin, Cyrillic and Armenian letters, digits, space and `& ' - . , ( )`,
+  at least one letter or digit; no `restaurant` fallback. The sign-up change goes into
+  this story, as a new step before Step 5.
+
+Blocked on: needs spec and plan revision — the developer runs `/spec SPEC-0001` (FR2,
+FR4, AC4) and `/spec SPEC-0002` (FR7), then `/plan ML-0015` for the new step. Step 4
+still waits for the developer's check.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

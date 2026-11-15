@@ -1,9 +1,5 @@
-import {
-  reservedSlugs,
-  slugBase,
-  slugCandidate,
-} from '../../../src/restaurant/slug';
-import { transliterate } from '../../../src/restaurant/transliteration';
+import { slugBase, slugCandidate } from '../../../src/common/slug';
+import { transliterate } from '../../../src/common/transliteration';
 
 describe('transliterate', () => {
   it.each([
@@ -81,9 +77,5 @@ describe('slugCandidate', () => {
 
     expect(slugCandidate(base, 2)).toBe(`${'a'.repeat(31)}-2`);
     expect(slugCandidate('x'.repeat(63), 2)).toBe(`${'x'.repeat(61)}-2`);
-  });
-
-  it('never makes a reserved slug out of a number', () => {
-    expect([...reservedSlugs].every((slug) => !/-\d+$/.test(slug))).toBe(true);
   });
 });

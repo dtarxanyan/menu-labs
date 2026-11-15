@@ -1,4 +1,4 @@
-// Latin letters for the restaurant's slug (SPEC-0001, FR4). Our own tables, so the rules
+// Latin letters for a slug (SPEC-0001, FR4; SPEC-0002, FR4). Our own tables, so the rules
 // are exactly these and cannot change with a library's version (ML-0006 planning).
 
 // Russian: ICAO Doc 9303, as in passports.

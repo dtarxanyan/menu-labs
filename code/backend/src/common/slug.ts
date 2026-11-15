@@ -1,13 +1,9 @@
 import { transliterate } from './transliteration';
 
-// One DNS label: the slug is the first part of the restaurant's address (ADR-0016).
+// The rules of a restaurant's slug (SPEC-0001, FR4), which a menu's slug follows too
+// (SPEC-0002, FR4). One DNS label: a restaurant's slug is the first part of its address
+// (ADR-0016).
 const maximumSlugLength = 63;
-
-/** Never given to a restaurant as they are; a name that would get one gets `-2` and on. */
-// prettier-ignore
-export const reservedSlugs = new Set([
-  'www', 'api', 'admin', 'app', 'mail', 'login', 'signup', 'auth', 'static', 'cdn',
-]);
 
 // Cut where a word ends, so the slug never stops mid-word — unless one word alone is
 // longer than the limit.

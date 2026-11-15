@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { slugBase, slugCandidate } from '../common/slug';
 import type { Language } from '../generated/prisma/client';
+import { reservedSlugs } from './reserved-slugs';
 import {
   restaurantRepositoryToken,
   type RestaurantRepository,
 } from './restaurant.repository';
-import { reservedSlugs, slugBase, slugCandidate } from './slug';
 
 // Candidates checked per query; a name taken more than this many times is rare.
 const slugCandidatesPerQuery = 20;
