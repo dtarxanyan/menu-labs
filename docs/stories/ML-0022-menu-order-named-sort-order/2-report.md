@@ -19,8 +19,8 @@ last_updated: 2026-11-15
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -65,7 +65,12 @@ Deviations) (AC3).
 - **Step 1 — the test of the `…_add_menus` migration keeps `position`**: it checks the
   database right after that migration, before the rename; a comment says so.
 - **Review — one finding, fixed**: the glossary had no "Sort order", now a word of the
-  spec and the page; added beside Position, saying how they differ. No code changed. <!-- deviations from the plan, story, or (if any) parent spec -->
+  spec and the page; added beside Position, saying how they differ. No code changed.
+- **Test — manual pass run by Claude on the local API** (the developer asked): signed in
+  as Demo's Owner — the staff home page answers `sortOrder` and no `position`; a menu
+  moved to 0 with `/sort-order` goes first; the old `/position` path is 404; `1.5` is 400
+  on `sortOrder`. The two menus made for it, and their history, were removed from the
+  local database after. No code changed. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

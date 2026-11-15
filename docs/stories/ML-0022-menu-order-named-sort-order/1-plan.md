@@ -2,9 +2,9 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN menus with their places in order, WHEN the migration runs, THEN each keeps its place, now in `sort_order`, and no column `position` is left on `menus`
-- [ ] AC2 — GIVEN five menus, WHEN one is moved with `PUT /api/menus/:id/sort-order` to 9 and another to 0, THEN the first is last and the second first, and the staff home page answers each menu's `sortOrder`
-- [ ] AC3 — GIVEN the backend, the shared SDK and the docs, WHEN they are searched for a menu's order named `position`, THEN none is left; the word stays only for the kitchen station of the glossary
+- [x] AC1 — GIVEN menus with their places in order, WHEN the migration runs, THEN each keeps its place, now in `sort_order`, and no column `position` is left on `menus`
+- [x] AC2 — GIVEN five menus, WHEN one is moved with `PUT /api/menus/:id/sort-order` to 9 and another to 0, THEN the first is last and the second first, and the staff home page answers each menu's `sortOrder`
+- [x] AC3 — GIVEN the backend, the shared SDK and the docs, WHEN they are searched for a menu's order named `position`, THEN none is left; the word stays only for the kitchen station of the glossary
 
 ## Needs your OK (not asked before)
 
