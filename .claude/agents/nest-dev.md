@@ -508,11 +508,12 @@ the same class as its parent and tied to it by `(…_id, restaurant_id)`, unique
 none — and every text comes back as one string, in that language or else in the
 restaurant's. Only an edit form reads all languages of one record, with no fallback.
 
-**Order among siblings** (decided 2026-11-15, planning ML-0015): an integer `position`,
-1 for the first. A move shifts the rows between the old and the new place by one, in a
-unit of work; a position below 1 puts the row first, past the end last. Deleting closes
-the gap and the deleted row keeps its old position; bringing it back opens the gap
-there again.
+**Order among siblings** (decided 2026-11-15, planning ML-0015): an integer **sort
+order**, 1 for the first — `sort_order` in the database, `sortOrder` in code and the API.
+Never `position`: that is the kitchen station of the glossary (renamed in ML-0022). A
+move shifts the rows between the old and the new place by one, in a unit of work; a sort
+order below 1 puts the row first, past the end last. Deleting closes the gap and the
+deleted row keeps its old sort order; bringing it back opens the gap there again.
 
 **An edit's history** (decided 2026-11-15, planning ML-0015;
 [ADR-0023](../../docs/architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md)): the

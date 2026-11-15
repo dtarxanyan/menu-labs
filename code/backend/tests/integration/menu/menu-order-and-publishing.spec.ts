@@ -152,17 +152,17 @@ describe('ordering, publishing, deleting and restoring menus; publishing the res
       orderBy: { id: 'desc' },
     });
 
-  describe('PUT /api/menus/:id/position', () => {
+  describe('PUT /api/menus/:id/sort-order', () => {
     it('moves a menu past the end to last, and below 1 to first', async () => {
       const ids = await createFiveMenus();
 
-      await call('put', `/menus/${ids.B}/position`)
-        .send({ position: 9 })
+      await call('put', `/menus/${ids.B}/sort-order`)
+        .send({ sortOrder: 9 })
         .expect(204);
       expect(await order()).toEqual(['a', 'c', 'd', 'e', 'b']);
 
-      await call('put', `/menus/${ids.D}/position`)
-        .send({ position: 0 })
+      await call('put', `/menus/${ids.D}/sort-order`)
+        .send({ sortOrder: 0 })
         .expect(204);
       expect(await order()).toEqual(['d', 'a', 'c', 'e', 'b']);
     });
@@ -170,34 +170,34 @@ describe('ordering, publishing, deleting and restoring menus; publishing the res
     it('records every row the move shifted, before and after', async () => {
       const ids = await createFiveMenus();
 
-      await call('put', `/menus/${ids.D}/position`)
-        .send({ position: 2 })
+      await call('put', `/menus/${ids.D}/sort-order`)
+        .send({ sortOrder: 2 })
         .expect(204);
 
       const history = await lastHistory();
       expect(history.actionName).toBe('menu.move');
-      const positions = (records: unknown) =>
+      const sortOrders = (records: unknown) =>
         Object.fromEntries(
           (
-            records as { menus: { slug: string; position: number }[] }
-          ).menus.map((menu) => [menu.slug, menu.position]),
+            records as { menus: { slug: string; sortOrder: number }[] }
+          ).menus.map((menu) => [menu.slug, menu.sortOrder]),
         );
-      expect(positions(history.recordsBefore)).toEqual({ d: 4, b: 2, c: 3 });
-      expect(positions(history.recordsAfter)).toEqual({ d: 2, b: 3, c: 4 });
+      expect(sortOrders(history.recordsBefore)).toEqual({ d: 4, b: 2, c: 3 });
+      expect(sortOrders(history.recordsAfter)).toEqual({ d: 2, b: 3, c: 4 });
     });
 
     it.each([
-      ['a fraction', { position: 1.5 }],
-      ['no position', {}],
-      ['text', { position: 'first' }],
-    ])('answers 400 naming the position for %s', async (_case, body) => {
+      ['a fraction', { sortOrder: 1.5 }],
+      ['no sort order', {}],
+      ['text', { sortOrder: 'first' }],
+    ])('answers 400 naming the sort order for %s', async (_case, body) => {
       const { id } = await createMenu('A');
 
-      const response = await call('put', `/menus/${id}/position`)
+      const response = await call('put', `/menus/${id}/sort-order`)
         .send(body)
         .expect(400);
 
-      expect(Object.keys(response.body.fields)).toEqual(['position']);
+      expect(Object.keys(response.body.fields)).toEqual(['sortOrder']);
     });
   });
 
@@ -308,8 +308,8 @@ describe('ordering, publishing, deleting and restoring menus; publishing the res
     async (person) => {
       const { id } = await createMenu('Բար');
 
-      await call('put', `/menus/${id}/position`, person)
-        .send({ position: 1 })
+      await call('put', `/menus/${id}/sort-order`, person)
+        .send({ sortOrder: 1 })
         .expect(403, forbidden);
       for (const path of [
         `/menus/${id}/publish`,
@@ -333,8 +333,8 @@ describe('ordering, publishing, deleting and restoring menus; publishing the res
         .set(requestHostHeader, restaurantA2.address)
         .set('Cookie', `${accessTokenCookieName}=${annasTokenAtA2}`);
 
-    await atA2('put', `/menus/${id}/position`)
-      .send({ position: 1 })
+    await atA2('put', `/menus/${id}/sort-order`)
+      .send({ sortOrder: 1 })
       .expect(404, notFound);
     await atA2('post', `/menus/${id}/publish`).expect(404, notFound);
     await atA2('delete', `/menus/${id}`).expect(404, notFound);

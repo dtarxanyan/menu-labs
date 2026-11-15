@@ -82,7 +82,7 @@ export class MenuService {
     const menu = await this.menus.createMenu({
       slug: mainMenuSlug,
       published: false,
-      position: 1,
+      sortOrder: 1,
     });
     await this.translations.createTranslations(
       Object.entries(mainMenuNames).map(([language, name]) => ({
@@ -109,7 +109,7 @@ export class MenuService {
       const menu = await this.menus.createMenu({
         slug,
         published: false,
-        position: (await this.menus.countMenus()) + 1,
+        sortOrder: (await this.menus.countMenus()) + 1,
       });
       const translation = await this.translations.saveTranslation({
         menuId: menu.id,
@@ -167,7 +167,7 @@ export class MenuService {
           name: texts.name,
           description: texts.description,
           published: menu.published,
-          position: menu.position,
+          sortOrder: menu.sortOrder,
         };
       }),
     };
@@ -189,28 +189,28 @@ export class MenuService {
   }
 
   /**
-   * Puts the menu at `position` among the menus not deleted: below 1 first, past the end
+   * Puts the menu at `sortOrder` among the menus not deleted: below 1 first, past the end
    * last; the menus between move by one (SPEC-0002, FR23; nest-dev.md, Order among
    * siblings).
    */
-  move(editor: Editor, menuId: string, position: number): Promise<void> {
+  move(editor: Editor, menuId: string, sortOrder: number): Promise<void> {
     return this.transaction.run(async () => {
       const moved = await this.findMenuOrThrow(menuId);
       const menus = await this.listMenuRows();
-      const target = Math.min(Math.max(position, 1), menus.length);
-      if (target === moved.position) {
+      const target = Math.min(Math.max(sortOrder, 1), menus.length);
+      if (target === moved.sortOrder) {
         return;
       }
       // Moving down, the ones it passes go up by one; moving up, down by one.
       const [range, step]: [{ from: number; to: number }, 1 | -1] =
-        target > moved.position
-          ? [{ from: moved.position + 1, to: target }, -1]
-          : [{ from: target, to: moved.position - 1 }, 1];
+        target > moved.sortOrder
+          ? [{ from: moved.sortOrder + 1, to: target }, -1]
+          : [{ from: target, to: moved.sortOrder - 1 }, 1];
       const passed = menus.filter(
-        (menu) => menu.position >= range.from && menu.position <= range.to,
+        (menu) => menu.sortOrder >= range.from && menu.sortOrder <= range.to,
       );
-      await this.menus.shiftPositions(range, step);
-      await this.menus.setPosition(menuId, target);
+      await this.menus.shiftSortOrders(range, step);
+      await this.menus.setSortOrder(menuId, target);
       await this.menuHistory.record(
         editor,
         { menus: [menuRow(moved), ...passed] },
@@ -240,17 +240,17 @@ export class MenuService {
   }
 
   /**
-   * Deletes the menu softly: it keeps its position and slug, and the menus after it move
+   * Deletes the menu softly: it keeps its sort order and slug, and the menus after it move
    * up to close the gap (SPEC-0002, FR24).
    */
   delete(editor: Editor, menuId: string): Promise<void> {
     return this.transaction.run(async () => {
       const deleted = await this.findMenuOrThrow(menuId);
       const following = (await this.listMenuRows()).filter(
-        (menu) => menu.position > deleted.position,
+        (menu) => menu.sortOrder > deleted.sortOrder,
       );
       const deletedAfter = await this.menus.deleteMenu(menuId);
-      await this.menus.shiftPositions({ from: deleted.position + 1 }, -1);
+      await this.menus.shiftSortOrders({ from: deleted.sortOrder + 1 }, -1);
       await this.menuHistory.record(
         editor,
         { menus: [menuRow(deleted), ...following] },
@@ -265,7 +265,7 @@ export class MenuService {
   }
 
   /**
-   * Brings a deleted menu back at its old position — or last, when fewer menus are left
+   * Brings a deleted menu back at its old sort order — or last, when fewer menus are left
    * — and moves the ones from there down by one (SPEC-0002, FR24).
    */
   restore(editor: Editor, menuId: string): Promise<void> {
@@ -275,10 +275,10 @@ export class MenuService {
         throw new NotFoundError();
       }
       const menus = await this.listMenuRows();
-      const target = Math.min(deleted.position, menus.length + 1);
-      const following = menus.filter((menu) => menu.position >= target);
+      const target = Math.min(deleted.sortOrder, menus.length + 1);
+      const following = menus.filter((menu) => menu.sortOrder >= target);
       // While it is still deleted, so the shift leaves it alone.
-      await this.menus.shiftPositions({ from: target }, 1);
+      await this.menus.shiftSortOrders({ from: target }, 1);
       await this.menus.restoreMenu(menuId, target);
       await this.menuHistory.record(
         editor,

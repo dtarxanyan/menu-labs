@@ -42,10 +42,10 @@ describe('soft delete, on the real database as the API role', () => {
   const inScope = <Result>(work: () => Promise<Result>) =>
     scopeContext.runWithScope({ partnerId, restaurantId }, work);
 
-  const createMenu = (slug: string, position: number) =>
+  const createMenu = (slug: string, sortOrder: number) =>
     inScope(() =>
       prisma.client.menu.create({
-        data: { slug, published: false, position } as never,
+        data: { slug, published: false, sortOrder } as never,
         select: { id: true },
       }),
     );
@@ -126,7 +126,7 @@ describe('soft delete, on the real database as the API role', () => {
         restaurantId: otherRestaurantId,
         slug: 'bar',
         published: false,
-        position: 1,
+        sortOrder: 1,
       },
     });
 

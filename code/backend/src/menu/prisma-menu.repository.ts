@@ -24,8 +24,8 @@ export class PrismaMenuRepository implements MenuRepository {
     return this.prisma.client.menu.findMany({
       where: filter.onlyPublished ? { published: true } : {},
       include: { translations: { orderBy: { language: 'asc' } } },
-      // Ids are UUID v7, ordered by time: they settle two at one position.
-      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+      // Ids are UUID v7, ordered by time: they settle two at one sort order.
+      orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
     });
   }
 
@@ -60,21 +60,21 @@ export class PrismaMenuRepository implements MenuRepository {
     return menus.map((menu) => menu.slug);
   }
 
-  setPosition(menuId: string, position: number): Promise<Menu> {
+  setSortOrder(menuId: string, sortOrder: number): Promise<Menu> {
     return this.prisma.client.menu.update({
       where: { id: menuId },
-      data: { position },
+      data: { sortOrder },
     });
   }
 
-  async shiftPositions(
+  async shiftSortOrders(
     range: { from: number; to?: number },
     step: 1 | -1,
   ): Promise<void> {
     // One UPDATE for the whole range, never a row at a time (nest-dev.md, Data Access).
     await this.prisma.client.menu.updateMany({
-      where: { position: { gte: range.from, lte: range.to } },
-      data: { position: { increment: step } },
+      where: { sortOrder: { gte: range.from, lte: range.to } },
+      data: { sortOrder: { increment: step } },
     });
   }
 
@@ -90,18 +90,18 @@ export class PrismaMenuRepository implements MenuRepository {
     return this.prisma.client.menu.delete({ where: { id: menuId } });
   }
 
-  restoreMenu(menuId: string, position: number): Promise<Menu> {
+  restoreMenu(menuId: string, sortOrder: number): Promise<Menu> {
     return this.prisma.client.menu.update({
       // Naming `deletedAt` reaches the deleted row (nest-dev.md, Soft deletes).
       where: { id: menuId, deletedAt: { not: null } },
-      data: { deletedAt: null, position },
+      data: { deletedAt: null, sortOrder },
     });
   }
 
   async createMenu(menu: {
     slug: string;
     published: boolean;
-    position: number;
+    sortOrder: number;
   }): Promise<Menu> {
     try {
       // No partnerId or restaurantId: the scope gives them (nest-dev.md, Multi-Tenancy

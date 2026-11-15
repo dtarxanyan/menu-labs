@@ -177,7 +177,7 @@ describe('the seed', () => {
       select: {
         slug: true,
         published: true,
-        position: true,
+        sortOrder: true,
         translations: {
           select: { language: true, name: true },
           orderBy: { language: 'asc' },
@@ -188,7 +188,7 @@ describe('the seed', () => {
       {
         slug: 'main',
         published: false,
-        position: 1,
+        sortOrder: 1,
         translations: [
           { language: 'hy', name: 'Հիմնական մենյու' },
           { language: 'en', name: 'Main menu' },

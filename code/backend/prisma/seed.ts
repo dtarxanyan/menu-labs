@@ -104,7 +104,7 @@ async function seedDemoMainMenu(
       restaurantId: demo.id,
       slug: 'main',
       published: false,
-      position: 1,
+      sortOrder: 1,
       translations: {
         create: [
           {

@@ -17,8 +17,8 @@ last_updated: 2026-11-15
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -28,8 +28,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The rename, in the database, the code and the SDK | — | — |
-| 2 | Docs, and the search | — | — |
+| 1 | The rename, in the database, the code and the SDK | ✅ | ✅ |
+| 2 | Docs, and the search | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -37,13 +37,33 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 ## Step notes
 
 ### Step 1 — The rename, in the database, the code and the SDK
-Notes:
+Notes: Migration `20261115120000_rename_menus_position_to_sort_order`, by hand —
+`RENAME COLUMN` and `RENAME CONSTRAINT` (`menus_sort_order_from_one`); `prisma migrate
+diff` after shows no drift. `Menu.sortOrder @map("sort_order")`. In `src/menu/`:
+`setSortOrder`, `shiftSortOrders`, `MoveMenuRequest.sortOrder`,
+`PUT /api/menus/:id/sort-order`, the staff home page's `sortOrder`; the controller method
+stays `move`. The seed. Shared: `StaffMenu.sortOrder`, `MoveMenuRequestBody.sortOrder`,
+`menus.move` to `/sort-order`. Every test naming it renamed. Tests: integration
+`tests/integration/database/menu-sort-order.spec.ts` — a database migrated to just
+before, three menus at 2, 1, 3, keep them in `sort_order`, no `position` left, the
+`CHECK` under its new name (AC1); the move tests on `/sort-order` with `{ sortOrder }`,
+the staff home page with `sortOrder` (AC2). Typecheck, lint, unit (shared 36, backend
+252, partners 81, admin 40) and integration (330) green.
 
 ### Step 2 — Docs, and the search
-Notes:
+Notes: `nest-dev.md` (Order among siblings: `sort_order` / `sortOrder`, never
+`position`); `data-model.md` (`menus.sort_order`, renamed from `position` in ML-0022);
+`api-contracts.md` (`PUT /api/menus/:id/sort-order`, `{ sortOrder }`, the staff home
+page's `sortOrder`); the `menu` module doc. The search of AC3 (the plan's `git grep`)
+finds `position` only where it should stay: the kitchen station — `nest-dev.md` and
+`schema.prisma` saying the order is never called that, SPEC-0002 §4 "kitchen positions"
+— the specs' changelog lines, `data-model.md`'s "renamed from `position`", and the test
+of the `…_add_menus` migration, which checks the database before the rename (Step 1,
+Deviations) (AC3).
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 1 — the test of the `…_add_menus` migration keeps `position`**: it checks the
+  database right after that migration, before the rename; a comment says so. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

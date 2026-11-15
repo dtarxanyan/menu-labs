@@ -146,12 +146,12 @@ describe('creating a menu and its texts, on the real application', () => {
       await expect(
         owner.menu.findUniqueOrThrow({
           where: { id: response.body.data.id },
-          select: { restaurantId: true, published: true, position: true },
+          select: { restaurantId: true, published: true, sortOrder: true },
         }),
       ).resolves.toEqual({
         restaurantId: restaurantA1.id,
         published: false,
-        position: 2,
+        sortOrder: 2,
       });
       await expect(storedTexts(response.body.data.id)).resolves.toEqual([
         { language: 'hy', name: 'Ճաշ', description: 'Ամեն օր' },

@@ -50,7 +50,7 @@ export type StaffMenu = {
   name: string;
   description: string | null;
   published: boolean;
-  position: number;
+  sortOrder: number;
 };
 
 /**
@@ -68,9 +68,9 @@ export type DeletedMenusData = {
 };
 
 /**
- * `PUT /api/menus/:id/position` — a whole number, 1 for the first; below 1 puts the menu
+ * `PUT /api/menus/:id/sort-order` — a whole number, 1 for the first; below 1 puts the menu
  * first, past the end last (SPEC-0002, FR23).
  */
 export type MoveMenuRequestBody = {
-  position: number;
+  sortOrder: number;
 };

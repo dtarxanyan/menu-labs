@@ -44,8 +44,8 @@ describe('the menu endpoints', () => {
     ],
     [
       'move',
-      () => menus.move(menuId, { position: 2 }),
-      ['PUT', `/menus/${menuId}/position`, { position: 2 }],
+      () => menus.move(menuId, { sortOrder: 2 }),
+      ['PUT', `/menus/${menuId}/sort-order`, { sortOrder: 2 }],
     ],
     [
       'publish',

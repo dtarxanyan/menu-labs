@@ -41,7 +41,7 @@ describe('PrismaMenuRepository, on the real database as the API role', () => {
   it('throws MenuAddressTakenError when the restaurant already has the slug', async () => {
     const createBar = () =>
       scopeContext.runWithScope({ partnerId, restaurantId }, () =>
-        menus.createMenu({ slug: 'bar', published: false, position: 1 }),
+        menus.createMenu({ slug: 'bar', published: false, sortOrder: 1 }),
       );
     await createBar();
 

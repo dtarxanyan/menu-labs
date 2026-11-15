@@ -114,7 +114,7 @@ describe('the API client', () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
     const menus = createApiClient(browserOptions).menus;
 
-    await expect(menus.move('menu-id', { position: 2 })).resolves.toEqual({
+    await expect(menus.move('menu-id', { sortOrder: 2 })).resolves.toEqual({
       outcome: 'success',
       data: undefined,
     });

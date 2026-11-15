@@ -219,7 +219,7 @@ describe('reading the menus: the guest’s and the staff’s home page, the dele
               name: 'Բար',
               description: 'Բար description',
               published: true,
-              position: 1,
+              sortOrder: 1,
             },
             {
               id: lunch,
@@ -227,7 +227,7 @@ describe('reading the menus: the guest’s and the staff’s home page, the dele
               name: 'Ճաշ',
               description: 'Ճաշ description',
               published: false,
-              position: 2,
+              sortOrder: 2,
             },
           ],
         },

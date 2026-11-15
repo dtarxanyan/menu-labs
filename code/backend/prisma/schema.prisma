@@ -295,8 +295,9 @@ model Menu {
   /// Made from the name once, never changed: printed QR codes point at it (FR4).
   slug         String
   published    Boolean
-  /// 1 for the first among the restaurant's menus; a deleted menu keeps its old one.
-  position     Int
+  /// 1 for the first among the restaurant's menus; a deleted menu keeps its old one. Not
+  /// "position": that is the kitchen station of the glossary (ML-0022).
+  sortOrder    Int               @map("sort_order")
   deletedAt    DateTime?         @map("deleted_at") @db.Timestamptz
   createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz

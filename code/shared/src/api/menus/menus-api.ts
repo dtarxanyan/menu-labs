@@ -30,7 +30,7 @@ export function menusApi(send: SendToApi) {
     removeTexts: (menuId: string, language: LanguageCode) =>
       send<undefined>('DELETE', `/menus/${menuId}/texts/${language}`),
     move: (menuId: string, requestBody: MoveMenuRequestBody) =>
-      send<undefined>('PUT', `/menus/${menuId}/position`, requestBody),
+      send<undefined>('PUT', `/menus/${menuId}/sort-order`, requestBody),
     publish: (menuId: string) =>
       send<undefined>('POST', `/menus/${menuId}/publish`),
     unpublish: (menuId: string) =>

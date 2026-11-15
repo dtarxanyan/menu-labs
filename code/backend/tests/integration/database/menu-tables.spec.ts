@@ -38,7 +38,7 @@ describe('the menus, menu translations and menu history tables', () => {
         restaurantId,
         slug: 'bar',
         published: false,
-        position: 1,
+        sortOrder: 1,
         translations: {
           create: { partnerId, language: 'hy', name: 'Բար' },
         },
@@ -188,7 +188,7 @@ describe('the menus, menu translations and menu history tables', () => {
   it("refuse a menu in another partner than its restaurant's", async () => {
     await expect(
       ownerSql.query(
-        "insert into menus (partner_id, restaurant_id, slug, published, position) values ($1, $2, 'crossed', false, 1)",
+        "insert into menus (partner_id, restaurant_id, slug, published, sort_order) values ($1, $2, 'crossed', false, 1)",
         [partnerQ, restaurantA1],
       ),
     ).rejects.toThrow('menus_restaurant_id_partner_id_fkey');
@@ -202,7 +202,7 @@ describe('the menus, menu translations and menu history tables', () => {
     try {
       await expect(
         ownerSql.query(
-          "insert into menus (partner_id, restaurant_id, slug, published, position) values ($1, $2, 'bar', false, 2)",
+          "insert into menus (partner_id, restaurant_id, slug, published, sort_order) values ($1, $2, 'bar', false, 2)",
           [partnerP, restaurantA1],
         ),
       ).rejects.toThrow('menus_restaurant_id_slug_key');
@@ -219,12 +219,12 @@ describe('the menus, menu translations and menu history tables', () => {
     ).resolves.toBe(2);
   });
 
-  it('refuse a position below 1', async () => {
+  it('refuse a sort order below 1', async () => {
     await expect(
-      ownerSql.query('update menus set position = 0 where id = $1', [
+      ownerSql.query('update menus set sort_order = 0 where id = $1', [
         menuOf[restaurantA1],
       ]),
-    ).rejects.toThrow('menus_position_from_one');
+    ).rejects.toThrow('menus_sort_order_from_one');
   });
 
   it('refuse a second translation in the same language', async () => {
@@ -305,6 +305,7 @@ describe('the menus migration, on restaurants that exist before it', () => {
 
     await migratedSql.query(migrationSql(menusMigration));
 
+    // The column as this migration made it; ML-0022 renamed it to sort_order after.
     const { rows: menus } = await migratedSql.query(
       'select restaurant_id, partner_id, slug, published, position, deleted_at from menus',
     );

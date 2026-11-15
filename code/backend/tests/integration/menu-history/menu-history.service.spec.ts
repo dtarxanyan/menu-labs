@@ -30,11 +30,11 @@ describe('MenuHistoryService, on the real database as the API role', () => {
   let editor: Editor;
 
   const recordsBefore = {
-    menus: [{ id: 'menu-1', position: 2 }],
+    menus: [{ id: 'menu-1', sortOrder: 2 }],
     menu_translations: [{ menuId: 'menu-1', language: 'en', name: 'Bar' }],
   };
   const recordsAfter = {
-    menus: [{ id: 'menu-1', position: 1 }],
+    menus: [{ id: 'menu-1', sortOrder: 1 }],
     menu_translations: [
       { menuId: 'menu-1', language: 'en', name: 'Night bar' },
     ],

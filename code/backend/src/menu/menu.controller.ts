@@ -98,7 +98,7 @@ export class MenuController {
     );
   }
 
-  @Put(':id/position')
+  @Put(':id/sort-order')
   @HttpCode(HttpStatus.NO_CONTENT)
   async move(
     @Param() params: IdParams,
@@ -109,7 +109,7 @@ export class MenuController {
     await this.menuService.move(
       { identityId: signedInStaff.identityId, actionName },
       params.id,
-      body.position,
+      body.sortOrder,
     );
   }
 

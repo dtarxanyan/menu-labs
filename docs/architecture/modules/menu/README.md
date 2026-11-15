@@ -26,7 +26,7 @@ Endpoints (types in `@menu-labs/shared/api`, `menus-types.ts`); texts come back 
 - `GET /api/menus/staff` — every menu not deleted; `readFullMenuPolicy`.
 - `GET /api/menus/deleted` — the last deleted first; `editMenuPolicy`.
 - `POST /api/menus`; `GET /api/menus/:id/texts`; `PUT` and `DELETE
-/api/menus/:id/texts/:language`; `PUT /api/menus/:id/position`;
+/api/menus/:id/texts/:language`; `PUT /api/menus/:id/sort-order`;
   `POST /api/menus/:id/publish` and `…/unpublish`; `DELETE /api/menus/:id`;
   `POST /api/menus/:id/restore` — `editMenuPolicy`.
 
@@ -48,8 +48,8 @@ Services:
   (SPEC-0002, FR4, FR24); its name passes `@NameCharacters()` first. Two menus created
   at the same moment with one slug: the second gets 409 `menuAddressTaken`, not retried.
 - The restaurant's language always has texts: removing them is refused (SPEC-0002, FR8).
-- Order is a `position` from 1 among the menus not deleted: a move shifts the ones
-  between, a delete closes the gap and the menu keeps its old position, a restore opens
+- Order is a `sort_order` from 1 among the menus not deleted: a move shifts the ones
+  between, a delete closes the gap and the menu keeps its old sort order, a restore opens
   it there again — or last, when fewer are left (nest-dev.md, Order among siblings).
 - Another restaurant's menu, a deleted one and an unknown one are all 404
   ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Error Handling).

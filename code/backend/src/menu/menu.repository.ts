@@ -40,17 +40,17 @@ export interface MenuRepository {
   createMenu(menu: {
     slug: string;
     published: boolean;
-    position: number;
+    sortOrder: number;
   }): Promise<Menu>;
 
-  /** Moves one menu to `position`; the others are moved by `shiftPositions`. */
-  setPosition(menuId: string, position: number): Promise<Menu>;
+  /** Moves one menu to `sortOrder`; the others are moved by `shiftSortOrders`. */
+  setSortOrder(menuId: string, sortOrder: number): Promise<Menu>;
 
   /**
-   * Moves every menu not deleted whose position is from `from` to `to` (to the end when
+   * Moves every menu not deleted whose sort order is from `from` to `to` (to the end when
    * none) by `step`, in one statement.
    */
-  shiftPositions(
+  shiftSortOrders(
     range: { from: number; to?: number },
     step: 1 | -1,
   ): Promise<void>;
@@ -58,11 +58,11 @@ export interface MenuRepository {
   /** Publishes or unpublishes one menu. */
   setPublished(menuId: string, published: boolean): Promise<Menu>;
 
-  /** Marks the menu deleted; it keeps its position and its slug (SPEC-0002, FR24). */
+  /** Marks the menu deleted; it keeps its sort order and its slug (SPEC-0002, FR24). */
   deleteMenu(menuId: string): Promise<Menu>;
 
-  /** Brings a deleted menu back at `position`. */
-  restoreMenu(menuId: string, position: number): Promise<Menu>;
+  /** Brings a deleted menu back at `sortOrder`. */
+  restoreMenu(menuId: string, sortOrder: number): Promise<Menu>;
 }
 
 export const menuRepositoryToken = Symbol('MenuRepository');

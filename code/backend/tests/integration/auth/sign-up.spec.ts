@@ -302,7 +302,7 @@ describe('POST /api/auth/sign-up, on the real application', () => {
         select: {
           slug: true,
           published: true,
-          position: true,
+          sortOrder: true,
           deletedAt: true,
           translations: {
             select: { language: true, name: true, description: true },
@@ -314,7 +314,7 @@ describe('POST /api/auth/sign-up, on the real application', () => {
       {
         slug: 'main',
         published: false,
-        position: 1,
+        sortOrder: 1,
         deletedAt: null,
         translations: [
           { language: 'hy', name: 'Հիմնական մենյու', description: null },
