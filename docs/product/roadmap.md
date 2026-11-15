@@ -3,7 +3,7 @@
 _The order of work towards the current goal. What each item means in detail lives in
 its spec, story or ADR — this page only says what comes next and where it stands._
 
-**Last updated:** 2026-11-11
+**Last updated:** 2026-11-15
 
 ## Current goal: start selling
 
@@ -18,13 +18,14 @@ became items 4–9, one spec each.
 
 | # | Item | What it delivers | Starts with | Status | Links |
 |---|------|------------------|-------------|--------|-------|
-| 4 | Menu: display and editing | One menu for guests and the admin, the admin's with editing tools: categories, dishes in several categories each with its own order there, reordering by drag and drop or by sort order, hiding a dish; the 404 page and the partner domain's root; Demo Restaurant's menu. Leaves room for branding, section variants and voice later | `/architecture` — where editing lives — then `/spec` | In progress | [ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md), [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md), [SPEC-0002](../specs/SPEC-0002-menu-display-and-editing.md), [ADR-0024](../architecture/adr/ADR-0024-image-service.md), [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md), [ADR-0026](../architecture/adr/ADR-0026-pages-module.md), [ML-0012](../stories/done/ML-0012-secrets-out-of-git/0-story.md), [ML-0013](../stories/done/ML-0013-pages-module/0-story.md), [ML-0014](../stories/done/ML-0014-permissions-gates-and-policies/0-story.md), [ML-0015](../stories/done/ML-0015-restaurant-and-menus-api/0-story.md), [ML-0016](../stories/ML-0016-categories-and-dishes-api/0-story.md), [ML-0017](../stories/ML-0017-images-api/0-story.md), [ML-0018](../stories/ML-0018-guest-pages/0-story.md), [ML-0019](../stories/ML-0019-edit-mode-content/0-story.md), [ML-0020](../stories/ML-0020-edit-mode-order-and-delete/0-story.md), [ML-0021](../stories/ML-0021-partner-page/0-story.md), [ML-0022](../stories/done/ML-0022-menu-order-named-sort-order/0-story.md) |
+| 4 | Menu: display and editing | One menu for guests and the admin, the admin's with editing tools: categories, dishes in several categories each with its own order there, reordering by drag and drop or by sort order, hiding a dish; the 404 page and the partner domain's root; Demo Restaurant's menu. Leaves room for branding, section variants and voice later | `/architecture` — where editing lives — then `/spec` | In progress | [ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md), [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md), [SPEC-0002](../specs/SPEC-0002-menu-display-and-editing.md), [ADR-0024](../architecture/adr/ADR-0024-image-service.md), [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md), [ADR-0026](../architecture/adr/ADR-0026-pages-module.md), [ML-0012](../stories/done/ML-0012-secrets-out-of-git/0-story.md), [ML-0013](../stories/done/ML-0013-pages-module/0-story.md), [ML-0014](../stories/done/ML-0014-permissions-gates-and-policies/0-story.md), [ML-0015](../stories/done/ML-0015-restaurant-and-menus-api/0-story.md), [ML-0016](../stories/ML-0016-categories-and-dishes-api/0-story.md), [ML-0017](../stories/ML-0017-images-api/0-story.md), [ML-0018](../stories/ML-0018-guest-pages/0-story.md), [ML-0019](../stories/ML-0019-edit-mode-content/0-story.md), [ML-0020](../stories/ML-0020-edit-mode-order-and-delete/0-story.md), [ML-0021](../stories/ML-0021-partner-page/0-story.md), [ML-0022](../stories/done/ML-0022-menu-order-named-sort-order/0-story.md), [ADR-0027](../architecture/adr/ADR-0027-management-and-plain-modules.md), [ML-0023](../stories/ML-0023-plain-and-management-modules/0-story.md) |
 | 5 | Ingredients and their attributes | Optional ingredients per dish; attributes such as allergens and diet, suggested by AI when an ingredient is added; guests see them on the dish | `/architecture` — the AI layer — then `/spec` | Not started | — |
 | 6 | Menu translation by AI | The menu's texts in Armenian, English and Russian | `/spec` | Not started | — |
 | 7 | Prices in other currencies | Rates from an outside service, refreshed as often as a setting says | `/architecture` — the rates service — then `/spec` | Not started | — |
 | 8 | Orders | A guest places an order; the kitchen sees it per position on its own displays | `/spec` | Not started | — |
 | 9 | Order printing | Orders printed on small kitchen printers | `/architecture` — how a web app prints — then `/spec` | Not started | — |
 | 10 | Email sending | Password reset and email confirmation, which sign-in leaves out until emails can be sent ([ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md)). Before a second partner joins | `/architecture` | Not started | — |
+| 11 | API paths by audience | Every endpoint under the prefix of who calls it — `public`, `client`, `staff`, `partner`, `common` — and the endpoints built before moved there (developer's wish, 2026-11-15, planning ML-0016) | `/architecture` — an ADR — then a story moving the endpoints; done before ML-0016, right after the module boundaries of [ADR-0027](../architecture/adr/ADR-0027-management-and-plain-modules.md) (developer, 2026-11-15) | Not started | — |
 
 _Status: Not started · In progress · Done. When a spec, story or ADR is created for an
 item, its link goes in the last column; the item is Done when all of them are finished._
@@ -34,6 +35,11 @@ item, its link goes in the last column; the item is Done when all of them are fi
 _None._
 
 ## Decided along the way
+
+- **Module boundaries and API paths before categories and dishes** (2026-11-15):
+  planning ML-0016 paused for plain and management modules
+  ([ADR-0027](../architecture/adr/ADR-0027-management-and-plain-modules.md)) and the API
+  paths by audience (item 11); both are built, each in its own story, before ML-0016.
 
 - **A demo restaurant before sign-up exists** (2026-10-25): "Demo Restaurant" with the
   slug `demo`, seeded by hand with MenuLabs in ML-0003. Its menu comes with item 4.

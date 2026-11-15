@@ -110,6 +110,23 @@ helpers. It is not a Nest module and has no module description.
 module **exports**, through ordinary Nest injection — it imports that module and injects
 the exported provider. No events for this.
 
+**Plain and management modules** (decided 2026-11-15,
+[ADR-0027](../../docs/architecture/adr/ADR-0027-management-and-plain-modules.md); the
+moves of what is built come in their own story before ML-0016):
+- A **plain module** owns its tables and the rules of its one thing (`menu`, `dish`,
+  `restaurant`, `rbac`, `pages`…) and imports **only `database`**.
+- A **management module** (`auth`, `menu-management`) puts an area together from plain
+  modules: their links, cascades, pages, and the area's routes. It imports plain modules,
+  **never another management module**, and only `src/app/` imports it. One area reacting
+  to another is an event (Events, below).
+- Routes live in the management module; a plain module keeps an endpoint only when it
+  needs nothing but its own tables (`GET /api/pages/links`). Controllers keep their
+  resource's name, so action names do not change.
+- Never read another module's table to avoid an import: the dependency would stay, only
+  hidden.
+- The registries naming controllers of every area — public endpoints, route policies —
+  live in `src/app/`.
+
 ---
 
 ### Constants and Settings — nothing hard-coded
