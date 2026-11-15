@@ -21,7 +21,7 @@ last_updated: 2026-11-15
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -272,6 +272,13 @@ projects (shared 36, backend 252, partners 81, admin 40).
   rule "never write rows one at a time in a loop" added to `nest-dev.md`, Data Access, at
   the developer's demand. Backend typecheck, lint, unit (252) and integration (329)
   green after.
+
+- **Document — the word "position"**: the glossary's Position is a kitchen station; the
+  code's `menus.position` (and `nest-dev.md`, Order among siblings) is a menu's place in
+  order. The developer chose to rename the order in the code — `sort_order` /
+  `sortOrder` — in a story of its own before ML-0016; handed to that story, not open
+  here. Also fixed: "Main menu" in the glossary, the seed's line in
+  `local-development.md`; SPEC-0002 §11, §13, §14 updated through `/spec` (1.5).
 
 ## Open issues
 _None yet._

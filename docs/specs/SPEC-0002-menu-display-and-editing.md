@@ -2,7 +2,7 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.4
+version: 1.5
 created: 2026-11-13
 updated: 2026-11-15
 ---
@@ -322,6 +322,8 @@ request and answer shapes are settled in the plan.
 - A cook in edit mode sees the pages as staff do but can change only whether a dish is
   shown.
 - A restaurant unpublished while guests have its pages open — their next load gets 404.
+- Two menus created at the same moment whose names give the same slug — the second gets
+  409 `menuAddressTaken` and is not retried; created again, it gets the next number.
 
 ## 12. Security & permissions
 - Role required: none for the guest pages; for the staff endpoints and every edit, a
@@ -359,17 +361,15 @@ request and answer shapes are settled in the plan.
   `.env.example` before the Cloudflare key is used. Its own story.
 - **The `pages` module** (FR30–FR33): ADR-0026 — every address across apps.
 - Patterns not yet decided: in `react-dev.md`, the `customers` patterns (Server and client
-  components, data loading); in `nest-dev.md`, soft delete. Decided while planning the
-  first stories.
+  components, data loading), decided while planning their first story. Soft delete,
+  texts per language, order among siblings and an edit's history were decided planning
+  ML-0015 and are in `nest-dev.md`.
 - The gates' open questions (ADR-0022): where the config and the policies live, and the
   policies of the routes closed before this spec, were answered planning ML-0014 and are
   in `nest-dev.md` (Permission / Role System). How a frontend asks about one record stays
   open, decided at the first case that needs it.
 
 ## 14. Open questions
-- How order is stored so an item can go between two others without renumbering the whole
-  list (such as fractional keys). Staff see positions 1, 2, 3 either way. Decided in the
-  plan.
 - How the 404 page on an address that resolves to no restaurant gets the partner's page
   address, since `GET /api/pages/links` cannot resolve such an address — and how
   `pages/links` answers for an unpublished restaurant without revealing it exists.
@@ -396,3 +396,4 @@ request and answer shapes are settled in the plan.
 | 1.2 | 2026-11-14 | Several menus per restaurant at `/menu/<slug>`, and the restaurant's home page listing them; a "published" flag on the restaurant and each menu; categories in several menus with a flag and a window per menu; time windows refuse a start equal to the end; positions past the ends; restore rules for dishes, categories and menus; an accountant sees only the guest's pages; addresses across apps from `GET /api/pages/links` (ADR-0026); the six open questions of 1.1 closed, two new (developer's answers, 2026-11-14) |
 | 1.3 | 2026-11-15 | §13: two of the gates' open questions answered while planning ML-0014 — where the config and the policies live, and the policies of the routes closed before this spec (recorded in `nest-dev.md`) |
 | 1.4 | 2026-11-15 | FR7: a menu's name allows only the characters of a restaurant's name (SPEC-0001, FR2), a category's or a dish's those and `/ % № + # : ! ?`, each with at least one letter or digit, refused otherwise with `invalidCharacters`; AC30. FR36 and AC31: every field of edit mode shows a placeholder with an example (developer's decisions while implementing ML-0015) |
+| 1.5 | 2026-11-15 | §11: two menus created at once with one slug — the second gets 409 `menuAddressTaken`; §13: soft delete and the other patterns ML-0015 needed are decided, in `nest-dev.md`; §14: the order question closed — a whole-number position from 1, the others shifted, no fractional keys (decided planning ML-0015) (documentation audit of ML-0015) |

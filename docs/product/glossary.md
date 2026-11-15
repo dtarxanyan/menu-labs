@@ -20,6 +20,7 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **One-time code** — a short-lived code, usable once, that carries a signed-in person from their Partner's Domain to their Restaurant's address.
 - **Guest** — a diner using the guest-facing app via NFC/QR; may be anonymous or registered (see Cabinet). A Guest is not a User and has no Role.
 - **Menu** — one of a Restaurant's menus, made of Categories and their Dishes, at its own address. Not the whole of what the Restaurant offers.
+- **Main menu** — the Menu every Restaurant starts with, at `/menu/main`. Not a special kind of Menu: it can be renamed, unpublished or deleted like any other.
 - **Category** — a group of Dishes inside Menus. One Category can be in several Menus.
 - **Dish** — one item of a Menu, with a name and a price. One Dish can be in several Categories.
 - **Published** — open to Guests; said of a Restaurant or a Menu. Differs from Hidden, which is said of a Category or a Dish.

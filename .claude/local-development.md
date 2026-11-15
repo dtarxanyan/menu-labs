@@ -212,7 +212,7 @@ Manager and the task definition (ADR-0025).
 
 ```bash
 yarn workspace backend prisma migrate dev   # apply migrations to the local database
-yarn workspace backend prisma db seed       # MenuLabs, menulabs.localhost, Demo Restaurant
+yarn workspace backend prisma db seed       # MenuLabs, menulabs.localhost, Demo Restaurant — published, with its "Main menu" (not published)
 ```
 
 The seed also makes someone to sign in as: **`owner@demo.localhost`**, password
