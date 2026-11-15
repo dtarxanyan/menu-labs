@@ -1,6 +1,6 @@
 # ADR-0028: Every endpoint's path names who calls it — `public`, `staff`, later `client` and `partner` — with a few shared endpoints left without one
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-15
 - **Deciders:** <owner>
 
