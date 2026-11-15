@@ -2,7 +2,7 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.5
+version: 1.6
 created: 2026-11-13
 updated: 2026-11-15
 ---
@@ -34,7 +34,7 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 - Staff edit the menus where guests see them, so what they edit is exactly what guests
   get.
 - A restaurant prepares its menus in peace and shows them only when it publishes them.
-- Reordering is easy: drag and drop, or typing a position.
+- Reordering is easy: drag and drop, or typing a sort order.
 - Every edit is kept, with who made it, so it can be shown and undone later.
 - The pages are built so branding, a landing page, a choice of component variants,
   ingredients, labels, translation by AI and voice can come later without rebuilding
@@ -66,7 +66,7 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 - As an Owner or Admin, I turn on edit mode on the restaurant's pages and change menus,
   categories and dishes in place, so that what I edit is what guests see.
 - As an Owner or Admin, I drag a dish, a category or a menu to its place, or type its
-  position, so that everything is in the order I want.
+  sort order, so that everything is in the order I want.
 - As an Owner or Admin, I show a category in one menu but not in another, or at other
   hours there.
 - As a Cook, I switch a dish off when it runs out, so that guests stop seeing it.
@@ -167,15 +167,15 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
   set its flag and window there; put a dish into a category or take it out; and show or
   hide a category or a dish.
 - FR23: Menus, categories within a menu, and dishes within a category are reordered by
-  drag and drop on a computer or a tablet, and on every screen by typing a position or
-  with "up" and "down". Positions are whole numbers; one past the end puts the item last,
-  one below 1 puts it first.
+  drag and drop on a computer or a tablet, and on every screen by typing a sort order or
+  with "up" and "down". Sort orders are whole numbers; one past the end puts the item
+  last, one below 1 puts it first.
 - FR24: Deleting is soft: the menu, category or dish stays stored, marked deleted, and
   staff can bring it back. A deleted row never blocks a uniqueness rule — except a
   menu's slug, which stays taken while its deleted menu is stored, so an old QR code never
   leads into another menu.
   - Deleting a dish takes it out of every category. Bringing it back puts it back into
-    those of its categories that still exist, at its old positions; whatever is there
+    those of its categories that still exist, at its old sort orders; whatever is there
     moves down one.
   - Deleting a category takes it out of every menu and leaves its dishes in their other
     categories. Bringing it back brings back its places in menus and its links to dishes
@@ -285,7 +285,7 @@ request and answer shapes are settled in the plan.
 - [ ] AC2 — GIVEN a menu, a dish or a category with an empty or 121-character name, a 501-character description, a price of -1, 10 000 001 or 1.5, or no text in the restaurant's language, WHEN it is saved, THEN it is refused with 400 naming each failing field, and nothing changes (FR7, FR8)
 - [ ] AC3 — GIVEN a menu "Бар" created, WHEN it is renamed "Night bar", THEN its address is `/menu/bar` before and after (FR4)
 - [ ] AC4 — GIVEN a deleted menu at `/menu/bar`, WHEN a new menu named "Bar" is created, THEN it does not get `/menu/bar`; AND `/menu/bar` answers 404 (FR4, FR16, FR24)
-- [ ] AC5 — GIVEN "Desserts" in "Main menu" at position 1 and in "Bar" at position 3, and a dish in "Mains" at position 1 and in "Popular" at position 3, WHEN each is moved to position 2 in its first place, THEN each is still at 3 in its second (FR9, FR23)
+- [ ] AC5 — GIVEN "Desserts" in "Main menu" at sort order 1 and in "Bar" at sort order 3, and a dish in "Mains" at sort order 1 and in "Popular" at sort order 3, WHEN each is moved to sort order 2 in its first place, THEN each is still at 3 in its second (FR9, FR23)
 - [ ] AC6 — GIVEN "Breakfast" with the window 08:00–12:00, its place in "Hotel" with 07:00–11:00, and "Bar" with 22:00–02:00, WHEN the guest menus are read at 07:30, 11:30, 23:00 and 01:00 restaurant time, THEN "Breakfast" is in "Main menu" only at 11:30 and in "Hotel" only at 07:30, and "Bar" only at 23:00 and 01:00 (FR10, FR11, FR15)
 - [ ] AC7 — GIVEN a window whose start equals its end, WHEN it is saved, THEN it is refused with 400 naming the field (FR11)
 - [ ] AC8 — GIVEN a category hidden in "Bar" only, WHEN both menus are read by a guest, THEN it is in "Main menu" and not in "Bar"; AND GIVEN the category itself hidden, THEN it is in neither (FR10, FR15)
@@ -299,9 +299,9 @@ request and answer shapes are settled in the plan.
 - [ ] AC16 — GIVEN an Owner signed in at the restaurant, WHEN a page opens, THEN "Edit mode" and "To admin" are shown; AND in edit mode the Owner can create, change, reorder, publish, hide and delete menus, categories and dishes (FR19, FR22, FR23, FR28)
 - [ ] AC17 — GIVEN a person with only `has_full_cook_access`, WHEN they hide or show a dish, THEN it succeeds; AND WHEN they try any other edit, THEN it is refused with 403 (FR28)
 - [ ] AC18 — GIVEN a person with only `has_full_accountant_access`, WHEN they read a staff endpoint or try any edit, THEN it is refused with 403 (FR28)
-- [ ] AC19 — GIVEN five dishes in a category, WHEN one is moved to position 9 and another to position 0, THEN the first is last and the second is first (FR23)
+- [ ] AC19 — GIVEN five dishes in a category, WHEN one is moved to sort order 9 and another to sort order 0, THEN the first is last and the second is first (FR23)
 - [ ] AC20 — GIVEN two edits of one dish's name, saved one after the other, WHEN the dish is read, THEN it has the second name; AND the history holds both edits, each with who made it, when, and the dish before and after (FR21, FR26)
-- [ ] AC21 — GIVEN a dish at position 2 in "Mains" and 4 in "Popular", WHEN it is deleted, another dish takes position 2 in "Mains", and the first is brought back, THEN while deleted it is in neither and stays stored; AND after, it is at 2 in "Mains" — the other at 3 — and at 4 in "Popular" (FR24)
+- [ ] AC21 — GIVEN a dish at sort order 2 in "Mains" and 4 in "Popular", WHEN it is deleted, another dish takes sort order 2 in "Mains", and the first is brought back, THEN while deleted it is in neither and stays stored; AND after, it is at 2 in "Mains" — the other at 3 — and at 4 in "Popular" (FR24)
 - [ ] AC22 — GIVEN a category holding two dishes, one of them also in another category, WHEN the category is deleted, THEN the second dish stays in its other category and the first is under "No category" in edit mode; AND WHEN the category is brought back, THEN both are in it again, in their old order, and it is back in its menus (FR24, FR25)
 - [ ] AC23 — GIVEN a menu with three categories, WHEN it is deleted, THEN the categories still exist, under "No menu" if they are in no other; AND WHEN it is brought back, THEN they are in it again, in their old order (FR24, FR25)
 - [ ] AC24 — GIVEN a page in edit mode, WHEN the sign-in ends and the next edit gets 401, THEN the person is sent to the partner's SSO endpoint carrying the restaurant's address (FR27)
@@ -397,3 +397,4 @@ request and answer shapes are settled in the plan.
 | 1.3 | 2026-11-15 | §13: two of the gates' open questions answered while planning ML-0014 — where the config and the policies live, and the policies of the routes closed before this spec (recorded in `nest-dev.md`) |
 | 1.4 | 2026-11-15 | FR7: a menu's name allows only the characters of a restaurant's name (SPEC-0001, FR2), a category's or a dish's those and `/ % № + # : ! ?`, each with at least one letter or digit, refused otherwise with `invalidCharacters`; AC30. FR36 and AC31: every field of edit mode shows a placeholder with an example (developer's decisions while implementing ML-0015) |
 | 1.5 | 2026-11-15 | §11: two menus created at once with one slug — the second gets 409 `menuAddressTaken`; §13: soft delete and the other patterns ML-0015 needed are decided, in `nest-dev.md`; §14: the order question closed — a whole-number position from 1, the others shifted, no fractional keys (decided planning ML-0015) (documentation audit of ML-0015) |
+| 1.6 | 2026-11-15 | §3, §5, FR23, FR24, AC5, AC19, AC21: an item's place in order is its *sort order*, not its position — "position" is the kitchen station of the glossary; no requirement changes (developer's decision, ML-0022) |

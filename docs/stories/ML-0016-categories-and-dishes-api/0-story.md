@@ -41,7 +41,7 @@ FR5–FR11, FR14, FR15, FR18, FR20–FR26, FR28, FR29, FR35).
 - [ ] AC6 — GIVEN the menu of spec AC9, WHEN the guest menu is read, THEN none of those items is in it; AND WHEN the staff menu is read, THEN each but the deleted dish is, marked with why (spec AC9, AC10)
 - [ ] AC7 — GIVEN a published menu with no category a guest sees, WHEN the guest menu is read, THEN it answers 200 with the menu and no categories (spec AC13, API side)
 - [ ] AC8 — GIVEN a person with `has_full_cook_access` only, WHEN they show or hide a dish, THEN it works; AND any other edit is refused with 403; AND GIVEN `has_full_accountant_access` only, THEN the staff menu and every edit are refused with 403 (spec AC17, AC18)
-- [ ] AC9 — GIVEN five dishes in a category, WHEN one is moved to position 9 and another to 0, THEN the first is last and the second first (spec AC19)
+- [ ] AC9 — GIVEN five dishes in a category, WHEN one is moved to sort order 9 and another to 0, THEN the first is last and the second first (spec AC19)
 - [ ] AC10 — GIVEN the dish, category and menu of spec AC21–AC23, WHEN each is deleted and brought back, THEN each ends where spec AC21–AC23 say
 - [ ] AC11 — GIVEN any restaurant, WHEN the guest or staff home page or menu is read, THEN the answer carries a chosen variant for every kind of component (spec AC25)
 - [ ] AC12 — GIVEN a category or dish of another restaurant, WHEN any endpoint names it, THEN it is not found (spec AC29)

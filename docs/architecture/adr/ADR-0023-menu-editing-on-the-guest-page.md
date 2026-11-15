@@ -4,6 +4,10 @@
 - **Date:** 2026-11-11
 - **Deciders:** <owner>
 
+> **Note, 2026-11-15 (ML-0022).** An item's place in order is named its *sort order*, in
+> the code and on the page; "position" is the kitchen station of the glossary. The
+> decision stands.
+
 ## Context
 
 Roadmap item 4 brings the menu: a guest opens it at the restaurant's address, and the
