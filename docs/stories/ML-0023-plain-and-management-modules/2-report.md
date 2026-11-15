@@ -19,8 +19,8 @@ last_updated: 2026-11-15
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -116,6 +116,13 @@ Typecheck, lint and unit (backend 266) green.
   `api-contracts.md` called it the `auth` module's public list — now the application's,
   read by `auth`'s guard; notes added to ADR-0022 (config, gate, allowed actions moved)
   and ADR-0026 (`pages` owns `domains`).
+- **Test — manual pass run by Claude on the local API, built from this story:**
+  `pages/links` on `menulabs.localhost` gives the partner's links, on
+  `demo.menulabs.localhost` the restaurant's too; `nobody.menulabs.localhost` and
+  `nobody.localhost` are 404; the Demo Owner signs in to `demo.menulabs.localhost`, the
+  code is exchanged, `allowed-actions` lists the same 16 actions as before, the staff
+  and guest home pages answer 200; `allowed-actions` with no sign-in is 401. No code
+  changed.
 
 ## Open issues
 _None yet._

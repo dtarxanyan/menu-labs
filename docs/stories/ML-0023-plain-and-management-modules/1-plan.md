@@ -2,10 +2,10 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN every backend module, WHEN the import-rules test reads their imports, THEN each plain module imports only `database`, no management module imports another, and no plain module imports a management one
-- [ ] AC2 — GIVEN a partner's domain, a restaurant's address and an address that names nothing, WHEN a request comes to each, THEN it is in the same scope as before — the partner, the partner and the restaurant, or 404
-- [ ] AC3 — GIVEN every route of the API, WHEN the route tests and the allowed-actions test run, THEN every path, public list entry, policy and action name is the same as before the moves
-- [ ] AC4 — GIVEN the backend, WHEN it is searched for a `domain` module, THEN none is left, and the modules index lists `pages` with the `domains` table and `menu-management` as a management module
+- [x] AC1 — GIVEN every backend module, WHEN the import-rules test reads their imports, THEN each plain module imports only `database`, no management module imports another, and no plain module imports a management one
+- [x] AC2 — GIVEN a partner's domain, a restaurant's address and an address that names nothing, WHEN a request comes to each, THEN it is in the same scope as before — the partner, the partner and the restaurant, or 404
+- [x] AC3 — GIVEN every route of the API, WHEN the route tests and the allowed-actions test run, THEN every path, public list entry, policy and action name is the same as before the moves
+- [x] AC4 — GIVEN the backend, WHEN it is searched for a `domain` module, THEN none is left, and the modules index lists `pages` with the `domains` table and `menu-management` as a management module
 
 ## Needs your OK (not asked before)
 
