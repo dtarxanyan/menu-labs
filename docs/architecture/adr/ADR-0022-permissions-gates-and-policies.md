@@ -9,6 +9,11 @@
 > config and the policies live in `rbac`; today's closed routes share `basePolicy`. How a
 > frontend asks about one record stays open.
 
+> **Note, 2026-11-15 ([ADR-0027](ADR-0027-management-and-plain-modules.md), ML-0023).**
+> The config of route policies moved from `rbac` to the application's level,
+> `src/app/route-policies.ts`, beside the public list; the gate (`PermissionGate`) and
+> `GET /api/rbac/allowed-actions` moved to `auth`, which gives `rbac` the restaurant's
+> company. Paths, action names and policies are unchanged; the rest stands.
 ## Context
 
 Until now the API asks one question of a signed-in person at a restaurant: do they hold

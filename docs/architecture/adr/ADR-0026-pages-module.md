@@ -4,6 +4,11 @@
 - **Date:** 2026-11-14
 - **Deciders:** <owner>
 
+> **Note, 2026-11-15 ([ADR-0027](ADR-0027-management-and-plain-modules.md), ML-0023).**
+> `pages` also owns the `domains` table, from the merged `domain` module: it answers the
+> partner and the restaurant's slug an address names; the restaurant itself is found by
+> `auth`. The rest stands.
+
 ## Context
 
 The product's pages live in four apps on two kinds of address

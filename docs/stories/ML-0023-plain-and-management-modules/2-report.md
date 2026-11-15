@@ -18,8 +18,8 @@ last_updated: 2026-11-15
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -108,6 +108,14 @@ Typecheck, lint and unit (backend 266) green.
 - **Step 2 — `auth-repositories.spec.ts` imports `RegistriesModule`** beside `AuthModule`:
   it builds `AuthModule` alone, and the guard it provides now reads the application's
   registries — the case the plan's Risks named. <!-- deviations from the plan, story, or (if any) parent spec -->
+
+- **Review — four findings, all fixed (docs and one comment, no behaviour):**
+  `routePoliciesToken`'s comment said `RbacModule` provides the config — now
+  `RegistriesModule`; `nest-dev.md` (Permission / Role System) still put the public list
+  in `auth`, the gate and the config in `rbac` — rewritten; `overview.md` and
+  `api-contracts.md` called it the `auth` module's public list — now the application's,
+  read by `auth`'s guard; notes added to ADR-0022 (config, gate, allowed actions moved)
+  and ADR-0026 (`pages` owns `domains`).
 
 ## Open issues
 _None yet._

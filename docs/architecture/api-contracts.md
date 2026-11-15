@@ -25,7 +25,8 @@ Three constraints now bind every endpoint, before any contract is written:
   ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)), not by `partner_id` alone.
 - **Closed by default** ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)). Every
   endpoint needs a signed-in account — access and refresh tokens in cookies, set on the
-  caller's domain — unless it is on the `auth` module's list of public endpoints, which
+  caller's domain — unless it is on the application's list of public endpoints, read by
+  the `auth` module's guard ([ADR-0027](adr/ADR-0027-management-and-plain-modules.md)), which
   names the kind of address each is public on. No valid token → **401**; a valid identity
   with no account in the request's context → **403** — at a restaurant, no role
   assignment in its company for the whole company or for this restaurant

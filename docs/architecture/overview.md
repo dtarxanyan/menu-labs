@@ -281,7 +281,8 @@ This is the single most safety-critical property of the system and is called out
   person, access and refresh tokens in cookies, checked in the database and refreshed by
   the guard on the same request; then, per request, the identity's account in the context resolved from
   `X-Request-Host` decides access (401 with no valid token, 403 with no account here).
-  Every endpoint is closed unless it is on the `auth` module's public list.
+  Every endpoint is closed unless it is on the application's public list, which the
+  `auth` module's guard reads ([ADR-0027](adr/ADR-0027-management-and-plain-modules.md)).
   **SSO** ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)): company-level staff
   sign in on the partner's domain into one SSO session with a sliding lifetime; an SSO
   endpoint there sends them to a restaurant with a one-time code, and a restaurant's

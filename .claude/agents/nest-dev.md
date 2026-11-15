@@ -559,9 +559,11 @@ scope is a **restaurant address**, none is a **partner domain**.
 - Every other route needs a signed-in account; without one → **401**
   (`UnauthorizedException`).
 
-**The public list** is one file, `src/auth/public-endpoints.ts`, provided by the `auth`
-module under `publicEndpointsToken` — a provider, so a test adds its own route with
-`overrideProvider` instead of switching the guard off. An entry names the controller
+**The public list** is one file at the application's level, `src/app/public-endpoints.ts`,
+provided by the global `RegistriesModule` under `publicEndpointsToken` (`auth`'s
+`public-endpoint.ts` holds the token, the type and `publicEndpoint()`; ADR-0027) — a
+provider, so a test adds its own route with `overrideProvider` instead of switching the
+guard off. An entry names the controller
 method, not a path, and is always built with `publicEndpoint(...)` — a bare object would
 lose the check that the method exists on that controller:
 
@@ -634,8 +636,8 @@ accepted; built in ML-0014):
   `routePolicy({ controller, method, policy })`; the helper, the `RoutePolicy` type and
   `routePoliciesToken` are in `src/rbac/route-policy.ts`, which imports no controller, so
   the gate and anything that injects it can use them without a cycle.
-- **The gate** is `PermissionGate` (`src/rbac/permission-gate.ts`), exported by
-  `RbacModule`: `allows(actionName, person)` — no policy for the action → no;
+- **The gate** is `PermissionGate` (`src/auth/permission-gate.ts`, since ML-0023), in
+  `auth` with the guard: `allows(actionName, person)` — no policy for the action → no;
   `allowedActions(person)` — every action whose policy says yes. Two entries for one
   action stop the application at startup.
 - The global guard runs the gate without a record after the sign-in check; a no is
@@ -644,12 +646,15 @@ accepted; built in ML-0014):
   is neither public nor in the config.
 - `GET /api/rbac/allowed-actions` (closed) gives a frontend the actions allowed here.
 
-**Where they live** (decided 2026-11-14, planning ML-0014): all in `rbac`. The policies
-in `src/rbac/policies.ts`; the config in one file, `src/rbac/route-policies.ts`, every
-entry built with `routePolicy({ controller, method, policy })` and provided by
-`RbacModule` under `routePoliciesToken` — as `auth` provides the public list, so a test
-adds its own entry with `overrideProvider`. Only `rbac.module.ts` imports the config
-file: `rbac` → a controller → its service → `rbac` must never close a cycle of imports.
+**Where they live** (decided 2026-11-14, planning ML-0014; moved by
+[ADR-0027](../../docs/architecture/adr/ADR-0027-management-and-plain-modules.md) in
+ML-0023): the policies in `src/rbac/policies.ts`; the config in one file at the
+application's level, `src/app/route-policies.ts`, every entry built with
+`routePolicy({ controller, method, policy })` and provided by the global
+`RegistriesModule` under `routePoliciesToken` — beside the public list, so a test adds its
+own entry with `overrideProvider`. It names the controllers of every area, so only
+`src/app/` may import it. The gate, the guard and the allowed actions are `auth`'s, which
+asks `restaurant` for the company and `rbac` for the person's permissions in it.
 
 **Today's closed routes** (decided 2026-11-14, planning ML-0014): the session, sign-out
 and the allowed actions share `basePolicy` — any one of the four permissions, so every

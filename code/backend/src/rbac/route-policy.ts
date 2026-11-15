@@ -27,8 +27,8 @@ export function routePolicy<Controller>(entry: {
 }
 
 /**
- * The config of route policies, provided by `RbacModule`. Here and not beside the config,
- * which imports the controllers: the gate needs the token, and a service that needs the
- * gate would close a cycle of imports through them.
+ * The list of route policies, provided at the application's level by `RegistriesModule`
+ * (ADR-0027). Here, apart from the list, because the list imports the controllers of
+ * every area, and `rbac` must not.
  */
 export const routePoliciesToken = Symbol('RoutePolicies');
