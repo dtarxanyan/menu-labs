@@ -12,7 +12,7 @@ import {
   publicEndpointsToken,
   type AddressKind,
   type PublicEndpoint,
-} from '../../src/auth/public-endpoints';
+} from '../../src/auth/public-endpoint';
 import { actionNameOf } from '../../src/rbac/action-name';
 import {
   routePoliciesToken,

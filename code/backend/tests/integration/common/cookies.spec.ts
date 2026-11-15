@@ -12,7 +12,7 @@ import { AppModule } from '../../../src/app/app.module';
 import {
   publicEndpoint,
   publicEndpointsToken,
-} from '../../../src/auth/public-endpoints';
+} from '../../../src/auth/public-endpoint';
 import { RequestCookie } from '../../../src/common/request-cookie.decorator';
 import {
   ResponseCookies,

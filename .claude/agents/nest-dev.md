@@ -80,12 +80,12 @@ rule refuses both.
 **Modules and files** (decided 2026-10-25, ML-0003):
 - A module is created when something needs it, not ahead of time.
 - **One folder per module under `src/`**, named in the singular:
-  `src/restaurant/`, `src/domain/`, `src/database/`, `src/auth/`.
+  `src/restaurant/`, `src/pages/`, `src/database/`, `src/auth/`.
 - **Files are `kebab-case`, with their role as the suffix**, as Nest names them:
   `restaurant.module.ts`, `restaurant.repository.ts`, `prisma-restaurant.repository.ts`,
   `scope-context.service.ts`.
-- "Domain" in `src/domain/` means a web address (the `domains` table), never the
-  business-logic sense of the word.
+- "Domain" — the `domains` table, owned by `pages` since ML-0023 — means a web address,
+  never the business-logic sense of the word.
 - **Every module is described in its own folder**, `docs/architecture/modules/<name>/README.md`,
   written from [`module-template.md`](../templates/module-template.md), and listed in
   [`docs/architecture/modules/README.md`](../../docs/architecture/modules/README.md). The
@@ -236,10 +236,12 @@ Authorization: the global `SignedInGuard` (Permission / Role System).
 the repository, and never touches Prisma itself (see Project & Module Structure).
 
 **One service per module, named after it** (decided 2026-11-01, ML-0004):
-`DomainService` in `src/domain/domain.service.ts`. It is split only when it grows too
+`PagesService` in `src/pages/pages.service.ts`. It is split only when it grows too
 large, and that split is decided then. Splits so far: `auth` — `AuthService` (sign-up,
-sign-in, the SSO endpoint, the sign-in address) and `SessionService` (the SSO session and
-a restaurant's tokens), decided 2026-11-10 reviewing ML-0008. Injection is constructor injection, with a
+sign-in, the SSO endpoint, the sign-in address, a person's permissions here) and
+`SessionService` (the SSO session and a restaurant's tokens), decided 2026-11-10 reviewing
+ML-0008; `AddressScopeService` (the scope of an address, over `pages` and `restaurant`),
+planning ML-0023. Injection is constructor injection, with a
 `Symbol` token only for an interface (Data Access).
 
 ---
@@ -420,7 +422,8 @@ await this.transaction.run(async () => {
   send, so it is the API's guard against forged posts (login CSRF). A server app calls
   over the internal network, so it must send the header; its own `Host` resolves
   nothing. The rule that turns an address into a partner and a restaurant is
-  `DomainService.resolveScope` (`src/domain/`).
+  `AddressScopeService.resolveScope` (`src/auth/`), over `pages` and `restaurant`
+  (ADR-0027).
 - **An address that resolves nothing → 404** (`NotFoundException`), and the route never
   runs.
 - The address is a claim, not a credential. Anything not public must also check the
@@ -680,7 +683,7 @@ Still open (ADR-0022): how a frontend asks about one record.
 - **No address is ever taken from the request.** Every address the API sends a person
   to — a 302, or a `redirectUrl` in a body — is built from a **template setting** and an
   address the API resolved and checked itself: the partner's from `X-Request-Host`, a
-  restaurant's from a parameter checked with `DomainService.resolveScope` as a
+  restaurant's from a parameter checked with `AddressScopeService.resolveScope` as a
   restaurant of this partner. The normalised resolved address goes in, never the raw
   string.
 - **One class builds them all — `PageAddresses` in the `pages` module** (ML-0013,

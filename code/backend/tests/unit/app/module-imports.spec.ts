@@ -1,0 +1,91 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { MODULE_METADATA } from '@nestjs/common/constants';
+import { AppModule } from '../../../src/app/app.module';
+import { RegistriesModule } from '../../../src/app/registries.module';
+import { AuthModule } from '../../../src/auth/auth.module';
+import { CompanyModule } from '../../../src/company/company.module';
+import { DatabaseModule } from '../../../src/database/database.module';
+import { MenuModule } from '../../../src/menu/menu.module';
+import { MenuHistoryModule } from '../../../src/menu-history/menu-history.module';
+import { MenuManagementModule } from '../../../src/menu-management/menu-management.module';
+import { PagesModule } from '../../../src/pages/pages.module';
+import { RbacModule } from '../../../src/rbac/rbac.module';
+import { RestaurantModule } from '../../../src/restaurant/restaurant.module';
+
+// The kinds of ADR-0027. A new module goes into one of these lists, or the last test
+// fails naming it.
+const managementModules: unknown[] = [AuthModule, MenuManagementModule];
+const plainModules: unknown[] = [
+  CompanyModule,
+  MenuModule,
+  MenuHistoryModule,
+  PagesModule,
+  RbacModule,
+  RestaurantModule,
+];
+// What every module may stand on, and the application's own level above them all.
+const foundationModules: unknown[] = [DatabaseModule];
+const applicationModules: unknown[] = [AppModule, RegistriesModule];
+
+const sourceFolder = join(__dirname, '..', '..', '..', 'src');
+
+const nameOf = (module: unknown) => (module as { name: string }).name;
+
+const importsOf = (module: unknown): unknown[] =>
+  Reflect.getMetadata(MODULE_METADATA.IMPORTS, module as object) ?? [];
+
+/** Every class exported from a `*.module.ts` file under `src/`. */
+function allModules(): unknown[] {
+  return readdirSync(sourceFolder, { recursive: true, encoding: 'utf-8' })
+    .filter((path) => path.endsWith('.module.ts'))
+    .flatMap((path) =>
+      Object.values(
+        require(join(sourceFolder, path)) as Record<string, unknown>,
+      ),
+    );
+}
+
+describe('the imports between modules (ADR-0027)', () => {
+  // AC1
+  it.each(plainModules.map((module) => [nameOf(module), module]))(
+    'lets the plain module %s import only database',
+    (_name, module) => {
+      expect(
+        importsOf(module).filter(
+          (imported) => !foundationModules.includes(imported),
+        ),
+      ).toEqual([]);
+    },
+  );
+
+  // AC1
+  it.each(managementModules.map((module) => [nameOf(module), module]))(
+    'lets the management module %s import only plain modules and database',
+    (_name, module) => {
+      expect(
+        importsOf(module)
+          .filter(
+            (imported) =>
+              !plainModules.includes(imported) &&
+              !foundationModules.includes(imported),
+          )
+          .map(nameOf),
+      ).toEqual([]);
+    },
+  );
+
+  it('knows the kind of every module under src/', () => {
+    const known = [
+      ...managementModules,
+      ...plainModules,
+      ...foundationModules,
+      ...applicationModules,
+    ];
+    expect(
+      allModules()
+        .filter((module) => !known.includes(module))
+        .map(nameOf),
+    ).toEqual([]);
+  });
+});

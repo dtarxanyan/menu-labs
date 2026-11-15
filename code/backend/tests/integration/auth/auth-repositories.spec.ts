@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { TestingModule } from '@nestjs/testing';
+import { RegistriesModule } from '../../../src/app/registries.module';
 import { AuthModule } from '../../../src/auth/auth.module';
 import { EmailAlreadyRegisteredError } from '../../../src/auth/errors/email-already-registered.error';
 import {
@@ -49,7 +50,11 @@ describe('the auth repositories, on the real database as the API role', () => {
   let otherRestaurantId: string;
 
   beforeAll(async () => {
-    testingModule = await createDatabaseTestingModule(AuthModule);
+    // The guard `AuthModule` provides reads the application's registries (ADR-0027).
+    testingModule = await createDatabaseTestingModule(
+      AuthModule,
+      RegistriesModule,
+    );
     await testingModule.init();
     identities = testingModule.get(identityRepositoryToken);
     oneTimeCodes = testingModule.get(oneTimeCodeRepositoryToken);

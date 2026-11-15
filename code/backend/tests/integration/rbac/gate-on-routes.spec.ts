@@ -14,7 +14,7 @@ import { hashPassword } from '../../../src/auth/password';
 import { accessTokenCookieName } from '../../../src/auth/session-cookies';
 import { codeParameter } from '../../../src/pages/page-addresses';
 import { basePolicy } from '../../../src/rbac/policies';
-import { routePolicies } from '../../../src/rbac/route-policies';
+import { routePolicies } from '../../../src/app/route-policies';
 import {
   routePoliciesToken,
   routePolicy,

@@ -1,35 +1,10 @@
-import type { Type } from '@nestjs/common';
-import type { MethodName } from '../common/method-name';
-import { MenuController } from '../menu/menu.controller';
+import { AuthController } from '../auth/auth.controller';
+import { publicEndpoint, type PublicEndpoint } from '../auth/public-endpoint';
+import { MenuController } from '../menu-management/menu.controller';
 import { PagesController } from '../pages/pages.controller';
-import { AuthController } from './auth.controller';
 
-/** Where a request arrives: a restaurant in scope makes it a restaurant address. */
-export type AddressKind = 'partnerDomain' | 'restaurantAddress';
-
-/** An endpoint anyone may call, without signing in, on the kinds of address listed. */
-export type PublicEndpoint = {
-  controller: Type<unknown>;
-  method: string;
-  publicOn: AddressKind[];
-};
-
-/**
- * Names the endpoint by its controller method, so a renamed method fails to compile and
- * a changed path needs no change here (nest-dev.md, Permission / Role System).
- */
-export function publicEndpoint<Controller>(entry: {
-  controller: Type<Controller>;
-  method: MethodName<Controller>;
-  publicOn: AddressKind | AddressKind[];
-}): PublicEndpoint {
-  return {
-    controller: entry.controller,
-    method: entry.method,
-    publicOn: Array.isArray(entry.publicOn) ? entry.publicOn : [entry.publicOn],
-  };
-}
-
+// At the application's level: it names controllers of every area, and only `src/app/`
+// may import a management module (ADR-0027).
 /** Every endpoint open without a sign-in. Anything not here is closed (ADR-0017). */
 export const publicEndpoints: PublicEndpoint[] = [
   // A restaurant signs up on its partner's domain only (SPEC-0001, FR1).
@@ -70,5 +45,3 @@ export const publicEndpoints: PublicEndpoint[] = [
     publicOn: 'restaurantAddress',
   }),
 ];
-
-export const publicEndpointsToken = Symbol('PublicEndpoints');

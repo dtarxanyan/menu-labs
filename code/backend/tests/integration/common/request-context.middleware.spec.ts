@@ -15,7 +15,7 @@ import { AppModule } from '../../../src/app/app.module';
 import {
   publicEndpoint,
   publicEndpointsToken,
-} from '../../../src/auth/public-endpoints';
+} from '../../../src/auth/public-endpoint';
 import { DatabaseModule } from '../../../src/database/database.module';
 import { ScopeContextService } from '../../../src/database/scope-context.service';
 import { RestaurantModule } from '../../../src/restaurant/restaurant.module';

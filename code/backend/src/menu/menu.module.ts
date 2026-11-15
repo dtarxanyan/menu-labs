@@ -1,8 +1,5 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../database/database.module';
-import { MenuHistoryModule } from '../menu-history/menu-history.module';
-import { RestaurantModule } from '../restaurant/restaurant.module';
-import { MenuController } from './menu.controller';
 import { menuRepositoryToken } from './menu.repository';
 import { MenuService } from './menu.service';
 import { menuTranslationRepositoryToken } from './menu-translation.repository';
@@ -10,8 +7,7 @@ import { PrismaMenuRepository } from './prisma-menu.repository';
 import { PrismaMenuTranslationRepository } from './prisma-menu-translation.repository';
 
 @Module({
-  imports: [DatabaseModule, RestaurantModule, MenuHistoryModule],
-  controllers: [MenuController],
+  imports: [DatabaseModule],
   providers: [
     { provide: menuRepositoryToken, useClass: PrismaMenuRepository },
     {
@@ -20,6 +16,7 @@ import { PrismaMenuTranslationRepository } from './prisma-menu-translation.repos
     },
     MenuService,
   ],
-  exports: [MenuService],
+  // The repositories for `menu-management`, which puts edits together (ADR-0027).
+  exports: [menuRepositoryToken, menuTranslationRepositoryToken, MenuService],
 })
 export class MenuModule {}

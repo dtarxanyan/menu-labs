@@ -4,10 +4,11 @@ import { normalizeHostname } from '../common/hostname';
 import { CompanyService } from '../company/company.service';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
-import { DomainService } from '../domain/domain.service';
 import { MenuService } from '../menu/menu.service';
 import { RbacService } from '../rbac/rbac.service';
 import { RestaurantService } from '../restaurant/restaurant.service';
+import { AddressScopeService } from './address-scope.service';
+import type { PersonHere } from '../rbac/policies';
 import type { SignInRequest } from './dto/sign-in.request';
 import type { SignUpRequest } from './dto/sign-up.request';
 import { TooManyAttemptsError } from './errors/too-many-attempts.error';
@@ -31,6 +32,7 @@ import {
   verifyPassword,
 } from './password';
 import { PageAddresses } from '../pages/page-addresses';
+import { PermissionGate } from './permission-gate';
 import { SessionService } from './session.service';
 
 const millisecondsPerSecond = 1000;
@@ -63,11 +65,12 @@ export class AuthService {
     private readonly restaurantService: RestaurantService,
     private readonly menuService: MenuService,
     private readonly rbacService: RbacService,
-    private readonly domainService: DomainService,
+    private readonly addressScope: AddressScopeService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
     private readonly pageAddresses: PageAddresses,
     private readonly sessionService: SessionService,
+    private readonly permissionGate: PermissionGate,
     configService: ConfigService,
   ) {
     const numberSetting = (name: string) =>
@@ -77,6 +80,28 @@ export class AuthService {
     );
     this.signInFailureLimit = numberSetting('SIGN_IN_FAILURE_LIMIT');
     this.signInBlockSeconds = numberSetting('SIGN_IN_BLOCK_SECONDS');
+  }
+
+  /**
+   * `identityId` at the restaurant in scope, with their permissions there: the
+   * restaurant's company from `restaurant`, the roles in it from `rbac` (ADR-0027).
+   */
+  async findPersonHere(identityId: string): Promise<PersonHere> {
+    const restaurantId = this.scopeContext.currentScope()?.restaurantId;
+    const companyId = restaurantId
+      ? await this.restaurantService.findCompanyIdOfRestaurant(restaurantId)
+      : null;
+    return this.rbacService.findPersonHere(identityId, companyId);
+  }
+
+  /**
+   * Every action `identityId` may perform at the restaurant in scope — what their
+   * policies allow, checked by the same gate the guard runs (ADR-0022).
+   */
+  async findAllowedActions(identityId: string): Promise<string[]> {
+    return this.permissionGate.allowedActions(
+      await this.findPersonHere(identityId),
+    );
   }
 
   /**
@@ -317,7 +342,7 @@ export class AuthService {
     partnerId: string,
   ): Promise<ChosenRestaurant | null> {
     const requestedScope =
-      await this.domainService.resolveScope(requestedAddress);
+      await this.addressScope.resolveScope(requestedAddress);
     if (
       requestedScope?.partnerId !== partnerId ||
       !requestedScope.restaurantId

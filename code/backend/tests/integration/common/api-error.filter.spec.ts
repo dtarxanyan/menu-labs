@@ -15,7 +15,7 @@ import { AppModule } from '../../../src/app/app.module';
 import {
   publicEndpoint,
   publicEndpointsToken,
-} from '../../../src/auth/public-endpoints';
+} from '../../../src/auth/public-endpoint';
 import { ApiError } from '../../../src/common/errors/api-error';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { startTestApp } from '../../support/test-app';

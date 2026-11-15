@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { actionNameOf } from './action-name';
-import type { PersonHere, Policy } from './policies';
-import { routePoliciesToken, type RoutePolicy } from './route-policy';
+import { actionNameOf } from '../rbac/action-name';
+import type { PersonHere, Policy } from '../rbac/policies';
+import { routePoliciesToken, type RoutePolicy } from '../rbac/route-policy';
 
 /**
  * Finds an action's policy and runs it (ADR-0022). The guard, a service and the allowed

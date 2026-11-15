@@ -141,15 +141,22 @@ describe('RbacService — permissions at a restaurant, and the company to sign i
     await testingModule.close();
   });
 
-  const permissionsAt = async (restaurantId: string, identityId: string) =>
-    [
+  // The caller gives the restaurant's company, as the guard does (ADR-0027).
+  const companyOfRestaurant = async (restaurantId: string) =>
+    (await owner.restaurant.findUniqueOrThrow({ where: { id: restaurantId } }))
+      .companyId;
+
+  const permissionsAt = async (restaurantId: string, identityId: string) => {
+    const companyId = await companyOfRestaurant(restaurantId);
+    return [
       ...(
         await scopeContext.runWithScope(
           { partnerId: partnerP, restaurantId },
-          () => rbacService.findPersonHere(identityId),
+          () => rbacService.findPersonHere(identityId, companyId),
         )
       ).permissions,
     ].sort();
+  };
 
   // AC4 — the 403 for a person with no role here rests on an empty set
   describe('findPersonHere', () => {
@@ -195,7 +202,7 @@ describe('RbacService — permissions at a restaurant, and the company to sign i
       await expect(
         scopeContext.runWithScope(
           { partnerId: partnerP, restaurantId: restaurantA1 },
-          () => rbacService.findPersonHere(anna),
+          () => rbacService.findPersonHere(anna, companyA),
         ),
       ).resolves.toMatchObject({ identityId: anna });
     });
@@ -203,7 +210,7 @@ describe('RbacService — permissions at a restaurant, and the company to sign i
     it('refuses to answer with no restaurant in scope', async () => {
       await expect(
         scopeContext.runWithScope({ partnerId: partnerP }, () =>
-          rbacService.findPersonHere(anna),
+          rbacService.findPersonHere(anna, companyA),
         ),
       ).rejects.toThrow('Permissions are read only with a restaurant in scope');
     });

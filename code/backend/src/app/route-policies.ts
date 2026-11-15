@@ -1,14 +1,18 @@
 import { AuthController } from '../auth/auth.controller';
-import { MenuController } from '../menu/menu.controller';
-import { RestaurantController } from '../restaurant/restaurant.controller';
-import { basePolicy, editMenuPolicy, readFullMenuPolicy } from './policies';
-import { RbacController } from './rbac.controller';
-import { routePolicy, type RoutePolicy } from './route-policy';
+import { RbacController } from '../auth/rbac.controller';
+import { MenuController } from '../menu-management/menu.controller';
+import { RestaurantController } from '../menu-management/restaurant.controller';
+import {
+  basePolicy,
+  editMenuPolicy,
+  readFullMenuPolicy,
+} from '../rbac/policies';
+import { routePolicy, type RoutePolicy } from '../rbac/route-policy';
 
 /**
  * The policy of every closed route. A route on no public list must be here, or the route
- * test fails (ADR-0022). Only `rbac.module.ts` imports this file: `rbac` → a controller →
- * its service → `rbac` must never close a cycle of imports (nest-dev.md).
+ * test fails (ADR-0022). At the application's level: it names controllers of every area,
+ * and only `src/app/` may import a management module (ADR-0027).
  */
 export const routePolicies: RoutePolicy[] = [
   routePolicy({

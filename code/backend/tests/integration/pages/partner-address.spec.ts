@@ -1,23 +1,23 @@
 import { randomUUID } from 'node:crypto';
 import type { TestingModule } from '@nestjs/testing';
-import { DomainModule } from '../../../src/domain/domain.module';
-import { DomainService } from '../../../src/domain/domain.service';
+import { PagesModule } from '../../../src/pages/pages.module';
+import { PagesService } from '../../../src/pages/pages.service';
 import { createDatabaseTestingModule } from '../../support/database-module';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { createTestPartner, removeTestPartner } from '../../support/test-data';
 
-describe("DomainService.findPartnerAddress — the partner's one domain", () => {
+describe("PagesService.findPartnerAddress — the partner's one domain", () => {
   const owner = createOwnerPrisma();
   let testingModule: TestingModule;
-  let domainService: DomainService;
+  let pagesService: PagesService;
   let partnerWithOne: { partnerId: string; hostname: string };
   let partnerWithTwo: { partnerId: string; hostname: string };
   let partnerWithNone: string;
 
   beforeAll(async () => {
-    testingModule = await createDatabaseTestingModule(DomainModule);
+    testingModule = await createDatabaseTestingModule(PagesModule);
     await testingModule.init();
-    domainService = testingModule.get(DomainService);
+    pagesService = testingModule.get(PagesService);
     partnerWithOne = await createTestPartner(owner);
     partnerWithTwo = await createTestPartner(owner);
     await owner.domain.create({
@@ -42,7 +42,7 @@ describe("DomainService.findPartnerAddress — the partner's one domain", () => 
   // AC5
   it('gives the domain of a partner that has one', async () => {
     await expect(
-      domainService.findPartnerAddress(partnerWithOne.partnerId),
+      pagesService.findPartnerAddress(partnerWithOne.partnerId),
     ).resolves.toBe(partnerWithOne.hostname);
   });
 
@@ -54,7 +54,7 @@ describe("DomainService.findPartnerAddress — the partner's one domain", () => 
     'refuses to choose for a partner with %s',
     async (_case, partnerId, count) => {
       await expect(
-        domainService.findPartnerAddress(partnerId()),
+        pagesService.findPartnerAddress(partnerId()),
       ).rejects.toThrow(`has ${count} domains; its main one is not decided`);
     },
   );

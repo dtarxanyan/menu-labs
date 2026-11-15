@@ -2,9 +2,11 @@ import {
   ScopeContextService,
   type Scope,
 } from '../../../src/database/scope-context.service';
-import type { DomainRepository } from '../../../src/domain/domain.repository';
-import { DomainService } from '../../../src/domain/domain.service';
-import type { RestaurantRepository } from '../../../src/restaurant/restaurant.repository';
+import { AddressScopeService } from '../../../src/auth/address-scope.service';
+import type { DomainRepository } from '../../../src/pages/domain.repository';
+import type { PageAddresses } from '../../../src/pages/page-addresses';
+import { PagesService } from '../../../src/pages/pages.service';
+import type { RestaurantService } from '../../../src/restaurant/restaurant.service';
 
 const menuLabsPartnerId = 'menulabs-partner';
 const otherPartnerId = 'other-partner';
@@ -20,11 +22,13 @@ const restaurantIdsByPartnerAndSlug: Record<string, string> = {
   [`${otherPartnerId}/demo`]: 'other-demo',
 };
 
-describe('DomainService.resolveScope', () => {
+// The scope comes from the real `pages` reading of the address and a fake restaurant
+// lookup — the same cases `DomainService` had before ML-0023.
+describe('AddressScopeService.resolveScope', () => {
   let scopeContext: ScopeContextService;
   let scopesSeenBySlugLookup: (Scope | undefined)[];
   let hostnamesLookedUp: string[];
-  let domainService: DomainService;
+  let addressScope: AddressScopeService;
 
   beforeEach(() => {
     scopeContext = new ScopeContextService();
@@ -32,28 +36,15 @@ describe('DomainService.resolveScope', () => {
     hostnamesLookedUp = [];
 
     const domains: DomainRepository = {
-      findPartnerIdByHostname: async (hostname) => {
+      findPartnerIdByHostname: async (hostname: string) => {
         hostnamesLookedUp.push(hostname);
         return partnerIdsByHostname[hostname] ?? null;
       },
       listHostnamesOfPartner: async () => [],
     };
-    // Like the real repository, it sees only the partner in scope.
-    const restaurants: RestaurantRepository = {
-      listRestaurants: async () => [],
-      listTakenSlugs: async () => [],
-      findCompanyIdOfRestaurant: async () => null,
-      findRestaurantName: async () => null,
-      findRestaurantSettings: async () => null,
-      findRestaurant: async () => null,
-      setPublished: async () => {
-        throw new Error('the domain service never publishes restaurants');
-      },
-      listRestaurantsOfCompany: async () => [],
-      createRestaurant: async () => {
-        throw new Error('the domain service never creates restaurants');
-      },
-      findRestaurantIdBySlug: async (slug) => {
+    // Like the real one, it sees only the partner in scope.
+    const restaurants = {
+      findRestaurantIdBySlug: async (slug: string) => {
         const scope = scopeContext.currentScope();
         scopesSeenBySlugLookup.push(scope);
         return scope
@@ -61,21 +52,25 @@ describe('DomainService.resolveScope', () => {
               null)
           : null;
       },
-    };
-    domainService = new DomainService(domains, restaurants, scopeContext);
+    } as unknown as RestaurantService;
+    addressScope = new AddressScopeService(
+      new PagesService(scopeContext, domains, {} as PageAddresses),
+      restaurants,
+      scopeContext,
+    );
   });
 
   // AC1
   it('gives the partner alone for a partner domain', async () => {
     await expect(
-      domainService.resolveScope('menulabs.localhost'),
+      addressScope.resolveScope('menulabs.localhost'),
     ).resolves.toEqual({ partnerId: menuLabsPartnerId });
   });
 
   // AC2
   it('gives the partner and the restaurant for <slug>.<partner-domain>', async () => {
     await expect(
-      domainService.resolveScope('demo.menulabs.localhost'),
+      addressScope.resolveScope('demo.menulabs.localhost'),
     ).resolves.toEqual({
       partnerId: menuLabsPartnerId,
       restaurantId: 'menulabs-demo',
@@ -84,7 +79,7 @@ describe('DomainService.resolveScope', () => {
 
   it("looks the slug up in that partner's scope only", async () => {
     await expect(
-      domainService.resolveScope('demo.other.localhost'),
+      addressScope.resolveScope('demo.other.localhost'),
     ).resolves.toEqual({
       partnerId: otherPartnerId,
       restaurantId: 'other-demo',
@@ -94,7 +89,7 @@ describe('DomainService.resolveScope', () => {
 
   it('ignores the port and the letter case', async () => {
     await expect(
-      domainService.resolveScope('Demo.MenuLabs.LOCALHOST:4300'),
+      addressScope.resolveScope('Demo.MenuLabs.LOCALHOST:4300'),
     ).resolves.toEqual({
       partnerId: menuLabsPartnerId,
       restaurantId: 'menulabs-demo',
@@ -109,7 +104,7 @@ describe('DomainService.resolveScope', () => {
     ['a single label', 'localhost'],
     ['an empty address', ''],
   ])('gives nothing for %s', async (_case, requestHost) => {
-    await expect(domainService.resolveScope(requestHost)).resolves.toBeNull();
+    await expect(addressScope.resolveScope(requestHost)).resolves.toBeNull();
   });
 
   it.each([
@@ -119,7 +114,7 @@ describe('DomainService.resolveScope', () => {
   ])(
     'gives nothing for %s, without asking the database',
     async (_case, requestHost) => {
-      await expect(domainService.resolveScope(requestHost)).resolves.toBeNull();
+      await expect(addressScope.resolveScope(requestHost)).resolves.toBeNull();
       expect(hostnamesLookedUp).toEqual([]);
     },
   );

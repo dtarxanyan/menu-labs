@@ -1,14 +1,19 @@
 import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../database/database.module';
-import { DomainModule } from '../domain/domain.module';
+import { domainRepositoryToken } from './domain.repository';
 import { PageAddresses } from './page-addresses';
 import { PagesController } from './pages.controller';
 import { PagesService } from './pages.service';
+import { PrismaDomainRepository } from './prisma-domain.repository';
 
 @Module({
-  imports: [DatabaseModule, DomainModule],
+  imports: [DatabaseModule],
   controllers: [PagesController],
-  providers: [PageAddresses, PagesService],
-  exports: [PageAddresses],
+  providers: [
+    { provide: domainRepositoryToken, useClass: PrismaDomainRepository },
+    PageAddresses,
+    PagesService,
+  ],
+  exports: [PageAddresses, PagesService],
 })
 export class PagesModule {}

@@ -10,11 +10,11 @@ import { DiscoveryModule } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { seedDatabase } from '../../../prisma/seed';
 import { AppModule } from '../../../src/app/app.module';
+import { publicEndpoints } from '../../../src/app/public-endpoints';
 import {
   publicEndpoint,
-  publicEndpoints,
   publicEndpointsToken,
-} from '../../../src/auth/public-endpoints';
+} from '../../../src/auth/public-endpoint';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { findRoutesOpenWithoutSignIn, listRoutes } from '../../support/routes';
 import { startTestApp } from '../../support/test-app';

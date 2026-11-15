@@ -1,12 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { slugBase, slugCandidate } from '../common/slug';
-import { ScopeContextService } from '../database/scope-context.service';
-import { TransactionService } from '../database/transaction.service';
 import type { Language } from '../generated/prisma/client';
-import {
-  MenuHistoryService,
-  type Editor,
-} from '../menu-history/menu-history.service';
 import { reservedSlugs } from './reserved-slugs';
 import {
   restaurantRepositoryToken,
@@ -29,36 +23,7 @@ export class RestaurantService {
   constructor(
     @Inject(restaurantRepositoryToken)
     private readonly restaurants: RestaurantRepository,
-    private readonly menuHistory: MenuHistoryService,
-    private readonly transaction: TransactionService,
-    private readonly scopeContext: ScopeContextService,
   ) {}
-
-  /**
-   * Shows the restaurant in scope to guests, or hides it: unpublished, its pages answer
-   * as an unknown address does (SPEC-0002, FR16, FR22). Kept in the menu's history.
-   */
-  setPublished(editor: Editor, published: boolean): Promise<void> {
-    return this.transaction.run(async () => {
-      const restaurantId = this.scopeContext.currentScope()?.restaurantId;
-      const before = restaurantId
-        ? await this.restaurants.findRestaurant(restaurantId)
-        : null;
-      if (!before) {
-        // The guard lets a closed restaurant route through only at its address.
-        throw new Error('No restaurant is in scope');
-      }
-      if (before.published === published) {
-        return;
-      }
-      const after = await this.restaurants.setPublished(before.id, published);
-      await this.menuHistory.record(
-        editor,
-        { restaurants: [before] },
-        { restaurants: [after] },
-      );
-    });
-  }
 
   /**
    * A new restaurant in `companyId`, under the partner in scope, its slug made from its
@@ -80,6 +45,14 @@ export class RestaurantService {
       language: newRestaurantLanguage,
       published: newRestaurantPublished,
     });
+  }
+
+  /**
+   * The id of the restaurant with `slug` under the partner in scope, or null. A slug is
+   * unique only within its partner, so this needs a partner in scope.
+   */
+  findRestaurantIdBySlug(slug: string): Promise<string | null> {
+    return this.restaurants.findRestaurantIdBySlug(slug);
   }
 
   /** The company of the restaurant `restaurantId`, or null when the scope cannot see it. */

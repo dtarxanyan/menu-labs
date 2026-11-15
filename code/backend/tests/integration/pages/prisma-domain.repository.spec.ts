@@ -1,10 +1,10 @@
 import type { TestingModule } from '@nestjs/testing';
 import { seedDatabase } from '../../../prisma/seed';
-import { DomainModule } from '../../../src/domain/domain.module';
+import { PagesModule } from '../../../src/pages/pages.module';
 import {
   domainRepositoryToken,
   type DomainRepository,
-} from '../../../src/domain/domain.repository';
+} from '../../../src/pages/domain.repository';
 import { ScopeContextService } from '../../../src/database/scope-context.service';
 import { createDatabaseTestingModule } from '../../support/database-module';
 import { createOwnerPrisma } from '../../support/owner-prisma';
@@ -17,7 +17,7 @@ describe('PrismaDomainRepository', () => {
   let menuLabsPartnerId: string;
 
   beforeAll(async () => {
-    testingModule = await createDatabaseTestingModule(DomainModule);
+    testingModule = await createDatabaseTestingModule(PagesModule);
     await testingModule.init();
     domains = testingModule.get(domainRepositoryToken);
 

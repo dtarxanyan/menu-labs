@@ -3,7 +3,7 @@ import type { SessionService } from '../../../src/auth/session.service';
 import {
   publicEndpoint,
   type PublicEndpoint,
-} from '../../../src/auth/public-endpoints';
+} from '../../../src/auth/public-endpoint';
 import {
   accessTokenCookieName,
   refreshTokenCookieName,
@@ -13,8 +13,8 @@ import type { SignedInStaff } from '../../../src/auth/signed-in-staff.decorator'
 import { SignedInGuard } from '../../../src/auth/signed-in.guard';
 import { ForbiddenError } from '../../../src/common/errors/forbidden.error';
 import { UnauthorizedError } from '../../../src/common/errors/unauthorized.error';
-import { PermissionGate } from '../../../src/rbac/permission-gate';
-import type { RbacService } from '../../../src/rbac/rbac.service';
+import type { AuthService } from '../../../src/auth/auth.service';
+import { PermissionGate } from '../../../src/auth/permission-gate';
 import { routePolicy } from '../../../src/rbac/route-policy';
 import {
   ScopeContextService,
@@ -101,13 +101,13 @@ const permissionGate = new PermissionGate([
     policy: (person) => person.permissions.has(editorPermission),
   }),
 ]);
-const rbacServiceAllowing = (allowed: boolean) =>
+const authServiceAllowing = (allowed: boolean) =>
   ({
     findPersonHere: async (identityId: string) => ({
       identityId,
       permissions: new Set(allowed ? [editorPermission] : []),
     }),
-  }) as unknown as RbacService;
+  }) as unknown as AuthService;
 
 describe('SignedInGuard', () => {
   const scopeContext = new ScopeContextService();
@@ -121,7 +121,7 @@ describe('SignedInGuard', () => {
       publicEndpoints,
       scopeContext,
       sessionService,
-      rbacServiceAllowing(true),
+      authServiceAllowing(true),
       permissionGate,
       sessionCookies,
     );
@@ -208,7 +208,7 @@ describe('SignedInGuard', () => {
         [],
         scopeContext,
         sessionService,
-        rbacServiceAllowing(allowed),
+        authServiceAllowing(allowed),
         permissionGate,
         sessionCookies,
       );
@@ -306,7 +306,7 @@ describe('SignedInGuard', () => {
         [],
         scopeContext,
         sessionService,
-        rbacServiceAllowing(true),
+        authServiceAllowing(true),
         permissionGate,
         sessionCookies,
       );

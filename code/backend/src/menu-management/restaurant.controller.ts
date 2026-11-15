@@ -1,12 +1,12 @@
 import { Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { SignedInStaff } from '../auth/signed-in-staff.decorator';
 import { CurrentAction } from '../rbac/current-action.decorator';
-import { RestaurantService } from './restaurant.service';
+import { MenuManagementService } from './menu-management.service';
 
 /** The restaurant of the address — the one in scope, so no id in the path. */
 @Controller('restaurant')
 export class RestaurantController {
-  constructor(private readonly restaurantService: RestaurantService) {}
+  constructor(private readonly menuManagementService: MenuManagementService) {}
 
   @Post('publish')
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -14,7 +14,7 @@ export class RestaurantController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @CurrentAction() actionName: string,
   ): Promise<void> {
-    await this.restaurantService.setPublished(
+    await this.menuManagementService.setRestaurantPublished(
       { identityId: signedInStaff.identityId, actionName },
       true,
     );
@@ -26,7 +26,7 @@ export class RestaurantController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @CurrentAction() actionName: string,
   ): Promise<void> {
-    await this.restaurantService.setPublished(
+    await this.menuManagementService.setRestaurantPublished(
       { identityId: signedInStaff.identityId, actionName },
       false,
     );

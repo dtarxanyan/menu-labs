@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Injectable, type NestMiddleware } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ScopeContextService } from '../database/scope-context.service';
-import { DomainService } from '../domain/domain.service';
+import { AddressScopeService } from '../auth/address-scope.service';
 import { NotFoundError } from './errors/not-found.error';
 import { normalizeHostname } from './hostname';
 import { rememberRequestHost } from './request-host.decorator';
@@ -22,7 +22,7 @@ export class RequestContextMiddleware implements NestMiddleware {
   private readonly requestHostHeader: string;
 
   constructor(
-    private readonly domainService: DomainService,
+    private readonly addressScope: AddressScopeService,
     private readonly scopeContext: ScopeContextService,
     configService: ConfigService,
   ) {
@@ -48,7 +48,7 @@ export class RequestContextMiddleware implements NestMiddleware {
           ? request.headers.host
           : undefined;
     const scope = requestHost
-      ? await this.domainService.resolveScope(requestHost)
+      ? await this.addressScope.resolveScope(requestHost)
       : null;
     if (!scope || !requestHost) {
       // 404, not 403: an address that resolves nothing must not hint that something is

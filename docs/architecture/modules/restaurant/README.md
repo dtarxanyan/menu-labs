@@ -16,31 +16,32 @@ comes from the `database` module's scope, never from a parameter.
 
 ## What it provides
 
-- `POST /api/restaurant/publish` and `…/unpublish` (closed, `editMenuPolicy`,
-  `RestaurantController`) — the restaurant of the address shown to guests or hidden
-  (SPEC-0002, FR16, FR22), kept in the menu's history.
 - `RestaurantService` — `createRestaurant(restaurantName, companyId)`: a new restaurant in
   that company, under the partner in scope, returning `{ id, slug }` (ML-0006, ML-0011);
+  `findRestaurantIdBySlug(slug)` — under the partner in scope (ML-0023),
   `findCompanyIdOfRestaurant(restaurantId)`, `findRestaurantName(restaurantId)`,
   `findRestaurantSettings(restaurantId)` — name, language, published (ML-0015) — and
   `listRestaurantsOfCompany(companyId)` — oldest first (ML-0007).
-- `RestaurantRepository` (token `restaurantRepositoryToken`):
+- `RestaurantRepository` (token `restaurantRepositoryToken`, exported):
   - `listRestaurants()` — the restaurants the current scope may see;
   - `findRestaurantIdBySlug(slug)` — the id of the one with that slug among them, or
     `null`;
   - `listTakenSlugs(slugs)` — which of the slugs the partner already uses;
   - `createRestaurant({ name, slug, companyId })` — throws `RestaurantAddressTakenError` (409
-    `restaurantAddressTaken`) when the slug is taken.
+    `restaurantAddressTaken`) when the slug is taken;
+  - `findRestaurant(id)`, `setPublished(id, published)` — for publishing, which
+    `menu-management` does with its history.
 
   All need a scope.
 
 ## Depends on
 
-- `database` — `PrismaService`; the scope it reads; `TransactionService`.
-- `menu-history` — `MenuHistoryService`: publishing is an edit of the menu, kept in its
-  history (ADR-0023).
+- `database` — `PrismaService`; the scope it reads.
 
 ## Rules
+
+- A plain module: it imports only `database`
+  ([ADR-0027](../../adr/ADR-0027-management-and-plain-modules.md)).
 
 - Repositories do not filter by partner or restaurant themselves; the scoping extension
   and the table's policy do, so the rule cannot be forgotten in one query

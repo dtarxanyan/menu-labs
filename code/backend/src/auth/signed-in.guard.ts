@@ -12,14 +12,14 @@ import { responseCookiesOf } from '../common/response-cookies.decorator';
 import { UnauthorizedError } from '../common/errors/unauthorized.error';
 import { ScopeContextService } from '../database/scope-context.service';
 import { actionNameOf } from '../rbac/action-name';
-import { PermissionGate } from '../rbac/permission-gate';
-import { RbacService } from '../rbac/rbac.service';
+import { AuthService } from './auth.service';
+import { PermissionGate } from './permission-gate';
 import { SessionService } from './session.service';
 import {
   publicEndpointsToken,
   type AddressKind,
   type PublicEndpoint,
-} from './public-endpoints';
+} from './public-endpoint';
 import {
   accessTokenCookieName,
   refreshTokenCookieName,
@@ -45,7 +45,7 @@ export class SignedInGuard implements CanActivate {
     private readonly publicEndpoints: PublicEndpoint[],
     private readonly scopeContext: ScopeContextService,
     private readonly sessionService: SessionService,
-    private readonly rbacService: RbacService,
+    private readonly authService: AuthService,
     private readonly permissionGate: PermissionGate,
     private readonly sessionCookies: SessionCookies,
   ) {}
@@ -84,7 +84,7 @@ export class SignedInGuard implements CanActivate {
     if (!signedInStaff) {
       throw new UnauthorizedError();
     }
-    const person = await this.rbacService.findPersonHere(
+    const person = await this.authService.findPersonHere(
       signedInStaff.identityId,
     );
     // Without a record: a service that needs one runs the gate again (ADR-0022).

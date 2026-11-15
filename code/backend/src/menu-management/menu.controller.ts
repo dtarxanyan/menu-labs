@@ -23,11 +23,11 @@ import { MoveMenuRequest } from './dto/move-menu.request';
 import { MenuTextsResponse } from './dto/menu-texts.response';
 import { SaveMenuTextsRequest } from './dto/save-menu-texts.request';
 import { StaffMenusResponse } from './dto/staff-menus.response';
-import { MenuService } from './menu.service';
+import { MenuManagementService } from './menu-management.service';
 
 @Controller('menus')
 export class MenuController {
-  constructor(private readonly menuService: MenuService) {}
+  constructor(private readonly menuManagementService: MenuManagementService) {}
 
   @Get()
   @HttpCode(HttpStatus.OK)
@@ -35,7 +35,7 @@ export class MenuController {
     @RequestLanguage() language: Language | undefined,
   ): Promise<GuestMenusResponse> {
     return new GuestMenusResponse(
-      await this.menuService.listForGuests(language),
+      await this.menuManagementService.listForGuests(language),
     );
   }
 
@@ -45,7 +45,7 @@ export class MenuController {
     @RequestLanguage() language: Language | undefined,
   ): Promise<StaffMenusResponse> {
     return new StaffMenusResponse(
-      await this.menuService.listForStaff(language),
+      await this.menuManagementService.listForStaff(language),
     );
   }
 
@@ -55,7 +55,7 @@ export class MenuController {
     @RequestLanguage() language: Language | undefined,
   ): Promise<DeletedMenusResponse> {
     return new DeletedMenusResponse(
-      await this.menuService.listDeleted(language),
+      await this.menuManagementService.listDeleted(language),
     );
   }
 
@@ -67,7 +67,7 @@ export class MenuController {
     @CurrentAction() actionName: string,
   ): Promise<CreatedMenuResponse> {
     return new CreatedMenuResponse(
-      await this.menuService.create(
+      await this.menuManagementService.create(
         { identityId: signedInStaff.identityId, actionName },
         body,
       ),
@@ -78,7 +78,7 @@ export class MenuController {
   @HttpCode(HttpStatus.OK)
   async findTexts(@Param() params: IdParams): Promise<MenuTextsResponse> {
     return new MenuTextsResponse({
-      texts: await this.menuService.findTexts(params.id),
+      texts: await this.menuManagementService.findTexts(params.id),
     });
   }
 
@@ -90,7 +90,7 @@ export class MenuController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @CurrentAction() actionName: string,
   ): Promise<void> {
-    await this.menuService.saveTexts(
+    await this.menuManagementService.saveTexts(
       { identityId: signedInStaff.identityId, actionName },
       params.id,
       params.language,
@@ -106,7 +106,7 @@ export class MenuController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @CurrentAction() actionName: string,
   ): Promise<void> {
-    await this.menuService.move(
+    await this.menuManagementService.move(
       { identityId: signedInStaff.identityId, actionName },
       params.id,
       body.sortOrder,
@@ -120,7 +120,7 @@ export class MenuController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @CurrentAction() actionName: string,
   ): Promise<void> {
-    await this.menuService.setPublished(
+    await this.menuManagementService.setPublished(
       { identityId: signedInStaff.identityId, actionName },
       params.id,
       true,
@@ -134,7 +134,7 @@ export class MenuController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @CurrentAction() actionName: string,
   ): Promise<void> {
-    await this.menuService.setPublished(
+    await this.menuManagementService.setPublished(
       { identityId: signedInStaff.identityId, actionName },
       params.id,
       false,
@@ -148,7 +148,7 @@ export class MenuController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @CurrentAction() actionName: string,
   ): Promise<void> {
-    await this.menuService.delete(
+    await this.menuManagementService.delete(
       { identityId: signedInStaff.identityId, actionName },
       params.id,
     );
@@ -161,7 +161,7 @@ export class MenuController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @CurrentAction() actionName: string,
   ): Promise<void> {
-    await this.menuService.restore(
+    await this.menuManagementService.restore(
       { identityId: signedInStaff.identityId, actionName },
       params.id,
     );
@@ -174,7 +174,7 @@ export class MenuController {
     @SignedInStaff() signedInStaff: SignedInStaff,
     @CurrentAction() actionName: string,
   ): Promise<void> {
-    await this.menuService.removeTexts(
+    await this.menuManagementService.removeTexts(
       { identityId: signedInStaff.identityId, actionName },
       params.id,
       params.language,

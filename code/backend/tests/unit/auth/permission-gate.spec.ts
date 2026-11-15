@@ -1,4 +1,4 @@
-import { PermissionGate } from '../../../src/rbac/permission-gate';
+import { PermissionGate } from '../../../src/auth/permission-gate';
 import type { PersonHere } from '../../../src/rbac/policies';
 import { routePolicy } from '../../../src/rbac/route-policy';
 

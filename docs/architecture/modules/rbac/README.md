@@ -4,9 +4,12 @@
 
 ## Responsibility
 
-Who holds which role where, and every check of what they may do
-([ADR-0018](../../adr/ADR-0018-companies-and-role-assignments.md)). Other modules ask it;
-none reads its tables. It does not sign anyone in — that is the `auth` module.
+Who holds which role where, and the permissions and policies that come of it
+([ADR-0018](../../adr/ADR-0018-companies-and-role-assignments.md),
+[ADR-0022](../../adr/ADR-0022-permissions-gates-and-policies.md)). Other modules ask it;
+none reads its tables. It does not sign anyone in, and does not run the gate — both are
+`auth`'s, which puts a restaurant's company and a person's roles together
+([ADR-0027](../../adr/ADR-0027-management-and-plain-modules.md)).
 
 ## Tables
 
@@ -19,43 +22,32 @@ none reads its tables. It does not sign anyone in — that is the `auth` module.
 
 ## What it provides
 
-- `GET /api/rbac/allowed-actions` (closed, `RbacController`) — the actions the person
-  may perform at the restaurant of the address: `{ data: { actions: string[] } }`
-  (ADR-0022; type `AllowedActionsData`). A frontend treats a 401 or a 403 as none.
 - `RbacService` — `assignCompanyOwner(identityId, companyId)`: a company-level `owner`
   assignment under the partner in scope
   ([SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md), FR5);
-  `findPersonHere(identityId)`: the person with the permissions their role assignments
-  hand them in the company of the restaurant in scope — none when they hold no role
-  there, and never a role's name (ADR-0022); `findAllowedActions(identityId)`: what the
-  gate allows them there;
-  `findCompanyOfCompanyLevelAssignment(identityId)`: the company a person signs in to on
-  the partner's domain, or none.
-- `PermissionGate` — `allows(actionName, person)`: runs the action's policy, no policy →
-  no; `allowedActions(person)`: every action whose policy says yes (ADR-0022). The
-  global guard in `auth` runs it on every closed route.
-- **The config of route policies** — one entry per closed route, each naming its
-  controller method and its policy; a route on no public list without one fails the
-  route test ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role
-  System).
+  `findPersonHere(identityId, companyId)`: the person with the permissions their role
+  assignments in that company hand them at the restaurant in scope — the caller gives the
+  restaurant's company; none when they hold no role there, and never a role's name
+  (ADR-0022); `findCompanyOfCompanyLevelAssignment(identityId)`: the company a person
+  signs in to on the partner's domain, or none.
 - **The policies** (`policies.ts`) — `basePolicy`: anyone who works here;
   `editMenuPolicy`: the Owner and the Admin; `readFullMenuPolicy`: those and the Cook
-  (SPEC-0002, FR28).
-- `@CurrentAction()` — the name of the action a handler performs, as the gate names it,
-  for the history of an edit (nest-dev.md, An edit's history).
+  (SPEC-0002, FR28) — and the permission names (`permissions.ts`).
+- `routePolicy({ controller, method, policy })` and the token `routePoliciesToken`, which
+  the application's list of route policies (`src/app/route-policies.ts`) is written with
+  ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role System).
+- `actionNameOf(controller, method)` and `@CurrentAction()` — an action's name, as the
+  gate names it, for the history of an edit (nest-dev.md, An edit's history).
 
 ## Depends on
 
 - `database` — `PrismaService`; the scope it reads.
-- `restaurant` — `RestaurantService`, for the company of the restaurant in scope.
-- `auth` — `@SignedInStaff()`, for the allowed actions; `AuthController`, `menu`'s
-  `MenuController` and `restaurant`'s `RestaurantController`, named in the config of
-  route policies. Only `rbac.module.ts` reaches a controller, so no cycle of
-  imports forms.
 
 ## Rules
 
-- Every permission check belongs here, and so do `permissions` and `role_permissions`
+- A plain module: it imports only `database` (ADR-0027).
+
+- Every permission and policy belongs here, and so do `permissions` and `role_permissions`
   ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role System).
 - A role assignment's restaurant is never taken from the scope; the code passes it, or
   leaves it empty for the whole company (`nest-dev.md`, Multi-Tenancy Scoping).

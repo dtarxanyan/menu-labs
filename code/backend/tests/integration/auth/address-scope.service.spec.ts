@@ -1,22 +1,32 @@
+import { Module } from '@nestjs/common';
 import type { TestingModule } from '@nestjs/testing';
 import { seedDatabase } from '../../../prisma/seed';
-import { DomainModule } from '../../../src/domain/domain.module';
-import { DomainService } from '../../../src/domain/domain.service';
+import { AddressScopeService } from '../../../src/auth/address-scope.service';
+import { DatabaseModule } from '../../../src/database/database.module';
+import { PagesModule } from '../../../src/pages/pages.module';
+import { RestaurantModule } from '../../../src/restaurant/restaurant.module';
 import { createDatabaseTestingModule } from '../../support/database-module';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { removeTestPartner } from '../../support/test-data';
 
-describe('DomainService, on the seeded database', () => {
+/** `AddressScopeService` with the two modules it puts together, without the rest of `auth`. */
+@Module({
+  imports: [DatabaseModule, PagesModule, RestaurantModule],
+  providers: [AddressScopeService],
+})
+class AddressScopeTestModule {}
+
+describe('AddressScopeService, on the seeded database', () => {
   const owner = createOwnerPrisma();
   let testingModule: TestingModule;
-  let domainService: DomainService;
+  let addressScope: AddressScopeService;
   let menuLabsPartnerId: string;
   let demoRestaurantId: string;
 
   beforeAll(async () => {
-    testingModule = await createDatabaseTestingModule(DomainModule);
+    testingModule = await createDatabaseTestingModule(AddressScopeTestModule);
     await testingModule.init();
-    domainService = testingModule.get(DomainService);
+    addressScope = testingModule.get(AddressScopeService);
 
     await seedDatabase(owner);
     ({ partnerId: menuLabsPartnerId } = await owner.domain.findUniqueOrThrow({
@@ -38,14 +48,14 @@ describe('DomainService, on the seeded database', () => {
   // AC1
   it('resolves menulabs.localhost to MenuLabs, with no restaurant', async () => {
     await expect(
-      domainService.resolveScope('menulabs.localhost'),
+      addressScope.resolveScope('menulabs.localhost'),
     ).resolves.toEqual({ partnerId: menuLabsPartnerId });
   });
 
   // AC2
   it('resolves demo.menulabs.localhost to MenuLabs and Demo Restaurant', async () => {
     await expect(
-      domainService.resolveScope('demo.menulabs.localhost'),
+      addressScope.resolveScope('demo.menulabs.localhost'),
     ).resolves.toEqual({
       partnerId: menuLabsPartnerId,
       restaurantId: demoRestaurantId,
@@ -54,7 +64,7 @@ describe('DomainService, on the seeded database', () => {
 
   it('resolves nothing for a slug MenuLabs does not have', async () => {
     await expect(
-      domainService.resolveScope('nobody.menulabs.localhost'),
+      addressScope.resolveScope('nobody.menulabs.localhost'),
     ).resolves.toBeNull();
   });
 });

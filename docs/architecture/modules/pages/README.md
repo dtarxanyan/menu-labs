@@ -1,20 +1,27 @@
 # Module: pages
 
-**Code:** `code/backend/src/pages/` · **Since:** ML-0013
+**Code:** `code/backend/src/pages/` · **Since:** ML-0013 (the `domains` table since ML-0023,
+from the `domain` module)
 
 ## Responsibility
 
-Knows every page of the product that has an address — the app serving it and its path —
-and builds every address a person is sent to or linked to across apps
-([ADR-0026](../../adr/ADR-0026-pages-module.md)). It decides no one's access: who may
-open a page is the `auth` and `rbac` modules' answer.
+The web addresses: which partner a domain belongs to, and every page of the product that
+has an address — the app serving it and its path — with every address a person is sent
+to or linked to across apps ([ADR-0026](../../adr/ADR-0026-pages-module.md),
+[ADR-0027](../../adr/ADR-0027-management-and-plain-modules.md)). Whether a restaurant
+has a slug is `restaurant`'s to say; who may open a page is `auth`'s and `rbac`'s.
 
 ## Tables
 
-None.
+| Table     | Class          | Notes                                                                                                             |
+| --------- | -------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `domains` | platform-level | Read before any partner is known, so it has no policy. The API's role may only read it; domains are added by hand |
 
 ## What it provides
 
+- `PagesService` (exported) — `resolveAddress(requestHost)`: the partner, and the slug of
+  the restaurant the address names, or null ([ADR-0016](../../adr/ADR-0016-restaurant-subdomains.md));
+  `findPartnerAddress(partnerId)`: the partner's one domain.
 - `PageAddresses` (exported) — the address of each page from its app's base setting, its
   path, and an address the API resolved: the partner's home, sign-up and sign-in pages,
   the SSO endpoint, the restaurant's home page and admin. Carries the `code` and
@@ -22,20 +29,26 @@ None.
 - `GET /api/pages/links` (`PagesController`), public on a partner domain and a
   restaurant's address: the partner's page links, and the restaurant's when the address
   is one ([SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md)
-  §9).
+  §9). It needs nothing but this module's own table, so it stays here (ADR-0027).
 - Its settings, read by no other module: `PARTNER_SITE_ADDRESS_TEMPLATE`,
   `RESTAURANT_SITE_ADDRESS_TEMPLATE`, `RESTAURANT_ADMIN_ADDRESS_TEMPLATE`,
   `API_ADDRESS_TEMPLATE`.
 
 ## Depends on
 
-- `database` — `ScopeContextService`, for the partner and restaurant in scope.
-- `domain` — `DomainService`, for the partner's domain.
+- `database` — `PrismaService`; `ScopeContextService`, for the partner and restaurant in
+  scope.
 - `@menu-labs/shared/api` — types only (`import type`): `PageLinksData`
   ([ADR-0021](../../adr/ADR-0021-frontend-api-sdk.md)).
 
 ## Rules
 
+- A plain module: it imports only `database` (ADR-0027).
+- The domain lookup is the only one outside the partner scope on a normal request path;
+  it stays narrow and read-only ([ADR-0012](../../adr/ADR-0012-domains-and-context-resolution.md)).
+  Hostnames are stored in lower case only — a check in the database — and the lookup
+  lowercases what it is given; an address that cannot be a hostname gives nothing before
+  the database is asked.
 - Never an address taken from the request: every one from a setting, a path in code, and
   an address the API resolved and checked
   ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Redirects).

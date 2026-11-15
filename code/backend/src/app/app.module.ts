@@ -13,10 +13,9 @@ import { RequestContextMiddleware } from '../common/request-context.middleware';
 import { createValidationPipe } from '../common/validation.pipe';
 import { localSettingsFiles, validateSettings } from '../config/configuration';
 import { DatabaseModule } from '../database/database.module';
-import { DomainModule } from '../domain/domain.module';
-import { MenuModule } from '../menu/menu.module';
-import { RestaurantModule } from '../restaurant/restaurant.module';
+import { MenuManagementModule } from '../menu-management/menu-management.module';
 import { PagesModule } from '../pages/pages.module';
+import { RegistriesModule } from './registries.module';
 
 @Module({
   imports: [
@@ -26,12 +25,11 @@ import { PagesModule } from '../pages/pages.module';
       validate: validateSettings,
     }),
     DatabaseModule,
-    DomainModule,
+    RegistriesModule,
     AuthModule,
     // Their own routes, not only what auth imports from them (ADR-0026).
     PagesModule,
-    MenuModule,
-    RestaurantModule,
+    MenuManagementModule,
   ],
   // Registered here rather than in main.ts, so the tests' application gets them too.
   providers: [
