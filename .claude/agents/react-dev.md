@@ -268,6 +268,16 @@ Key questions to resolve:
 - **The same error codes as the API** — `required`, `invalidEmail`, `tooShort`,
   `tooLong`, `doesNotMatch` — so one set of texts serves the browser's checks and the
   API's.
+- **Every field explains itself** (decided 2026-11-15, implementing ML-0015; the PRD's
+  goal of a simple, clear interface, above all in the admin):
+  - **a placeholder with a real example** of what goes in it (`Ресторан «Арарат»`,
+    `name@example.com`), or the rule when an example would say nothing (`At least 8
+    characters`);
+  - **a short description under the field only where a person could still go wrong**
+    with the placeholder alone — a clear field gets nothing more;
+  - **an error says what is wrong and how to fix it** — the allowed characters, not
+    "Invalid";
+  - placeholders and descriptions are texts in the translation files, like every other.
 - **Checked on submit**; after that, a field with an error is checked again on every
   change.
 - **Where errors show:**

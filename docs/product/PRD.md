@@ -52,6 +52,7 @@ The core problems this platform addresses:
 - Provide guests a **frictionless, personalized ordering experience** — accessible instantly via NFC or QR, with dietary/preference filtering, ordering in-restaurant or from home, saved payment methods, and a personal account with bonuses and offers.
 - Give restaurants a **unified admin platform** covering menu/recipe/ingredient management, automated cost calculation, order routing to the kitchen, payments, and role-based access — all operable by voice or text.
 - Enable **AI-assisted branding** of the guest-facing menu: staff describe a color palette or design direction and the AI applies branding (colors, fonts, images) and chooses, for each section of the menu, one of several predefined component variants — never creating or changing code or HTML.
+- Make every screen and every message **exceptionally simple and clear**, so a person who has never used such a tool succeeds on the first try — above all in the admin. A field shows an example of what goes in it; a message says what is wrong and how to fix it.
 - Operate as a **scalable multi-tenant SaaS sold through partners**, where each partner is an isolated account and its restaurants are a second, separately isolated level inside it — each restaurant with its own data, branding, and roles.
 
 ### 3.2 Non-Goals (for this phase)

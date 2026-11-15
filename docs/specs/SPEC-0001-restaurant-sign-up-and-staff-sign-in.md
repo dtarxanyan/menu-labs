@@ -2,9 +2,9 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.11
+version: 1.12
 created: 2026-11-01
-updated: 2026-11-14
+updated: 2026-11-15
 ---
 
 # SPEC-0001: Restaurant sign-up and staff sign-in
@@ -72,7 +72,16 @@ person who signs up becoming the Owner — of a company that may run several res
 ([ADR-0014](../architecture/adr/ADR-0014-partners-signup-app.md)).
 - FR1: The form has four fields, all required: restaurant name, email, password, password
   confirmation. Nothing else is asked.
-- FR2: The restaurant name 1 to 120 characters, spaces at either end removed; email a
+- FR2: The restaurant name 1 to 120 characters, spaces at either end removed, of
+  Armenian, Russian or Latin letters — Latin with accents too (é, ü, ñ) — digits, spaces
+  and the signs
+  `& ' - . , ( ) « » “ ” " ’ –`, with at least one letter or digit — so its slug is never
+  empty (FR4). Any other character, or none of a letter or a digit, is refused with the
+  code `invalidCharacters` on the name, shown under the field as "Use Armenian, Russian
+  or Latin letters, digits and these signs: & ' - . , ( ) « » “ ” " ’ –" (hy «Օգտագործեք
+  հայերեն, ռուսերեն կամ լատիներեն տառեր, թվեր և այս նշանները՝ & ' - . , ( ) « » “ ” "
+  ’ –», ru «Используйте армянские, русские или латинские буквы, цифры и эти знаки: & ' -
+  . , ( ) « » “ ” " ’ –»). Restaurants signed up before keep their names. Email a
   valid address; the password 8 to 128 characters, any characters, with no other rule;
   the confirmation equal to the password. Each failing field is named in the response.
 - FR3: An email that already belongs to an identity anywhere on the platform is refused
@@ -83,7 +92,6 @@ person who signs up becoming the Owner — of a company that may run several res
   - lower case; anything not a letter or a digit becomes a hyphen; repeated hyphens become
     one; hyphens at either end are removed;
   - at most 63 characters, cut at a word boundary;
-  - an empty result becomes `restaurant`;
   - a slug taken under the same partner, or reserved, gets a number: `-2`, `-3`, …;
   - reserved: `www`, `api`, `admin`, `app`, `mail`, `login`, `signup`, `auth`, `static`,
     `cdn`.
@@ -198,6 +206,19 @@ person who signs up becoming the Owner — of a company that may run several res
   | Valid | a restaurant of the person's company | that restaurant's admin, with a one-time code |
   | Valid | none, or not of their company | their company's only restaurant; with several, the oldest |
 
+**Forms**
+- FR23: Every field of the sign-up and sign-in forms shows a placeholder with an example
+  of what goes in it, in the page's language. A field this clear needs nothing more — no
+  description under it.
+
+  | Field | hy | en | ru |
+  |---|---|---|---|
+  | Restaurant name | Ռեստորան «Արարատ» | Ararat Restaurant | Ресторан «Арарат» |
+  | Email (both forms) | name@example.com | name@example.com | name@example.com |
+  | Password, sign-up | Առնվազն 8 նիշ | At least 8 characters | Не меньше 8 символов |
+  | Password confirmation | Նույն գաղտնաբառը | The same password again | Тот же пароль ещё раз |
+  | Password, sign-in | Ձեր գաղտնաբառը | Your password | Ваш пароль |
+
 ## 7. UX flow
 
 **Sign-up**
@@ -265,7 +286,7 @@ Tokens are refreshed by the guard on any closed request; there is no refresh end
 - [ ] AC1 — GIVEN the MenuLabs sign-up page, WHEN a restaurant name, a new email and a valid password twice are submitted, THEN an identity, a company named after the restaurant under MenuLabs, the restaurant in that company and a company-level `owner` role assignment for that identity exist, with no restaurant-level assignment; AND an SSO session exists and the `ssoToken` cookie is set; AND the answer carries the restaurant's admin address with a one-time code (FR1, FR5, FR6, FR21)
 - [ ] AC2 — GIVEN a sign-up with a missing field, an invalid email, a password shorter than 8 or longer than 128, or a confirmation that differs, WHEN it is submitted, THEN it is refused with 400 naming each failing field, and nothing is created (FR1, FR2)
 - [ ] AC3 — GIVEN an email that already belongs to an identity, in any letter case, WHEN it is used to sign up, THEN it is refused with 409 and nothing is created (FR3)
-- [ ] AC4 — GIVEN restaurant names "Burger House", "Ресторан Арарат", "Արարատ", "🍔🍔", "Admin" and a name whose slug would run past 63 characters, WHEN they are signed up under one partner, THEN their slugs are `burger-house`, `restoran-ararat`, `ararat`, `restaurant`, `admin-2`, and one of at most 63 characters cut at a word boundary; AND a second "Burger House" gets `burger-house-2` (FR4)
+- [ ] AC4 — GIVEN restaurant names "Burger House", "Ресторан «Арарат»", "Արարատ", "Admin" and a name whose slug would run past 63 characters, WHEN they are signed up under one partner, THEN their slugs are `burger-house`, `restoran-ararat`, `ararat`, `admin-2`, and one of at most 63 characters cut at a word boundary; AND a second "Burger House" gets `burger-house-2`; AND GIVEN the names "🍔🍔" and "!!!", WHEN they are signed up, THEN each is refused with 400 and the code `invalidCharacters` on the name, in the browser and by the API, and nothing is created (FR2, FR4)
 - [ ] AC5 — GIVEN an Owner's identity, WHEN they sign in on the MenuLabs domain with the right email and password, THEN an SSO session starts, the `ssoToken` cookie is set, and the answer is their restaurant's admin address with a one-time code; AND WHEN they also give the address of a restaurant of their company, THEN the answer is that restaurant's (FR7, FR21, FR22)
 - [ ] AC6 — GIVEN an unknown email, a wrong password, or an identity with no company-level role assignment under this partner, WHEN sign-in is tried, THEN each gets 401 with the same message (FR8)
 - [ ] AC7 — GIVEN 5 failed sign-ins for one email, WHEN a 6th is tried within 15 minutes, even with the right password, THEN it gets 429; AND after a successful sign-in the count starts again (FR9)
@@ -281,6 +302,7 @@ Tokens are refreshed by the guard on any closed request; there is no refresh end
 - [ ] AC17 — GIVEN the SSO endpoint, WHEN it is called with no valid SSO session, THEN it sends the browser to the partner's sign-in page carrying the checked restaurant address; AND WHEN called with a valid session and a restaurant of the person's company, THEN to that restaurant's admin with a one-time code; AND WHEN called with a valid session and no restaurant, or one outside their company, THEN to their company's restaurant (FR22)
 - [ ] AC18 — GIVEN a company with two restaurants and a valid SSO session of its Owner, WHEN the SSO endpoint or sign-in is reached with no restaurant given, THEN the person goes to the older restaurant (FR22)
 - [ ] AC19 — GIVEN an SSO session last used 29 days ago, WHEN the SSO endpoint is visited, THEN it is valid and now ends 30 days from this visit; AND GIVEN one last used more than 30 days ago, THEN it is treated as no session (FR21)
+- [ ] AC20 — GIVEN the sign-up and sign-in pages, WHEN opened in Armenian, English or Russian, THEN every field shows its placeholder from FR23 in that language (FR23)
 
 ## 11. Edge cases & error states
 - Two sign-ups with the same restaurant name at the same moment — the first gets the
@@ -382,3 +404,4 @@ while planning ML-0007 (FR21).
 | 1.9 | 2026-11-10 | §13: the frontend patterns the sign-up and sign-in pages need are decided (planning ML-0009), on the design system of ADR-0020, added to §13 and §15; no requirement or acceptance criterion changed (documentation audit of ML-0009) |
 | 1.10 | 2026-11-11 | §13: the admin's patterns are decided (planning ML-0010) — no router yet — and every app calls the API through the SDK of ADR-0021, added to §13 and §15; no requirement or acceptance criterion changed (documentation audit of ML-0010) |
 | 1.11 | 2026-11-14 | FR15, FR19, §9, §13, §15: addresses are built by the `pages` module from one base address per app; `GET /api/auth/sign-in-address` is replaced by `GET /api/pages/links`, whose `restaurant.signInUrl` the admin uses; the addresses themselves do not change (ADR-0026, `/architecture` 2026-11-14) |
+| 1.12 | 2026-11-15 | FR2: the restaurant name allows only Armenian, Russian and Latin letters (with accents too), digits, spaces and `& ' - . , ( ) « » “ ” " ’ –`, with at least one letter or digit, refused otherwise with `invalidCharacters`; FR4: no `restaurant` for an empty slug, which can no longer happen; AC4 changed; FR23 and AC20: every field of sign-up and sign-in shows a placeholder with an example (developer's decisions while implementing ML-0015) |

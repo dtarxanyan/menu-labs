@@ -2,7 +2,7 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.3
+version: 1.4
 created: 2026-11-13
 updated: 2026-11-15
 ---
@@ -98,7 +98,16 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 - FR6: A dish has a name, an optional description, a price, an optional image and a
   "shown to guests" flag.
 - FR7: Names are 1 to 120 characters, spaces at either end removed; a description is at
-  most 500 characters. The price is a whole number from 0 to 10 000 000, in the
+  most 500 characters, with no rule on its characters. Names allow only these characters,
+  with at least one letter or digit:
+  - **a menu's name** — the characters of a restaurant's name (SPEC-0001, FR2): Armenian,
+    Russian or Latin letters, Latin with accents too (é, ü, ñ), digits, spaces and
+    `& ' - . , ( ) « » “ ” " ’ –` — so its slug is never empty (FR4);
+  - **a category's or a dish's name** — the same, and `/ % № + # : ! ?`.
+
+  Any other character, or none of a letter or a digit, is refused with the code
+  `invalidCharacters` on the name, shown as the text of SPEC-0001, FR2, listing that
+  name's own signs. The price is a whole number from 0 to 10 000 000, in the
   restaurant's currency. Each failing field is named in the answer.
 - FR8: Names and descriptions — of menus, categories and dishes — are kept per language:
   Armenian, English, Russian. Only the restaurant's language is required. The input is one
@@ -210,6 +219,11 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 - FR35: Demo Restaurant gets menus in the seed that show everything this spec does,
   published. Their contents are settled in the story.
 
+**Forms**
+- FR36: Every field of edit mode shows a placeholder with an example of what goes in it,
+  in the page's language; a short description under it only where a person could still
+  go wrong (PRD, Goals). The texts are chosen by the story that builds the form.
+
 ## 7. UX flow
 Layout and the editing tools' look are settled in the stories.
 
@@ -296,6 +310,8 @@ request and answer shapes are settled in the plan.
 - [ ] AC27 — GIVEN `nosuch.menulabs.com/`, WHEN it is opened, THEN the answer is HTTP 404 with the "404" page and a link to the partner's page (FR33)
 - [ ] AC28 — GIVEN `menulabs.com/`, WHEN it is opened, THEN the partner's page shows, with "Register a restaurant" leading to `/signup` and "Sign in" to `/login` (FR34)
 - [ ] AC29 — GIVEN a restaurant, WHEN a guest endpoint, a closed endpoint or an edit names a menu, a category or a dish of another restaurant, THEN it is not found (FR18, FR20, FR22)
+- [ ] AC30 — GIVEN the names menu "Бар!", dish "🍔", dish "Бургер 1/2", category "Сок 100%" and menu "Café", WHEN each is saved, THEN "Бар!" and "🍔" are refused with 400 and the code `invalidCharacters` on the name, the other three are saved, and "Café" gets the address `/menu/cafe` (FR4, FR7)
+- [ ] AC31 — GIVEN edit mode, WHEN any of its fields is shown, THEN it carries a placeholder with an example in the page's language (FR36)
 
 ## 11. Edge cases & error states
 - An edit of a menu, category or dish deleted meanwhile by someone else — 404.
@@ -379,3 +395,4 @@ request and answer shapes are settled in the plan.
 | 1.1 | 2026-11-14 | FR8, §8, §13: images through the image service of ADR-0024; secrets out of git, ADR-0025 (`/architecture` 2026-11-14) |
 | 1.2 | 2026-11-14 | Several menus per restaurant at `/menu/<slug>`, and the restaurant's home page listing them; a "published" flag on the restaurant and each menu; categories in several menus with a flag and a window per menu; time windows refuse a start equal to the end; positions past the ends; restore rules for dishes, categories and menus; an accountant sees only the guest's pages; addresses across apps from `GET /api/pages/links` (ADR-0026); the six open questions of 1.1 closed, two new (developer's answers, 2026-11-14) |
 | 1.3 | 2026-11-15 | §13: two of the gates' open questions answered while planning ML-0014 — where the config and the policies live, and the policies of the routes closed before this spec (recorded in `nest-dev.md`) |
+| 1.4 | 2026-11-15 | FR7: a menu's name allows only the characters of a restaurant's name (SPEC-0001, FR2), a category's or a dish's those and `/ % № + # : ! ?`, each with at least one letter or digit, refused otherwise with `invalidCharacters`; AC30. FR36 and AC31: every field of edit mode shows a placeholder with an example (developer's decisions while implementing ML-0015) |
