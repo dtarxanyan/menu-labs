@@ -21,6 +21,9 @@ export interface MenuRepository {
   /** The deleted menus of the restaurant in scope, the last deleted first. */
   listDeletedMenus(): Promise<MenuWithTranslations[]>;
 
+  /** The deleted menu `menuId` of the restaurant in scope, or null. */
+  findDeletedMenu(menuId: string): Promise<Menu | null>;
+
   /** How many menus the restaurant in scope has, not counting deleted ones. */
   countMenus(): Promise<number>;
 
@@ -39,6 +42,18 @@ export interface MenuRepository {
     published: boolean;
     position: number;
   }): Promise<Menu>;
+
+  /** Moves one menu to `position`; the others are moved by the caller. */
+  setPosition(menuId: string, position: number): Promise<Menu>;
+
+  /** Publishes or unpublishes one menu. */
+  setPublished(menuId: string, published: boolean): Promise<Menu>;
+
+  /** Marks the menu deleted; it keeps its position and its slug (SPEC-0002, FR24). */
+  deleteMenu(menuId: string): Promise<Menu>;
+
+  /** Brings a deleted menu back at `position`. */
+  restoreMenu(menuId: string, position: number): Promise<Menu>;
 }
 
 export const menuRepositoryToken = Symbol('MenuRepository');

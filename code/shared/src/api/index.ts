@@ -42,6 +42,7 @@ export type {
   MenuTexts,
   MenuTextsData,
   MenuTextsRequestBody,
+  MoveMenuRequestBody,
   StaffMenu,
   StaffMenusData,
 } from '@menu-labs/shared/api/menus/menus-types';

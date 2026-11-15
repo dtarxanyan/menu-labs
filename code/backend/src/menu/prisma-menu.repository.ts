@@ -38,6 +38,12 @@ export class PrismaMenuRepository implements MenuRepository {
     });
   }
 
+  findDeletedMenu(menuId: string): Promise<Menu | null> {
+    return this.prisma.client.menu.findFirst({
+      where: { id: menuId, deletedAt: { not: null } },
+    });
+  }
+
   countMenus(): Promise<number> {
     return this.prisma.client.menu.count();
   }
@@ -52,6 +58,33 @@ export class PrismaMenuRepository implements MenuRepository {
       select: { slug: true },
     });
     return menus.map((menu) => menu.slug);
+  }
+
+  setPosition(menuId: string, position: number): Promise<Menu> {
+    return this.prisma.client.menu.update({
+      where: { id: menuId },
+      data: { position },
+    });
+  }
+
+  setPublished(menuId: string, published: boolean): Promise<Menu> {
+    return this.prisma.client.menu.update({
+      where: { id: menuId },
+      data: { published },
+    });
+  }
+
+  deleteMenu(menuId: string): Promise<Menu> {
+    // The soft-delete extension turns this into an update marking `deletedAt`.
+    return this.prisma.client.menu.delete({ where: { id: menuId } });
+  }
+
+  restoreMenu(menuId: string, position: number): Promise<Menu> {
+    return this.prisma.client.menu.update({
+      // Naming `deletedAt` reaches the deleted row (nest-dev.md, Soft deletes).
+      where: { id: menuId, deletedAt: { not: null } },
+      data: { deletedAt: null, position },
+    });
   }
 
   async createMenu(menu: {

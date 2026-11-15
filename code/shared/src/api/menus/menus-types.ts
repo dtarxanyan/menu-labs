@@ -66,3 +66,11 @@ export type StaffMenusData = {
 export type DeletedMenusData = {
   menus: { id: string; slug: string; name: string; deletedAt: string }[];
 };
+
+/**
+ * `PUT /api/menus/:id/position` — a whole number, 1 for the first; below 1 puts the menu
+ * first, past the end last (SPEC-0002, FR23).
+ */
+export type MoveMenuRequestBody = {
+  position: number;
+};

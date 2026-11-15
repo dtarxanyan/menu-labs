@@ -1,5 +1,6 @@
 import { AuthController } from '../auth/auth.controller';
 import { MenuController } from '../menu/menu.controller';
+import { RestaurantController } from '../restaurant/restaurant.controller';
 import { basePolicy, editMenuPolicy, readFullMenuPolicy } from './policies';
 import { RbacController } from './rbac.controller';
 import { routePolicy, type RoutePolicy } from './route-policy';
@@ -53,6 +54,42 @@ export const routePolicies: RoutePolicy[] = [
   routePolicy({
     controller: MenuController,
     method: 'removeTexts',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: MenuController,
+    method: 'move',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: MenuController,
+    method: 'publish',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: MenuController,
+    method: 'unpublish',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: MenuController,
+    method: 'delete',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: MenuController,
+    method: 'restore',
+    policy: editMenuPolicy,
+  }),
+  // Publishing the restaurant shows its menus to guests: an edit of the menu (FR28).
+  routePolicy({
+    controller: RestaurantController,
+    method: 'publish',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: RestaurantController,
+    method: 'unpublish',
     policy: editMenuPolicy,
   }),
 ];

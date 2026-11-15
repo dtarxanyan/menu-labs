@@ -19,6 +19,7 @@ import { CreatedMenuResponse } from './dto/created-menu.response';
 import { DeletedMenusResponse } from './dto/deleted-menus.response';
 import { GuestMenusResponse } from './dto/guest-menus.response';
 import { MenuTextsParams } from './dto/menu-texts.params';
+import { MoveMenuRequest } from './dto/move-menu.request';
 import { MenuTextsResponse } from './dto/menu-texts.response';
 import { SaveMenuTextsRequest } from './dto/save-menu-texts.request';
 import { StaffMenusResponse } from './dto/staff-menus.response';
@@ -94,6 +95,75 @@ export class MenuController {
       params.id,
       params.language,
       body,
+    );
+  }
+
+  @Put(':id/position')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async move(
+    @Param() params: IdParams,
+    @Body() body: MoveMenuRequest,
+    @SignedInStaff() signedInStaff: SignedInStaff,
+    @CurrentAction() actionName: string,
+  ): Promise<void> {
+    await this.menuService.move(
+      { identityId: signedInStaff.identityId, actionName },
+      params.id,
+      body.position,
+    );
+  }
+
+  @Post(':id/publish')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async publish(
+    @Param() params: IdParams,
+    @SignedInStaff() signedInStaff: SignedInStaff,
+    @CurrentAction() actionName: string,
+  ): Promise<void> {
+    await this.menuService.setPublished(
+      { identityId: signedInStaff.identityId, actionName },
+      params.id,
+      true,
+    );
+  }
+
+  @Post(':id/unpublish')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async unpublish(
+    @Param() params: IdParams,
+    @SignedInStaff() signedInStaff: SignedInStaff,
+    @CurrentAction() actionName: string,
+  ): Promise<void> {
+    await this.menuService.setPublished(
+      { identityId: signedInStaff.identityId, actionName },
+      params.id,
+      false,
+    );
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(
+    @Param() params: IdParams,
+    @SignedInStaff() signedInStaff: SignedInStaff,
+    @CurrentAction() actionName: string,
+  ): Promise<void> {
+    await this.menuService.delete(
+      { identityId: signedInStaff.identityId, actionName },
+      params.id,
+    );
+  }
+
+  @Post(':id/restore')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async restore(
+    @Param() params: IdParams,
+    @SignedInStaff() signedInStaff: SignedInStaff,
+    @CurrentAction() actionName: string,
+  ): Promise<void> {
+    await this.menuService.restore(
+      { identityId: signedInStaff.identityId, actionName },
+      params.id,
     );
   }
 

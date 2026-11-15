@@ -9,7 +9,11 @@ import { ValidationFailedError } from '../common/errors/validation-failed.error'
 import { slugBase, slugCandidate } from '../common/slug';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
-import type { Language, MenuTranslation } from '../generated/prisma/client';
+import type {
+  Language,
+  Menu,
+  MenuTranslation,
+} from '../generated/prisma/client';
 import {
   MenuHistoryService,
   type Editor,
@@ -45,6 +49,13 @@ export type MenuTextsInput = { name: string; description?: string };
 export type MenuTextsByLanguage = Partial<
   Record<Language, { name: string; description: string | null }>
 >;
+
+/** A menu's own row, without its texts — what the history keeps of `menus`. */
+function menuRow(menu: MenuWithTranslations): Menu {
+  const row: Partial<MenuWithTranslations> = { ...menu };
+  delete row.translations;
+  return row as Menu;
+}
 
 /**
  * The restaurant's menus (SPEC-0002). Every edit is one unit of work with its history
@@ -175,6 +186,112 @@ export class MenuService {
         deletedAt: (menu.deletedAt as Date).toISOString(),
       })),
     };
+  }
+
+  /**
+   * Puts the menu at `position` among the menus not deleted: below 1 first, past the end
+   * last; the menus between move by one (SPEC-0002, FR23; nest-dev.md, Order among
+   * siblings).
+   */
+  move(editor: Editor, menuId: string, position: number): Promise<void> {
+    return this.transaction.run(async () => {
+      const moved = await this.findMenuOrThrow(menuId);
+      const menus = (await this.menus.listMenus({ onlyPublished: false })).map(
+        menuRow,
+      );
+      const target = Math.min(Math.max(position, 1), menus.length);
+      if (target === moved.position) {
+        return;
+      }
+      // Moving down, the ones it passes go up by one; moving up, down by one.
+      const step = target > moved.position ? -1 : 1;
+      const [low, high] =
+        target > moved.position
+          ? [moved.position + 1, target]
+          : [target, moved.position - 1];
+      const passed = menus.filter(
+        (menu) => menu.position >= low && menu.position <= high,
+      );
+      const after = [await this.menus.setPosition(menuId, target)];
+      for (const menu of passed) {
+        after.push(await this.menus.setPosition(menu.id, menu.position + step));
+      }
+      await this.menuHistory.record(
+        editor,
+        { menus: [menuRow(moved), ...passed] },
+        { menus: after },
+      );
+    });
+  }
+
+  /** Shows the menu to guests, or hides it (SPEC-0002, FR3, FR22). */
+  setPublished(
+    editor: Editor,
+    menuId: string,
+    published: boolean,
+  ): Promise<void> {
+    return this.transaction.run(async () => {
+      const menu = await this.findMenuOrThrow(menuId);
+      if (menu.published === published) {
+        return;
+      }
+      const after = await this.menus.setPublished(menuId, published);
+      await this.menuHistory.record(
+        editor,
+        { menus: [menuRow(menu)] },
+        { menus: [after] },
+      );
+    });
+  }
+
+  /**
+   * Deletes the menu softly: it keeps its position and slug, and the menus after it move
+   * up to close the gap (SPEC-0002, FR24).
+   */
+  delete(editor: Editor, menuId: string): Promise<void> {
+    return this.transaction.run(async () => {
+      const deleted = await this.findMenuOrThrow(menuId);
+      const following = (await this.menus.listMenus({ onlyPublished: false }))
+        .map(menuRow)
+        .filter((menu) => menu.position > deleted.position);
+      const after = [await this.menus.deleteMenu(menuId)];
+      for (const menu of following) {
+        after.push(await this.menus.setPosition(menu.id, menu.position - 1));
+      }
+      await this.menuHistory.record(
+        editor,
+        { menus: [menuRow(deleted), ...following] },
+        { menus: after },
+      );
+    });
+  }
+
+  /**
+   * Brings a deleted menu back at its old position — or last, when fewer menus are left
+   * — and moves the ones from there down by one (SPEC-0002, FR24).
+   */
+  restore(editor: Editor, menuId: string): Promise<void> {
+    return this.transaction.run(async () => {
+      const deleted = await this.menus.findDeletedMenu(menuId);
+      if (!deleted) {
+        throw new NotFoundError();
+      }
+      const menus = (await this.menus.listMenus({ onlyPublished: false })).map(
+        menuRow,
+      );
+      const target = Math.min(deleted.position, menus.length + 1);
+      const following = menus.filter((menu) => menu.position >= target);
+      const after: Menu[] = [];
+      for (const menu of following) {
+        after.push(await this.menus.setPosition(menu.id, menu.position + 1));
+      }
+      after.unshift(await this.menus.restoreMenu(menuId, target));
+      await this.menuHistory.record(
+        editor,
+        { menus: [deleted, ...following] },
+        { menus: after },
+      );
+    });
   }
 
   /** Every language filled in of the menu `menuId`, with no fallback (SPEC-0002, FR8). */

@@ -48,8 +48,9 @@ none reads its tables. It does not sign anyone in — that is the `auth` module.
 
 - `database` — `PrismaService`; the scope it reads.
 - `restaurant` — `RestaurantService`, for the company of the restaurant in scope.
-- `auth` — `@SignedInStaff()`, for the allowed actions; `AuthController` and
-  `menu`'s `MenuController`, named in the config of route policies. Only `rbac.module.ts` reaches a controller, so no cycle of
+- `auth` — `@SignedInStaff()`, for the allowed actions; `AuthController`, `menu`'s
+  `MenuController` and `restaurant`'s `RestaurantController`, named in the config of
+  route policies. Only `rbac.module.ts` reaches a controller, so no cycle of
   imports forms.
 
 ## Rules

@@ -16,6 +16,9 @@ comes from the `database` module's scope, never from a parameter.
 
 ## What it provides
 
+- `POST /api/restaurant/publish` and `…/unpublish` (closed, `editMenuPolicy`,
+  `RestaurantController`) — the restaurant of the address shown to guests or hidden
+  (SPEC-0002, FR16, FR22), kept in the menu's history.
 - `RestaurantService` — `createRestaurant(restaurantName, companyId)`: a new restaurant in
   that company, under the partner in scope, returning `{ id, slug }` (ML-0006, ML-0011);
   `findCompanyIdOfRestaurant(restaurantId)`, `findRestaurantName(restaurantId)`,
@@ -33,7 +36,9 @@ comes from the `database` module's scope, never from a parameter.
 
 ## Depends on
 
-- `database` — `PrismaService`; the scope it reads.
+- `database` — `PrismaService`; the scope it reads; `TransactionService`.
+- `menu-history` — `MenuHistoryService`: publishing is an edit of the menu, kept in its
+  history (ADR-0023).
 
 ## Rules
 

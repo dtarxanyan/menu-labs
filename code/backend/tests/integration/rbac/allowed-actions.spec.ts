@@ -124,12 +124,19 @@ describe('GET /api/rbac/allowed-actions, on the real application', () => {
       'auth.session',
       'auth.signOut',
       'menu.create',
+      'menu.delete',
       'menu.findTexts',
       'menu.listDeleted',
       'menu.listForStaff',
+      'menu.move',
+      'menu.publish',
       'menu.removeTexts',
+      'menu.restore',
       'menu.saveTexts',
+      'menu.unpublish',
       'rbac.allowedActions',
+      'restaurant.publish',
+      'restaurant.unpublish',
     ]);
   });
 

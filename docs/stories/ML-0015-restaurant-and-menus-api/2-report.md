@@ -36,7 +36,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 5 | Names: the character rule, sign-up, placeholders | ✅ | ✅ |
 | 6 | Menus: create, texts, "Main menu" at sign-up | ✅ | ✅ |
 | 7 | Reading: the guest's and the staff's home page, the deleted list | ✅ | ✅ |
-| 8 | Order, publishing, delete and restore; the restaurant's publishing | — | — |
+| 8 | Order, publishing, delete and restore; the restaurant's publishing | ✅ | ✅ |
 | 9 | SDK, `Accept-Language`, docs | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -182,7 +182,28 @@ The allowed-actions test lists `menu.listForStaff` and `menu.listDeleted`. Docs:
 route tests (closed by default, every route has a policy) pass.
 
 ### Step 8 — Order, publishing, delete and restore; the restaurant's publishing
-Notes:
+Notes: `MenuController` `move` (`PUT /api/menus/:id/position`, `MoveMenuRequest` — a
+required whole number), `publish`, `unpublish`, `delete`, `restore`; `MenuService.move`
+(clamped to 1…count, the menus between shifted by one), `setPublished`, `delete` (soft,
+keeps its position and slug, the ones after move up), `restore` (at its old position or
+last, the ones from there move down); `MenuRepository` `findDeletedMenu`, `setPosition`,
+`setPublished`, `deleteMenu` (through the extension), `restoreMenu` (names `deletedAt`).
+`RestaurantController` (`POST /api/restaurant/publish`, `…/unpublish`) and
+`RestaurantService.setPublished`, the restaurant in scope, its row before and after in
+`menu_history` under `restaurants`; `RestaurantModule` imports `MenuHistoryModule` and is
+in `AppModule`. Every change records each row it changed; publishing what already is, or
+moving to the same place, changes nothing and records nothing. Seven config entries, all
+`editMenuPolicy`. Shared: `MoveMenuRequestBody`. Tests: integration
+`tests/integration/menu/menu-order-and-publishing.spec.ts` (15) — five menus, one to 9
+last, one to 0 first; a move records every shifted row; a fraction, none or text → 400
+on `position`; a deleted menu's slug stays taken (`bar-3` next) and comes back with it at
+its old place (AC4); restored last when fewer are left; delete takes it off the guest's
+page and lists it as deleted; 404 to delete a deleted or restore a live menu; publish and
+unpublish a menu and the restaurant — the guest page follows, history kept; no history
+when nothing changes; a cook and an accountant 403 on each (AC7); 404 at another
+restaurant, the menu untouched (AC9). The allowed-actions test lists the seven new
+actions. Docs: `menu`, `restaurant`, `rbac` module docs. Typecheck, lint, unit (backend
+252) and integration (329) green.
 
 ### Step 9 — SDK, `Accept-Language`, docs
 Notes:
@@ -221,6 +242,12 @@ Notes:
 - **Step 6 — the allowed-actions test** lists the four new menu actions of the Owner.
 - **Step 6 — the sign-up test's `// AC3` mark** moved back onto the 409 test: Step 1 had
   put the settings test under it.
+
+- **Step 8 — publishing the restaurant is kept in `menu_history`**, its row under
+  `restaurants`: the plan said "history for each" without naming where; the history is
+  the menu's, and publishing the restaurant is an edit of the menu (FR28).
+- **Step 8 — a change that changes nothing records no history**: publishing a published
+  menu or restaurant, moving to the same place.
 
 ## Open issues
 _None yet._

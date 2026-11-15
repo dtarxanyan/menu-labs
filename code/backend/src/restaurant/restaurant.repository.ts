@@ -37,6 +37,12 @@ export interface RestaurantRepository {
     restaurantId: string,
   ): Promise<RestaurantSettings | null>;
 
+  /** The whole row of the restaurant `restaurantId`, if the current scope may see it. */
+  findRestaurant(restaurantId: string): Promise<Restaurant | null>;
+
+  /** Publishes or unpublishes the restaurant `restaurantId`. */
+  setPublished(restaurantId: string, published: boolean): Promise<Restaurant>;
+
   /**
    * The restaurants of `companyId` the current scope may see, oldest first. With only a
    * partner in scope, all of them.

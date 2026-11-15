@@ -53,6 +53,19 @@ export class PrismaRestaurantRepository implements RestaurantRepository {
     });
   }
 
+  findRestaurant(restaurantId: string): Promise<Restaurant | null> {
+    return this.prisma.client.restaurant.findFirst({
+      where: { id: restaurantId },
+    });
+  }
+
+  setPublished(restaurantId: string, published: boolean): Promise<Restaurant> {
+    return this.prisma.client.restaurant.update({
+      where: { id: restaurantId },
+      data: { published },
+    });
+  }
+
   listRestaurantsOfCompany(
     companyId: string,
   ): Promise<{ id: string; slug: string }[]> {
