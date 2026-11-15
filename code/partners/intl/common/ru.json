@@ -16,7 +16,8 @@
     "invalidEmail": "Введите правильный email",
     "tooShort": "Не меньше 8 символов",
     "tooLong": "Слишком длинно",
-    "doesNotMatch": "Не совпадает с паролем"
+    "doesNotMatch": "Не совпадает с паролем",
+    "invalidCharacters": "Используйте армянские, русские или латинские буквы, цифры и эти знаки: & ' - . , ( ) « » “ ” \" ’ –"
   },
   "formErrors": {
     "emailAlreadyRegistered": "Этот email уже зарегистрирован",

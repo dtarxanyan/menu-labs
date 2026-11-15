@@ -3,7 +3,10 @@ import { PrismaService } from '../database/prisma.service';
 import { isUniqueViolation } from '../database/unique-violation';
 import type { Language, Restaurant } from '../generated/prisma/client';
 import { RestaurantAddressTakenError } from './errors/restaurant-address-taken.error';
-import type { RestaurantRepository } from './restaurant.repository';
+import type {
+  RestaurantRepository,
+  RestaurantSettings,
+} from './restaurant.repository';
 
 @Injectable()
 export class PrismaRestaurantRepository implements RestaurantRepository {
@@ -39,6 +42,15 @@ export class PrismaRestaurantRepository implements RestaurantRepository {
       select: { name: true },
     });
     return restaurant?.name ?? null;
+  }
+
+  findRestaurantSettings(
+    restaurantId: string,
+  ): Promise<RestaurantSettings | null> {
+    return this.prisma.client.restaurant.findFirst({
+      where: { id: restaurantId },
+      select: { name: true, language: true, published: true },
+    });
   }
 
   listRestaurantsOfCompany(

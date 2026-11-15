@@ -55,6 +55,24 @@ describe('SignInForm', () => {
     expect(screen.getByLabelText('Գաղտնաբառ')).toBeInTheDocument();
   });
 
+  // ML-0015 AC12
+  it.each([
+    ['hy' as const, ['name@example.com', 'Ձեր գաղտնաբառը']],
+    ['en' as const, ['name@example.com', 'Your password']],
+    ['ru' as const, ['name@example.com', 'Ваш пароль']],
+  ])(
+    'shows a placeholder with an example in every field, in %s',
+    (language, placeholders) => {
+      renderSignInForm({ language });
+
+      expect(
+        Array.from(document.querySelectorAll('input')).map((field) =>
+          field.getAttribute('placeholder'),
+        ),
+      ).toEqual(placeholders);
+    },
+  );
+
   // AC3 — the right email and password reach the restaurant's admin with a code
   it('signs in with no restaurant and goes where the API says', async () => {
     vi.mocked(signIn).mockResolvedValue({

@@ -123,6 +123,10 @@ describe('GET /api/rbac/allowed-actions, on the real application', () => {
     expect([...response.body.data.actions].sort()).toEqual([
       'auth.session',
       'auth.signOut',
+      'menu.create',
+      'menu.findTexts',
+      'menu.removeTexts',
+      'menu.saveTexts',
       'rbac.allowedActions',
     ]);
   });

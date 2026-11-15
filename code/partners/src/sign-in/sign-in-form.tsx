@@ -64,7 +64,12 @@ export function SignInForm({
             <FormItem>
               <FormLabel>{translate('email')}</FormLabel>
               <FormControl>
-                <Input type="email" autoComplete="email" {...field} />
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  placeholder={translate('emailPlaceholder')}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -80,6 +85,7 @@ export function SignInForm({
                 <Input
                   type="password"
                   autoComplete="current-password"
+                  placeholder={translate('passwordPlaceholder')}
                   {...field}
                 />
               </FormControl>

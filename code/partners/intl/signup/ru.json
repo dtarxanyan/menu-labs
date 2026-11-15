@@ -2,8 +2,12 @@
   "pageTitle": "Зарегистрируйте ресторан",
   "heading": "Зарегистрируйте ресторан",
   "restaurantName": "Название ресторана",
+  "restaurantNamePlaceholder": "Ресторан «Арарат»",
   "email": "Email",
+  "emailPlaceholder": "name@example.com",
   "password": "Пароль",
+  "passwordPlaceholder": "Не меньше 8 символов",
   "passwordConfirmation": "Повторите пароль",
+  "passwordConfirmationPlaceholder": "Тот же пароль ещё раз",
   "submit": "Зарегистрироваться"
 }

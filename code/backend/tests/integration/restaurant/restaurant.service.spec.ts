@@ -56,14 +56,13 @@ describe('RestaurantService.createRestaurant, on the real database', () => {
       ),
     );
 
-  // AC4
+  // AC11
   it('gives each name its slug under one partner, numbering taken and reserved ones', async () => {
     const longName = `${'word '.repeat(12)}lastword`;
     const names = [
       'Burger House',
-      'Ресторан Арарат',
+      'Ресторан «Арарат»',
       'Արարատ',
-      '🍔🍔',
       'Admin',
       longName,
       'Burger House',
@@ -77,7 +76,6 @@ describe('RestaurantService.createRestaurant, on the real database', () => {
       'burger-house',
       'restoran-ararat',
       'ararat',
-      'restaurant',
       'admin-2',
       `${'word-'.repeat(11)}word`,
       'burger-house-2',

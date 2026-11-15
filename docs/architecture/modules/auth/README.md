@@ -49,6 +49,7 @@ whether they may act at a restaurant is the `rbac` module's answer.
   asked for.
 - `restaurant` — `RestaurantService`: the restaurant and its slug at sign-up; a company's
   restaurants and a restaurant's name.
+- `menu` — `MenuService`: the new restaurant's "Main menu" at sign-up (SPEC-0002, FR2).
 - `rbac` — `RbacService`: the company's Owner at sign-up, the company a person signs in
   to, and a person's permissions at a restaurant; `PermissionGate`: the route's policy.
 - `pages` — `PageAddresses`: every address it answers with or sends a person to

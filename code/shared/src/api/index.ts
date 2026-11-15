@@ -32,3 +32,12 @@ export type {
   RestaurantPageLinks,
 } from '@menu-labs/shared/api/pages/pages-types';
 export type { AllowedActionsData } from '@menu-labs/shared/api/rbac/rbac-types';
+export type { LanguageCode } from '@menu-labs/shared/api/language';
+export type {
+  CreatedMenuData,
+  CreateMenuRequestBody,
+  LocalizedTexts,
+  MenuTexts,
+  MenuTextsData,
+  MenuTextsRequestBody,
+} from '@menu-labs/shared/api/menus/menus-types';

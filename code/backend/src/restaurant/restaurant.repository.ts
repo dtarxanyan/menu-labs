@@ -1,5 +1,12 @@
 import type { Language, Restaurant } from '../generated/prisma/client';
 
+/** What the menus need of their restaurant (SPEC-0002, FR1, FR8). */
+export type RestaurantSettings = {
+  name: string;
+  language: Language;
+  published: boolean;
+};
+
 export interface RestaurantRepository {
   /**
    * The restaurants the current scope may see: all of the partner's, or only the one
@@ -21,6 +28,14 @@ export interface RestaurantRepository {
 
   /** The name of the restaurant `restaurantId`, if the current scope may see it, or null. */
   findRestaurantName(restaurantId: string): Promise<string | null>;
+
+  /**
+   * The name, language and "published" flag of the restaurant `restaurantId`, if the
+   * current scope may see it, or null.
+   */
+  findRestaurantSettings(
+    restaurantId: string,
+  ): Promise<RestaurantSettings | null>;
 
   /**
    * The restaurants of `companyId` the current scope may see, oldest first. With only a

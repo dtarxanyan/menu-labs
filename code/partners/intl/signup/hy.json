@@ -2,8 +2,12 @@
   "pageTitle": "Գրանցեք ձեր ռեստորանը",
   "heading": "Գրանցեք ձեր ռեստորանը",
   "restaurantName": "Ռեստորանի անունը",
+  "restaurantNamePlaceholder": "Ռեստորան «Արարատ»",
   "email": "Էլ. փոստ",
+  "emailPlaceholder": "name@example.com",
   "password": "Գաղտնաբառ",
+  "passwordPlaceholder": "Առնվազն 8 նիշ",
   "passwordConfirmation": "Կրկնեք գաղտնաբառը",
+  "passwordConfirmationPlaceholder": "Նույն գաղտնաբառը",
   "submit": "Գրանցվել"
 }

@@ -166,7 +166,8 @@ consumer — releases it in `onApplicationShutdown`, which this call makes Nest 
   `SignUpRequest extends PasswordFields`. Common ones used across modules — `IdParams`
   with `@IsUUID('7') id` and the like — go in `src/common/dto/` when the first endpoint
   needs one. `@nestjs/mapped-types` is added when a DTO first combines two others.
-- **Our own validation decorators** live in `src/common/` (`@MatchesProperty('password')`).
+- **Our own validation decorators** live in `src/common/` (`@MatchesProperty('password')`,
+  `@NameCharacters()`).
 - **Files and names:** in the module's `dto/` folder — `sign-up.request.ts` with
   `SignUpRequest`, `password.fields.ts` with `PasswordFields`.
 - **A request DTO implements the shared request type** of its endpoint, from
@@ -712,7 +713,8 @@ Still open (ADR-0022): how a frontend asks about one record.
 - **Validation codes** come from the constraint that failed: `isNotEmpty`→`required`,
   `isString`→`notText`, `isEmail`→`invalidEmail`, too short→`tooShort`,
   too long→`tooLong`, `matchesProperty`→`doesNotMatch`. A constraint without a code here
-  keeps its own name.
+  keeps its own name — so one of ours is named after its code: `@NameCharacters()` fails
+  as `invalidCharacters` (ML-0015).
 - An address that resolves no partner or restaurant is **404**, not 403 — 403 would
   confirm something exists there.
 

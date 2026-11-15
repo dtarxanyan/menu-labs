@@ -68,6 +68,48 @@ describe('SignUpForm', () => {
     expect(screen.getByLabelText('Ռեստորանի անունը')).toBeInTheDocument();
   });
 
+  // ML-0015 AC12
+  it.each([
+    [
+      'hy' as const,
+      [
+        'Ռեստորան «Արարատ»',
+        'name@example.com',
+        'Առնվազն 8 նիշ',
+        'Նույն գաղտնաբառը',
+      ],
+    ],
+    [
+      'en' as const,
+      [
+        'Ararat Restaurant',
+        'name@example.com',
+        'At least 8 characters',
+        'The same password again',
+      ],
+    ],
+    [
+      'ru' as const,
+      [
+        'Ресторан «Арарат»',
+        'name@example.com',
+        'Не меньше 8 символов',
+        'Тот же пароль ещё раз',
+      ],
+    ],
+  ])(
+    'shows a placeholder with an example in every field, in %s',
+    (language, placeholders) => {
+      renderSignUpForm(language);
+
+      expect(
+        Array.from(document.querySelectorAll('input')).map((field) =>
+          field.getAttribute('placeholder'),
+        ),
+      ).toEqual(placeholders);
+    },
+  );
+
   // AC1 — a valid sign-up sends the browser to the restaurant's admin with a code
   it('signs up with the four fields and goes where the API says', async () => {
     vi.mocked(signUp).mockResolvedValue({
@@ -130,6 +172,17 @@ describe('SignUpForm', () => {
       'a 121-character name',
       { ...validValues, name: 'n'.repeat(121) },
       'Too long',
+    ],
+    // ML-0015 AC11
+    [
+      'a name of emoji only',
+      { ...validValues, name: '🍔🍔' },
+      'Use Armenian, Russian or Latin letters, digits and these signs: & \' - . , ( ) « » “ ” " ’ –',
+    ],
+    [
+      'a name of signs only',
+      { ...validValues, name: '!!!' },
+      'Use Armenian, Russian or Latin letters, digits and these signs: & \' - . , ( ) « » “ ” " ’ –',
     ],
   ])('refuses %s in the browser', async (_case, values, message) => {
     const user = renderSignUpForm();

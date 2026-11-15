@@ -11,6 +11,9 @@
 - [ ] AC7 — GIVEN a person with `has_full_cook_access` or `has_full_accountant_access` only, WHEN they edit or publish a menu or read the staff home page, THEN it is refused with 403 (spec AC17, AC18)
 - [ ] AC8 — GIVEN two edits of a menu's name, WHEN the history is read in the database, THEN both are there with who made them, when, and the menu before and after (spec AC20)
 - [ ] AC9 — GIVEN a menu of another restaurant, WHEN any menu endpoint names it, THEN it is not found (spec AC29)
+- [ ] AC10 — GIVEN the menu names "Бар!" and "Café", WHEN each is saved, THEN "Бар!" is refused with 400 and the code `invalidCharacters` on the name, and "Café" gets the slug `cafe` (spec AC30, menus)
+- [ ] AC11 — GIVEN restaurant names "Burger House", "Ресторан «Арарат»", "Արարատ", "Admin" and a name whose slug would run past 63 characters, WHEN they are signed up under one partner, THEN their slugs are `burger-house`, `restoran-ararat`, `ararat`, `admin-2`, and one of at most 63 characters cut at a word boundary; AND a second "Burger House" gets `burger-house-2`; AND GIVEN the names "🍔🍔" and "!!!", WHEN they are signed up, THEN each is refused with 400 and the code `invalidCharacters` on the name, in the browser and by the API, and nothing is created (SPEC-0001 AC4)
+- [ ] AC12 — GIVEN the sign-up and sign-in pages, WHEN opened in Armenian, English or Russian, THEN every field shows its placeholder from SPEC-0001 FR23 in that language (SPEC-0001 AC20)
 
 ## Decisions taken while planning (developer, 2026-11-15)
 
@@ -64,11 +67,41 @@ Recorded in `nest-dev.md` (Migrations, Multi-Tenancy Scoping) unless said otherw
   what guests do not see (the cook sees the pages as staff do, spec §11) — for the staff
   home page, and later the staff menu. An accountant gets neither.
 
+### Re-plan, 2026-11-15 — names (SPEC-0001 1.12, SPEC-0002 1.4)
+
+Steps 1–4 are done and keep their numbers. A new **Step 5** — the name rule, sign-up and
+the placeholders — comes before the menus, which use the rule; the old Steps 5–8 become
+6–9. The story's scope now takes in `code/partners/` (the sign-up and sign-in forms).
+
+**Needs your OK (not asked before):**
+
+- **One validation decorator, `@NameCharacters()`**, in
+  `src/common/name-characters.decorator.ts` beside `@MatchesProperty`, with the check as a
+  plain function, `hasNameCharacters(name)`. The constraint is named `invalidCharacters`,
+  so the code reaches the answer as it is (nest-dev.md, Error Handling: a constraint with
+  no code of ours keeps its name). Used on the restaurant's name now and the menu's name
+  in Step 6; ML-0016 widens it for categories and dishes.
+- **"At least one letter or digit" is checked as "the name gives a slug"**
+  (`slugBase(name)` not empty). The same for every name but one: a soft sign `ь` alone is
+  a letter that gives nothing in Latin — it is refused too.
+- **A Latin letter "with accents" is one with a–z under its marks** (é, ü, ñ, ç). Letters
+  with no a–z under them — ß, ø, æ, ł — are refused: they would vanish from the slug.
+  Russian letters are а–я and ё; Armenian letters are the alphabet's, ու and և included.
+- **Only the plain space counts as a space**; a tab or a line break is refused.
+- **`slugBase` throws for a name that gives no slug** instead of answering `restaurant` —
+  after the check it cannot happen, so reaching it is a bug.
+- **The browser's copy of the rule** lives in `code/partners/src/forms/field-rules.ts`,
+  beside the other limits (react-dev.md, Forms: the app keeps its own copy, `shared` holds
+  no helpers). The error text in `intl/common/<lang>.json` (`fieldErrors.invalidCharacters`),
+  the placeholders in `intl/signup` and `intl/login` as `<field>Placeholder`.
+
 ## Design (LLD)
 
 - **Components / classes**
   - `src/common/slug.ts`, `src/common/transliteration.ts` — moved from `restaurant`
     (`reservedSlugs` stays in `src/restaurant/reserved-slugs.ts`).
+  - `src/common/name-characters.decorator.ts` (new, Step 5) — `hasNameCharacters`,
+    `@NameCharacters()`; on the restaurant's and the menu's name.
   - `src/common/request-language.decorator.ts` (new) — `@RequestLanguage()`: the first
     `Accept-Language` tag whose primary language is `hy`, `en` or `ru`, else `undefined`.
   - `src/database/soft-delete.extension.ts` (new) + `softDeletedModels` in
@@ -204,7 +237,26 @@ Recorded in `nest-dev.md` (Migrations, Multi-Tenancy Scoping) unless said otherw
   restaurant in scope, and nothing when the unit of work rolls back.
 - AC: AC8 (the mechanism)
 
-### Step 5 — Menus: create, texts, "Main menu" at sign-up
+### Step 5 — Names: the character rule, sign-up, placeholders
+- Scope: backend, frontend (`partners`), docs
+- What: `hasNameCharacters` and `@NameCharacters()` in `src/common/`; on
+  `SignUpRequest.restaurantName`; `slugBase` throws instead of `restaurant`. In
+  `partners`: the rule in `forms/field-rules.ts`, the code `invalidCharacters` in
+  `FieldErrorCode`, the sign-up schema refuses with it; the error text and the
+  placeholders of SPEC-0001 FR23 in the three languages, on both forms. Docs: the code in
+  `nest-dev.md` and `react-dev.md` (Error Handling, Forms); the `restaurant` module doc.
+- Verify:
+  - unit (backend) — accepted: "Ресторан «Арарат»", "Café", "O’Neill’s", "Bar – Lounge",
+    "Burger (2)"; refused: "🍔🍔", "!!!", "ь", "Straße", "Bar\tLounge", "Бар!";
+    `slugBase("🍔🍔")` throws; "Ресторан «Арарат»" → `restoran-ararat`;
+  - integration (backend) — the AC4 test of sign-up and of `RestaurantService` with the
+    names of AC11: slugs as listed; "🍔🍔" and "!!!" → 400 `invalidCharacters` on
+    `restaurantName`, nothing created (AC11);
+  - unit (`partners`) — "🍔🍔" shows the error text under the name and sends nothing
+    (AC11); every field of both forms shows its placeholder in hy, en, ru (AC12).
+- AC: AC11, AC12
+
+### Step 6 — Menus: create, texts, "Main menu" at sign-up
 - Scope: backend, shared (types)
 - What: `menu` module; `MenuRepository`, `MenuTranslationRepository`; `create`,
   `findTexts`, `saveTexts`, `removeTexts` with their DTOs, validation and history;
@@ -216,14 +268,16 @@ Recorded in `nest-dev.md` (Migrations, Multi-Tenancy Scoping) unless said otherw
   - an empty name, a 121-character name, a 501-character description, and a create with no
     name → 400 naming each field; a name of only spaces → `required` (AC2);
   - "Бар" gets `bar`; after `PUT …/texts/hy` "Night bar" the slug is still `bar` (AC3);
+  - "Бар!" → 400 `invalidCharacters` on `name`, on create and on `PUT …/texts/:language`;
+    "Café" gets `cafe` (AC10);
   - two saves of the name → two history rows, each with the identity, the action, the
     time, and the menu before and after (AC8);
   - removing the restaurant's language → 400; another → gone from `findTexts`;
   - a cook and an accountant → 403 on create and texts (AC7);
   - another restaurant's menu id → 404 (AC9).
-- AC: AC1, AC2, AC3, AC7, AC8, AC9
+- AC: AC1, AC2, AC3, AC7, AC8, AC9, AC10
 
-### Step 6 — Reading: the guest's and the staff's home page, the deleted list
+### Step 7 — Reading: the guest's and the staff's home page, the deleted list
 - Scope: backend, shared (types)
 - What: `listForGuests` (public on a restaurant address — on the public list),
   `listForStaff`, `listDeleted`; the name picked by `@RequestLanguage()`, else the
@@ -238,7 +292,7 @@ Recorded in `nest-dev.md` (Migrations, Multi-Tenancy Scoping) unless said otherw
   - the route tests (closed by default, every route has a policy) pass.
 - AC: AC5, AC6, AC7
 
-### Step 7 — Order, publishing, delete and restore; the restaurant's publishing
+### Step 8 — Order, publishing, delete and restore; the restaurant's publishing
 - Scope: backend, shared (types)
 - What: `move`, `publish`, `unpublish`, `delete`, `restore`; `RestaurantController`
   `publish`, `unpublish`; history for each.
@@ -250,7 +304,7 @@ Recorded in `nest-dev.md` (Migrations, Multi-Tenancy Scoping) unless said otherw
   - a cook and an accountant → 403 on each (AC7); another restaurant's menu → 404 (AC9).
 - AC: AC4, AC5, AC7, AC9
 
-### Step 8 — SDK, `Accept-Language`, docs
+### Step 9 — SDK, `Accept-Language`, docs
 - Scope: shared (SDK), frontend (test support), docs
 - What: `api.menus.*`, `api.restaurant.*`; `createApiClient({ language })` sets
   `Accept-Language`; fake API clients of `admin` and `partners`; `api-contracts.md`, a

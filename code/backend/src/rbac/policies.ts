@@ -35,3 +35,16 @@ const staffPermissions = [
  */
 export const basePolicy: Policy = (person) =>
   staffPermissions.some((permission) => person.permissions.has(permission));
+
+/** The Owner and the Admin edit every part of the menu (SPEC-0002, FR28). */
+export const editMenuPolicy: Policy = (person) =>
+  person.permissions.has(hasFullOwnerAccess) ||
+  person.permissions.has(hasFullAdminAccess);
+
+/**
+ * The menu in full, with what guests do not see: the Owner, the Admin and the Cook, who
+ * sees the pages as staff do; never the Accountant, who sees what a guest sees
+ * (SPEC-0002, FR28, §11).
+ */
+export const readFullMenuPolicy: Policy = (person) =>
+  editMenuPolicy(person) || person.permissions.has(hasFullCookAccess);

@@ -58,7 +58,11 @@ export function SignUpForm() {
             <FormItem>
               <FormLabel>{translate('restaurantName')}</FormLabel>
               <FormControl>
-                <Input autoComplete="organization" {...field} />
+                <Input
+                  autoComplete="organization"
+                  placeholder={translate('restaurantNamePlaceholder')}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -71,7 +75,12 @@ export function SignUpForm() {
             <FormItem>
               <FormLabel>{translate('email')}</FormLabel>
               <FormControl>
-                <Input type="email" autoComplete="email" {...field} />
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  placeholder={translate('emailPlaceholder')}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -84,7 +93,12 @@ export function SignUpForm() {
             <FormItem>
               <FormLabel>{translate('password')}</FormLabel>
               <FormControl>
-                <Input type="password" autoComplete="new-password" {...field} />
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder={translate('passwordPlaceholder')}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -97,7 +111,12 @@ export function SignUpForm() {
             <FormItem>
               <FormLabel>{translate('passwordConfirmation')}</FormLabel>
               <FormControl>
-                <Input type="password" autoComplete="new-password" {...field} />
+                <Input
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder={translate('passwordConfirmationPlaceholder')}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

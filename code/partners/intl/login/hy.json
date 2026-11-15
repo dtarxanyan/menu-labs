@@ -2,6 +2,8 @@
   "pageTitle": "Մուտք",
   "heading": "Մուտք",
   "email": "Էլ. փոստ",
+  "emailPlaceholder": "name@example.com",
   "password": "Գաղտնաբառ",
+  "passwordPlaceholder": "Ձեր գաղտնաբառը",
   "submit": "Մուտք գործել"
 }

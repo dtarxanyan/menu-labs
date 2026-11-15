@@ -9,7 +9,8 @@ created: 2026-11-14
 
 # ML-0015: The restaurant's settings and its menus, in the API
 
-**Scope:** backend — `code/backend/` (a menu module, `restaurant`, migrations, seed)
+**Scope:** backend — `code/backend/` (a menu module, `restaurant`, migrations, seed); the
+sign-up and sign-in forms in `code/partners/` (the name rule, placeholders)
 
 ## What to build
 The restaurant's new settings and its menus, with publishing (SPEC-0002 FR1–FR4, FR7,
@@ -24,6 +25,11 @@ FR8, FR13, FR16, FR18, FR20–FR22, FR24 for menus, FR26, FR28).
 - **Reading:** the guest's home page — the published menus in order — open on a
   restaurant address, answering as an unknown address does when the restaurant is not
   published; the staff's home page, closed, with everything not deleted marked.
+- **Names** (SPEC-0002 FR7; SPEC-0001 FR2, FR4, FR23): a menu's and a restaurant's name
+  allow only Armenian, Russian and Latin letters (with accents), digits, spaces and
+  `& ' - . , ( ) « » “ ” " ’ –`, with at least one letter or digit — checked by the API
+  and by the sign-up form; the `restaurant` slug for an empty result goes. Every field of
+  the sign-up and sign-in forms gets its placeholder.
 - **Edits:** create, change, reorder, publish and unpublish menus; publish and unpublish
   the restaurant; delete a menu softly and bring it back. Each its own operation with its
   policy, written to the menu's history.
@@ -38,9 +44,13 @@ FR8, FR13, FR16, FR18, FR20–FR22, FR24 for menus, FR26, FR28).
 - [ ] AC7 — GIVEN a person with `has_full_cook_access` or `has_full_accountant_access` only, WHEN they edit or publish a menu or read the staff home page, THEN it is refused with 403 (spec AC17, AC18)
 - [ ] AC8 — GIVEN two edits of a menu's name, WHEN the history is read in the database, THEN both are there with who made them, when, and the menu before and after (spec AC20)
 - [ ] AC9 — GIVEN a menu of another restaurant, WHEN any menu endpoint names it, THEN it is not found (spec AC29)
+- [ ] AC10 — GIVEN the menu names "Бар!" and "Café", WHEN each is saved, THEN "Бар!" is refused with 400 and the code `invalidCharacters` on the name, and "Café" gets the slug `cafe` (spec AC30, menus)
+- [ ] AC11 — GIVEN restaurant names "Burger House", "Ресторан «Арарат»", "Արարատ", "Admin" and a name whose slug would run past 63 characters, WHEN they are signed up under one partner, THEN their slugs are `burger-house`, `restoran-ararat`, `ararat`, `admin-2`, and one of at most 63 characters cut at a word boundary; AND a second "Burger House" gets `burger-house-2`; AND GIVEN the names "🍔🍔" and "!!!", WHEN they are signed up, THEN each is refused with 400 and the code `invalidCharacters` on the name, in the browser and by the API, and nothing is created (SPEC-0001 AC4)
+- [ ] AC12 — GIVEN the sign-up and sign-in pages, WHEN opened in Armenian, English or Russian, THEN every field shows its placeholder from SPEC-0001 FR23 in that language (SPEC-0001 AC20)
 
 ## References
-- Spec: SPEC-0002 — Menu display and editing (FR1–FR4, FR7, FR8, FR13, FR16, FR18, FR20–FR22, FR24, FR26, FR28; AC1–AC4, AC11–AC13, AC17, AC18, AC20, AC29)
+- Spec: SPEC-0002 — Menu display and editing (FR1–FR4, FR7, FR8, FR13, FR16, FR18, FR20–FR22, FR24, FR26, FR28; AC1–AC4, AC11–AC13, AC17, AC18, AC20, AC29, AC30 for menus)
+- Spec: SPEC-0001 — Restaurant sign-up and staff sign-in, 1.12 (FR2, FR4, FR23; AC4, AC20) — the name rule and the placeholders, added while implementing (developer, 2026-11-15)
 - Depends on: ML-0014 — permissions, for every closed route's policy
 - Related: ML-0016 — categories, which go into menus
 - Architecture: [ADR-0010](../../architecture/adr/ADR-0010-partner-as-tenant.md),
@@ -57,5 +67,5 @@ FR8, FR13, FR16, FR18, FR20–FR22, FR24 for menus, FR26, FR28).
 - How menu texts per language are stored.
 
 ### Explicitly out of scope
-- Categories in menus — ML-0016.
+- Categories in menus — ML-0016, with the names of categories and dishes.
 - Any page — ML-0018.

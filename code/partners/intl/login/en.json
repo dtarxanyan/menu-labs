@@ -2,6 +2,8 @@
   "pageTitle": "Sign in",
   "heading": "Sign in",
   "email": "Email",
+  "emailPlaceholder": "name@example.com",
   "password": "Password",
+  "passwordPlaceholder": "Your password",
   "submit": "Sign in"
 }

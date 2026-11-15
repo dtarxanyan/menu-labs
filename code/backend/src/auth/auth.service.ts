@@ -5,6 +5,7 @@ import { CompanyService } from '../company/company.service';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
 import { DomainService } from '../domain/domain.service';
+import { MenuService } from '../menu/menu.service';
 import { RbacService } from '../rbac/rbac.service';
 import { RestaurantService } from '../restaurant/restaurant.service';
 import type { SignInRequest } from './dto/sign-in.request';
@@ -60,6 +61,7 @@ export class AuthService {
     private readonly failedSignIns: FailedSignInRepository,
     private readonly companyService: CompanyService,
     private readonly restaurantService: RestaurantService,
+    private readonly menuService: MenuService,
     private readonly rbacService: RbacService,
     private readonly domainService: DomainService,
     private readonly transaction: TransactionService,
@@ -115,6 +117,11 @@ export class AuthService {
             await this.rbacService.assignCompanyOwner(identity.id, company.id);
             return createdRestaurant;
           },
+        );
+        // Its menus are the restaurant's own, so it is in scope for them (SPEC-0002, FR2).
+        await this.scopeContext.runWithScope(
+          { partnerId, restaurantId: newRestaurant.id },
+          () => this.menuService.createMainMenu(),
         );
         const session = await this.sessionService.startSession(
           identity.id,

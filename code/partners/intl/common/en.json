@@ -16,7 +16,8 @@
     "invalidEmail": "Enter a valid email",
     "tooShort": "At least 8 characters",
     "tooLong": "Too long",
-    "doesNotMatch": "Does not match the password"
+    "doesNotMatch": "Does not match the password",
+    "invalidCharacters": "Use Armenian, Russian or Latin letters, digits and these signs: & ' - . , ( ) « » “ ” \" ’ –"
   },
   "formErrors": {
     "emailAlreadyRegistered": "This email is already registered",

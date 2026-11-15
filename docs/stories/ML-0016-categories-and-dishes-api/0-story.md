@@ -45,9 +45,10 @@ FR5–FR11, FR14, FR15, FR18, FR20–FR26, FR28, FR29, FR35).
 - [ ] AC10 — GIVEN the dish, category and menu of spec AC21–AC23, WHEN each is deleted and brought back, THEN each ends where spec AC21–AC23 say
 - [ ] AC11 — GIVEN any restaurant, WHEN the guest or staff home page or menu is read, THEN the answer carries a chosen variant for every kind of component (spec AC25)
 - [ ] AC12 — GIVEN a category or dish of another restaurant, WHEN any endpoint names it, THEN it is not found (spec AC29)
+- [ ] AC13 — GIVEN the names dish "🍔", dish "Бургер 1/2" and category "Сок 100%", WHEN each is saved, THEN "🍔" is refused with 400 and the code `invalidCharacters` on the name, and the other two are saved (spec AC30, categories and dishes)
 
 ## References
-- Spec: SPEC-0002 — Menu display and editing (FR5–FR11, FR14, FR15, FR18, FR20–FR26, FR28, FR29, FR35; AC2, AC5–AC10, AC13, AC17–AC19, AC20–AC23, AC25, AC29)
+- Spec: SPEC-0002 — Menu display and editing (FR5–FR11, FR14, FR15, FR18, FR20–FR26, FR28, FR29, FR35; AC2, AC5–AC10, AC13, AC17–AC19, AC20–AC23, AC25, AC29, AC30 for categories and dishes)
 - Depends on: ML-0015 — menus, publishing, order storage, soft delete
 - Related: ML-0017 — images of categories and dishes; ML-0018 — the pages that show it
 - Architecture: [ADR-0010](../../architecture/adr/ADR-0010-partner-as-tenant.md),

@@ -17,12 +17,17 @@ function cutAtWordBoundary(slug: string, maximumLength: number): string {
     : slug.slice(0, maximumLength);
 }
 
-/** The slug a restaurant's name gives before any number is added (SPEC-0001, FR4). */
-export function slugBase(restaurantName: string): string {
-  const slug = transliterate(restaurantName)
+/** The slug a name gives before any number is added (SPEC-0001, FR4). */
+export function slugBase(name: string): string {
+  const slug = transliterate(name)
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return cutAtWordBoundary(slug, maximumSlugLength) || 'restaurant';
+  if (!slug) {
+    // A name is checked to give a slug before it gets here (`@NameCharacters()`,
+    // SPEC-0001 FR2); one that does not is a bug, not a name to number.
+    throw new Error(`"${name}" gives no slug: its characters were not checked`);
+  }
+  return cutAtWordBoundary(slug, maximumSlugLength);
 }
 
 /**

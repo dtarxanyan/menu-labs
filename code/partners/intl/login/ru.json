@@ -2,6 +2,8 @@
   "pageTitle": "Вход",
   "heading": "Вход",
   "email": "Email",
+  "emailPlaceholder": "name@example.com",
   "password": "Пароль",
+  "passwordPlaceholder": "Ваш пароль",
   "submit": "Войти"
 }

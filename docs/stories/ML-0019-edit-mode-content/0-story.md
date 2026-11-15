@@ -13,7 +13,7 @@ created: 2026-11-14
 
 ## What to build
 Staff edit the menus on the guest's pages (SPEC-0002 FR8, FR12, FR19–FR22, FR27, FR28,
-FR30, FR31; [ADR-0023](../../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md)).
+FR30, FR31, FR36; [ADR-0023](../../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md)).
 
 - **Edit mode:** the pages read the allowed actions; with an editing one, "Edit mode" and
   "To admin". The editing tools load only when edit mode is on; the pages then read the
@@ -25,6 +25,8 @@ FR30, FR31; [ADR-0023](../../architecture/adr/ADR-0023-menu-editing-on-the-guest
 - **Photos:** upload, replace and see the photo of a dish or a category, straight to
   Cloudflare.
 - **The cook** sees edit mode with only show and hide of a dish.
+- **Every field** shows a placeholder with an example; a short description only where a
+  person could still go wrong — the texts settled in this story.
 - **Session ends** during editing → the partner's SSO endpoint, carrying the restaurant.
 - **The admin** gets a "Menu" item to the restaurant's home page; "To admin" leads back —
   both from the links.
@@ -38,9 +40,10 @@ FR30, FR31; [ADR-0023](../../architecture/adr/ADR-0023-menu-editing-on-the-guest
 - [ ] AC6 — GIVEN a cook signed in, WHEN they turn on edit mode, THEN they can show and hide a dish and nothing else (spec AC17)
 - [ ] AC7 — GIVEN edit mode, WHEN the sign-in ends and the next edit gets 401, THEN the person is sent to the partner's SSO endpoint carrying the restaurant's address (spec AC24)
 - [ ] AC8 — GIVEN the admin, WHEN "Menu" is chosen, THEN the restaurant's home page opens; AND "To admin" there leads back (spec AC26)
+- [ ] AC9 — GIVEN edit mode, WHEN any field of this story is shown, THEN it carries a placeholder with an example in the page's language (spec AC31)
 
 ## References
-- Spec: SPEC-0002 — Menu display and editing (FR8, FR12, FR19–FR22, FR27, FR28, FR30, FR31; AC11, AC15–AC17, AC24, AC26)
+- Spec: SPEC-0002 — Menu display and editing (FR8, FR12, FR19–FR22, FR27, FR28, FR30, FR31, FR36; AC11, AC15–AC17, AC24, AC26, AC31)
 - Depends on: ML-0014 — the allowed actions; ML-0018 — the pages edit mode is on
 - Related: ML-0020 — reordering and deleting
 - Architecture: [ADR-0022](../../architecture/adr/ADR-0022-permissions-gates-and-policies.md),

@@ -30,15 +30,19 @@ describe('transliterate', () => {
 });
 
 describe('slugBase', () => {
-  // AC4
+  // AC11
   it.each([
     ['Burger House', 'burger-house'],
-    ['Ресторан Арарат', 'restoran-ararat'],
+    ['Ресторан «Арарат»', 'restoran-ararat'],
     ['Արարատ', 'ararat'],
-    ['🍔🍔', 'restaurant'],
     ['Admin', 'admin'],
+    ['Café', 'cafe'],
   ])('makes %s into %s', (name, slug) => {
     expect(slugBase(name)).toBe(slug);
+  });
+
+  it('refuses a name that gives no slug, which the name check lets through only by a bug', () => {
+    expect(() => slugBase('🍔🍔')).toThrow('"🍔🍔" gives no slug');
   });
 
   it('turns every run of non-letters into one hyphen and trims the ends', () => {

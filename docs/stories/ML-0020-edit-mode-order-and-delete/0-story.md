@@ -13,7 +13,7 @@ created: 2026-11-14
 
 ## What to build
 Putting things in order and taking them away, on the pages in edit mode (SPEC-0002 FR9,
-FR23–FR25).
+FR23–FR25, FR36).
 
 - **Reorder** menus, categories in a menu and dishes in a category: drag and drop on a
   computer or a tablet; on every screen, typing a position or "up" and "down".
@@ -28,9 +28,10 @@ FR23–FR25).
 - [ ] AC3 — GIVEN five dishes, WHEN 9 is typed for one and 0 for another, THEN the first goes last and the second first (spec AC19)
 - [ ] AC4 — GIVEN a dish, a category and a menu, WHEN each is deleted and brought back, THEN each ends where spec AC21–AC23 say, on the page
 - [ ] AC5 — GIVEN a category's only menu deleted, WHEN edit mode shows "No menu", THEN the category is there and can be put into a menu (spec AC23)
+- [ ] AC6 — GIVEN edit mode, WHEN the position field is shown, THEN it carries a placeholder with an example in the page's language (spec AC31)
 
 ## References
-- Spec: SPEC-0002 — Menu display and editing (FR9, FR23–FR25; AC5, AC19, AC21–AC23)
+- Spec: SPEC-0002 — Menu display and editing (FR9, FR23–FR25, FR36; AC5, AC19, AC21–AC23, AC31)
 - Depends on: ML-0019 — edit mode
 
 ## Notes

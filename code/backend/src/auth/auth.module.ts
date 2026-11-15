@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { CompanyModule } from '../company/company.module';
 import { DatabaseModule } from '../database/database.module';
 import { DomainModule } from '../domain/domain.module';
+import { MenuModule } from '../menu/menu.module';
 import { PagesModule } from '../pages/pages.module';
 import { RbacModule } from '../rbac/rbac.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
@@ -29,6 +30,7 @@ import { tokenRepositoryToken } from './token.repository';
     CompanyModule,
     DomainModule,
     RestaurantModule,
+    MenuModule,
     RbacModule,
     PagesModule,
   ],

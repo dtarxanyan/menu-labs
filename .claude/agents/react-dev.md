@@ -266,7 +266,7 @@ Key questions to resolve:
   constants in the app. The API stays the authority: its errors are always shown too.
   When an API rule changes, the app's copy changes with it.
 - **The same error codes as the API** — `required`, `invalidEmail`, `tooShort`,
-  `tooLong`, `doesNotMatch` — so one set of texts serves the browser's checks and the
+  `tooLong`, `doesNotMatch`, `invalidCharacters` — so one set of texts serves the browser's checks and the
   API's.
 - **Every field explains itself** (decided 2026-11-15, implementing ML-0015; the PRD's
   goal of a simple, clear interface, above all in the admin):

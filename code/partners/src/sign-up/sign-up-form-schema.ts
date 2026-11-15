@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  hasNameCharacters,
   maximumPasswordLength,
   maximumRestaurantNameLength,
   minimumPasswordLength,
@@ -14,7 +15,10 @@ export function signUpFormSchema(fieldErrorText: FieldErrorText) {
         .string()
         .trim()
         .min(1, { error: fieldErrorText('required') })
-        .max(maximumRestaurantNameLength, { error: fieldErrorText('tooLong') }),
+        .max(maximumRestaurantNameLength, { error: fieldErrorText('tooLong') })
+        .refine(hasNameCharacters, {
+          error: fieldErrorText('invalidCharacters'),
+        }),
       email: z
         .string()
         .trim()

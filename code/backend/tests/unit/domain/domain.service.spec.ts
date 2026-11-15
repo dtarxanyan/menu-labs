@@ -44,6 +44,7 @@ describe('DomainService.resolveScope', () => {
       listTakenSlugs: async () => [],
       findCompanyIdOfRestaurant: async () => null,
       findRestaurantName: async () => null,
+      findRestaurantSettings: async () => null,
       listRestaurantsOfCompany: async () => [],
       createRestaurant: async () => {
         throw new Error('the domain service never creates restaurants');

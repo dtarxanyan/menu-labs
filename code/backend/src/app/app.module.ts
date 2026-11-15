@@ -14,6 +14,7 @@ import { createValidationPipe } from '../common/validation.pipe';
 import { localSettingsFiles, validateSettings } from '../config/configuration';
 import { DatabaseModule } from '../database/database.module';
 import { DomainModule } from '../domain/domain.module';
+import { MenuModule } from '../menu/menu.module';
 import { PagesModule } from '../pages/pages.module';
 
 @Module({
@@ -26,8 +27,9 @@ import { PagesModule } from '../pages/pages.module';
     DatabaseModule,
     DomainModule,
     AuthModule,
-    // Its own routes, not only what auth imports from it (ADR-0026).
+    // Their own routes, not only what auth imports from them (ADR-0026).
     PagesModule,
+    MenuModule,
   ],
   // Registered here rather than in main.ts, so the tests' application gets them too.
   providers: [

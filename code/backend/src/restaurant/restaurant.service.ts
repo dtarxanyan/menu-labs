@@ -5,6 +5,7 @@ import { reservedSlugs } from './reserved-slugs';
 import {
   restaurantRepositoryToken,
   type RestaurantRepository,
+  type RestaurantSettings,
 } from './restaurant.repository';
 
 // Candidates checked per query; a name taken more than this many times is rare.
@@ -54,6 +55,16 @@ export class RestaurantService {
   /** The name of the restaurant `restaurantId`, or null when the scope cannot see it. */
   findRestaurantName(restaurantId: string): Promise<string | null> {
     return this.restaurants.findRestaurantName(restaurantId);
+  }
+
+  /**
+   * The name, language and "published" flag of the restaurant `restaurantId`, or null
+   * when the scope cannot see it.
+   */
+  findRestaurantSettings(
+    restaurantId: string,
+  ): Promise<RestaurantSettings | null> {
+    return this.restaurants.findRestaurantSettings(restaurantId);
   }
 
   /**

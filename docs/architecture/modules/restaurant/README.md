@@ -18,7 +18,8 @@ comes from the `database` module's scope, never from a parameter.
 
 - `RestaurantService` — `createRestaurant(restaurantName, companyId)`: a new restaurant in
   that company, under the partner in scope, returning `{ id, slug }` (ML-0006, ML-0011);
-  `findCompanyIdOfRestaurant(restaurantId)`, `findRestaurantName(restaurantId)` and
+  `findCompanyIdOfRestaurant(restaurantId)`, `findRestaurantName(restaurantId)`,
+  `findRestaurantSettings(restaurantId)` — name, language, published (ML-0015) — and
   `listRestaurantsOfCompany(companyId)` — oldest first (ML-0007).
 - `RestaurantRepository` (token `restaurantRepositoryToken`):
   - `listRestaurants()` — the restaurants the current scope may see;
@@ -48,7 +49,8 @@ comes from the `database` module's scope, never from a parameter.
     ICAO Doc 9303, Armenian by BGN/PCGN without apostrophes; accented Latin letters lose
     their accents;
   - lower case, hyphens between words, at most 63 characters cut at a word boundary;
-  - `restaurant` when nothing is left;
+  - the name is checked first to give a slug (`@NameCharacters()`, SPEC-0001 FR2), so
+    an empty result is a bug and throws;
   - a slug taken by the partner, or reserved, gets `-2`, `-3`, …, with the number always
     kept within 63 characters.
     The slug never changes after sign-up.

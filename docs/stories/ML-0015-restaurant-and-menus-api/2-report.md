@@ -18,7 +18,7 @@ last_updated: 2026-11-15
 
 | Phase | Status |
 |-------|--------|
-| Implement | 🚫 |
+| Implement | ⏳ |
 | Review | — |
 | Test | — |
 | Document | — |
@@ -32,11 +32,12 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | The restaurant's settings | ✅ | ✅ |
 | 2 | Menu tables, "Main menu" for existing restaurants | ✅ | ✅ |
 | 3 | Soft delete, like Eloquent | ✅ | ✅ |
-| 4 | Slug helpers, `@RequestLanguage()`, `@CurrentAction()`, the history module | ✅ | — |
-| 5 | Menus: create, texts, "Main menu" at sign-up | — | — |
-| 6 | Reading: the guest's and the staff's home page, the deleted list | — | — |
-| 7 | Order, publishing, delete and restore; the restaurant's publishing | — | — |
-| 8 | SDK, `Accept-Language`, docs | — | — |
+| 4 | Slug helpers, `@RequestLanguage()`, `@CurrentAction()`, the history module | ✅ | ✅ |
+| 5 | Names: the character rule, sign-up, placeholders | ✅ | ✅ |
+| 6 | Menus: create, texts, "Main menu" at sign-up | ✅ | ✅ |
+| 7 | Reading: the guest's and the staff's home page, the deleted list | — | — |
+| 8 | Order, publishing, delete and restore; the restaurant's publishing | — | — |
+| 9 | SDK, `Accept-Language`, docs | — | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -113,16 +114,60 @@ nothing after a rollback; another restaurant of the partner in scope gets it. Do
 `menu-history` module doc and index row; `restaurant` and `rbac` module docs. Backend
 typecheck, lint, unit (230) and integration (276) green.
 
-### Step 5 — Menus: create, texts, "Main menu" at sign-up
+### Step 5 — Names: the character rule, sign-up, placeholders
+Notes: `src/common/name-characters.decorator.ts` — `hasNameCharacters` (every character an
+Armenian, Russian or Latin letter — a–z under its marks — a digit, a space or one of
+`& ' - . , ( ) « » “ ” " ’ –`, composed first; and at least one character that gives the
+slug a letter or digit) and `@NameCharacters()`, constraint `invalidCharacters`, empty
+left to `required`; on `SignUpRequest.restaurantName`. `slugBase` throws for a name with
+no slug instead of answering `restaurant`. `partners`: the same rule in
+`forms/field-rules.ts` (the soft sign is the one letter that gives nothing), the code in
+`FieldErrorCode`, the sign-up schema refuses with it; `fieldErrors.invalidCharacters` in
+`intl/common`, the placeholders of SPEC-0001 FR23 in `intl/signup` and `intl/login`, on
+every field of both forms. Tests: backend unit `tests/unit/common/name-characters.decorator.spec.ts`,
+the slug test (AC11 names, the throw); integration — sign-up's validation table gets
+"🍔🍔" and "!!!" → `invalidCharacters`, nothing created; `RestaurantService`'s slug test
+with the AC11 names (AC11). `partners` unit — `tests/unit/forms/field-rules.spec.ts` (the
+backend's cases), the sign-up form refuses "🍔🍔" and "!!!" with the text (AC11), both
+forms show their placeholders in hy, en, ru (AC12). Docs: `nest-dev.md` (our
+decorators; a constraint named after its code), `react-dev.md` (the code), the
+`restaurant` module doc. Typecheck, lint, unit (backend 252, partners 81) and
+integration (278) green.
+
+### Step 6 — Menus: create, texts, "Main menu" at sign-up
+Notes: `src/menu/` — `MenuController` (`create`, `findTexts`, `saveTexts`,
+`removeTexts`), `MenuService`, `MenuRepository` (`findMenu` with its translations through
+the relation, `countMenus`, `listTakenSlugs` with deleted menus by naming `deletedAt`,
+`createMenu`), `MenuTranslationRepository` (`createTranslations`, `saveTranslation` as an
+upsert, `deleteTranslation`); DTOs `MenuTextFields` (trimmed name 1–120 with
+`@NameCharacters()`, description ≤ 500, of spaces → none), `CreateMenuRequest`,
+`SaveMenuTextsRequest`, `MenuTextsParams`; `IdParams` in `src/common/dto/`. A new menu is
+last, not published, its texts in the restaurant's language, its slug `-2`, `-3` past the
+taken ones. History: create → before `{}`, after the menu and its translation; a save →
+the language's row before and after; a removal → the row before, `{}` after.
+`createMainMenu` at sign-up, the new restaurant in scope, no history.
+`RestaurantService.findRestaurantSettings`; `editMenuPolicy`, `readFullMenuPolicy` and
+four config entries; `MenuModule` imported by `auth` and `AppModule`. Shared:
+`LanguageCode` (`api/language.ts`), `menus/menus-types.ts`. Tests: integration
+`tests/integration/menu/menu-texts.spec.ts` (23) — create, last, hy texts; "Café" →
+`cafe`, `bar-2` within a restaurant, `bar` in another (AC10); 400s for no name, spaces,
+121 characters, "Бар!", 501-character description, a save with no name or "Бар!", `fr`
+(AC2, AC10); an admin creates; a cook and an accountant 403 on all four (AC7); the
+history of a create and of two renames by two people (AC8); the repository turns a
+taken slug into `MenuAddressTakenError` (`prisma-menu.repository.spec.ts`); the slug kept on rename
+(AC3); every filled language read; removing a language, the restaurant's refused; 404 for
+another restaurant's, a deleted and an unknown menu (AC9). Sign-up: one unpublished
+"Main menu" at `main` in three languages, no history (AC1). Docs: the `menu` module doc
+and index row; `rbac`, `restaurant`, `auth` module docs. Typecheck, lint, unit (backend
+252) and integration (302) green.
+
+### Step 7 — Reading: the guest's and the staff's home page, the deleted list
 Notes:
 
-### Step 6 — Reading: the guest's and the staff's home page, the deleted list
+### Step 8 — Order, publishing, delete and restore; the restaurant's publishing
 Notes:
 
-### Step 7 — Order, publishing, delete and restore; the restaurant's publishing
-Notes:
-
-### Step 8 — SDK, `Accept-Language`, docs
+### Step 9 — SDK, `Accept-Language`, docs
 Notes:
 
 ## Deviations
@@ -137,18 +182,31 @@ Notes:
   Demo has none.
 - **Step 2 — `restaurants` gets unique (`id`, `partner_id`)**, the target of the
   restaurant-owned tables' composite keys; not named in the plan.
+- **Re-plan, 2026-11-15 — names.** Implementing Step 4 found that a name with no letter
+  or digit gets the slug `restaurant`, wrong for a menu. The developer set one rule for
+  names (SPEC-0001 1.12, SPEC-0002 1.4) and placeholders on every field; the story gained
+  AC10–AC12 and `code/partners/` in its scope; a new Step 5 was planned, the old Steps 5–8
+  became 6–9.
+
+- **Step 6 — two menus created at the same moment with one slug**: the second gets 409
+  `menuAddressTaken` (`MenuAddressTakenError`, a new code in `ApiErrorCode`), not
+  retried — the developer's choice, like a restaurant's `restaurantAddressTaken`. Not in
+  the plan or the spec; the spec's §11 could name it at Document.
+- **Step 6 — the code of removing the restaurant's language** is `required` on
+  `language`: the plan said 400 without a code; the restaurant's language is the one
+  required (spec FR8).
+- **Step 6 — a save's history holds only the translation row it changed**, not the menu
+  row as well: nest-dev keeps every changed row, and the menu row does not change.
+- **Step 6 — `trimmed` moved to `src/common/trimmed.ts`**, used by sign-up and the menu
+  DTOs, instead of a second copy.
+- **Step 6 — `tests/support/staff-sign-in.ts`** (`accessTokenAt`), a sign-in helper for the
+  menu tests; the ML-0014 tests keep their own copies.
+- **Step 6 — the allowed-actions test** lists the four new menu actions of the Owner.
+- **Step 6 — the sign-up test's `// AC3` mark** moved back onto the 409 test: Step 1 had
+  put the settings test under it.
 
 ## Open issues
-- **Names allow any character** (found in Step 4, developer's decision 2026-11-15): a name
-  with no letter or digit (`🍔🍔`) gets an empty slug, and SPEC-0001 turns it into
-  `restaurant` — wrong for a menu. The developer chose one rule for every name, menu and
-  restaurant: Latin, Cyrillic and Armenian letters, digits, space and `& ' - . , ( )`,
-  at least one letter or digit; no `restaurant` fallback. The sign-up change goes into
-  this story, as a new step before Step 5.
-
-Blocked on: needs spec and plan revision — the developer runs `/spec SPEC-0001` (FR2,
-FR4, AC4) and `/spec SPEC-0002` (FR7), then `/plan ML-0015` for the new step. Step 4
-still waits for the developer's check.
+_None yet._
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

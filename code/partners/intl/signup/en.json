@@ -2,8 +2,12 @@
   "pageTitle": "Sign up your restaurant",
   "heading": "Sign up your restaurant",
   "restaurantName": "Restaurant name",
+  "restaurantNamePlaceholder": "Ararat Restaurant",
   "email": "Email",
+  "emailPlaceholder": "name@example.com",
   "password": "Password",
+  "passwordPlaceholder": "At least 8 characters",
   "passwordConfirmation": "Repeat the password",
+  "passwordConfirmationPlaceholder": "The same password again",
   "submit": "Sign up"
 }

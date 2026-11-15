@@ -1,0 +1,33 @@
+import type { Menu, MenuTranslation } from '../generated/prisma/client';
+
+/** A menu with the texts of every language filled in. */
+export type MenuWithTranslations = Menu & { translations: MenuTranslation[] };
+
+export interface MenuRepository {
+  /**
+   * The menu `menuId` of the restaurant in scope with its texts, or null when it is not
+   * there or is deleted.
+   */
+  findMenu(menuId: string): Promise<MenuWithTranslations | null>;
+
+  /** How many menus the restaurant in scope has, not counting deleted ones. */
+  countMenus(): Promise<number>;
+
+  /**
+   * Which of `slugs` a menu of the restaurant in scope already has — a deleted menu's
+   * too, which keeps its slug (SPEC-0002, FR24).
+   */
+  listTakenSlugs(slugs: string[]): Promise<string[]>;
+
+  /**
+   * A new menu in the restaurant in scope, with no texts yet. Throws
+   * `MenuAddressTakenError` when the restaurant already has `slug`.
+   */
+  createMenu(menu: {
+    slug: string;
+    published: boolean;
+    position: number;
+  }): Promise<Menu>;
+}
+
+export const menuRepositoryToken = Symbol('MenuRepository');

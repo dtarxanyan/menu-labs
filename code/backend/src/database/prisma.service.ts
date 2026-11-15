@@ -16,14 +16,16 @@ function createScopedPrismaClient(
   currentTransaction: () => RawSqlClient | undefined,
   currentClient: () => ModelClient,
 ) {
-  return new PrismaClient({
-    adapter: new PrismaPg({ connectionString: databaseUrl }),
-  })
-    // Soft delete first, so it sees the caller's call before the scope wraps it in a
-    // transaction: a delete it turns into an update is called afresh, and must not be
-    // started from inside that transaction.
-    .$extends(createSoftDeleteExtension(currentClient))
-    .$extends(createScopeExtension(scopeContext, currentTransaction));
+  return (
+    new PrismaClient({
+      adapter: new PrismaPg({ connectionString: databaseUrl }),
+    })
+      // Soft delete first, so it sees the caller's call before the scope wraps it in a
+      // transaction: a delete it turns into an update is called afresh, and must not be
+      // started from inside that transaction.
+      .$extends(createSoftDeleteExtension(currentClient))
+      .$extends(createScopeExtension(scopeContext, currentTransaction))
+  );
 }
 
 export type ScopedPrismaClient = ReturnType<typeof createScopedPrismaClient>;

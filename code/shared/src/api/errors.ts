@@ -6,6 +6,7 @@
 export type ApiErrorCode =
   | 'emailAlreadyRegistered'
   | 'restaurantAddressTaken'
+  | 'menuAddressTaken'
   | 'wrongEmailOrPassword'
   | 'tooManyAttempts'
   | 'invalidCode'

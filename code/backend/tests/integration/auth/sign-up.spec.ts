@@ -211,6 +211,17 @@ describe('POST /api/auth/sign-up, on the real application', () => {
       { restaurantName: 'n'.repeat(121) },
       { restaurantName: ['tooLong'] },
     ],
+    // AC11
+    [
+      'a name of emoji only',
+      { restaurantName: '🍔🍔' },
+      { restaurantName: ['invalidCharacters'] },
+    ],
+    [
+      'a name of signs only',
+      { restaurantName: '!!!' },
+      { restaurantName: ['invalidCharacters'] },
+    ],
     [
       'an invalid email',
       { email: 'not-an-email' },
@@ -249,7 +260,6 @@ describe('POST /api/auth/sign-up, on the real application', () => {
     },
   );
 
-  // AC3
   // ML-0015 AC1 — spec AC1, the restaurant's half
   it('gives the new restaurant the time zone Asia/Yerevan, AMD, Armenian, and leaves it unpublished', async () => {
     await signUp({
@@ -275,6 +285,50 @@ describe('POST /api/auth/sign-up, on the real application', () => {
     });
   });
 
+  // ML-0015 AC1 — spec AC1, the menu's half
+  it('gives the new restaurant one unpublished "Main menu" at main, in three languages, with no history', async () => {
+    await signUp({
+      ...validBody('main-menu'),
+      restaurantName: 'Main Menu Grill',
+    }).expect(201);
+    const restaurant = await owner.restaurant.findFirstOrThrow({
+      where: { partnerId: menuLabsPartnerId, slug: 'main-menu-grill' },
+      select: { id: true },
+    });
+
+    await expect(
+      owner.menu.findMany({
+        where: { restaurantId: restaurant.id },
+        select: {
+          slug: true,
+          published: true,
+          position: true,
+          deletedAt: true,
+          translations: {
+            select: { language: true, name: true, description: true },
+            orderBy: { language: 'asc' },
+          },
+        },
+      }),
+    ).resolves.toEqual([
+      {
+        slug: 'main',
+        published: false,
+        position: 1,
+        deletedAt: null,
+        translations: [
+          { language: 'hy', name: 'Հիմնական մենյու', description: null },
+          { language: 'en', name: 'Main menu', description: null },
+          { language: 'ru', name: 'Основное меню', description: null },
+        ],
+      },
+    ]);
+    await expect(
+      owner.menuHistory.count({ where: { restaurantId: restaurant.id } }),
+    ).resolves.toBe(0);
+  });
+
+  // AC3
   it('answers 409 to an email already on the platform, in any letter case, and creates nothing', async () => {
     await signUp(validBody('taken')).expect(201);
     const rowsBefore = await countRows();
