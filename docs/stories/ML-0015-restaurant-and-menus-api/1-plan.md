@@ -2,18 +2,18 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN a restaurant signed up after this story, WHEN it is stored, THEN its time zone is `Asia/Yerevan`, its currency AMD, its language Armenian, it is not published, and it has one unpublished "Main menu" at `main` (spec AC1)
-- [ ] AC2 — GIVEN a menu with an empty or 121-character name, a 501-character description, or no name in the restaurant's language, WHEN it is saved, THEN it is refused with 400 naming each failing field (spec AC2)
-- [ ] AC3 — GIVEN a menu "Бар", WHEN it is renamed "Night bar", THEN its slug is `bar` before and after (spec AC3)
-- [ ] AC4 — GIVEN a deleted menu with the slug `bar`, WHEN a new menu "Bar" is created, THEN it does not get `bar`; AND WHEN the deleted one is brought back, THEN it has `bar` again (spec AC4)
-- [ ] AC5 — GIVEN a restaurant not published, WHEN the guest home page is read, THEN it answers as an unknown address does; AND the staff home page answers with the restaurant marked not published (spec AC11, API side)
-- [ ] AC6 — GIVEN a published restaurant with one published and one unpublished menu, WHEN the guest home page is read, THEN only the published menu is in it; AND GIVEN none published, THEN the list is empty (spec AC12, AC13, API side)
-- [ ] AC7 — GIVEN a person with `has_full_cook_access` or `has_full_accountant_access` only, WHEN they edit or publish a menu or read the staff home page, THEN it is refused with 403 (spec AC17, AC18)
-- [ ] AC8 — GIVEN two edits of a menu's name, WHEN the history is read in the database, THEN both are there with who made them, when, and the menu before and after (spec AC20)
-- [ ] AC9 — GIVEN a menu of another restaurant, WHEN any menu endpoint names it, THEN it is not found (spec AC29)
-- [ ] AC10 — GIVEN the menu names "Бар!" and "Café", WHEN each is saved, THEN "Бар!" is refused with 400 and the code `invalidCharacters` on the name, and "Café" gets the slug `cafe` (spec AC30, menus)
-- [ ] AC11 — GIVEN restaurant names "Burger House", "Ресторан «Арарат»", "Արարատ", "Admin" and a name whose slug would run past 63 characters, WHEN they are signed up under one partner, THEN their slugs are `burger-house`, `restoran-ararat`, `ararat`, `admin-2`, and one of at most 63 characters cut at a word boundary; AND a second "Burger House" gets `burger-house-2`; AND GIVEN the names "🍔🍔" and "!!!", WHEN they are signed up, THEN each is refused with 400 and the code `invalidCharacters` on the name, in the browser and by the API, and nothing is created (SPEC-0001 AC4)
-- [ ] AC12 — GIVEN the sign-up and sign-in pages, WHEN opened in Armenian, English or Russian, THEN every field shows its placeholder from SPEC-0001 FR23 in that language (SPEC-0001 AC20)
+- [x] AC1 — GIVEN a restaurant signed up after this story, WHEN it is stored, THEN its time zone is `Asia/Yerevan`, its currency AMD, its language Armenian, it is not published, and it has one unpublished "Main menu" at `main` (spec AC1)
+- [x] AC2 — GIVEN a menu with an empty or 121-character name, a 501-character description, or no name in the restaurant's language, WHEN it is saved, THEN it is refused with 400 naming each failing field (spec AC2)
+- [x] AC3 — GIVEN a menu "Бар", WHEN it is renamed "Night bar", THEN its slug is `bar` before and after (spec AC3)
+- [x] AC4 — GIVEN a deleted menu with the slug `bar`, WHEN a new menu "Bar" is created, THEN it does not get `bar`; AND WHEN the deleted one is brought back, THEN it has `bar` again (spec AC4)
+- [x] AC5 — GIVEN a restaurant not published, WHEN the guest home page is read, THEN it answers as an unknown address does; AND the staff home page answers with the restaurant marked not published (spec AC11, API side)
+- [x] AC6 — GIVEN a published restaurant with one published and one unpublished menu, WHEN the guest home page is read, THEN only the published menu is in it; AND GIVEN none published, THEN the list is empty (spec AC12, AC13, API side)
+- [x] AC7 — GIVEN a person with `has_full_cook_access` or `has_full_accountant_access` only, WHEN they edit or publish a menu or read the staff home page, THEN it is refused with 403 (spec AC17, AC18)
+- [x] AC8 — GIVEN two edits of a menu's name, WHEN the history is read in the database, THEN both are there with who made them, when, and the menu before and after (spec AC20)
+- [x] AC9 — GIVEN a menu of another restaurant, WHEN any menu endpoint names it, THEN it is not found (spec AC29)
+- [x] AC10 — GIVEN the menu names "Бар!" and "Café", WHEN each is saved, THEN "Бар!" is refused with 400 and the code `invalidCharacters` on the name, and "Café" gets the slug `cafe` (spec AC30, menus)
+- [x] AC11 — GIVEN restaurant names "Burger House", "Ресторан «Арарат»", "Արարատ", "Admin" and a name whose slug would run past 63 characters, WHEN they are signed up under one partner, THEN their slugs are `burger-house`, `restoran-ararat`, `ararat`, `admin-2`, and one of at most 63 characters cut at a word boundary; AND a second "Burger House" gets `burger-house-2`; AND GIVEN the names "🍔🍔" and "!!!", WHEN they are signed up, THEN each is refused with 400 and the code `invalidCharacters` on the name, in the browser and by the API, and nothing is created (SPEC-0001 AC4)
+- [x] AC12 — GIVEN the sign-up and sign-in pages, WHEN opened in Armenian, English or Russian, THEN every field shows its placeholder from SPEC-0001 FR23 in that language (SPEC-0001 AC20)
 
 ## Decisions taken while planning (developer, 2026-11-15)
 
