@@ -20,7 +20,7 @@ last_updated: 2026-11-15
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -123,6 +123,9 @@ Typecheck, lint and unit (backend 266) green.
   code is exchanged, `allowed-actions` lists the same 16 actions as before, the staff
   and guest home pages answer 200; `allowed-actions` with no sign-in is 401. No code
   changed.
+- **Document — no gaps**: no current doc names the `domain` module, `DomainService`, or
+  the gate, the public list or the route policies at their old places. The roadmap's link
+  moves to `done/` with the story.
 
 ## Open issues
 _None yet._
