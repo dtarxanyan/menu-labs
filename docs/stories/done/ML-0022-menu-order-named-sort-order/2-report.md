@@ -20,7 +20,7 @@ last_updated: 2026-11-15
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -70,7 +70,10 @@ Deviations) (AC3).
   as Demo's Owner — the staff home page answers `sortOrder` and no `position`; a menu
   moved to 0 with `/sort-order` goes first; the old `/position` path is 404; `1.5` is 400
   on `sortOrder`. The two menus made for it, and their history, were removed from the
-  local database after. No code changed. <!-- deviations from the plan, story, or (if any) parent spec -->
+  local database after. No code changed.
+- **Document — no gaps**: the docs this story changed match the code; `position` is left
+  only for the kitchen station, ADR-0023's original line under its note, and
+  `data-model.md`'s "renamed from". The roadmap's link moves to `done/` with the story. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._
