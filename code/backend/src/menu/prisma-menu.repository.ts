@@ -67,6 +67,17 @@ export class PrismaMenuRepository implements MenuRepository {
     });
   }
 
+  async shiftPositions(
+    range: { from: number; to?: number },
+    step: 1 | -1,
+  ): Promise<void> {
+    // One UPDATE for the whole range, never a row at a time (nest-dev.md, Data Access).
+    await this.prisma.client.menu.updateMany({
+      where: { position: { gte: range.from, lte: range.to } },
+      data: { position: { increment: step } },
+    });
+  }
+
   setPublished(menuId: string, published: boolean): Promise<Menu> {
     return this.prisma.client.menu.update({
       where: { id: menuId },

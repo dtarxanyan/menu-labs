@@ -1,6 +1,7 @@
 import type {
   DeletedMenusData,
   GuestMenusData,
+  LocalizedTexts,
   StaffMenusData,
 } from '@menu-labs/shared/api';
 import { Inject, Injectable } from '@nestjs/common';
@@ -45,16 +46,15 @@ const mainMenuNames: Record<Language, string> = {
 /** A menu's name and description in one language, as an edit gives them. */
 export type MenuTextsInput = { name: string; description?: string };
 
-/** Every language filled in of one menu, for its edit form. */
-export type MenuTextsByLanguage = Partial<
-  Record<Language, { name: string; description: string | null }>
->;
-
 /** A menu's own row, without its texts — what the history keeps of `menus`. */
 function menuRow(menu: MenuWithTranslations): Menu {
   const row: Partial<MenuWithTranslations> = { ...menu };
   delete row.translations;
   return row as Menu;
+}
+
+function idOf(menu: Menu): string {
+  return menu.id;
 }
 
 /**
@@ -196,30 +196,25 @@ export class MenuService {
   move(editor: Editor, menuId: string, position: number): Promise<void> {
     return this.transaction.run(async () => {
       const moved = await this.findMenuOrThrow(menuId);
-      const menus = (await this.menus.listMenus({ onlyPublished: false })).map(
-        menuRow,
-      );
+      const menus = await this.listMenuRows();
       const target = Math.min(Math.max(position, 1), menus.length);
       if (target === moved.position) {
         return;
       }
       // Moving down, the ones it passes go up by one; moving up, down by one.
-      const step = target > moved.position ? -1 : 1;
-      const [low, high] =
+      const [range, step]: [{ from: number; to: number }, 1 | -1] =
         target > moved.position
-          ? [moved.position + 1, target]
-          : [target, moved.position - 1];
+          ? [{ from: moved.position + 1, to: target }, -1]
+          : [{ from: target, to: moved.position - 1 }, 1];
       const passed = menus.filter(
-        (menu) => menu.position >= low && menu.position <= high,
+        (menu) => menu.position >= range.from && menu.position <= range.to,
       );
-      const after = [await this.menus.setPosition(menuId, target)];
-      for (const menu of passed) {
-        after.push(await this.menus.setPosition(menu.id, menu.position + step));
-      }
+      await this.menus.shiftPositions(range, step);
+      await this.menus.setPosition(menuId, target);
       await this.menuHistory.record(
         editor,
         { menus: [menuRow(moved), ...passed] },
-        { menus: after },
+        { menus: await this.listMenuRows([menuId, ...passed.map(idOf)]) },
       );
     });
   }
@@ -251,17 +246,20 @@ export class MenuService {
   delete(editor: Editor, menuId: string): Promise<void> {
     return this.transaction.run(async () => {
       const deleted = await this.findMenuOrThrow(menuId);
-      const following = (await this.menus.listMenus({ onlyPublished: false }))
-        .map(menuRow)
-        .filter((menu) => menu.position > deleted.position);
-      const after = [await this.menus.deleteMenu(menuId)];
-      for (const menu of following) {
-        after.push(await this.menus.setPosition(menu.id, menu.position - 1));
-      }
+      const following = (await this.listMenuRows()).filter(
+        (menu) => menu.position > deleted.position,
+      );
+      const deletedAfter = await this.menus.deleteMenu(menuId);
+      await this.menus.shiftPositions({ from: deleted.position + 1 }, -1);
       await this.menuHistory.record(
         editor,
         { menus: [menuRow(deleted), ...following] },
-        { menus: after },
+        {
+          menus: [
+            deletedAfter,
+            ...(await this.listMenuRows(following.map(idOf))),
+          ],
+        },
       );
     });
   }
@@ -276,26 +274,22 @@ export class MenuService {
       if (!deleted) {
         throw new NotFoundError();
       }
-      const menus = (await this.menus.listMenus({ onlyPublished: false })).map(
-        menuRow,
-      );
+      const menus = await this.listMenuRows();
       const target = Math.min(deleted.position, menus.length + 1);
       const following = menus.filter((menu) => menu.position >= target);
-      const after: Menu[] = [];
-      for (const menu of following) {
-        after.push(await this.menus.setPosition(menu.id, menu.position + 1));
-      }
-      after.unshift(await this.menus.restoreMenu(menuId, target));
+      // While it is still deleted, so the shift leaves it alone.
+      await this.menus.shiftPositions({ from: target }, 1);
+      await this.menus.restoreMenu(menuId, target);
       await this.menuHistory.record(
         editor,
         { menus: [deleted, ...following] },
-        { menus: after },
+        { menus: await this.listMenuRows([menuId, ...following.map(idOf)]) },
       );
     });
   }
 
   /** Every language filled in of the menu `menuId`, with no fallback (SPEC-0002, FR8). */
-  async findTexts(menuId: string): Promise<MenuTextsByLanguage> {
+  async findTexts(menuId: string): Promise<LocalizedTexts> {
     const menu = await this.findMenuOrThrow(menuId);
     return Object.fromEntries(
       menu.translations.map((translation) => [
@@ -341,11 +335,12 @@ export class MenuService {
     language: Language,
   ): Promise<void> {
     return this.transaction.run(async () => {
+      // The menu first, as every operation: one not here is 404, whatever the language.
+      const menu = await this.findMenuOrThrow(menuId);
       const restaurant = await this.restaurantInScope();
       if (language === restaurant.language) {
         throw new ValidationFailedError({ language: ['required'] });
       }
-      const menu = await this.findMenuOrThrow(menuId);
       const removed = this.translationsIn(menu, language);
       if (removed.length === 0) {
         return;
@@ -377,6 +372,14 @@ export class MenuService {
       throw new Error(`Menu ${menu.id} has no texts in ${restaurantLanguage}`);
     }
     return texts;
+  }
+
+  /** The menus not deleted, in order, as rows — only `menuIds` when given. */
+  private async listMenuRows(menuIds?: string[]): Promise<Menu[]> {
+    const menus = (await this.menus.listMenus({ onlyPublished: false })).map(
+      menuRow,
+    );
+    return menuIds ? menus.filter((menu) => menuIds.includes(menu.id)) : menus;
   }
 
   private translationsIn(menu: MenuWithTranslations, language: Language) {

@@ -414,6 +414,11 @@ describe('creating a menu and its texts, on the real application', () => {
         .expect(404, notFound);
       await call('get', `/menus/${deleted.id}/texts`).expect(404, notFound);
       await call('get', `/menus/${unknownMenuId}/texts`).expect(404, notFound);
+      // The restaurant's own language too: the menu is looked for first.
+      await call('delete', `/menus/${unknownMenuId}/texts/hy`).expect(
+        404,
+        notFound,
+      );
       await expect(storedTexts(ofA1.id)).resolves.toHaveLength(1);
     });
   });

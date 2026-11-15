@@ -265,6 +265,12 @@ depend on the repository, never on the client.
   `ApiError` by the repository that wrote it — `isUniqueViolation(error, indexName)` from
   `src/database/unique-violation.ts`. The database rule is the final check: a read before
   the write cannot stop another request from writing the same value in between.
+- **Never write rows one at a time in a loop** (decided 2026-11-15, reviewing ML-0015).
+  A change to many rows is one statement: `updateMany` (with `increment` / `decrement`
+  for a shift), `createMany`, `deleteMany`. When the rows after the change are needed —
+  for an edit's history — read them back in one query. A loop of writes is allowed only
+  when each row needs a value no single statement can give, and then it carries a
+  comment saying why.
 - **Logic lives in the application, not in the database** (decided 2026-11-07, planning
   ML-0007). The database holds the data and the rules that protect it — constraints,
   Row-Level Security policies, column defaults, grants. No stored functions, procedures

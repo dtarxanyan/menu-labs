@@ -93,6 +93,39 @@ describe('the API client', () => {
     );
   });
 
+  it('asks for the page’s language with Accept-Language, when the app gives one', async () => {
+    fetchMock.mockResolvedValue(
+      jsonAnswer(200, { data: { restaurant: { name: 'Demo' }, menus: [] } }),
+    );
+
+    await createApiClient({
+      ...browserOptions,
+      requestHost: 'demo.menulabs.localhost',
+      language: 'ru',
+    }).menus.getGuestMenus();
+
+    expect(fetchMock.mock.calls[0][1].headers).toEqual({
+      'x-request-host': 'demo.menulabs.localhost',
+      'accept-language': 'ru',
+    });
+  });
+
+  it('sends a PUT and a DELETE as the API expects them', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    const menus = createApiClient(browserOptions).menus;
+
+    await expect(menus.move('menu-id', { position: 2 })).resolves.toEqual({
+      outcome: 'success',
+      data: undefined,
+    });
+    await menus.delete('menu-id');
+
+    expect(fetchMock.mock.calls.map((call) => call[1].method)).toEqual([
+      'PUT',
+      'DELETE',
+    ]);
+  });
+
   it('sends no cookies when the app does not ask for them, as a server render', async () => {
     fetchMock.mockResolvedValue(jsonAnswer(200, { data: {} }));
 

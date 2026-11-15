@@ -12,6 +12,13 @@
 > The SDK has an `rbac` group, `api.rbac.getAllowedActions()`, typed by
 > `AllowedActionsData`.
 
+> **Note, 2026-11-15 (ML-0015).** The SDK has a `menus` group — `getGuestMenus`,
+> `getStaffMenus`, `getDeletedMenus`, `getTexts`, `create`, `saveTexts`, `removeTexts`,
+> `move`, `publish`, `unpublish`, `delete`, `restore` — and a `restaurant` group,
+> `publish` and `unpublish`; calls may be `PUT` and `DELETE`. `createApiClient` takes an
+> optional `language` (`LanguageCode`), sent as `Accept-Language` so the API answers
+> texts in it.
+
 ## Context
 
 The first frontend (ML-0009, `code/partners/`) got its own API client: the API's address

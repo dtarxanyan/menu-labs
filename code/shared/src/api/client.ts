@@ -1,6 +1,9 @@
 import { authApi } from '@menu-labs/shared/api/auth/auth-api';
+import type { LanguageCode } from '@menu-labs/shared/api/language';
+import { menusApi } from '@menu-labs/shared/api/menus/menus-api';
 import { pagesApi } from '@menu-labs/shared/api/pages/pages-api';
 import { rbacApi } from '@menu-labs/shared/api/rbac/rbac-api';
+import { restaurantApi } from '@menu-labs/shared/api/restaurant/restaurant-api';
 import type {
   ApiErrorBody,
   ApiErrorCode,
@@ -21,6 +24,12 @@ export type ApiClientOptions = {
   requestHost: string;
   /** A browser app: true, so the API's cookies go with the call and come back. */
   sendCookies: boolean;
+  /**
+   * The language the page is in, sent as `Accept-Language`: the API answers every text
+   * in it, else in the restaurant's (nest-dev.md, Texts in several languages). None
+   * sends no header.
+   */
+  language?: LanguageCode;
 };
 
 /** What a call came back with — the two shapes the API answers in, or no answer at all. */
@@ -34,7 +43,7 @@ export type ApiResult<Data> =
     }
   | { outcome: 'networkFailure' };
 
-export type HttpMethod = 'GET' | 'POST';
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 /** Sends one call; each module's functions are built on it. */
 export type SendToApi = <Data>(
@@ -57,7 +66,13 @@ export function apiAddressFromTemplate(
 /** One client per app, with a group of functions per API module. */
 export function createApiClient(options: ApiClientOptions) {
   const send = createSender(options);
-  return { auth: authApi(send), pages: pagesApi(send), rbac: rbacApi(send) };
+  return {
+    auth: authApi(send),
+    menus: menusApi(send),
+    pages: pagesApi(send),
+    rbac: rbacApi(send),
+    restaurant: restaurantApi(send),
+  };
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
@@ -77,6 +92,9 @@ function createSender(options: ApiClientOptions): SendToApi {
             ? {}
             : { 'content-type': 'application/json' }),
           [options.requestHostHeader]: options.requestHost,
+          ...(options.language === undefined
+            ? {}
+            : { 'accept-language': options.language }),
         },
         credentials: options.sendCookies ? 'include' : 'omit',
         body:
@@ -86,7 +104,8 @@ function createSender(options: ApiClientOptions): SendToApi {
       return { outcome: 'networkFailure' };
     }
 
-    // A 204 has no body (api-contracts.md): `exchange` and `sign-out` answer with one.
+    // A 204 has no body (api-contracts.md): `exchange`, `sign-out` and every edit of a
+    // menu answer with one.
     if (response.status === noContentStatus) {
       return { outcome: 'success', data: undefined as Data };
     }

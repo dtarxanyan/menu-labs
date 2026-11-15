@@ -43,8 +43,17 @@ export interface MenuRepository {
     position: number;
   }): Promise<Menu>;
 
-  /** Moves one menu to `position`; the others are moved by the caller. */
+  /** Moves one menu to `position`; the others are moved by `shiftPositions`. */
   setPosition(menuId: string, position: number): Promise<Menu>;
+
+  /**
+   * Moves every menu not deleted whose position is from `from` to `to` (to the end when
+   * none) by `step`, in one statement.
+   */
+  shiftPositions(
+    range: { from: number; to?: number },
+    step: 1 | -1,
+  ): Promise<void>;
 
   /** Publishes or unpublishes one menu. */
   setPublished(menuId: string, published: boolean): Promise<Menu>;

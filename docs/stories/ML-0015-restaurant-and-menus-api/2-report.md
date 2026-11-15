@@ -18,9 +18,9 @@ last_updated: 2026-11-15
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
-| Test | — |
+| Implement | ✅ |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -37,7 +37,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 6 | Menus: create, texts, "Main menu" at sign-up | ✅ | ✅ |
 | 7 | Reading: the guest's and the staff's home page, the deleted list | ✅ | ✅ |
 | 8 | Order, publishing, delete and restore; the restaurant's publishing | ✅ | ✅ |
-| 9 | SDK, `Accept-Language`, docs | — | — |
+| 9 | SDK, `Accept-Language`, docs | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -149,7 +149,7 @@ the language's row before and after; a removal → the row before, `{}` after.
 `RestaurantService.findRestaurantSettings`; `editMenuPolicy`, `readFullMenuPolicy` and
 four config entries; `MenuModule` imported by `auth` and `AppModule`. Shared:
 `LanguageCode` (`api/language.ts`), `menus/menus-types.ts`. Tests: integration
-`tests/integration/menu/menu-texts.spec.ts` (23) — create, last, hy texts; "Café" →
+`tests/integration/menu/menu-texts.spec.ts` (22) — create, last, hy texts; "Café" →
 `cafe`, `bar-2` within a restaurant, `bar` in another (AC10); 400s for no name, spaces,
 121 characters, "Бар!", 501-character description, a save with no name or "Бар!", `fr`
 (AC2, AC10); an admin creates; a cook and an accountant 403 on all four (AC7); the
@@ -206,7 +206,18 @@ actions. Docs: `menu`, `restaurant`, `rbac` module docs. Typecheck, lint, unit (
 252) and integration (329) green.
 
 ### Step 9 — SDK, `Accept-Language`, docs
-Notes:
+Notes: `code/shared/src/api/menus/menus-api.ts` — `api.menus.getGuestMenus`,
+`getStaffMenus`, `getDeletedMenus`, `getTexts`, `create`, `saveTexts`, `removeTexts`,
+`move`, `publish`, `unpublish`, `delete`, `restore`; `restaurant/restaurant-api.ts` —
+`api.restaurant.publish`, `unpublish`; `HttpMethod` takes `PUT` and `DELETE`;
+`createApiClient({ …, language })` sends `Accept-Language` only when given. The fake
+clients of `admin` and `partners` have both groups. Tests: shared unit
+`tests/unit/api/menus/menus-api.spec.ts` (each function, its method and path),
+`restaurant/restaurant-api.spec.ts`, `client.spec.ts` — the header with `language`, none
+without, a `PUT` and a `DELETE` with a 204. Docs: `api-contracts.md` — texts in one
+language, the menu and restaurant endpoints with their shapes; a note in ADR-0021 (its
+old lines left as they were, not reformatted). Typecheck, lint and unit green in all five
+projects (shared 36, backend 252, partners 81, admin 40).
 
 ## Deviations
 - **Step 1 — one migration per step**, not one for the story: this one adds the
@@ -248,6 +259,19 @@ Notes:
   the menu's, and publishing the restaurant is an edit of the menu (FR28).
 - **Step 8 — a change that changes nothing records no history**: publishing a published
   menu or restaurant, moving to the same place.
+
+- **Review — four findings.** (1) HIGH, skipped by the developer as not happening in
+  practice: two edits of one restaurant's menus at the same moment can give two menus
+  one position, or leave a gap, since each reads the positions before writing them; no
+  lock is taken. Known and accepted, not fixed. (2) LOW, fixed (Step 6): `removeTexts`
+  looks for the menu before checking the language, so a menu not here is 404 in every
+  language; the 404 test covers it. (3) LOW, fixed (Step 6): `MenuService.findTexts`
+  returns the shared `LocalizedTexts` instead of a copy of it. (4) fixed (Step 8):
+  `move`, `delete` and `restore` shift the other menus with one `updateMany` and read the
+  rows back once, instead of an `UPDATE` per row — `MenuRepository.shiftPositions`; the
+  rule "never write rows one at a time in a loop" added to `nest-dev.md`, Data Access, at
+  the developer's demand. Backend typecheck, lint, unit (252) and integration (329)
+  green after.
 
 ## Open issues
 _None yet._
