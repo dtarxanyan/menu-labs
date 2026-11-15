@@ -11,17 +11,52 @@ import {
 } from '@nestjs/common';
 import { SignedInStaff } from '../auth/signed-in-staff.decorator';
 import { IdParams } from '../common/dto/id.params';
+import { RequestLanguage } from '../common/request-language.decorator';
+import type { Language } from '../generated/prisma/client';
 import { CurrentAction } from '../rbac/current-action.decorator';
 import { CreateMenuRequest } from './dto/create-menu.request';
 import { CreatedMenuResponse } from './dto/created-menu.response';
+import { DeletedMenusResponse } from './dto/deleted-menus.response';
+import { GuestMenusResponse } from './dto/guest-menus.response';
 import { MenuTextsParams } from './dto/menu-texts.params';
 import { MenuTextsResponse } from './dto/menu-texts.response';
 import { SaveMenuTextsRequest } from './dto/save-menu-texts.request';
+import { StaffMenusResponse } from './dto/staff-menus.response';
 import { MenuService } from './menu.service';
 
 @Controller('menus')
 export class MenuController {
   constructor(private readonly menuService: MenuService) {}
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  async listForGuests(
+    @RequestLanguage() language: Language | undefined,
+  ): Promise<GuestMenusResponse> {
+    return new GuestMenusResponse(
+      await this.menuService.listForGuests(language),
+    );
+  }
+
+  @Get('staff')
+  @HttpCode(HttpStatus.OK)
+  async listForStaff(
+    @RequestLanguage() language: Language | undefined,
+  ): Promise<StaffMenusResponse> {
+    return new StaffMenusResponse(
+      await this.menuService.listForStaff(language),
+    );
+  }
+
+  @Get('deleted')
+  @HttpCode(HttpStatus.OK)
+  async listDeleted(
+    @RequestLanguage() language: Language | undefined,
+  ): Promise<DeletedMenusResponse> {
+    return new DeletedMenusResponse(
+      await this.menuService.listDeleted(language),
+    );
+  }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

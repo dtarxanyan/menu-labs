@@ -18,6 +18,26 @@ export class PrismaMenuRepository implements MenuRepository {
     });
   }
 
+  listMenus(filter: {
+    onlyPublished: boolean;
+  }): Promise<MenuWithTranslations[]> {
+    return this.prisma.client.menu.findMany({
+      where: filter.onlyPublished ? { published: true } : {},
+      include: { translations: { orderBy: { language: 'asc' } } },
+      // Ids are UUID v7, ordered by time: they settle two at one position.
+      orderBy: [{ position: 'asc' }, { id: 'asc' }],
+    });
+  }
+
+  listDeletedMenus(): Promise<MenuWithTranslations[]> {
+    return this.prisma.client.menu.findMany({
+      // Naming `deletedAt` lets the deleted menus in (nest-dev.md, Soft deletes).
+      where: { deletedAt: { not: null } },
+      include: { translations: { orderBy: { language: 'asc' } } },
+      orderBy: [{ deletedAt: 'desc' }, { id: 'asc' }],
+    });
+  }
+
   countMenus(): Promise<number> {
     return this.prisma.client.menu.count();
   }

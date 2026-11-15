@@ -1,5 +1,6 @@
 import type { Type } from '@nestjs/common';
 import type { MethodName } from '../common/method-name';
+import { MenuController } from '../menu/menu.controller';
 import { PagesController } from '../pages/pages.controller';
 import { AuthController } from './auth.controller';
 
@@ -61,6 +62,12 @@ export const publicEndpoints: PublicEndpoint[] = [
     controller: PagesController,
     method: 'links',
     publicOn: ['partnerDomain', 'restaurantAddress'],
+  }),
+  // Guests read the restaurant's menus with no sign-in (SPEC-0002, FR18).
+  publicEndpoint({
+    controller: MenuController,
+    method: 'listForGuests',
+    publicOn: 'restaurantAddress',
   }),
 ];
 

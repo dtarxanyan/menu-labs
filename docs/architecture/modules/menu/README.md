@@ -18,9 +18,18 @@ menu — categories and dishes — is not here yet. Who changed what is kept by
 
 ## What it provides
 
+Endpoints (types in `@menu-labs/shared/api`, `menus-types.ts`); texts come back in the
+`Accept-Language` language, else the restaurant's:
+
+- `GET /api/menus` — the guest's home page, open on a restaurant's address; 404 when the
+  restaurant is not published.
+- `GET /api/menus/staff` — every menu not deleted; `readFullMenuPolicy`.
+- `GET /api/menus/deleted` — the last deleted first; `editMenuPolicy`.
 - `POST /api/menus`, `GET /api/menus/:id/texts`, `PUT` and `DELETE
-/api/menus/:id/texts/:language` — closed, `editMenuPolicy` (types in
-  `@menu-labs/shared/api`, `menus-types.ts`).
+/api/menus/:id/texts/:language` — `editMenuPolicy`.
+
+Services:
+
 - `MenuService` — `createMainMenu()`: "Main menu" at `main` for the restaurant in scope,
   called by sign-up (SPEC-0002, FR2).
 

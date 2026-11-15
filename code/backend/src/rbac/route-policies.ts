@@ -1,6 +1,6 @@
 import { AuthController } from '../auth/auth.controller';
 import { MenuController } from '../menu/menu.controller';
-import { basePolicy, editMenuPolicy } from './policies';
+import { basePolicy, editMenuPolicy, readFullMenuPolicy } from './policies';
 import { RbacController } from './rbac.controller';
 import { routePolicy, type RoutePolicy } from './route-policy';
 
@@ -24,6 +24,16 @@ export const routePolicies: RoutePolicy[] = [
     controller: RbacController,
     method: 'allowedActions',
     policy: basePolicy,
+  }),
+  routePolicy({
+    controller: MenuController,
+    method: 'listForStaff',
+    policy: readFullMenuPolicy,
+  }),
+  routePolicy({
+    controller: MenuController,
+    method: 'listDeleted',
+    policy: editMenuPolicy,
   }),
   routePolicy({
     controller: MenuController,

@@ -125,6 +125,8 @@ describe('GET /api/rbac/allowed-actions, on the real application', () => {
       'auth.signOut',
       'menu.create',
       'menu.findTexts',
+      'menu.listDeleted',
+      'menu.listForStaff',
       'menu.removeTexts',
       'menu.saveTexts',
       'rbac.allowedActions',

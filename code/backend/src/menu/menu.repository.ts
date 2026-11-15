@@ -10,6 +10,17 @@ export interface MenuRepository {
    */
   findMenu(menuId: string): Promise<MenuWithTranslations | null>;
 
+  /**
+   * The menus of the restaurant in scope in their order, with their texts — deleted
+   * ones left out, and unpublished ones too when `onlyPublished`.
+   */
+  listMenus(filter: {
+    onlyPublished: boolean;
+  }): Promise<MenuWithTranslations[]>;
+
+  /** The deleted menus of the restaurant in scope, the last deleted first. */
+  listDeletedMenus(): Promise<MenuWithTranslations[]>;
+
   /** How many menus the restaurant in scope has, not counting deleted ones. */
   countMenus(): Promise<number>;
 

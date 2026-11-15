@@ -36,8 +36,12 @@ export type { LanguageCode } from '@menu-labs/shared/api/language';
 export type {
   CreatedMenuData,
   CreateMenuRequestBody,
+  DeletedMenusData,
+  GuestMenusData,
   LocalizedTexts,
   MenuTexts,
   MenuTextsData,
   MenuTextsRequestBody,
+  StaffMenu,
+  StaffMenusData,
 } from '@menu-labs/shared/api/menus/menus-types';

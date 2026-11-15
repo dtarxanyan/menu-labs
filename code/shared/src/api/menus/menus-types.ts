@@ -33,3 +33,36 @@ export type LocalizedTexts = Partial<Record<LanguageCode, MenuTexts>>;
 export type MenuTextsData = {
   texts: LocalizedTexts;
 };
+
+/**
+ * `GET /api/menus` — the guest's home page, open on a restaurant's address: the published
+ * menus in order, each name in the request's language or else the restaurant's.
+ */
+export type GuestMenusData = {
+  restaurant: { name: string };
+  menus: { slug: string; name: string }[];
+};
+
+/** One menu as staff see it on the home page — texts in one language, as for a guest. */
+export type StaffMenu = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  published: boolean;
+  position: number;
+};
+
+/**
+ * `GET /api/menus/staff` — every menu not deleted, published or not, in order, and the
+ * restaurant's language, which an edit form opens in.
+ */
+export type StaffMenusData = {
+  restaurant: { name: string; language: LanguageCode; published: boolean };
+  menus: StaffMenu[];
+};
+
+/** `GET /api/menus/deleted` — the deleted menus, the last deleted first. */
+export type DeletedMenusData = {
+  menus: { id: string; slug: string; name: string; deletedAt: string }[];
+};

@@ -35,7 +35,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 4 | Slug helpers, `@RequestLanguage()`, `@CurrentAction()`, the history module | ✅ | ✅ |
 | 5 | Names: the character rule, sign-up, placeholders | ✅ | ✅ |
 | 6 | Menus: create, texts, "Main menu" at sign-up | ✅ | ✅ |
-| 7 | Reading: the guest's and the staff's home page, the deleted list | — | — |
+| 7 | Reading: the guest's and the staff's home page, the deleted list | ✅ | ✅ |
 | 8 | Order, publishing, delete and restore; the restaurant's publishing | — | — |
 | 9 | SDK, `Accept-Language`, docs | — | — |
 
@@ -162,7 +162,24 @@ and index row; `rbac`, `restaurant`, `auth` module docs. Typecheck, lint, unit (
 252) and integration (302) green.
 
 ### Step 7 — Reading: the guest's and the staff's home page, the deleted list
-Notes:
+Notes: `MenuController.listForGuests` (`GET /api/menus`, on the public list for
+restaurant addresses), `listForStaff` (`GET /api/menus/staff`, `readFullMenuPolicy`),
+`listDeleted` (`GET /api/menus/deleted`, `editMenuPolicy`), each with
+`@RequestLanguage()`. `MenuService` picks one language's row for name and description
+together: the one asked for, else the restaurant's; a menu with neither is a bug and
+throws. A restaurant not published → `NotFoundError`, the body of an unknown address.
+`MenuRepository.listMenus({ onlyPublished })` by position, `listDeletedMenus()` by
+`deletedAt`, the last first — the plan named no order. Shared: `GuestMenusData`,
+`StaffMenu`, `StaffMenusData`, `DeletedMenusData`. Tests: integration
+`tests/integration/menu/menu-home.spec.ts` (12) — the guest sees only published menus in
+order, an empty list when none (AC6); an unpublished restaurant answers the unknown
+address's 404, the staff home page marks it not published (AC5); `Accept-Language: en`
+gives English where filled, the restaurant's language elsewhere, name and description
+from one language; closed on the partner's domain; the cook reads the staff home page,
+the accountant 403, both 403 on the deleted list (AC7); the deleted list with its dates.
+The allowed-actions test lists `menu.listForStaff` and `menu.listDeleted`. Docs: the
+`menu` module doc. Typecheck, lint, unit (backend 252) and integration (314) green; the
+route tests (closed by default, every route has a policy) pass.
 
 ### Step 8 — Order, publishing, delete and restore; the restaurant's publishing
 Notes:

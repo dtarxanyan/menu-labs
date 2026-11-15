@@ -1,10 +1,15 @@
+import type {
+  DeletedMenusData,
+  GuestMenusData,
+  StaffMenusData,
+} from '@menu-labs/shared/api';
 import { Inject, Injectable } from '@nestjs/common';
 import { NotFoundError } from '../common/errors/not-found.error';
 import { ValidationFailedError } from '../common/errors/validation-failed.error';
 import { slugBase, slugCandidate } from '../common/slug';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
-import type { Language } from '../generated/prisma/client';
+import type { Language, MenuTranslation } from '../generated/prisma/client';
 import {
   MenuHistoryService,
   type Editor,
@@ -110,6 +115,68 @@ export class MenuService {
     });
   }
 
+  /**
+   * The guest's home page: the restaurant's name and its published menus in order
+   * (SPEC-0002, FR13). A restaurant not published answers as an unknown address does
+   * (FR16).
+   */
+  async listForGuests(language?: Language): Promise<GuestMenusData> {
+    const restaurant = await this.restaurantInScope();
+    if (!restaurant.published) {
+      throw new NotFoundError();
+    }
+    const menus = await this.menus.listMenus({ onlyPublished: true });
+    return {
+      restaurant: { name: restaurant.name },
+      menus: menus.map((menu) => ({
+        slug: menu.slug,
+        name: this.textsToShow(menu, language, restaurant.language).name,
+      })),
+    };
+  }
+
+  /**
+   * The staff's home page: every menu not deleted, published or not, and the
+   * restaurant's language and "published" flag (SPEC-0002, FR20).
+   */
+  async listForStaff(language?: Language): Promise<StaffMenusData> {
+    const restaurant = await this.restaurantInScope();
+    const menus = await this.menus.listMenus({ onlyPublished: false });
+    return {
+      restaurant: {
+        name: restaurant.name,
+        language: restaurant.language,
+        published: restaurant.published,
+      },
+      menus: menus.map((menu) => {
+        const texts = this.textsToShow(menu, language, restaurant.language);
+        return {
+          id: menu.id,
+          slug: menu.slug,
+          name: texts.name,
+          description: texts.description,
+          published: menu.published,
+          position: menu.position,
+        };
+      }),
+    };
+  }
+
+  /** The deleted menus, the last deleted first, for staff to bring one back (FR24). */
+  async listDeleted(language?: Language): Promise<DeletedMenusData> {
+    const restaurant = await this.restaurantInScope();
+    const menus = await this.menus.listDeletedMenus();
+    return {
+      menus: menus.map((menu) => ({
+        id: menu.id,
+        slug: menu.slug,
+        name: this.textsToShow(menu, language, restaurant.language).name,
+        // Listed only when deleted, so the mark is there.
+        deletedAt: (menu.deletedAt as Date).toISOString(),
+      })),
+    };
+  }
+
   /** Every language filled in of the menu `menuId`, with no fallback (SPEC-0002, FR8). */
   async findTexts(menuId: string): Promise<MenuTextsByLanguage> {
     const menu = await this.findMenuOrThrow(menuId);
@@ -169,6 +236,30 @@ export class MenuService {
       await this.translations.deleteTranslation(menuId, language);
       await this.menuHistory.record(editor, { menu_translations: removed }, {});
     });
+  }
+
+  /**
+   * The texts a reader gets: in the language asked for, else in the restaurant's — the
+   * name and description of one language together (nest-dev.md, Texts in several
+   * languages).
+   */
+  private textsToShow(
+    menu: MenuWithTranslations,
+    requestedLanguage: Language | undefined,
+    restaurantLanguage: Language,
+  ): MenuTranslation {
+    const texts =
+      menu.translations.find(
+        (translation) => translation.language === requestedLanguage,
+      ) ??
+      menu.translations.find(
+        (translation) => translation.language === restaurantLanguage,
+      );
+    if (!texts) {
+      // The restaurant's language cannot be removed (FR8); a menu without it is a bug.
+      throw new Error(`Menu ${menu.id} has no texts in ${restaurantLanguage}`);
+    }
+    return texts;
   }
 
   private translationsIn(menu: MenuWithTranslations, language: Language) {
