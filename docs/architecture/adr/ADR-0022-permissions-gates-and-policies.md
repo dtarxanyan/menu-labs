@@ -14,6 +14,12 @@
 > `src/app/route-policies.ts`, beside the public list; the gate (`PermissionGate`) and
 > `GET /api/rbac/allowed-actions` moved to `auth`, which gives `rbac` the restaurant's
 > company. Paths, action names and policies are unchanged; the rest stands.
+
+> **Note, 2026-11-15 ([ADR-0028](ADR-0028-api-paths-by-audience.md), ML-0024).** With a
+> controller per audience, the menus' action names are `publicMenu.list` (public),
+> `staffMenu.*` and `staffRestaurant.*` (were `menu.*` and `restaurant.*`); the rule
+> `<controller>.<method>` stands.
+
 ## Context
 
 Until now the API asks one question of a signed-in person at a restaurant: do they hold

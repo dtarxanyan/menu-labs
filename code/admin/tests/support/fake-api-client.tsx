@@ -12,29 +12,35 @@ export function createFakeApiClient() {
       getSession: vi.fn<ApiClient['auth']['getSession']>(),
       signOut: vi.fn<ApiClient['auth']['signOut']>(),
     },
-    menus: {
-      getGuestMenus: vi.fn<ApiClient['menus']['getGuestMenus']>(),
-      getStaffMenus: vi.fn<ApiClient['menus']['getStaffMenus']>(),
-      getDeletedMenus: vi.fn<ApiClient['menus']['getDeletedMenus']>(),
-      getTexts: vi.fn<ApiClient['menus']['getTexts']>(),
-      create: vi.fn<ApiClient['menus']['create']>(),
-      saveTexts: vi.fn<ApiClient['menus']['saveTexts']>(),
-      removeTexts: vi.fn<ApiClient['menus']['removeTexts']>(),
-      move: vi.fn<ApiClient['menus']['move']>(),
-      publish: vi.fn<ApiClient['menus']['publish']>(),
-      unpublish: vi.fn<ApiClient['menus']['unpublish']>(),
-      delete: vi.fn<ApiClient['menus']['delete']>(),
-      restore: vi.fn<ApiClient['menus']['restore']>(),
-    },
     pages: {
       getLinks: vi.fn<ApiClient['pages']['getLinks']>(),
     },
     rbac: {
       getAllowedActions: vi.fn<ApiClient['rbac']['getAllowedActions']>(),
     },
-    restaurant: {
-      publish: vi.fn<ApiClient['restaurant']['publish']>(),
-      unpublish: vi.fn<ApiClient['restaurant']['unpublish']>(),
+    public: {
+      menus: {
+        list: vi.fn<ApiClient['public']['menus']['list']>(),
+      },
+    },
+    staff: {
+      menus: {
+        list: vi.fn<ApiClient['staff']['menus']['list']>(),
+        listDeleted: vi.fn<ApiClient['staff']['menus']['listDeleted']>(),
+        getTexts: vi.fn<ApiClient['staff']['menus']['getTexts']>(),
+        create: vi.fn<ApiClient['staff']['menus']['create']>(),
+        saveTexts: vi.fn<ApiClient['staff']['menus']['saveTexts']>(),
+        removeTexts: vi.fn<ApiClient['staff']['menus']['removeTexts']>(),
+        move: vi.fn<ApiClient['staff']['menus']['move']>(),
+        publish: vi.fn<ApiClient['staff']['menus']['publish']>(),
+        unpublish: vi.fn<ApiClient['staff']['menus']['unpublish']>(),
+        delete: vi.fn<ApiClient['staff']['menus']['delete']>(),
+        restore: vi.fn<ApiClient['staff']['menus']['restore']>(),
+      },
+      restaurant: {
+        publish: vi.fn<ApiClient['staff']['restaurant']['publish']>(),
+        unpublish: vi.fn<ApiClient['staff']['restaurant']['unpublish']>(),
+      },
     },
   } satisfies ApiClient;
 }

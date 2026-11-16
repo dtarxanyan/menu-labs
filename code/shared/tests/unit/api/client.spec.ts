@@ -102,7 +102,7 @@ describe('the API client', () => {
       ...browserOptions,
       requestHost: 'demo.menulabs.localhost',
       language: 'ru',
-    }).menus.getGuestMenus();
+    }).public.menus.list();
 
     expect(fetchMock.mock.calls[0][1].headers).toEqual({
       'x-request-host': 'demo.menulabs.localhost',
@@ -110,9 +110,24 @@ describe('the API client', () => {
     });
   });
 
+  // ML-0024 AC4
+  it('groups the menus by audience, with no group of the old paths left', () => {
+    const api = createApiClient(browserOptions);
+
+    expect(Object.keys(api).sort()).toEqual([
+      'auth',
+      'pages',
+      'public',
+      'rbac',
+      'staff',
+    ]);
+    expect(Object.keys(api.public)).toEqual(['menus']);
+    expect(Object.keys(api.staff).sort()).toEqual(['menus', 'restaurant']);
+  });
+
   it('sends a PUT and a DELETE as the API expects them', async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
-    const menus = createApiClient(browserOptions).menus;
+    const menus = createApiClient(browserOptions).staff.menus;
 
     await expect(menus.move('menu-id', { sortOrder: 2 })).resolves.toEqual({
       outcome: 'success',

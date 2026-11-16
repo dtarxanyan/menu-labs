@@ -1,9 +1,10 @@
 import { authApi } from '@menu-labs/shared/api/auth/auth-api';
 import type { LanguageCode } from '@menu-labs/shared/api/language';
-import { menusApi } from '@menu-labs/shared/api/menus/menus-api';
 import { pagesApi } from '@menu-labs/shared/api/pages/pages-api';
+import { publicMenusApi } from '@menu-labs/shared/api/public/menus-api';
 import { rbacApi } from '@menu-labs/shared/api/rbac/rbac-api';
-import { restaurantApi } from '@menu-labs/shared/api/restaurant/restaurant-api';
+import { staffMenusApi } from '@menu-labs/shared/api/staff/menus-api';
+import { staffRestaurantApi } from '@menu-labs/shared/api/staff/restaurant-api';
 import type {
   ApiErrorBody,
   ApiErrorCode,
@@ -68,10 +69,14 @@ export function createApiClient(options: ApiClientOptions) {
   const send = createSender(options);
   return {
     auth: authApi(send),
-    menus: menusApi(send),
     pages: pagesApi(send),
     rbac: rbacApi(send),
-    restaurant: restaurantApi(send),
+    // By audience, as the paths are (ADR-0028); the shared groups above have none.
+    public: { menus: publicMenusApi(send) },
+    staff: {
+      menus: staffMenusApi(send),
+      restaurant: staffRestaurantApi(send),
+    },
   };
 }
 

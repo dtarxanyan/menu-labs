@@ -1,6 +1,6 @@
 import { AuthController } from '../auth/auth.controller';
 import { publicEndpoint, type PublicEndpoint } from '../auth/public-endpoint';
-import { MenuController } from '../menu-management/menu.controller';
+import { PublicMenuController } from '../menu-management/public/public-menu.controller';
 import { PagesController } from '../pages/pages.controller';
 
 // At the application's level: it names controllers of every area, and only `src/app/`
@@ -40,8 +40,8 @@ export const publicEndpoints: PublicEndpoint[] = [
   }),
   // Guests read the restaurant's menus with no sign-in (SPEC-0002, FR18).
   publicEndpoint({
-    controller: MenuController,
-    method: 'listForGuests',
+    controller: PublicMenuController,
+    method: 'list',
     publicOn: 'restaurantAddress',
   }),
 ];

@@ -1,7 +1,7 @@
 import { AuthController } from '../auth/auth.controller';
 import { RbacController } from '../auth/rbac.controller';
-import { MenuController } from '../menu-management/menu.controller';
-import { RestaurantController } from '../menu-management/restaurant.controller';
+import { StaffMenuController } from '../menu-management/staff/staff-menu.controller';
+import { StaffRestaurantController } from '../menu-management/staff/staff-restaurant.controller';
 import {
   basePolicy,
   editMenuPolicy,
@@ -31,68 +31,68 @@ export const routePolicies: RoutePolicy[] = [
     policy: basePolicy,
   }),
   routePolicy({
-    controller: MenuController,
-    method: 'listForStaff',
+    controller: StaffMenuController,
+    method: 'list',
     policy: readFullMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'listDeleted',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'create',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'findTexts',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'saveTexts',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'removeTexts',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'move',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'publish',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'unpublish',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'delete',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: MenuController,
+    controller: StaffMenuController,
     method: 'restore',
     policy: editMenuPolicy,
   }),
   // Publishing the restaurant shows its menus to guests: an edit of the menu (FR28).
   routePolicy({
-    controller: RestaurantController,
+    controller: StaffRestaurantController,
     method: 'publish',
     policy: editMenuPolicy,
   }),
   routePolicy({
-    controller: RestaurantController,
+    controller: StaffRestaurantController,
     method: 'unpublish',
     policy: editMenuPolicy,
   }),

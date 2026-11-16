@@ -19,6 +19,12 @@
 > optional `language` (`LanguageCode`), sent as `Accept-Language` so the API answers
 > texts in it.
 
+> **Note, 2026-11-15 ([ADR-0028](ADR-0028-api-paths-by-audience.md), ML-0024).** The
+> menus' and the restaurant's groups are by audience, as their paths: `api.public.menus`
+> (`list`), `api.staff.menus` (`list`, `listDeleted`, `getTexts`, `create`, …),
+> `api.staff.restaurant`; `api.menus` and `api.restaurant` are gone. The shared groups
+> `api.auth`, `api.pages`, `api.rbac` stay.
+
 ## Context
 
 The first frontend (ML-0009, `code/partners/`) got its own API client: the API's address

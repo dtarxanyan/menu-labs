@@ -8,6 +8,9 @@ import { DiscoveryService, MetadataScanner } from '@nestjs/core';
 import { UnknownElementException } from '@nestjs/core/errors/exceptions/unknown-element.exception';
 import request from 'supertest';
 import { globalPrefix as apiPrefix } from '../../src/app/global-prefix';
+import { AuthController } from '../../src/auth/auth.controller';
+import { RbacController } from '../../src/auth/rbac.controller';
+import { PagesController } from '../../src/pages/pages.controller';
 import {
   publicEndpointsToken,
   type AddressKind,
@@ -182,4 +185,61 @@ export function findControllerNamesUsedTwice(app: INestApplication): string[] {
           .map((controller) => Reflect.getMetadata(PATH_METADATA, controller))
           .join(', ')}`,
     );
+}
+
+// ADR-0028: an audience's routes live under its prefix; a few shared ones keep
+// `/api/<resource>`.
+const audiencePrefixes = ['public', 'staff', 'client', 'partner'];
+const sharedControllers: Type<unknown>[] = [
+  AuthController,
+  PagesController,
+  RbacController,
+];
+
+/**
+ * The routes that break the paths by audience (ADR-0028) — each as "METHOD /path: why":
+ * a route under no audience's prefix and not a shared one; a `public/` route off the
+ * public list; a `staff/`, `client/` or `partner/` route on it, or with no policy; an
+ * open route outside `public/` that is not a shared one.
+ */
+export function findRoutesBreakingPrefixes(
+  app: INestApplication,
+  globalPrefix = apiPrefix,
+): string[] {
+  const publicEndpoints: PublicEndpoint[] = app.get(publicEndpointsToken);
+  const routePolicies: RoutePolicy[] = app.get(routePoliciesToken);
+  const isListed = (
+    route: Route,
+    entries: { controller: Type<unknown>; method: string }[],
+  ) =>
+    entries.some(
+      (entry) =>
+        entry.controller === route.controller && entry.method === route.method,
+    );
+
+  return listRoutes(app, globalPrefix).flatMap((route) => {
+    const audience = audiencePrefixes.find((prefix) =>
+      route.path.startsWith(`/${globalPrefix}/${prefix}/`),
+    );
+    const isShared = sharedControllers.includes(route.controller);
+    const isPublic = isListed(route, publicEndpoints);
+    const name = `${route.httpMethod} ${route.path}`;
+    if (!audience) {
+      if (!isShared) {
+        return [`${name}: under no audience's prefix, and not a shared route`];
+      }
+      return [];
+    }
+    if (audience === 'public') {
+      return isPublic
+        ? []
+        : [`${name}: under public/, but not on the public list`];
+    }
+    if (isPublic) {
+      return [`${name}: under ${audience}/, but on the public list`];
+    }
+    return isListed(route, routePolicies)
+      ? []
+      : [`${name}: under ${audience}/, with no policy`];
+  });
 }

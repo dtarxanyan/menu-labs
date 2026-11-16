@@ -4,8 +4,9 @@ import { MenuModule } from '../menu/menu.module';
 import { MenuHistoryModule } from '../menu-history/menu-history.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
 import { MenuManagementService } from './menu-management.service';
-import { MenuController } from './menu.controller';
-import { RestaurantController } from './restaurant.controller';
+import { PublicMenuController } from './public/public-menu.controller';
+import { StaffMenuController } from './staff/staff-menu.controller';
+import { StaffRestaurantController } from './staff/staff-restaurant.controller';
 
 /**
  * The menu put together: menus, the restaurant's publishing, every edit's history — and,
@@ -13,7 +14,11 @@ import { RestaurantController } from './restaurant.controller';
  */
 @Module({
   imports: [DatabaseModule, MenuModule, RestaurantModule, MenuHistoryModule],
-  controllers: [MenuController, RestaurantController],
+  controllers: [
+    PublicMenuController,
+    StaffMenuController,
+    StaffRestaurantController,
+  ],
   providers: [MenuManagementService],
 })
 export class MenuManagementModule {}

@@ -2,19 +2,19 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../../../src/app/app.module';
-import { hashPassword } from '../../../src/auth/password';
-import { accessTokenCookieName } from '../../../src/auth/session-cookies';
-import { createOwnerPrisma } from '../../support/owner-prisma';
-import { accessTokenAt } from '../../support/staff-sign-in';
-import { startTestApp } from '../../support/test-app';
+import { AppModule } from '../../../../src/app/app.module';
+import { hashPassword } from '../../../../src/auth/password';
+import { accessTokenCookieName } from '../../../../src/auth/session-cookies';
+import { createOwnerPrisma } from '../../../support/owner-prisma';
+import { accessTokenAt } from '../../../support/staff-sign-in';
+import { startTestApp } from '../../../support/test-app';
 import {
   createTestCompany,
   createTestPartner,
   createTestRestaurant,
   findRoleId,
   removeTestPartner,
-} from '../../support/test-data';
+} from '../../../support/test-data';
 
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 const password = 'a-long-password';
@@ -120,7 +120,7 @@ describe('creating a menu and its texts, on the real application', () => {
       .set('Cookie', `${accessTokenCookieName}=${annasTokenAtA2}`);
 
   const createMenu = async (body: object) =>
-    (await call('post', '/menus').send(body).expect(201)).body.data as {
+    (await call('post', '/staff/menus').send(body).expect(201)).body.data as {
       id: string;
       slug: string;
     };
@@ -132,11 +132,11 @@ describe('creating a menu and its texts, on the real application', () => {
       orderBy: { language: 'asc' },
     });
 
-  describe('POST /api/menus', () => {
+  describe('POST /api/staff/menus', () => {
     it('creates an unpublished menu, last, with its texts in the restaurant’s language', async () => {
       await createMenu({ name: 'Բար' });
 
-      const response = await call('post', '/menus')
+      const response = await call('post', '/staff/menus')
         .send({ name: 'Ճաշ', description: '  Ամեն օր  ' })
         .expect(201);
 
@@ -171,7 +171,7 @@ describe('creating a menu and its texts, on the real application', () => {
       await expect(createMenu({ name: 'Бар' })).resolves.toMatchObject({
         slug: 'bar-2',
       });
-      const elsewhere = await callAsAnnaAtA2('post', '/menus')
+      const elsewhere = await callAsAnnaAtA2('post', '/staff/menus')
         .send({ name: 'Бар' })
         .expect(201);
       expect(elsewhere.body.data.slug).toBe('bar');
@@ -199,7 +199,7 @@ describe('creating a menu and its texts, on the real application', () => {
     ])(
       'answers 400 naming the field, and creates nothing, for %s',
       async (_case, body, fields) => {
-        await call('post', '/menus').send(body).expect(400, {
+        await call('post', '/staff/menus').send(body).expect(400, {
           statusCode: 400,
           message: 'validationFailed',
           fields,
@@ -212,14 +212,16 @@ describe('creating a menu and its texts, on the real application', () => {
     );
 
     it('lets an admin create a menu', async () => {
-      await call('post', '/menus', 'olga').send({ name: 'Бар' }).expect(201);
+      await call('post', '/staff/menus', 'olga')
+        .send({ name: 'Бар' })
+        .expect(201);
     });
 
     // AC7
     it.each([['kolya'], ['alla']])(
       'refuses %s, a cook or an accountant, with 403',
       async (person) => {
-        await call('post', '/menus', person)
+        await call('post', '/staff/menus', person)
           .send({ name: 'Бар' })
           .expect(403, forbidden);
       },
@@ -234,7 +236,7 @@ describe('creating a menu and its texts, on the real application', () => {
       });
       expect(history).toMatchObject({
         restaurantId: restaurantA1.id,
-        actionName: 'menu.create',
+        actionName: 'staffMenu.create',
         recordsBefore: {},
         recordsAfter: {
           menus: [expect.objectContaining({ id, slug: 'bar' })],
@@ -255,7 +257,7 @@ describe('creating a menu and its texts, on the real application', () => {
     it('keeps the slug when the menu is renamed', async () => {
       const { id, slug } = await createMenu({ name: 'Бар' });
 
-      await call('put', `/menus/${id}/texts/hy`)
+      await call('put', `/staff/menus/${id}/texts/hy`)
         .send({ name: 'Night bar' })
         .expect(204);
 
@@ -270,11 +272,11 @@ describe('creating a menu and its texts, on the real application', () => {
 
     it('reads every language filled in, and only those', async () => {
       const { id } = await createMenu({ name: 'Բար', description: 'Երեկոյան' });
-      await call('put', `/menus/${id}/texts/en`)
+      await call('put', `/staff/menus/${id}/texts/en`)
         .send({ name: 'Bar' })
         .expect(204);
 
-      await call('get', `/menus/${id}/texts`).expect(200, {
+      await call('get', `/staff/menus/${id}/texts`).expect(200, {
         data: {
           texts: {
             hy: { name: 'Բար', description: 'Երեկոյան' },
@@ -286,12 +288,12 @@ describe('creating a menu and its texts, on the real application', () => {
 
     it('removes a language, but refuses the restaurant’s own with 400', async () => {
       const { id } = await createMenu({ name: 'Բար' });
-      await call('put', `/menus/${id}/texts/ru`)
+      await call('put', `/staff/menus/${id}/texts/ru`)
         .send({ name: 'Бар' })
         .expect(204);
 
-      await call('delete', `/menus/${id}/texts/ru`).expect(204);
-      await call('delete', `/menus/${id}/texts/hy`).expect(400, {
+      await call('delete', `/staff/menus/${id}/texts/ru`).expect(204);
+      await call('delete', `/staff/menus/${id}/texts/hy`).expect(400, {
         statusCode: 400,
         message: 'validationFailed',
         fields: { language: ['required'] },
@@ -315,11 +317,13 @@ describe('creating a menu and its texts, on the real application', () => {
       async (_case, body, fields) => {
         const { id } = await createMenu({ name: 'Բար' });
 
-        await call('put', `/menus/${id}/texts/ru`).send(body).expect(400, {
-          statusCode: 400,
-          message: 'validationFailed',
-          fields,
-        });
+        await call('put', `/staff/menus/${id}/texts/ru`)
+          .send(body)
+          .expect(400, {
+            statusCode: 400,
+            message: 'validationFailed',
+            fields,
+          });
 
         await expect(storedTexts(id)).resolves.toHaveLength(1);
       },
@@ -328,7 +332,7 @@ describe('creating a menu and its texts, on the real application', () => {
     it('answers 400 to a language the platform does not keep', async () => {
       const { id } = await createMenu({ name: 'Բար' });
 
-      const response = await call('put', `/menus/${id}/texts/fr`)
+      const response = await call('put', `/staff/menus/${id}/texts/fr`)
         .send({ name: 'Bar' })
         .expect(400);
 
@@ -343,15 +347,15 @@ describe('creating a menu and its texts, on the real application', () => {
         select: { identityId: true },
       });
 
-      await call('put', `/menus/${id}/texts/hy`)
+      await call('put', `/staff/menus/${id}/texts/hy`)
         .send({ name: 'Գիշերային բար' })
         .expect(204);
-      await call('put', `/menus/${id}/texts/hy`, 'olga')
+      await call('put', `/staff/menus/${id}/texts/hy`, 'olga')
         .send({ name: 'Բար' })
         .expect(204);
 
       const renames = await owner.menuHistory.findMany({
-        where: { partnerId, actionName: 'menu.saveTexts' },
+        where: { partnerId, actionName: 'staffMenu.saveTexts' },
         orderBy: { id: 'asc' },
       });
       expect(renames).toHaveLength(2);
@@ -386,11 +390,14 @@ describe('creating a menu and its texts, on the real application', () => {
       async (person) => {
         const { id } = await createMenu({ name: 'Բար' });
 
-        await call('get', `/menus/${id}/texts`, person).expect(403, forbidden);
-        await call('put', `/menus/${id}/texts/en`, person)
+        await call('get', `/staff/menus/${id}/texts`, person).expect(
+          403,
+          forbidden,
+        );
+        await call('put', `/staff/menus/${id}/texts/en`, person)
           .send({ name: 'Bar' })
           .expect(403, forbidden);
-        await call('delete', `/menus/${id}/texts/en`, person).expect(
+        await call('delete', `/staff/menus/${id}/texts/en`, person).expect(
           403,
           forbidden,
         );
@@ -405,17 +412,23 @@ describe('creating a menu and its texts, on the real application', () => {
         where: { id: deleted.id },
         data: { deletedAt: new Date() },
       });
-      await callAsAnnaAtA2('get', `/menus/${ofA1.id}/texts`).expect(
+      await callAsAnnaAtA2('get', `/staff/menus/${ofA1.id}/texts`).expect(
         404,
         notFound,
       );
-      await callAsAnnaAtA2('put', `/menus/${ofA1.id}/texts/en`)
+      await callAsAnnaAtA2('put', `/staff/menus/${ofA1.id}/texts/en`)
         .send({ name: 'Bar' })
         .expect(404, notFound);
-      await call('get', `/menus/${deleted.id}/texts`).expect(404, notFound);
-      await call('get', `/menus/${unknownMenuId}/texts`).expect(404, notFound);
+      await call('get', `/staff/menus/${deleted.id}/texts`).expect(
+        404,
+        notFound,
+      );
+      await call('get', `/staff/menus/${unknownMenuId}/texts`).expect(
+        404,
+        notFound,
+      );
       // The restaurant's own language too: the menu is looked for first.
-      await call('delete', `/menus/${unknownMenuId}/texts/hy`).expect(
+      await call('delete', `/staff/menus/${unknownMenuId}/texts/hy`).expect(
         404,
         notFound,
       );

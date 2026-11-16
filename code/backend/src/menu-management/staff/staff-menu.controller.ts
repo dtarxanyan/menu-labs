@@ -9,39 +9,29 @@ import {
   Post,
   Put,
 } from '@nestjs/common';
-import { SignedInStaff } from '../auth/signed-in-staff.decorator';
-import { IdParams } from '../common/dto/id.params';
-import { RequestLanguage } from '../common/request-language.decorator';
-import type { Language } from '../generated/prisma/client';
-import { CurrentAction } from '../rbac/current-action.decorator';
+import { SignedInStaff } from '../../auth/signed-in-staff.decorator';
+import { IdParams } from '../../common/dto/id.params';
+import { RequestLanguage } from '../../common/request-language.decorator';
+import type { Language } from '../../generated/prisma/client';
+import { CurrentAction } from '../../rbac/current-action.decorator';
 import { CreateMenuRequest } from './dto/create-menu.request';
 import { CreatedMenuResponse } from './dto/created-menu.response';
 import { DeletedMenusResponse } from './dto/deleted-menus.response';
-import { GuestMenusResponse } from './dto/guest-menus.response';
 import { MenuTextsParams } from './dto/menu-texts.params';
 import { MoveMenuRequest } from './dto/move-menu.request';
 import { MenuTextsResponse } from './dto/menu-texts.response';
 import { SaveMenuTextsRequest } from './dto/save-menu-texts.request';
 import { StaffMenusResponse } from './dto/staff-menus.response';
-import { MenuManagementService } from './menu-management.service';
+import { MenuManagementService } from '../menu-management.service';
 
-@Controller('menus')
-export class MenuController {
+/** A restaurant's menus, for its signed-in staff (ADR-0028). */
+@Controller('staff/menus')
+export class StaffMenuController {
   constructor(private readonly menuManagementService: MenuManagementService) {}
 
   @Get()
   @HttpCode(HttpStatus.OK)
-  async listForGuests(
-    @RequestLanguage() language: Language | undefined,
-  ): Promise<GuestMenusResponse> {
-    return new GuestMenusResponse(
-      await this.menuManagementService.listForGuests(language),
-    );
-  }
-
-  @Get('staff')
-  @HttpCode(HttpStatus.OK)
-  async listForStaff(
+  async list(
     @RequestLanguage() language: Language | undefined,
   ): Promise<StaffMenusResponse> {
     return new StaffMenusResponse(

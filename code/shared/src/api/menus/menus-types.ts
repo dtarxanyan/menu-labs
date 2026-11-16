@@ -11,10 +11,10 @@ export type MenuTextsRequestBody = {
   description?: string;
 };
 
-/** `POST /api/menus` — a new menu, its texts in the restaurant's language. */
+/** `POST /api/staff/menus` — a new menu, its texts in the restaurant's language. */
 export type CreateMenuRequestBody = MenuTextsRequestBody;
 
-/** `POST /api/menus` — the new menu, and the slug of its address `/menu/<slug>`. */
+/** `POST /api/staff/menus` — the new menu, and the slug of its address `/menu/<slug>`. */
 export type CreatedMenuData = {
   id: string;
   slug: string;
@@ -29,13 +29,13 @@ export type MenuTexts = {
 /** Texts by language: only the languages filled in have an entry. */
 export type LocalizedTexts = Partial<Record<LanguageCode, MenuTexts>>;
 
-/** `GET /api/menus/:id/texts` — every language of one menu, for its edit form. */
+/** `GET /api/staff/menus/:id/texts` — every language of one menu, for its edit form. */
 export type MenuTextsData = {
   texts: LocalizedTexts;
 };
 
 /**
- * `GET /api/menus` — the guest's home page, open on a restaurant's address: the published
+ * `GET /api/public/menus` — the guest's home page, open on a restaurant's address: the published
  * menus in order, each name in the request's language or else the restaurant's.
  */
 export type GuestMenusData = {
@@ -54,7 +54,7 @@ export type StaffMenu = {
 };
 
 /**
- * `GET /api/menus/staff` — every menu not deleted, published or not, in order, and the
+ * `GET /api/staff/menus` — every menu not deleted, published or not, in order, and the
  * restaurant's language, which an edit form opens in.
  */
 export type StaffMenusData = {
@@ -62,13 +62,13 @@ export type StaffMenusData = {
   menus: StaffMenu[];
 };
 
-/** `GET /api/menus/deleted` — the deleted menus, the last deleted first. */
+/** `GET /api/staff/menus/deleted` — the deleted menus, the last deleted first. */
 export type DeletedMenusData = {
   menus: { id: string; slug: string; name: string; deletedAt: string }[];
 };
 
 /**
- * `PUT /api/menus/:id/sort-order` — a whole number, 1 for the first; below 1 puts the menu
+ * `PUT /api/staff/menus/:id/sort-order` — a whole number, 1 for the first; below 1 puts the menu
  * first, past the end last (SPEC-0002, FR23).
  */
 export type MoveMenuRequestBody = {
