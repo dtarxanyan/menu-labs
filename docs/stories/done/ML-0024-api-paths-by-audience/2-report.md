@@ -20,7 +20,7 @@ last_updated: 2026-11-15
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -107,6 +107,8 @@ stories; the comments of the staff DTOs and of `menus-types.ts` name the new pat
   Owner, `…/deleted` 200, the old `/api/menus/staff` 404; the allowed actions list
   `staffMenu.*` and `staffRestaurant.*`; `POST /api/staff/restaurant/publish` 204;
   `/api/pages/links` where it was. No code changed.
+- **Document — no gaps**: no current doc or code names the old menu and restaurant paths
+  or SDK groups. The story is archived, and roadmap item 11 moves to Done with it.
 
 ## Open issues
 _None yet._
