@@ -148,6 +148,16 @@ moves of what is built come in their own story before ML-0016):
 
 ---
 
+### The current time
+**Decided** (2026-11-16, planning ML-0016). Code whose answer depends on the moment —
+a category in its time window now — takes it from **`Clock`** (`src/common/clock.ts`),
+one method, `now(): Date`, provided by the module that needs it. A test sets the moment
+with `overrideProvider(Clock)`, as it replaces the registries; no fake timers, which stall
+the database driver and supertest. Code written before (`auth`'s `new Date()`) moves to
+`Clock` when a story of its own needs it.
+
+---
+
 ### Application Shutdown
 **Decided** (2026-10-25, ML-0002). `main.ts` calls `app.enableShutdownHooks()`, so the
 API stops cleanly on `SIGTERM` — the signal ECS sends before it replaces or removes a
@@ -686,6 +696,10 @@ Still open (ADR-0022): how a frontend asks about one record.
 - **The `data` is the shared type** of the endpoint's success, from
   `@menu-labs/shared/api`: `class SignUpResponse extends SuccessResponse<RedirectData>`
   ([ADR-0021](../../docs/architecture/adr/ADR-0021-frontend-api-sdk.md)).
+- **A resource with a page of its own is named with what builds its address** (decided
+  2026-11-16, planning ML-0016): wherever an answer names such a resource — itself or in
+  another's row — it carries its `id`, its name and what its path needs (a menu's
+  `slug`), so every app can show it as a link (`react-dev.md`, Routing).
 
 ---
 

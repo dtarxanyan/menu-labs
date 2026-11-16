@@ -254,6 +254,15 @@ Key questions to resolve:
 - How is auth-protected routing handled — wrapper component, loader, middleware?
 - How are guest routes (NFC/QR) vs. admin routes separated?
 
+**A resource with a page of its own is a link to it** (decided 2026-11-16, planning
+ML-0016, the developer's rule for every app — `partners`, `customers`, `admin` — and every
+component). Wherever a resource is shown — its name, its id in a list, or a related
+resource's name in another's row (the menus a category stands in, the guest on an order)
+— it links to that resource's page, when such a page exists. A resource with no page yet
+(a category, a dish) is plain text until it gets one. The API's answer carries what
+builds the address (`nest-dev.md`, Serialization); paths on the same address are built by
+the app, addresses of another app come from `GET /api/pages/links`.
+
 ---
 
 ### Forms
