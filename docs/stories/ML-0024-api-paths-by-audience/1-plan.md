@@ -2,10 +2,10 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN the API, WHEN its routes are listed, THEN the guest's menus are at `/api/public/menus`, every other menu route under `/api/staff/menus`, publishing the restaurant under `/api/staff/restaurant`, and `/api/auth/…`, `/api/pages/links` and `/api/rbac/allowed-actions` are where they were
-- [ ] AC2 — GIVEN the route test, WHEN it runs, THEN it fails naming a route under `staff/` put on the public list, or one under `public/` left off it, and passes on the application as it is
-- [ ] AC3 — GIVEN the menus' and the restaurant's tests on the new paths, WHEN they run, THEN every answer, history row and refusal is the same as before, and the allowed actions name the moved routes by their new controllers (`staffMenu.create`)
-- [ ] AC4 — GIVEN the SDK, WHEN `api.public.menus` and `api.staff.menus` / `api.staff.restaurant` are called, THEN each calls its new path and method, and `api.menus` and `api.restaurant` no longer exist
+- [x] AC1 — GIVEN the API, WHEN its routes are listed, THEN the guest's menus are at `/api/public/menus`, every other menu route under `/api/staff/menus`, publishing the restaurant under `/api/staff/restaurant`, and `/api/auth/…`, `/api/pages/links` and `/api/rbac/allowed-actions` are where they were
+- [x] AC2 — GIVEN the route test, WHEN it runs, THEN it fails naming a route under `staff/` put on the public list, or one under `public/` left off it, and passes on the application as it is
+- [x] AC3 — GIVEN the menus' and the restaurant's tests on the new paths, WHEN they run, THEN every answer, history row and refusal is the same as before, and the allowed actions name the moved routes by their new controllers (`staffMenu.create`)
+- [x] AC4 — GIVEN the SDK, WHEN `api.public.menus` and `api.staff.menus` / `api.staff.restaurant` are called, THEN each calls its new path and method, and `api.menus` and `api.restaurant` no longer exist
 
 ## Needs your OK (not asked before)
 

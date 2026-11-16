@@ -19,8 +19,8 @@ last_updated: 2026-11-15
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -101,6 +101,12 @@ stories; the comments of the staff DTOs and of `menus-types.ts` name the new pat
 - **Review — one finding, fixed (docs only):** ADR-0028 named the shared routes the test
   allows open, while the test lets the public list decide which; a dated note in
   ADR-0028 says so. No code changed.
+- **Test — manual pass run by Claude on the local API, built from this story:**
+  `GET /api/public/menus` answers the guest's home page with no sign-in, the old
+  `/api/menus` is 404; `GET /api/staff/menus` is 401 with no sign-in, 200 for the Demo
+  Owner, `…/deleted` 200, the old `/api/menus/staff` 404; the allowed actions list
+  `staffMenu.*` and `staffRestaurant.*`; `POST /api/staff/restaurant/publish` 204;
+  `/api/pages/links` where it was. No code changed.
 
 ## Open issues
 _None yet._
