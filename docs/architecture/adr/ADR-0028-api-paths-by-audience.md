@@ -4,6 +4,11 @@
 - **Date:** 2026-11-15
 - **Deciders:** <owner>
 
+> **Note, 2026-11-16 (reviewing ML-0024).** The route test lets the shared controllers
+> (`auth`, `pages`, `rbac`) keep open whichever of their routes the public list names;
+> the open shared routes listed under Decision are today's, not a fixed list — a later
+> one, such as a password reset, needs only its entry on the public list.
+
 ## Context
 
 The API's paths are `/api/<resource>/…`. ML-0015 showed where that leads: one resource

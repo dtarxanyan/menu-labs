@@ -18,8 +18,8 @@ last_updated: 2026-11-15
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -98,6 +98,9 @@ stories; the comments of the staff DTOs and of `menus-types.ts` name the new pat
   the old names.
 - **Step 1 — `menu-home.spec.ts` split in two**, the guest's part to `public/`, the
   staff's to `staff/`, each with the setup it needs. <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Review — one finding, fixed (docs only):** ADR-0028 named the shared routes the test
+  allows open, while the test lets the public list decide which; a dated note in
+  ADR-0028 says so. No code changed.
 
 ## Open issues
 _None yet._
