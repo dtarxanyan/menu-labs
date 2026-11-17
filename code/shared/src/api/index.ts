@@ -65,6 +65,7 @@ export type {
   DishPriceRequestBody,
   DishTextsData,
   DishTextsRequestBody,
+  MoveDishInCategoryRequestBody,
   StaffDish,
   StaffDishesData,
 } from '@menu-labs/shared/api/menus/dishes-types';

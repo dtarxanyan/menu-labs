@@ -14,6 +14,7 @@ import { PrismaDishCategoryRepository } from './prisma-dish-category.repository'
 import { PrismaMenuCategoryRepository } from './prisma-menu-category.repository';
 import { PublicMenuController } from './public/public-menu.controller';
 import { StaffCategoryController } from './staff/staff-category.controller';
+import { StaffCategoryDishController } from './staff/staff-category-dish.controller';
 import { StaffDishController } from './staff/staff-dish.controller';
 import { StaffMenuController } from './staff/staff-menu.controller';
 import { StaffMenuCategoryController } from './staff/staff-menu-category.controller';
@@ -38,6 +39,7 @@ import { StaffRestaurantController } from './staff/staff-restaurant.controller';
     StaffCategoryController,
     StaffMenuCategoryController,
     StaffDishController,
+    StaffCategoryDishController,
     StaffRestaurantController,
   ],
   providers: [

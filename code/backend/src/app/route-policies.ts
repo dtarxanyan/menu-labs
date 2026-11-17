@@ -1,6 +1,7 @@
 import { AuthController } from '../auth/auth.controller';
 import { RbacController } from '../auth/rbac.controller';
 import { StaffCategoryController } from '../menu-management/staff/staff-category.controller';
+import { StaffCategoryDishController } from '../menu-management/staff/staff-category-dish.controller';
 import { StaffDishController } from '../menu-management/staff/staff-dish.controller';
 import { StaffMenuController } from '../menu-management/staff/staff-menu.controller';
 import { StaffMenuCategoryController } from '../menu-management/staff/staff-menu-category.controller';
@@ -242,6 +243,22 @@ export const routePolicies: RoutePolicy[] = [
   routePolicy({
     controller: StaffDishController,
     method: 'restore',
+    policy: editMenuPolicy,
+  }),
+  // A dish's place in a category: the Owner's and the Admin's (FR28).
+  routePolicy({
+    controller: StaffCategoryDishController,
+    method: 'add',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryDishController,
+    method: 'remove',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryDishController,
+    method: 'move',
     policy: editMenuPolicy,
   }),
   routePolicy({

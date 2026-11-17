@@ -35,6 +35,10 @@ import type { RestaurantSettings } from '../restaurant/restaurant.repository';
 import { RestaurantService } from '../restaurant/restaurant.service';
 import { changedSortOrders } from './changed-sort-orders';
 import {
+  dishCategoryRepositoryToken,
+  type DishCategoryRepository,
+} from './dish-category.repository';
+import {
   menuCategoryRepositoryToken,
   type MenuCategoryRepository,
 } from './menu-category.repository';
@@ -87,6 +91,8 @@ export class CategoryManagementService {
     private readonly translations: CategoryTranslationRepository,
     @Inject(menuCategoryRepositoryToken)
     private readonly places: MenuCategoryRepository,
+    @Inject(dishCategoryRepositoryToken)
+    private readonly dishPlaces: DishCategoryRepository,
     @Inject(menuRepositoryToken)
     private readonly menus: MenuRepository,
     private readonly restaurantService: RestaurantService,
@@ -285,6 +291,8 @@ export class CategoryManagementService {
   /**
    * Deletes the category softly: out of every menu, its places kept for bringing it back,
    * and the categories after it in each menu move up to close the gap (SPEC-0002, FR24).
+   * Its dishes' places stay too: a dish in no other category is under "No category"
+   * until it comes back (FR25).
    */
   delete(editor: Editor, categoryId: string): Promise<void> {
     return this.transaction.run(async () => {
@@ -313,7 +321,9 @@ export class CategoryManagementService {
   /**
    * Brings a deleted category back into the menus it stood in that still exist, at its
    * old sort order there — or last, when fewer are left — and the categories from there
-   * move down by one (SPEC-0002, FR24).
+   * move down by one; its dishes come back with it, numbered 1, 2, 3… again in their old
+   * order (SPEC-0002, FR24). While it was deleted, a dish of it may have been deleted or
+   * brought back, which no gap was closed or opened for.
    */
   restore(editor: Editor, categoryId: string): Promise<void> {
     return this.transaction.run(async () => {
@@ -335,10 +345,31 @@ export class CategoryManagementService {
         placesBefore,
         await this.places.listPlacesInMenus(menuIds),
       );
+      // Once it is back: its dishes' places are skipped while it is deleted.
+      const dishPlacesBefore = await this.dishPlaces.listPlacesInCategories([
+        categoryId,
+      ]);
+      await this.dishPlaces.renumberPlacesInCategory(categoryId);
+      const renumbered = changedSortOrders(
+        dishPlacesBefore,
+        await this.dishPlaces.listPlacesInCategories([categoryId]),
+      );
       await this.menuHistory.record(
         editor,
-        { categories: [deleted], menu_categories: shifted.before },
-        { categories: [restored], menu_categories: shifted.after },
+        {
+          categories: [deleted],
+          menu_categories: shifted.before,
+          ...(renumbered.before.length > 0
+            ? { dish_categories: renumbered.before }
+            : {}),
+        },
+        {
+          categories: [restored],
+          menu_categories: shifted.after,
+          ...(renumbered.after.length > 0
+            ? { dish_categories: renumbered.after }
+            : {}),
+        },
       );
     });
   }

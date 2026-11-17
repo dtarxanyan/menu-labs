@@ -28,6 +28,14 @@ export type DishPriceRequestBody = {
   price: number;
 };
 
+/**
+ * `PUT /api/staff/categories/:categoryId/dishes/:dishId/sort-order` — a whole number, 1
+ * for the first; below 1 puts the dish first in that category, past the end last (FR23).
+ */
+export type MoveDishInCategoryRequestBody = {
+  sortOrder: number;
+};
+
 /** One dish as staff see it in the list: where it stands, and its own settings. */
 export type StaffDish = {
   id: string;

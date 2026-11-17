@@ -21,7 +21,7 @@ import {
   dishTranslationRepositoryToken,
   type DishTranslationRepository,
 } from '../dish/dish-translation.repository';
-import type { Dish, Language } from '../generated/prisma/client';
+import type { Dish, DishCategory, Language } from '../generated/prisma/client';
 import {
   MenuHistoryService,
   type Editor,
@@ -47,10 +47,9 @@ function dishRow(dish: DishWithTranslations): Dish {
 }
 
 /**
- * The restaurant's dishes, put together from `dish`, `category`, `restaurant` and
+ * The restaurant's dishes and their places in categories, put together from `dish`, `category`, `restaurant` and
  * `menu-history` (SPEC-0002; ADR-0027). Every edit is one unit of work with its history
- * (nest-dev.md, An edit's history). A dish's places in categories are moved by Step 6's
- * endpoints; here they are only made at creation and kept through delete and restore.
+ * (nest-dev.md, An edit's history).
  */
 @Injectable()
 export class DishManagementService {
@@ -312,6 +311,113 @@ export class DishManagementService {
         { dishes: [restored], dish_categories: shifted.after },
       );
     });
+  }
+
+  /**
+   * Puts the dish last in the category (SPEC-0002, FR9, FR22). Already there, nothing
+   * changes.
+   */
+  placeInCategory(
+    editor: Editor,
+    categoryId: string,
+    dishId: string,
+  ): Promise<void> {
+    return this.transaction.run(async () => {
+      await this.findCategoryOrThrow(categoryId);
+      await this.findDishOrThrow(dishId);
+      if (await this.places.findPlace(categoryId, dishId)) {
+        return;
+      }
+      const place = await this.places.createPlace({
+        categoryId,
+        dishId,
+        sortOrder: (await this.places.countPlacesInCategory(categoryId)) + 1,
+      });
+      await this.menuHistory.record(editor, {}, { dish_categories: [place] });
+    });
+  }
+
+  /**
+   * Takes the dish out of the category; the dishes after it move up. The dish stays,
+   * under "No category" when it is in no other (SPEC-0002, FR22, FR25).
+   */
+  takeOutOfCategory(
+    editor: Editor,
+    categoryId: string,
+    dishId: string,
+  ): Promise<void> {
+    return this.transaction.run(async () => {
+      const place = await this.findPlaceOrThrow(categoryId, dishId);
+      const placesBefore = await this.places.listPlacesInCategories([
+        categoryId,
+      ]);
+      await this.places.deletePlace(categoryId, dishId);
+      await this.places.shiftSortOrders(
+        categoryId,
+        { from: place.sortOrder + 1 },
+        -1,
+      );
+      const shifted = changedSortOrders(
+        placesBefore.filter((before) => before.id !== place.id),
+        await this.places.listPlacesInCategories([categoryId]),
+      );
+      await this.menuHistory.record(
+        editor,
+        { dish_categories: [place, ...shifted.before] },
+        { dish_categories: shifted.after },
+      );
+    });
+  }
+
+  /**
+   * Puts the dish at `sortOrder` in the category: below 1 first, past the end last; the
+   * dishes between move by one. Its places in other categories do not change (SPEC-0002,
+   * FR9, FR23; nest-dev.md, Order among siblings).
+   */
+  moveInCategory(
+    editor: Editor,
+    categoryId: string,
+    dishId: string,
+    sortOrder: number,
+  ): Promise<void> {
+    return this.transaction.run(async () => {
+      const moved = await this.findPlaceOrThrow(categoryId, dishId);
+      const placesBefore = await this.places.listPlacesInCategories([
+        categoryId,
+      ]);
+      const target = Math.min(Math.max(sortOrder, 1), placesBefore.length);
+      if (target === moved.sortOrder) {
+        return;
+      }
+      // Moving down, the ones it passes go up by one; moving up, down by one.
+      const [range, step]: [{ from: number; to: number }, 1 | -1] =
+        target > moved.sortOrder
+          ? [{ from: moved.sortOrder + 1, to: target }, -1]
+          : [{ from: target, to: moved.sortOrder - 1 }, 1];
+      await this.places.shiftSortOrders(categoryId, range, step);
+      await this.places.setSortOrder(categoryId, dishId, target);
+      const shifted = changedSortOrders(
+        placesBefore,
+        await this.places.listPlacesInCategories([categoryId]),
+      );
+      await this.menuHistory.record(
+        editor,
+        { dish_categories: shifted.before },
+        { dish_categories: shifted.after },
+      );
+    });
+  }
+
+  private async findPlaceOrThrow(
+    categoryId: string,
+    dishId: string,
+  ): Promise<DishCategory> {
+    // A deleted dish or category has no place a person may edit.
+    const place = await this.places.findPlace(categoryId, dishId);
+    if (!place) {
+      throw new NotFoundError();
+    }
+    return place;
   }
 
   private async findDishOrThrow(dishId: string): Promise<DishWithTranslations> {

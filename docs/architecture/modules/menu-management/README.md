@@ -48,6 +48,9 @@ language, else the restaurant's:
   optional `categoryId` puts it last there), `GET`/`PUT`/`DELETE …/:id/texts…`,
   `PUT …/:id/price`, `DELETE …/:id`, `POST …/:id/restore` — `editMenuPolicy`;
   `POST …/:id/show` and `…/hide` — `showOrHideDishPolicy`, the Cook's one edit.
+  `StaffCategoryDishController` (ML-0016): a dish's place in a category,
+  `/api/staff/categories/:categoryId/dishes/:dishId` — `PUT` puts it last, `DELETE` takes
+  it out; `PUT …/sort-order` — `editMenuPolicy`.
   `StaffRestaurantController`: `POST /api/staff/restaurant/publish` and `…/unpublish` —
   `editMenuPolicy`.
 

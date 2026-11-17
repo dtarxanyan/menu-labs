@@ -34,7 +34,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 3 | Categories in menus | ✅ | ✅ |
 | 4 | Dishes' tables and the plain `dish` module | ✅ | ✅ |
 | 5 | Dish edits and the cook | ✅ | ✅ |
-| 6 | Dishes in categories | — | — |
+| 6 | Dishes in categories | ✅ | ✅ |
 | 7 | Component variants | — | — |
 | 8 | Reading one menu | — | — |
 | 9 | Demo's menus in the seed | — | — |
@@ -162,6 +162,26 @@ Notes:
 
 ### Step 6 — Dishes in categories
 Notes:
+- `DishManagementService` — put in (last; already there → no change), take out (the
+  place removed, the gap closed), move (below 1 first, past the end last). A deleted dish
+  or category has no place to edit: 404.
+- `StaffCategoryDishController` (`staff/categories/:categoryId/dishes`),
+  `CategoryDishParams`, `MoveDishInCategoryRequest`; three route policies,
+  `editMenuPolicy`.
+- `CategoryManagementService.restore` — once the category is back, its dishes' places
+  are numbered 1, 2, 3… again in their old order, and the renumbered rows go into its
+  history (`dish_categories`, left out when none changed). Deleting a category leaves its
+  dishes' places alone, as the plan says.
+- Shared: `MoveDishInCategoryRequestBody`; `staff/category-dishes-api.ts` →
+  `api.staff.categoryDishes.*`; the fake clients follow.
+- Tests: `staff-category-dishes.spec.ts` — put in twice, take out to "No category" with
+  its history, 404 for a deleted end, spec AC5 for dishes, spec AC19 (five dishes, 9 and
+  0), 400 for 1.5, spec AC22, renumbering after a dish deleted and after one brought back
+  while its category was deleted, 404 at another restaurant and 403 for the cook and the
+  accountant on every route; SDK unit test. The allowed-actions test and the SDK client
+  test list the new actions and group. Integration 532 passing; unit, lint, typecheck
+  clean in all four.
+- Module doc: `menu-management` lists the new routes.
 
 ### Step 7 — Component variants
 Notes:
