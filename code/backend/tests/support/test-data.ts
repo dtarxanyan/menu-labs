@@ -126,6 +126,7 @@ export async function removeTestPartner(
   });
   // Before the identities they name and the restaurants they belong to.
   await owner.menuHistory.deleteMany({ where: { partnerId } });
+  await owner.componentVariant.deleteMany({ where: { partnerId } });
   await owner.dishCategory.deleteMany({ where: { partnerId } });
   await owner.dishTranslation.deleteMany({ where: { partnerId } });
   await owner.dish.deleteMany({ where: { partnerId } });

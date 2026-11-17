@@ -6,6 +6,7 @@ import { RegistriesModule } from '../../../src/app/registries.module';
 import { AuthModule } from '../../../src/auth/auth.module';
 import { CategoryModule } from '../../../src/category/category.module';
 import { CompanyModule } from '../../../src/company/company.module';
+import { ComponentVariantModule } from '../../../src/component-variant/component-variant.module';
 import { DatabaseModule } from '../../../src/database/database.module';
 import { DishModule } from '../../../src/dish/dish.module';
 import { MenuModule } from '../../../src/menu/menu.module';
@@ -21,6 +22,7 @@ const managementModules: unknown[] = [AuthModule, MenuManagementModule];
 const plainModules: unknown[] = [
   CategoryModule,
   CompanyModule,
+  ComponentVariantModule,
   DishModule,
   MenuModule,
   MenuHistoryModule,

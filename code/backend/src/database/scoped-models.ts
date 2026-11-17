@@ -44,6 +44,7 @@ export const scopeRules: Record<Prisma.ModelName, ScopeRule> = {
   Dish: 'restaurantOwned',
   DishTranslation: 'restaurantOwned',
   DishCategory: 'restaurantOwned',
+  ComponentVariant: 'restaurantOwned',
 };
 
 /**

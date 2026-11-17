@@ -1,6 +1,7 @@
 // The `menu` module's endpoints (SPEC-0002). The API's DTOs implement these and its
 // answers carry them, so a field that drifts fails a build on either side (ADR-0021).
 import type { LanguageCode } from '@menu-labs/shared/api/language';
+import type { ComponentVariants } from '@menu-labs/shared/api/menus/component-variants-types';
 
 /**
  * A menu's name and description in one language. A description of only spaces counts as
@@ -36,11 +37,13 @@ export type MenuTextsData = {
 
 /**
  * `GET /api/public/menus` — the guest's home page, open on a restaurant's address: the published
- * menus in order, each name in the request's language or else the restaurant's.
+ * menus in order, each name in the request's language or else the restaurant's, and the
+ * variant each component is drawn with.
  */
 export type GuestMenusData = {
   restaurant: { name: string };
   menus: { slug: string; name: string }[];
+  componentVariants: ComponentVariants;
 };
 
 /** One menu as staff see it on the home page — texts in one language, as for a guest. */
@@ -54,12 +57,14 @@ export type StaffMenu = {
 };
 
 /**
- * `GET /api/staff/menus` — every menu not deleted, published or not, in order, and the
- * restaurant's language, which an edit form opens in.
+ * `GET /api/staff/menus` — every menu not deleted, published or not, in order, the
+ * restaurant's language, which an edit form opens in, and the variant each component is
+ * drawn with.
  */
 export type StaffMenusData = {
   restaurant: { name: string; language: LanguageCode; published: boolean };
   menus: StaffMenu[];
+  componentVariants: ComponentVariants;
 };
 
 /** `GET /api/staff/menus/deleted` — the deleted menus, the last deleted first. */

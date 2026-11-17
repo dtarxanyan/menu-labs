@@ -35,7 +35,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 4 | Dishes' tables and the plain `dish` module | ✅ | ✅ |
 | 5 | Dish edits and the cook | ✅ | ✅ |
 | 6 | Dishes in categories | ✅ | ✅ |
-| 7 | Component variants | — | — |
+| 7 | Component variants | ✅ | ✅ |
 | 8 | Reading one menu | — | — |
 | 9 | Demo's menus in the seed | — | — |
 
@@ -185,6 +185,26 @@ Notes:
 
 ### Step 7 — Component variants
 Notes:
+- Migration `20261117173627_add_component_variants`: enums `component_variants_kind`
+  (`menuList`, `header`, `dishList`, `dish`, `image`) and `component_variants_variant`
+  (`standard`); the table, unique (`restaurant_id`, `kind`), RLS, `SELECT` only. In code
+  the enums are `ComponentVariantKind` and `ComponentVariantVariant` — model and column,
+  as `TokenKind` is (nest-dev.md, Migrations — enums).
+- `src/component-variant/` — `ComponentVariantRepository` (the restaurant's own
+  choices), `ComponentVariantService.findChosenVariants()` laying them over
+  `defaultComponentVariants`; `ComponentVariantModule` exports the service only.
+- `MenuManagementService.listForGuests` and `listForStaff` carry `componentVariants`.
+- Shared: `menus/component-variants-types.ts` (`ComponentKind`, `ComponentVariantName`,
+  `ComponentVariants`); `GuestMenusData` and `StaffMenusData` gain `componentVariants`.
+- Tests: `database/component-variants-table.spec.ts` (policy, RLS, `SELECT` only, one
+  choice per kind, an unknown kind refused); unit test of the service — the defaults, and
+  a choice laid over one kind (with a made-up second variant, as only `standard` exists);
+  both home page tests expect the five defaults, the guest's also with a chosen row;
+  `ComponentVariantModule` in the module-imports test; `removeTestPartner` cleans the
+  table. Integration 538 passing; unit, lint, typecheck clean in backend, shared, admin,
+  partners, customers.
+- Module docs: `component-variant/README.md` new; `menu-management` and the modules list
+  updated.
 
 ### Step 8 — Reading one menu
 Notes:

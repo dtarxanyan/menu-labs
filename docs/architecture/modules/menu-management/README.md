@@ -28,6 +28,7 @@ language, else the restaurant's:
 
 - `public/` — `PublicMenuController`: `GET /api/public/menus`, the guest's home page,
   open on a restaurant's address; 404 when the restaurant is not published.
+  Both home pages carry `componentVariants`, a variant for every kind (SPEC-0002, FR29).
 - `staff/` — `StaffMenuController`: `GET /api/staff/menus` (every menu not deleted,
   `readFullMenuPolicy`); `GET /api/staff/menus/deleted`, the last deleted first;
   `POST /api/staff/menus`; `GET /api/staff/menus/:id/texts`; `PUT` and `DELETE
@@ -67,6 +68,8 @@ Nothing is exported: no module imports a management module.
   (publishing).
 - `category` — the category and translation repositories (from ML-0016).
 - `dish` — the dish and translation repositories (from ML-0016).
+- `component-variant` — `ComponentVariantService`: the variants every page carries (from
+  ML-0016).
 - `menu-history` — `MenuHistoryService`: every edit's history, in the same unit of work.
 
 ## Rules

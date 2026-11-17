@@ -19,6 +19,14 @@ import {
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 const password = 'a-long-password';
 const notFound = { statusCode: 404, message: 'notFound' };
+// A restaurant that chose no variant gets the default of every kind (SPEC-0002, FR29).
+const defaultVariants = {
+  menuList: 'standard',
+  header: 'standard',
+  dishList: 'standard',
+  dish: 'standard',
+  image: 'standard',
+};
 
 describe('reading the menus as a guest', () => {
   const owner = createOwnerPrisma();
@@ -135,6 +143,7 @@ describe('reading the menus as a guest', () => {
             { slug: 'bar', name: 'Բար' },
             { slug: 'nakhachash', name: 'Նախաճաշ' },
           ],
+          componentVariants: defaultVariants,
         },
       });
     });
@@ -144,7 +153,11 @@ describe('reading the menus as a guest', () => {
       await createMenu('Բար');
 
       await asGuest('/public/menus').expect(200, {
-        data: { restaurant: { name: 'Test Restaurant' }, menus: [] },
+        data: {
+          restaurant: { name: 'Test Restaurant' },
+          menus: [],
+          componentVariants: defaultVariants,
+        },
       });
     });
 
@@ -176,6 +189,27 @@ describe('reading the menus as a guest', () => {
         { slug: 'bar', name: 'Bar' },
         { slug: 'chash', name: 'Ճաշ' },
       ]);
+    });
+
+    // AC11 — spec AC25. Each kind has one variant yet, so a choice reads as the default;
+    // the unit test of ComponentVariantService shows a choice laid over it.
+    it('carries every kind once when the restaurant chose a variant of one', async () => {
+      // Written as the owner: nothing chooses a variant yet (FR29).
+      await owner.componentVariant.create({
+        data: {
+          partnerId,
+          restaurantId: restaurant.id,
+          kind: 'header',
+          variant: 'standard',
+        },
+      });
+      try {
+        const response = await asGuest('/public/menus').expect(200);
+
+        expect(response.body.data.componentVariants).toEqual(defaultVariants);
+      } finally {
+        await owner.componentVariant.deleteMany({ where: { partnerId } });
+      }
     });
 
     it('is not open on the partner’s domain, where no restaurant is in scope', async () => {

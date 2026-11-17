@@ -168,6 +168,14 @@ describe('reading the menus as staff: the home page and the deleted list', () =>
               sortOrder: 2,
             },
           ],
+          // AC11 — spec AC25: no variant chosen, the default of every kind.
+          componentVariants: {
+            menuList: 'standard',
+            header: 'standard',
+            dishList: 'standard',
+            dish: 'standard',
+            image: 'standard',
+          },
         },
       });
     });

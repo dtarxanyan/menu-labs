@@ -6,6 +6,7 @@ import type {
 } from '@menu-labs/shared/api';
 import { Inject, Injectable } from '@nestjs/common';
 import { NotFoundError } from '../common/errors/not-found.error';
+import { ComponentVariantService } from '../component-variant/component-variant.service';
 import { ValidationFailedError } from '../common/errors/validation-failed.error';
 import { slugBase, slugCandidate } from '../common/slug';
 import { ScopeContextService } from '../database/scope-context.service';
@@ -73,6 +74,7 @@ export class MenuManagementService {
     @Inject(menuCategoryRepositoryToken)
     private readonly places: MenuCategoryRepository,
     private readonly restaurantService: RestaurantService,
+    private readonly componentVariantService: ComponentVariantService,
     private readonly menuHistory: MenuHistoryService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
@@ -111,9 +113,9 @@ export class MenuManagementService {
   }
 
   /**
-   * The guest's home page: the restaurant's name and its published menus in order
-   * (SPEC-0002, FR13). A restaurant not published answers as an unknown address does
-   * (FR16).
+   * The guest's home page: the restaurant's name, its published menus in order and the
+   * components' variants (SPEC-0002, FR13, FR29). A restaurant not published answers as
+   * an unknown address does (FR16).
    */
   async listForGuests(language?: Language): Promise<GuestMenusData> {
     const restaurant = await this.restaurantInScope();
@@ -127,12 +129,14 @@ export class MenuManagementService {
         slug: menu.slug,
         name: textsToShow(menu, language, restaurant.language).name,
       })),
+      componentVariants:
+        await this.componentVariantService.findChosenVariants(),
     };
   }
 
   /**
-   * The staff's home page: every menu not deleted, published or not, and the
-   * restaurant's language and "published" flag (SPEC-0002, FR20).
+   * The staff's home page: every menu not deleted, published or not, the restaurant's
+   * language and "published" flag, and the components' variants (SPEC-0002, FR20, FR29).
    */
   async listForStaff(language?: Language): Promise<StaffMenusData> {
     const restaurant = await this.restaurantInScope();
@@ -154,6 +158,8 @@ export class MenuManagementService {
           sortOrder: menu.sortOrder,
         };
       }),
+      componentVariants:
+        await this.componentVariantService.findChosenVariants(),
     };
   }
 

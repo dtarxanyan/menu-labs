@@ -69,3 +69,8 @@ export type {
   StaffDish,
   StaffDishesData,
 } from '@menu-labs/shared/api/menus/dishes-types';
+export type {
+  ComponentKind,
+  ComponentVariantName,
+  ComponentVariants,
+} from '@menu-labs/shared/api/menus/component-variants-types';

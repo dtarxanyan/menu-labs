@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CategoryModule } from '../category/category.module';
+import { ComponentVariantModule } from '../component-variant/component-variant.module';
 import { DatabaseModule } from '../database/database.module';
 import { DishModule } from '../dish/dish.module';
 import { MenuModule } from '../menu/menu.module';
@@ -30,6 +31,7 @@ import { StaffRestaurantController } from './staff/staff-restaurant.controller';
     MenuModule,
     CategoryModule,
     DishModule,
+    ComponentVariantModule,
     RestaurantModule,
     MenuHistoryModule,
   ],
