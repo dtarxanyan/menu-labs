@@ -48,3 +48,10 @@ export const editMenuPolicy: Policy = (person) =>
  */
 export const readFullMenuPolicy: Policy = (person) =>
   editMenuPolicy(person) || person.permissions.has(hasFullCookAccess);
+
+/**
+ * Showing and hiding a dish: the Owner, the Admin, and the Cook — the one edit a cook may
+ * make, when a dish runs out (SPEC-0002, FR28).
+ */
+export const showOrHideDishPolicy: Policy = (person) =>
+  editMenuPolicy(person) || person.permissions.has(hasFullCookAccess);

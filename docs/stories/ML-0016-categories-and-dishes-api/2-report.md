@@ -33,7 +33,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 2 | Category edits | ✅ | ✅ |
 | 3 | Categories in menus | ✅ | ✅ |
 | 4 | Dishes' tables and the plain `dish` module | ✅ | ✅ |
-| 5 | Dish edits and the cook | — | — |
+| 5 | Dish edits and the cook | ✅ | ✅ |
 | 6 | Dishes in categories | — | — |
 | 7 | Component variants | — | — |
 | 8 | Reading one menu | — | — |
@@ -138,6 +138,27 @@ Notes:
 
 ### Step 5 — Dish edits and the cook
 Notes:
+- `DishManagementService` — create (optional `categoryId`, put last there), list (with
+  the categories as `{ id, name }`, `inCategory` filter), deleted list, texts, price,
+  show and hide, delete (gaps closed in each category) and restore (gaps opened at the
+  old sort orders). Each edit one unit of work with its history; an edit that changes
+  nothing writes none.
+- `StaffDishController` (`staff/dishes`) and its DTOs; the price `@IsNotEmpty() @IsInt()
+  @Min(0) @Max(10000000)` — none is `required`, as the sort order's `@IsNotEmpty()`
+  already does. `showOrHideDishPolicy` in `rbac/policies.ts` (owner, admin, cook) for
+  show and hide; the other nine routes `editMenuPolicy`.
+- `src/common/query-boolean.ts` — see Deviations.
+- Shared: `menus/dishes-types.ts`, `staff/dishes-api.ts` → `api.staff.dishes.*`; the
+  fake clients of `admin` and `partners` follow.
+- Tests: `staff-dishes.spec.ts` — 400 for each bad field (no price `required`, -1 `min`,
+  10 000 001 `max`, 1.5 `isInt`), `🍔` refused, `Бургер 1/2` and the prices 0 and
+  10 000 000 saved, the list with its categories and filter, texts, the price and its
+  history, the cook hides and shows (history names him) and gets 403 on every other
+  route, the accountant 403 on all, spec AC21, 404 for another restaurant's dish on every
+  route; `showOrHideDishPolicy` unit test; SDK unit test. The allowed-actions test and the
+  SDK client test list the new actions and group. Integration 515 passing; unit, lint,
+  typecheck clean in all four.
+- Module doc: `menu-management` lists the new routes.
 
 ### Step 6 — Dishes in categories
 Notes:
@@ -164,7 +185,10 @@ Notes:
 - **Step 2 — the SDK, shared types and the fake clients of `admin` and `partners`,**
   outside the story's "backend" scope, as the plan said (approved).
 - **Step 2 — one id type for a new record, `CreatedRecordData` (`{ id }`)**, shared by
-  categories now and dishes in Step 5, instead of one per resource. <!-- deviations from the plan, story, or (if any) parent spec -->
+  categories now and dishes in Step 5, instead of one per resource.
+- **Step 5 — `src/common/query-boolean.ts`**, not in the plan: the `true`/`false` query
+  transform was in `staff-categories.query.ts`; the dishes' `inCategory` needs the same,
+  so it moved to `src/common/` beside `trimmed`, used by both. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

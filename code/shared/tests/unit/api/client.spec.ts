@@ -124,6 +124,7 @@ describe('the API client', () => {
     expect(Object.keys(api.public)).toEqual(['menus']);
     expect(Object.keys(api.staff).sort()).toEqual([
       'categories',
+      'dishes',
       'menuCategories',
       'menus',
       'restaurant',

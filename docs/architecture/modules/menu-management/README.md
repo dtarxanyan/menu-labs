@@ -23,7 +23,7 @@ The other tables are the plain modules'; it writes them through their repositori
 ## What it provides
 
 Endpoints, by audience ([ADR-0028](../../adr/ADR-0028-api-paths-by-audience.md)); types
-in `@menu-labs/shared/api`, `menus-types.ts` and `categories-types.ts`; texts come back in the `Accept-Language`
+in `@menu-labs/shared/api`, `menus-types.ts`, `categories-types.ts` and `dishes-types.ts`; texts come back in the `Accept-Language`
 language, else the restaurant's:
 
 - `public/` — `PublicMenuController`: `GET /api/public/menus`, the guest's home page,
@@ -43,6 +43,11 @@ language, else the restaurant's:
   `/api/staff/menus/:menuId/categories/:categoryId` — `PUT` puts it last, `DELETE` takes
   it out; `PUT …/sort-order`, `POST …/show` and `…/hide`, `PUT` and `DELETE
 …/time-window` — `editMenuPolicy`.
+  `StaffDishController` (ML-0016): `GET /api/staff/dishes` (`?inCategory=false` for
+  those in no category), `GET /api/staff/dishes/deleted`, `POST /api/staff/dishes` (an
+  optional `categoryId` puts it last there), `GET`/`PUT`/`DELETE …/:id/texts…`,
+  `PUT …/:id/price`, `DELETE …/:id`, `POST …/:id/restore` — `editMenuPolicy`;
+  `POST …/:id/show` and `…/hide` — `showOrHideDishPolicy`, the Cook's one edit.
   `StaffRestaurantController`: `POST /api/staff/restaurant/publish` and `…/unpublish` —
   `editMenuPolicy`.
 

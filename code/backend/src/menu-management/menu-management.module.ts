@@ -7,12 +7,14 @@ import { MenuHistoryModule } from '../menu-history/menu-history.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
 import { CategoryManagementService } from './category-management.service';
 import { dishCategoryRepositoryToken } from './dish-category.repository';
+import { DishManagementService } from './dish-management.service';
 import { menuCategoryRepositoryToken } from './menu-category.repository';
 import { MenuManagementService } from './menu-management.service';
 import { PrismaDishCategoryRepository } from './prisma-dish-category.repository';
 import { PrismaMenuCategoryRepository } from './prisma-menu-category.repository';
 import { PublicMenuController } from './public/public-menu.controller';
 import { StaffCategoryController } from './staff/staff-category.controller';
+import { StaffDishController } from './staff/staff-dish.controller';
 import { StaffMenuController } from './staff/staff-menu.controller';
 import { StaffMenuCategoryController } from './staff/staff-menu-category.controller';
 import { StaffRestaurantController } from './staff/staff-restaurant.controller';
@@ -35,11 +37,13 @@ import { StaffRestaurantController } from './staff/staff-restaurant.controller';
     StaffMenuController,
     StaffCategoryController,
     StaffMenuCategoryController,
+    StaffDishController,
     StaffRestaurantController,
   ],
   providers: [
     MenuManagementService,
     CategoryManagementService,
+    DishManagementService,
     // The link tables are this module's own (ADR-0027).
     {
       provide: menuCategoryRepositoryToken,

@@ -64,6 +64,19 @@ export function createFakeApiClient() {
         clearTimeWindow:
           vi.fn<ApiClient['staff']['menuCategories']['clearTimeWindow']>(),
       },
+      dishes: {
+        list: vi.fn<ApiClient['staff']['dishes']['list']>(),
+        listDeleted: vi.fn<ApiClient['staff']['dishes']['listDeleted']>(),
+        getTexts: vi.fn<ApiClient['staff']['dishes']['getTexts']>(),
+        create: vi.fn<ApiClient['staff']['dishes']['create']>(),
+        saveTexts: vi.fn<ApiClient['staff']['dishes']['saveTexts']>(),
+        removeTexts: vi.fn<ApiClient['staff']['dishes']['removeTexts']>(),
+        setPrice: vi.fn<ApiClient['staff']['dishes']['setPrice']>(),
+        show: vi.fn<ApiClient['staff']['dishes']['show']>(),
+        hide: vi.fn<ApiClient['staff']['dishes']['hide']>(),
+        delete: vi.fn<ApiClient['staff']['dishes']['delete']>(),
+        restore: vi.fn<ApiClient['staff']['dishes']['restore']>(),
+      },
       restaurant: {
         publish: vi.fn<ApiClient['staff']['restaurant']['publish']>(),
         unpublish: vi.fn<ApiClient['staff']['restaurant']['unpublish']>(),

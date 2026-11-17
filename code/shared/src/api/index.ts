@@ -59,3 +59,12 @@ export type {
   TimeWindow,
   TimeWindowRequestBody,
 } from '@menu-labs/shared/api/menus/categories-types';
+export type {
+  CreateDishRequestBody,
+  DeletedDishesData,
+  DishPriceRequestBody,
+  DishTextsData,
+  DishTextsRequestBody,
+  StaffDish,
+  StaffDishesData,
+} from '@menu-labs/shared/api/menus/dishes-types';

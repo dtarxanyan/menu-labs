@@ -1,6 +1,7 @@
 import { AuthController } from '../auth/auth.controller';
 import { RbacController } from '../auth/rbac.controller';
 import { StaffCategoryController } from '../menu-management/staff/staff-category.controller';
+import { StaffDishController } from '../menu-management/staff/staff-dish.controller';
 import { StaffMenuController } from '../menu-management/staff/staff-menu.controller';
 import { StaffMenuCategoryController } from '../menu-management/staff/staff-menu-category.controller';
 import { StaffRestaurantController } from '../menu-management/staff/staff-restaurant.controller';
@@ -8,6 +9,7 @@ import {
   basePolicy,
   editMenuPolicy,
   readFullMenuPolicy,
+  showOrHideDishPolicy,
 } from '../rbac/policies';
 import { routePolicy, type RoutePolicy } from '../rbac/route-policy';
 
@@ -185,6 +187,63 @@ export const routePolicies: RoutePolicy[] = [
     policy: editMenuPolicy,
   }),
   // Publishing the restaurant shows its menus to guests: an edit of the menu (FR28).
+  // Dishes: every edit, and the lists, are the Owner's and the Admin's; showing and
+  // hiding one the Cook's too (FR28).
+  routePolicy({
+    controller: StaffDishController,
+    method: 'list',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'listDeleted',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'create',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'findTexts',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'saveTexts',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'removeTexts',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'setPrice',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'show',
+    policy: showOrHideDishPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'hide',
+    policy: showOrHideDishPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'delete',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffDishController,
+    method: 'restore',
+    policy: editMenuPolicy,
+  }),
   routePolicy({
     controller: StaffRestaurantController,
     method: 'publish',
