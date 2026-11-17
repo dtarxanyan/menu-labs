@@ -162,8 +162,8 @@ describe('the seed', () => {
     ).resolves.toEqual({ published: true });
   });
 
-  // SPEC-0002 FR2 — Demo gets "Main menu" as every restaurant does, once
-  it('gives Demo Restaurant one unpublished "Main menu" at main, in the three languages, on every run', async () => {
+  // SPEC-0002 FR2, FR35 — Demo's menus, published, in the three languages, on every run
+  it('gives Demo Restaurant its three published menus, once, on every run', async () => {
     await seedDatabase(owner);
     await seedDatabase(owner);
 
@@ -183,16 +183,37 @@ describe('the seed', () => {
           orderBy: { language: 'asc' },
         },
       },
+      orderBy: { sortOrder: 'asc' },
     });
     expect(menus).toEqual([
       {
         slug: 'main',
-        published: false,
+        published: true,
         sortOrder: 1,
         translations: [
           { language: 'hy', name: 'Հիմնական մենյու' },
           { language: 'en', name: 'Main menu' },
           { language: 'ru', name: 'Основное меню' },
+        ],
+      },
+      {
+        slug: 'bar',
+        published: true,
+        sortOrder: 2,
+        translations: [
+          { language: 'hy', name: 'Բար' },
+          { language: 'en', name: 'Bar' },
+          { language: 'ru', name: 'Бар' },
+        ],
+      },
+      {
+        slug: 'hotel',
+        published: true,
+        sortOrder: 3,
+        translations: [
+          { language: 'hy', name: 'Հյուրանոց' },
+          { language: 'en', name: 'Hotel' },
+          { language: 'ru', name: 'Отель' },
         ],
       },
     ]);

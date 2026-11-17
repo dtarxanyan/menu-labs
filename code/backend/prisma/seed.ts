@@ -1,6 +1,14 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hashPassword } from '../src/auth/password';
+import { timeWindowColumns } from '../src/common/time-of-day';
+import type { Language } from '../src/generated/prisma/client.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
+import {
+  demoCategories,
+  demoDishes,
+  demoMenus,
+  type DemoNames,
+} from './demo-menus';
 
 // What must exist before any address can resolve (ML-0003): the MenuLabs partner, its
 // local domain, and Demo Restaurant in a company of its own, decided by the developer so
@@ -8,12 +16,19 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
 // (ADR-0010), so this runs as the owner, never as the API's role.
 const menuLabsHostname = 'menulabs.localhost';
 
+// Time for the transaction that writes Demo's menus anew: a few dozen inserts, more than
+// the default five seconds on a slow machine.
+const demoMenusTransactionTimeoutMilliseconds = 30_000;
+
 // Someone to sign in as on a developer's machine (ML-0011 planning). Known on purpose and
 // local only: the seed never runs on AWS.
 export const demoOwnerEmail = 'owner@demo.localhost';
 export const demoOwnerPassword = 'demo-owner-password';
 
-/** Safe to run again: each row is looked up by a unique key before it is created. */
+/**
+ * Safe to run again: each row is looked up by a unique key before it is created — except
+ * Demo's menus, which are written anew on every run (below).
+ */
 export async function seedDatabase(prisma: PrismaClient): Promise<void> {
   // A partner has no unique column of its own; its domain is what identifies it.
   const menuLabsDomain = await prisma.domain.findUnique({
@@ -72,16 +87,24 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
     data: { published: true },
   });
 
-  await seedDemoMainMenu(prisma, menuLabsPartnerId);
+  await seedDemoMenus(prisma, menuLabsPartnerId);
   await seedDemoOwner(prisma, menuLabsPartnerId, demoCompanyId);
 }
 
+/** One translation row per language filled in. */
+function translationsOf(names: DemoNames) {
+  return (Object.entries(names) as [Language, string][]).map(
+    ([language, name]) => ({ language, name }),
+  );
+}
+
 /**
- * Demo's "Main menu", as sign-up gives every restaurant (SPEC-0002, FR2). The migration
- * gives it to a Demo that already exists; a fresh database gets Demo only here, after the
- * migrations.
+ * Demo's menus, written anew on every run: everything of Demo's menu — what was edited or
+ * added by hand included — is removed, and the menus of `demo-menus.ts` are written, with
+ * their fixed ids (developer's decision, ML-0016). Demo is for showing; the rest of the
+ * database is left alone. One transaction, so a failed run leaves Demo as it was.
  */
-async function seedDemoMainMenu(
+async function seedDemoMenus(
   prisma: PrismaClient,
   menuLabsPartnerId: string,
 ): Promise<void> {
@@ -91,37 +114,104 @@ async function seedDemoMainMenu(
     },
     select: { id: true },
   });
-  const mainMenu = await prisma.menu.findUnique({
-    where: { restaurantId_slug: { restaurantId: demo.id, slug: 'main' } },
-    select: { id: true },
-  });
-  if (mainMenu) {
-    return;
-  }
-  await prisma.menu.create({
-    data: {
-      partnerId: menuLabsPartnerId,
-      restaurantId: demo.id,
-      slug: 'main',
-      published: false,
-      sortOrder: 1,
-      translations: {
-        create: [
-          {
-            partnerId: menuLabsPartnerId,
-            language: 'hy',
-            name: 'Հիմնական մենյու',
-          },
-          { partnerId: menuLabsPartnerId, language: 'en', name: 'Main menu' },
-          {
-            partnerId: menuLabsPartnerId,
-            language: 'ru',
-            name: 'Основное меню',
-          },
-        ],
-      },
+  const ownedByDemo = { partnerId: menuLabsPartnerId, restaurantId: demo.id };
+  const ofDemo = { where: { restaurantId: demo.id } };
+
+  await prisma.$transaction(
+    async (transaction) => {
+      // Rows that point at others first.
+      await transaction.menuHistory.deleteMany(ofDemo);
+      await transaction.componentVariant.deleteMany(ofDemo);
+      await transaction.dishCategory.deleteMany(ofDemo);
+      await transaction.dishTranslation.deleteMany(ofDemo);
+      await transaction.dish.deleteMany(ofDemo);
+      await transaction.menuCategory.deleteMany(ofDemo);
+      await transaction.categoryTranslation.deleteMany(ofDemo);
+      await transaction.category.deleteMany(ofDemo);
+      await transaction.menuTranslation.deleteMany(ofDemo);
+      await transaction.menu.deleteMany(ofDemo);
+
+      await transaction.menu.createMany({
+        data: demoMenus.map((menu, index) => ({
+          ...ownedByDemo,
+          id: menu.id,
+          slug: menu.slug,
+          published: true,
+          sortOrder: index + 1,
+        })),
+      });
+      await transaction.menuTranslation.createMany({
+        data: demoMenus.flatMap((menu) =>
+          translationsOf(menu.names).map((translation) => ({
+            ...ownedByDemo,
+            menuId: menu.id,
+            ...translation,
+          })),
+        ),
+      });
+      await transaction.category.createMany({
+        data: demoCategories.map((category) => ({
+          ...ownedByDemo,
+          id: category.id,
+          shown: category.shown ?? true,
+          ...timeWindowColumns(category.timeWindow ?? null),
+        })),
+      });
+      await transaction.categoryTranslation.createMany({
+        data: demoCategories.flatMap((category) =>
+          translationsOf(category.names).map((translation) => ({
+            ...ownedByDemo,
+            categoryId: category.id,
+            ...translation,
+          })),
+        ),
+      });
+      await transaction.menuCategory.createMany({
+        data: demoMenus.flatMap((menu) =>
+          menu.places.map((place, index) => ({
+            ...ownedByDemo,
+            menuId: menu.id,
+            categoryId: place.categoryId,
+            sortOrder: index + 1,
+            shown: place.shown ?? true,
+            ...timeWindowColumns(place.timeWindow ?? null),
+          })),
+        ),
+      });
+      const deletedAt = new Date();
+      await transaction.dish.createMany({
+        data: demoDishes.map((dish) => ({
+          ...ownedByDemo,
+          id: dish.id,
+          price: dish.price,
+          shown: dish.shown ?? true,
+          deletedAt: dish.deleted ? deletedAt : null,
+        })),
+      });
+      await transaction.dishTranslation.createMany({
+        data: demoDishes.flatMap((dish) =>
+          translationsOf(dish.names).map((translation) => ({
+            ...ownedByDemo,
+            dishId: dish.id,
+            ...translation,
+          })),
+        ),
+      });
+      await transaction.dishCategory.createMany({
+        data: demoCategories.flatMap((category) =>
+          demoDishes
+            .filter((dish) => dish.categoryIds.includes(category.id))
+            .map((dish, index) => ({
+              ...ownedByDemo,
+              categoryId: category.id,
+              dishId: dish.id,
+              sortOrder: index + 1,
+            })),
+        ),
+      });
     },
-  });
+    { timeout: demoMenusTransactionTimeoutMilliseconds },
+  );
 }
 
 /** Demo's Owner, at company level — the same as sign-up makes (ADR-0018). */

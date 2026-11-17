@@ -2,7 +2,7 @@
 story: ML-0016
 spec: SPEC-0002
 started: 2026-11-16
-last_updated: 2026-11-16
+last_updated: 2026-11-17
 ---
 
 # Report: ML-0016 Categories and dishes, in the API
@@ -18,8 +18,8 @@ last_updated: 2026-11-16
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -37,7 +37,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 6 | Dishes in categories | ✅ | ✅ |
 | 7 | Component variants | ✅ | ✅ |
 | 8 | Reading one menu | ✅ | ✅ |
-| 9 | Demo's menus in the seed | — | — |
+| 9 | Demo's menus in the seed | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -243,6 +243,20 @@ Notes:
 
 ### Step 9 — Demo's menus in the seed
 Notes:
+- `prisma/demo-menus.ts` — Demo's menus, categories and dishes, every text in Armenian,
+  English and Russian (one dish in Armenian only), prices in AMD, each with a fixed UUID v7.
+  "Seasonal" stands last in Main menu, so it shows as `empty`.
+- `prisma/seed.ts` — `seedDemoMenus` replaces `seedDemoMainMenu`: in one `$transaction`
+  (a script, not application code) it removes everything of Demo's menu and its history,
+  and writes `demo-menus.ts` with `createMany`. See Deviations.
+- Tests: `prisma/seed.spec.ts` — Demo's three published menus, once, after two runs;
+  `prisma/demo-menus.spec.ts` reads them through the API with `Clock` replaced — the
+  home page, Main menu, Bar and Hotel at 10:00, 20:00, 01:00 and 11:30, Khachapuri in two
+  categories, Old burger left out, the Armenian-only dish, Seasonal `empty` with Khash
+  hidden, Breakfast `hiddenInThisMenu` in Bar, Kids menu in no menu, Drinks in two,
+  Chef's special in no category, Old burger deleted, and a second run removing what was
+  added by hand and keeping the ids. Integration 558 passing; unit, lint, typecheck clean.
+- `.claude/local-development.md` — what the seed now does to Demo.
 
 ## Deviations
 - **Step 1 — a new pattern, raw SQL through `PrismaService.executeScopedRaw`** (developer's
@@ -260,7 +274,13 @@ Notes:
   categories now and dishes in Step 5, instead of one per resource.
 - **Step 5 — `src/common/query-boolean.ts`**, not in the plan: the `true`/`false` query
   transform was in `staff-categories.query.ts`; the dishes' `inCategory` needs the same,
-  so it moved to `src/common/` beside `trimmed`, used by both. <!-- deviations from the plan, story, or (if any) parent spec -->
+  so it moved to `src/common/` beside `trimmed`, used by both.
+- **Step 9 — Demo's menus are written anew on every seed run** (developer's decision,
+  2026-11-17), not "found by a unique key before being created" as the plan said:
+  categories and dishes have no unique key to find them by. Every run removes all of
+  Demo's menu rows — hand edits and Demo's history included — and writes
+  `demo-menus.ts` again with fixed ids, in one transaction; the rest of the database is
+  left alone. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

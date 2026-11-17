@@ -212,8 +212,14 @@ Manager and the task definition (ADR-0025).
 
 ```bash
 yarn workspace backend prisma migrate dev   # apply migrations to the local database
-yarn workspace backend prisma db seed       # MenuLabs, menulabs.localhost, Demo Restaurant — published, with its "Main menu" (not published)
+yarn workspace backend prisma db seed       # MenuLabs, menulabs.localhost, Demo Restaurant — published, with its three menus
 ```
+
+Demo's menus — `main`, `bar`, `hotel`, every text in Armenian, English and Russian — are
+in `code/backend/prisma/demo-menus.ts`. **Each run writes them anew:** whatever was
+edited or added in Demo's menus by hand, and Demo's history of edits, is removed, so Demo
+is always ready to show (ML-0016). The rest of the database is left alone; `prisma migrate
+reset` is what clears everything.
 
 The seed also makes someone to sign in as: **`owner@demo.localhost`**, password
 **`demo-owner-password`**, the Owner of Demo Restaurant's company — at company level, as
