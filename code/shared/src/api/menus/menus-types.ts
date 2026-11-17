@@ -1,6 +1,7 @@
 // The `menu` module's endpoints (SPEC-0002). The API's DTOs implement these and its
 // answers carry them, so a field that drifts fails a build on either side (ADR-0021).
 import type { LanguageCode } from '@menu-labs/shared/api/language';
+import type { TimeWindow } from '@menu-labs/shared/api/menus/categories-types';
 import type { ComponentVariants } from '@menu-labs/shared/api/menus/component-variants-types';
 
 /**
@@ -64,6 +65,93 @@ export type StaffMenu = {
 export type StaffMenusData = {
   restaurant: { name: string; language: LanguageCode; published: boolean };
   menus: StaffMenu[];
+  componentVariants: ComponentVariants;
+};
+
+/** A dish on a guest's menu page. */
+export type GuestMenuDish = {
+  id: string;
+  name: string;
+  description: string | null;
+  /** A whole number in the restaurant's currency. */
+  price: number;
+};
+
+/** A category on a guest's menu page, with the dishes a guest sees in it, in order. */
+export type GuestMenuCategory = {
+  id: string;
+  name: string;
+  description: string | null;
+  dishes: GuestMenuDish[];
+};
+
+/**
+ * `GET /api/public/menus?slug=bar` — one published menu as a guest sees it now: the
+ * categories shown, in their window and not empty, each with its shown dishes (SPEC-0002,
+ * FR14, FR15). 404 when the restaurant or the menu is not published, deleted or unknown.
+ */
+export type GuestMenuData = {
+  restaurant: { name: string; currency: string };
+  menu: { slug: string; name: string; description: string | null };
+  categories: GuestMenuCategory[];
+  componentVariants: ComponentVariants;
+};
+
+/**
+ * Why a guest does not see a category in this menu: hidden itself, hidden in this menu,
+ * outside its window now — the place's, else its own — or holding no dish a guest sees.
+ */
+export type CategoryHiddenReason =
+  'hidden' | 'hiddenInThisMenu' | 'outsideTimeWindow' | 'empty';
+
+/** Why a guest does not see a dish: hidden. */
+export type DishHiddenReason = 'hidden';
+
+/** A dish on the staff's menu page: its own settings and its sort order in the category. */
+export type StaffMenuDish = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  shown: boolean;
+  sortOrder: number;
+  /** Empty when a guest sees it. */
+  hiddenFromGuestsBecause: DishHiddenReason[];
+};
+
+/** A category on the staff's menu page: its own settings and those of its place here. */
+export type StaffMenuCategory = {
+  id: string;
+  name: string;
+  description: string | null;
+  shown: boolean;
+  timeWindow: TimeWindow | null;
+  place: { sortOrder: number; shown: boolean; timeWindow: TimeWindow | null };
+  /** Empty when a guest sees it. */
+  hiddenFromGuestsBecause: CategoryHiddenReason[];
+  dishes: StaffMenuDish[];
+};
+
+/**
+ * `GET /api/staff/menus?slug=bar` — one menu not deleted, published or not, with every
+ * category and dish not deleted, each marked with why a guest does not see it (SPEC-0002,
+ * FR20). 404 when it is deleted or unknown.
+ */
+export type StaffMenuData = {
+  restaurant: {
+    name: string;
+    language: LanguageCode;
+    currency: string;
+    published: boolean;
+  };
+  menu: {
+    id: string;
+    slug: string;
+    name: string;
+    description: string | null;
+    published: boolean;
+  };
+  categories: StaffMenuCategory[];
   componentVariants: ComponentVariants;
 };
 

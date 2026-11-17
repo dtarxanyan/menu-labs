@@ -8,6 +8,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
 import { SignedInStaff } from '../../auth/signed-in-staff.decorator';
 import { IdParams } from '../../common/dto/id.params';
@@ -21,6 +22,8 @@ import { MenuTextsParams } from './dto/menu-texts.params';
 import { MoveMenuRequest } from './dto/move-menu.request';
 import { MenuTextsResponse } from './dto/menu-texts.response';
 import { SaveMenuTextsRequest } from './dto/save-menu-texts.request';
+import { StaffMenuResponse } from './dto/staff-menu.response';
+import { StaffMenusQuery } from './dto/staff-menus.query';
 import { StaffMenusResponse } from './dto/staff-menus.response';
 import { MenuManagementService } from '../menu-management.service';
 
@@ -29,11 +32,19 @@ import { MenuManagementService } from '../menu-management.service';
 export class StaffMenuController {
   constructor(private readonly menuManagementService: MenuManagementService) {}
 
+  // One menu is read on the list's path, by `?slug=`: no extra word in a path (ML-0016
+  // planning).
   @Get()
   @HttpCode(HttpStatus.OK)
   async list(
+    @Query() query: StaffMenusQuery,
     @RequestLanguage() language: Language | undefined,
-  ): Promise<StaffMenusResponse> {
+  ): Promise<StaffMenusResponse | StaffMenuResponse> {
+    if (query.slug !== undefined) {
+      return new StaffMenuResponse(
+        await this.menuManagementService.findForStaff(query.slug, language),
+      );
+    }
     return new StaffMenusResponse(
       await this.menuManagementService.listForStaff(language),
     );

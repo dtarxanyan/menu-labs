@@ -49,7 +49,13 @@ export class PrismaRestaurantRepository implements RestaurantRepository {
   ): Promise<RestaurantSettings | null> {
     return this.prisma.client.restaurant.findFirst({
       where: { id: restaurantId },
-      select: { name: true, language: true, published: true },
+      select: {
+        name: true,
+        language: true,
+        published: true,
+        timeZone: true,
+        currency: true,
+      },
     });
   }
 

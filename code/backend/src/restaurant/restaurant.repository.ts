@@ -1,10 +1,14 @@
 import type { Language, Restaurant } from '../generated/prisma/client';
 
-/** What the menus need of their restaurant (SPEC-0002, FR1, FR8). */
+/** What the menus need of their restaurant (SPEC-0002, FR1, FR7, FR8, FR11). */
 export type RestaurantSettings = {
   name: string;
   language: Language;
   published: boolean;
+  /** IANA name, such as `Asia/Yerevan`: the time windows are counted in it. */
+  timeZone: string;
+  /** ISO 4217 code, such as `AMD`: the prices are in it. */
+  currency: string;
 };
 
 export interface RestaurantRepository {
@@ -30,8 +34,8 @@ export interface RestaurantRepository {
   findRestaurantName(restaurantId: string): Promise<string | null>;
 
   /**
-   * The name, language and "published" flag of the restaurant `restaurantId`, if the
-   * current scope may see it, or null.
+   * The name, language, "published" flag, time zone and currency of the restaurant
+   * `restaurantId`, if the current scope may see it, or null.
    */
   findRestaurantSettings(
     restaurantId: string,

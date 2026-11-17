@@ -1,5 +1,10 @@
 import type { TimeWindow } from '../common/time-of-day';
 import type {
+  Category,
+  CategoryTranslation,
+  Dish,
+  DishCategory,
+  DishTranslation,
   Menu,
   MenuCategory,
   MenuTranslation,
@@ -8,6 +13,19 @@ import type {
 /** A category's place, with its menu and the menu's texts — to name the menu as a link. */
 export type PlaceWithMenu = MenuCategory & {
   menu: Menu & { translations: MenuTranslation[] };
+};
+
+/**
+ * A category's place in a menu with all a menu page shows of it: the category, its texts,
+ * and its dishes' places in order, each with the dish and its texts.
+ */
+export type PlaceWithCategoryAndDishes = MenuCategory & {
+  category: Category & {
+    translations: CategoryTranslation[];
+    dishPlaces: (DishCategory & {
+      dish: Dish & { translations: DishTranslation[] };
+    })[];
+  };
 };
 
 /**
@@ -23,6 +41,13 @@ export interface MenuCategoryRepository {
 
   /** The places in each of `menuIds`, in order within each menu. */
   listPlacesInMenus(menuIds: string[]): Promise<MenuCategory[]>;
+
+  /**
+   * The places of `menuId` in order, each with its category and the category's dishes in
+   * order — deleted categories and dishes left out — in one query: what one menu page
+   * reads (SPEC-0002, FR14, FR20).
+   */
+  listForMenu(menuId: string): Promise<PlaceWithCategoryAndDishes[]>;
 
   /** How many places `menuId` has. */
   countPlacesInMenu(menuId: string): Promise<number>;

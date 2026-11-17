@@ -28,3 +28,16 @@ export function timeWindowColumns(window: TimeWindow | null): {
     windowEndsAt: window ? timeOfDayToDate(window.endsAt) : null,
   };
 }
+
+/** A row's window as the API gives it, or null for none. */
+export function timeWindowFromColumns(row: {
+  windowStartsAt: Date | null;
+  windowEndsAt: Date | null;
+}): TimeWindow | null {
+  return row.windowStartsAt && row.windowEndsAt
+    ? {
+        startsAt: dateToTimeOfDay(row.windowStartsAt),
+        endsAt: dateToTimeOfDay(row.windowEndsAt),
+      }
+    : null;
+}

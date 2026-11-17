@@ -36,7 +36,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 5 | Dish edits and the cook | ✅ | ✅ |
 | 6 | Dishes in categories | ✅ | ✅ |
 | 7 | Component variants | ✅ | ✅ |
-| 8 | Reading one menu | — | — |
+| 8 | Reading one menu | ✅ | ✅ |
 | 9 | Demo's menus in the seed | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -208,6 +208,38 @@ Notes:
 
 ### Step 8 — Reading one menu
 Notes:
+- `src/common/clock.ts` — `Clock.now()`, provided by `MenuManagementModule`.
+- `src/menu-management/time-window.ts` — `timeOfDayIn(timeZone, moment)` with `Intl`
+  (`h23`, so midnight is 00), `isInTimeWindow(window, timeOfDay)` holding its start and
+  not its end, across midnight when the end comes first.
+- `MenuManagementService.findForGuests(slug)` and `findForStaff(slug)` share one private
+  reading, `readCategories`: each category gets `hidden`, `hiddenInThisMenu`,
+  `outsideTimeWindow` (the place's window, else its own), `empty` (no dish a guest
+  sees); each dish `hidden`. The guest keeps what has no reason.
+- `MenuCategoryRepository.listForMenu(menuId)` — one query: the places, each category
+  with its texts and its dishes' places (deleted dishes left out), each dish with its
+  texts, all through relations tied by (…, `restaurant_id`). `MenuRepository
+  .findMenuBySlug(slug)` — deleted ones left out.
+- `RestaurantSettings` gains `timeZone` and `currency`: "now" and the guest's currency
+  need them.
+- `timeWindowOf` of `CategoryManagementService` moved to `src/common/time-of-day.ts` as
+  `timeWindowFromColumns`, now used by both services.
+- `PublicMenuController.list` and `StaffMenuController.list` take `?slug=` (`GuestMenusQuery`,
+  `StaffMenusQuery`); with it they answer one menu (`GuestMenuResponse`,
+  `StaffMenuResponse`). The routes' policies are unchanged: public, and
+  `readFullMenuPolicy`.
+- Shared: in `menus-types.ts` `GuestMenuData`, `StaffMenuData` and their category and
+  dish types, `CategoryHiddenReason`, `DishHiddenReason`; `api.public.menus.find(slug)`,
+  `api.staff.menus.find(slug)`; the fake clients follow.
+- Tests: unit — `time-window.spec.ts` (Yerevan, midnight as 00, both edges, across
+  midnight, no window); SDK. Integration `menu-reading.spec.ts` with `Clock` replaced —
+  the full guest answer (order, a dish in two categories, currency, language fallback,
+  variants), spec AC6 at 07:30, 11:30, 23:00, 01:00, spec AC8, spec AC9 and AC10 (the
+  full staff answer, each reason), every reason at once and a category with no dish,
+  spec AC13's empty menu, 404s for the guest and staff, another restaurant's slug,
+  the cook 200 and the accountant 403. Integration 551 passing; unit, lint, typecheck
+  clean in backend, shared, admin, partners, customers.
+- Module docs: `menu-management`, `menu`, `restaurant` updated.
 
 ### Step 9 — Demo's menus in the seed
 Notes:

@@ -15,7 +15,7 @@ import {
 } from '../category/category-translation.repository';
 import { NotFoundError } from '../common/errors/not-found.error';
 import { ValidationFailedError } from '../common/errors/validation-failed.error';
-import { dateToTimeOfDay, type TimeWindow } from '../common/time-of-day';
+import { timeWindowFromColumns, type TimeWindow } from '../common/time-of-day';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
 import type {
@@ -53,19 +53,6 @@ function categoryRow(category: CategoryWithTranslations): Category {
   const row: Partial<CategoryWithTranslations> = { ...category };
   delete row.translations;
   return row as Category;
-}
-
-/** A row's window as the API gives it, or null for none. */
-function timeWindowOf(row: {
-  windowStartsAt: Date | null;
-  windowEndsAt: Date | null;
-}): TimeWindow | null {
-  return row.windowStartsAt && row.windowEndsAt
-    ? {
-        startsAt: dateToTimeOfDay(row.windowStartsAt),
-        endsAt: dateToTimeOfDay(row.windowEndsAt),
-      }
-    : null;
 }
 
 function sameTimeWindow(
@@ -162,7 +149,7 @@ export class CategoryManagementService {
           id: category.id,
           name: textsToShow(category, language, restaurant.language).name,
           shown: category.shown,
-          timeWindow: timeWindowOf(category),
+          timeWindow: timeWindowFromColumns(category),
           menus: places
             .filter((place) => place.categoryId === category.id)
             .map((place) => ({
@@ -276,7 +263,7 @@ export class CategoryManagementService {
   ): Promise<void> {
     return this.transaction.run(async () => {
       const category = await this.findCategoryOrThrow(categoryId);
-      if (sameTimeWindow(timeWindowOf(category), window)) {
+      if (sameTimeWindow(timeWindowFromColumns(category), window)) {
         return;
       }
       const after = await this.categories.setTimeWindow(categoryId, window);
@@ -498,7 +485,7 @@ export class CategoryManagementService {
   ): Promise<void> {
     return this.transaction.run(async () => {
       const place = await this.findPlaceOrThrow(menuId, categoryId);
-      if (sameTimeWindow(timeWindowOf(place), window)) {
+      if (sameTimeWindow(timeWindowFromColumns(place), window)) {
         return;
       }
       const after = await this.places.setTimeWindow(menuId, categoryId, window);

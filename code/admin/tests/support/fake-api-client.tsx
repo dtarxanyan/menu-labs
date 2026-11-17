@@ -21,11 +21,13 @@ export function createFakeApiClient() {
     public: {
       menus: {
         list: vi.fn<ApiClient['public']['menus']['list']>(),
+        find: vi.fn<ApiClient['public']['menus']['find']>(),
       },
     },
     staff: {
       menus: {
         list: vi.fn<ApiClient['staff']['menus']['list']>(),
+        find: vi.fn<ApiClient['staff']['menus']['find']>(),
         listDeleted: vi.fn<ApiClient['staff']['menus']['listDeleted']>(),
         getTexts: vi.fn<ApiClient['staff']['menus']['getTexts']>(),
         create: vi.fn<ApiClient['staff']['menus']['create']>(),

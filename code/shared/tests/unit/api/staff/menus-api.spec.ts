@@ -12,6 +12,7 @@ describe('the staff’s menu endpoints', () => {
 
   it.each([
     ['list', () => menus.list(), ['GET', '/staff/menus']],
+    ['find', () => menus.find('bar'), ['GET', '/staff/menus?slug=bar']],
     ['listDeleted', () => menus.listDeleted(), ['GET', '/staff/menus/deleted']],
     [
       'getTexts',

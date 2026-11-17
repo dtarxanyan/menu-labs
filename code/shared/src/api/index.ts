@@ -34,9 +34,14 @@ export type {
 export type { AllowedActionsData } from '@menu-labs/shared/api/rbac/rbac-types';
 export type { LanguageCode } from '@menu-labs/shared/api/language';
 export type {
+  CategoryHiddenReason,
   CreatedMenuData,
   CreateMenuRequestBody,
   DeletedMenusData,
+  DishHiddenReason,
+  GuestMenuCategory,
+  GuestMenuData,
+  GuestMenuDish,
   GuestMenusData,
   LocalizedTexts,
   MenuTexts,
@@ -44,6 +49,9 @@ export type {
   MenuTextsRequestBody,
   MoveMenuRequestBody,
   StaffMenu,
+  StaffMenuCategory,
+  StaffMenuData,
+  StaffMenuDish,
   StaffMenusData,
 } from '@menu-labs/shared/api/menus/menus-types';
 export type {

@@ -18,6 +18,13 @@ export class PrismaMenuRepository implements MenuRepository {
     });
   }
 
+  findMenuBySlug(slug: string): Promise<MenuWithTranslations | null> {
+    return this.prisma.client.menu.findFirst({
+      where: { slug },
+      include: { translations: { orderBy: { language: 'asc' } } },
+    });
+  }
+
   listMenus(filter: {
     onlyPublished: boolean;
   }): Promise<MenuWithTranslations[]> {

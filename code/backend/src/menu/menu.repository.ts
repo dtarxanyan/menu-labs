@@ -11,6 +11,12 @@ export interface MenuRepository {
   findMenu(menuId: string): Promise<MenuWithTranslations | null>;
 
   /**
+   * The menu at `/menu/<slug>` of the restaurant in scope with its texts, or null when
+   * there is none or it is deleted — a deleted menu keeps its slug (SPEC-0002, FR16).
+   */
+  findMenuBySlug(slug: string): Promise<MenuWithTranslations | null>;
+
+  /**
    * The menus of the restaurant in scope in their order, with their texts — deleted
    * ones left out, and unpublished ones too when `onlyPublished`.
    */

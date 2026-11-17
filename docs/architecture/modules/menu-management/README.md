@@ -28,9 +28,14 @@ language, else the restaurant's:
 
 - `public/` — `PublicMenuController`: `GET /api/public/menus`, the guest's home page,
   open on a restaurant's address; 404 when the restaurant is not published.
-  Both home pages carry `componentVariants`, a variant for every kind (SPEC-0002, FR29).
+  `GET /api/public/menus?slug=bar` (ML-0016) — one published menu as a guest sees it now;
+  404 when the restaurant or the menu is not published, deleted or unknown.
+  Both home pages carry `componentVariants`, a variant for every kind (SPEC-0002, FR29);
+  so do both menu pages.
 - `staff/` — `StaffMenuController`: `GET /api/staff/menus` (every menu not deleted,
-  `readFullMenuPolicy`); `GET /api/staff/menus/deleted`, the last deleted first;
+  `readFullMenuPolicy`), `GET /api/staff/menus?slug=bar` (ML-0016, the same policy) — one
+  menu not deleted, every category and dish marked with why a guest does not see it;
+  `GET /api/staff/menus/deleted`, the last deleted first;
   `POST /api/staff/menus`; `GET /api/staff/menus/:id/texts`; `PUT` and `DELETE
 /api/staff/menus/:id/texts/:language`; `PUT /api/staff/menus/:id/sort-order`;
   `POST /api/staff/menus/:id/publish` and `…/unpublish`; `DELETE /api/staff/menus/:id`;
@@ -87,5 +92,8 @@ Nothing is exported: no module imports a management module.
   deleted category leaves in each of its menus, or a deleted dish in each of its
   categories — it is raw SQL through
   `PrismaService.executeScopedRaw`.
+- The guest menu and the staff menu share one reading, differing only in the filter
+  (SPEC-0002, FR20). "Now" for the time windows comes from `Clock`, in the restaurant's
+  own time zone (`time-window.ts`); a window holds its start and not its end.
 - A link row is never deleted with its menu, category or dish, only skipped; bringing either
   back numbers its places 1, 2, 3… again (ML-0016 planning).

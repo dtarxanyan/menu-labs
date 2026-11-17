@@ -1,14 +1,21 @@
 import type {
+  CategoryHiddenReason,
   DeletedMenusData,
+  GuestMenuData,
   GuestMenusData,
   LocalizedTexts,
+  StaffMenuCategory,
+  StaffMenuData,
+  StaffMenuDish,
   StaffMenusData,
 } from '@menu-labs/shared/api';
 import { Inject, Injectable } from '@nestjs/common';
+import { Clock } from '../common/clock';
 import { NotFoundError } from '../common/errors/not-found.error';
 import { ComponentVariantService } from '../component-variant/component-variant.service';
 import { ValidationFailedError } from '../common/errors/validation-failed.error';
 import { slugBase, slugCandidate } from '../common/slug';
+import { timeWindowFromColumns } from '../common/time-of-day';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
 import type { Language, Menu } from '../generated/prisma/client';
@@ -39,6 +46,7 @@ import {
 } from './menu-category.repository';
 import { findRestaurantInScope } from './restaurant-in-scope';
 import { allTexts, textsToShow, translationsIn } from './texts-to-show';
+import { isInTimeWindow, timeOfDayIn } from './time-window';
 
 // Candidates checked per query, as for a restaurant's slug.
 const slugCandidatesPerQuery = 20;
@@ -75,6 +83,7 @@ export class MenuManagementService {
     private readonly places: MenuCategoryRepository,
     private readonly restaurantService: RestaurantService,
     private readonly componentVariantService: ComponentVariantService,
+    private readonly clock: Clock,
     private readonly menuHistory: MenuHistoryService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
@@ -158,6 +167,84 @@ export class MenuManagementService {
           sortOrder: menu.sortOrder,
         };
       }),
+      componentVariants:
+        await this.componentVariantService.findChosenVariants(),
+    };
+  }
+
+  /**
+   * One published menu as a guest sees it now: the categories with no reason to be
+   * hidden, each with its dishes with none (SPEC-0002, FR14, FR15). An unpublished
+   * restaurant, an unpublished, deleted or unknown menu answer as an unknown address does
+   * (FR16).
+   */
+  async findForGuests(
+    slug: string,
+    language?: Language,
+  ): Promise<GuestMenuData> {
+    const restaurant = await this.restaurantInScope();
+    if (!restaurant.published) {
+      throw new NotFoundError();
+    }
+    const menu = await this.menus.findMenuBySlug(slug);
+    if (!menu?.published) {
+      throw new NotFoundError();
+    }
+    // One reading for both, differing only in the filter (FR20).
+    const categories = await this.readCategories(menu.id, language, restaurant);
+    return {
+      restaurant: { name: restaurant.name, currency: restaurant.currency },
+      menu: {
+        slug: menu.slug,
+        ...textsToShow(menu, language, restaurant.language),
+      },
+      categories: categories
+        .filter((category) => category.hiddenFromGuestsBecause.length === 0)
+        .map((category) => ({
+          id: category.id,
+          name: category.name,
+          description: category.description,
+          dishes: category.dishes
+            .filter((dish) => dish.hiddenFromGuestsBecause.length === 0)
+            .map((dish) => ({
+              id: dish.id,
+              name: dish.name,
+              description: dish.description,
+              price: dish.price,
+            })),
+        })),
+      componentVariants:
+        await this.componentVariantService.findChosenVariants(),
+    };
+  }
+
+  /**
+   * One menu not deleted, published or not, as staff see it: every category and dish not
+   * deleted, each marked with why a guest does not see it (SPEC-0002, FR20).
+   */
+  async findForStaff(
+    slug: string,
+    language?: Language,
+  ): Promise<StaffMenuData> {
+    const restaurant = await this.restaurantInScope();
+    const menu = await this.menus.findMenuBySlug(slug);
+    if (!menu) {
+      throw new NotFoundError();
+    }
+    return {
+      restaurant: {
+        name: restaurant.name,
+        language: restaurant.language,
+        currency: restaurant.currency,
+        published: restaurant.published,
+      },
+      menu: {
+        id: menu.id,
+        slug: menu.slug,
+        ...textsToShow(menu, language, restaurant.language),
+        published: menu.published,
+      },
+      categories: await this.readCategories(menu.id, language, restaurant),
       componentVariants:
         await this.componentVariantService.findChosenVariants(),
     };
@@ -391,6 +478,62 @@ export class MenuManagementService {
       throw new NotFoundError();
     }
     return menu;
+  }
+
+  /**
+   * The menu's categories in order with their dishes, each with the reasons a guest does
+   * not see it now — an empty list when a guest does (SPEC-0002, FR15; ML-0016 planning).
+   * "Now" is the time of day in the restaurant's own time zone (FR11).
+   */
+  private async readCategories(
+    menuId: string,
+    language: Language | undefined,
+    restaurant: RestaurantSettings,
+  ): Promise<StaffMenuCategory[]> {
+    const places = await this.places.listForMenu(menuId);
+    const now = timeOfDayIn(restaurant.timeZone, this.clock.now());
+    return places.map((place) => {
+      const { category } = place;
+      const dishes: StaffMenuDish[] = category.dishPlaces.map(
+        ({ dish, sortOrder }) => ({
+          id: dish.id,
+          ...textsToShow(dish, language, restaurant.language),
+          price: dish.price,
+          shown: dish.shown,
+          sortOrder,
+          hiddenFromGuestsBecause: dish.shown ? [] : ['hidden'],
+        }),
+      );
+      const ownWindow = timeWindowFromColumns(category);
+      const placeWindow = timeWindowFromColumns(place);
+      const reasons: CategoryHiddenReason[] = [];
+      if (!category.shown) {
+        reasons.push('hidden');
+      }
+      if (!place.shown) {
+        reasons.push('hiddenInThisMenu');
+      }
+      // The place's window replaces the category's in this menu (FR10).
+      if (!isInTimeWindow(placeWindow ?? ownWindow, now)) {
+        reasons.push('outsideTimeWindow');
+      }
+      if (dishes.every((dish) => dish.hiddenFromGuestsBecause.length > 0)) {
+        reasons.push('empty');
+      }
+      return {
+        id: category.id,
+        ...textsToShow(category, language, restaurant.language),
+        shown: category.shown,
+        timeWindow: ownWindow,
+        place: {
+          sortOrder: place.sortOrder,
+          shown: place.shown,
+          timeWindow: placeWindow,
+        },
+        hiddenFromGuestsBecause: reasons,
+        dishes,
+      };
+    });
   }
 
   private restaurantInScope(): Promise<RestaurantSettings> {

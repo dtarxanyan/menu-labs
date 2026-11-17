@@ -7,6 +7,7 @@ import type {
   MenuTextsData,
   MenuTextsRequestBody,
   MoveMenuRequestBody,
+  StaffMenuData,
   StaffMenusData,
 } from '@menu-labs/shared/api/menus/menus-types';
 
@@ -14,6 +15,11 @@ import type {
 export function staffMenusApi(send: SendToApi) {
   return {
     list: () => send<StaffMenusData>('GET', '/staff/menus'),
+    find: (slug: string) =>
+      send<StaffMenuData>(
+        'GET',
+        `/staff/menus?slug=${encodeURIComponent(slug)}`,
+      ),
     listDeleted: () => send<DeletedMenusData>('GET', '/staff/menus/deleted'),
     getTexts: (menuId: string) =>
       send<MenuTextsData>('GET', `/staff/menus/${menuId}/texts`),

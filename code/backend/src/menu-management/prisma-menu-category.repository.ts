@@ -5,6 +5,7 @@ import type { Scope } from '../database/scope-context.service';
 import { Prisma, type MenuCategory } from '../generated/prisma/client';
 import type {
   MenuCategoryRepository,
+  PlaceWithCategoryAndDishes,
   PlaceWithMenu,
 } from './menu-category.repository';
 
@@ -40,6 +41,32 @@ export class PrismaMenuCategoryRepository implements MenuCategoryRepository {
     return this.prisma.client.menuCategory.findMany({
       where: { menuId: { in: menuIds }, ...bothEndsLive },
       orderBy: [{ menuId: 'asc' }, ...inOrder],
+    });
+  }
+
+  listForMenu(menuId: string): Promise<PlaceWithCategoryAndDishes[]> {
+    // Every relation here is restaurant-owned and tied by (…, restaurant_id), so none is
+    // wider than the place the scope let through (nest-dev.md, Nested relations). The
+    // soft-delete extension does not see relations: a deleted dish is left out here.
+    return this.prisma.client.menuCategory.findMany({
+      where: { menuId, ...bothEndsLive },
+      include: {
+        category: {
+          include: {
+            translations: { orderBy: { language: 'asc' } },
+            dishPlaces: {
+              where: { dish: { deletedAt: null } },
+              include: {
+                dish: {
+                  include: { translations: { orderBy: { language: 'asc' } } },
+                },
+              },
+              orderBy: [...inOrder],
+            },
+          },
+        },
+      },
+      orderBy: [...inOrder],
     });
   }
 

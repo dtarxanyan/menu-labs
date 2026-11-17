@@ -20,7 +20,8 @@ comes from the `database` module's scope, never from a parameter.
   that company, under the partner in scope, returning `{ id, slug }` (ML-0006, ML-0011);
   `findRestaurantIdBySlug(slug)` — under the partner in scope (ML-0023),
   `findCompanyIdOfRestaurant(restaurantId)`, `findRestaurantName(restaurantId)`,
-  `findRestaurantSettings(restaurantId)` — name, language, published (ML-0015) — and
+  `findRestaurantSettings(restaurantId)` — name, language, published (ML-0015), time zone
+  and currency (ML-0016) — and
   `listRestaurantsOfCompany(companyId)` — oldest first (ML-0007).
 - `RestaurantRepository` (token `restaurantRepositoryToken`, exported):
   - `listRestaurants()` — the restaurants the current scope may see;
