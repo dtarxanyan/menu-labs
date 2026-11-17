@@ -38,6 +38,12 @@ export const scopeRules: Record<Prisma.ModelName, ScopeRule> = {
   Menu: 'restaurantOwned',
   MenuTranslation: 'restaurantOwned',
   MenuHistory: 'restaurantOwned',
+  Category: 'restaurantOwned',
+  CategoryTranslation: 'restaurantOwned',
+  MenuCategory: 'restaurantOwned',
+  Dish: 'restaurantOwned',
+  DishTranslation: 'restaurantOwned',
+  DishCategory: 'restaurantOwned',
 };
 
 /**
@@ -46,4 +52,4 @@ export const scopeRules: Record<Prisma.ModelName, ScopeRule> = {
  * Migrations — soft deletes).
  */
 export const softDeletedModels: ReadonlySet<Prisma.ModelName> =
-  new Set<Prisma.ModelName>(['Menu']);
+  new Set<Prisma.ModelName>(['Menu', 'Category', 'Dish']);

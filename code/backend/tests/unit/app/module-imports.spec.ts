@@ -4,8 +4,10 @@ import { MODULE_METADATA } from '@nestjs/common/constants';
 import { AppModule } from '../../../src/app/app.module';
 import { RegistriesModule } from '../../../src/app/registries.module';
 import { AuthModule } from '../../../src/auth/auth.module';
+import { CategoryModule } from '../../../src/category/category.module';
 import { CompanyModule } from '../../../src/company/company.module';
 import { DatabaseModule } from '../../../src/database/database.module';
+import { DishModule } from '../../../src/dish/dish.module';
 import { MenuModule } from '../../../src/menu/menu.module';
 import { MenuHistoryModule } from '../../../src/menu-history/menu-history.module';
 import { MenuManagementModule } from '../../../src/menu-management/menu-management.module';
@@ -17,7 +19,9 @@ import { RestaurantModule } from '../../../src/restaurant/restaurant.module';
 // fails naming it.
 const managementModules: unknown[] = [AuthModule, MenuManagementModule];
 const plainModules: unknown[] = [
+  CategoryModule,
   CompanyModule,
+  DishModule,
   MenuModule,
   MenuHistoryModule,
   PagesModule,

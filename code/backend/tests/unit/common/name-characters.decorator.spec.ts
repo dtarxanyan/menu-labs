@@ -59,3 +59,30 @@ describe('NameCharacters', () => {
     await expect(errorsFor(name)).resolves.toEqual([]);
   });
 });
+
+describe('hasNameCharacters, for a category or a dish (SPEC-0002, FR7)', () => {
+  const forCategoryOrDish = { forCategoryOrDish: true };
+
+  // AC13 — "Бургер 1/2" and "Сок 100%" are saved
+  it.each([
+    ['a fraction', 'Бургер 1/2'],
+    ['a percent', 'Сок 100%'],
+    ['every sign it adds', 'A / % № + # : ! ?'],
+    ['what a menu may have too', 'Café «Ararat»'],
+  ])('accepts %s', (_case, name) => {
+    expect(hasNameCharacters(name, forCategoryOrDish)).toBe(true);
+  });
+
+  // AC13 — "🍔" is refused
+  it.each([
+    ['emoji', '🍔'],
+    ['its signs alone, with no letter or digit', '%/!'],
+    ['a sign it does not add', 'Burger @ Home'],
+  ])('refuses %s', (_case, name) => {
+    expect(hasNameCharacters(name, forCategoryOrDish)).toBe(false);
+  });
+
+  it("keeps the added signs out of a menu's name", () => {
+    expect(hasNameCharacters('Сок 100%')).toBe(false);
+  });
+});

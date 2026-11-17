@@ -1,6 +1,8 @@
 import { AuthController } from '../auth/auth.controller';
 import { RbacController } from '../auth/rbac.controller';
+import { StaffCategoryController } from '../menu-management/staff/staff-category.controller';
 import { StaffMenuController } from '../menu-management/staff/staff-menu.controller';
+import { StaffMenuCategoryController } from '../menu-management/staff/staff-menu-category.controller';
 import { StaffRestaurantController } from '../menu-management/staff/staff-restaurant.controller';
 import {
   basePolicy,
@@ -83,6 +85,103 @@ export const routePolicies: RoutePolicy[] = [
   routePolicy({
     controller: StaffMenuController,
     method: 'restore',
+    policy: editMenuPolicy,
+  }),
+  // Categories: every edit, and the lists, are the Owner's and the Admin's (FR28).
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'list',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'listDeleted',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'create',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'findTexts',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'saveTexts',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'removeTexts',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'show',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'hide',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'setTimeWindow',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'clearTimeWindow',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'delete',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'restore',
+    policy: editMenuPolicy,
+  }),
+  // A category's places in menus: the Owner's and the Admin's (FR28).
+  routePolicy({
+    controller: StaffMenuCategoryController,
+    method: 'add',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffMenuCategoryController,
+    method: 'remove',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffMenuCategoryController,
+    method: 'move',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffMenuCategoryController,
+    method: 'show',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffMenuCategoryController,
+    method: 'hide',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffMenuCategoryController,
+    method: 'setTimeWindow',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffMenuCategoryController,
+    method: 'clearTimeWindow',
     policy: editMenuPolicy,
   }),
   // Publishing the restaurant shows its menus to guests: an edit of the menu (FR28).

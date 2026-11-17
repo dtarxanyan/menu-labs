@@ -37,6 +37,33 @@ export function createFakeApiClient() {
         delete: vi.fn<ApiClient['staff']['menus']['delete']>(),
         restore: vi.fn<ApiClient['staff']['menus']['restore']>(),
       },
+      categories: {
+        list: vi.fn<ApiClient['staff']['categories']['list']>(),
+        listDeleted: vi.fn<ApiClient['staff']['categories']['listDeleted']>(),
+        getTexts: vi.fn<ApiClient['staff']['categories']['getTexts']>(),
+        create: vi.fn<ApiClient['staff']['categories']['create']>(),
+        saveTexts: vi.fn<ApiClient['staff']['categories']['saveTexts']>(),
+        removeTexts: vi.fn<ApiClient['staff']['categories']['removeTexts']>(),
+        show: vi.fn<ApiClient['staff']['categories']['show']>(),
+        hide: vi.fn<ApiClient['staff']['categories']['hide']>(),
+        setTimeWindow:
+          vi.fn<ApiClient['staff']['categories']['setTimeWindow']>(),
+        clearTimeWindow:
+          vi.fn<ApiClient['staff']['categories']['clearTimeWindow']>(),
+        delete: vi.fn<ApiClient['staff']['categories']['delete']>(),
+        restore: vi.fn<ApiClient['staff']['categories']['restore']>(),
+      },
+      menuCategories: {
+        add: vi.fn<ApiClient['staff']['menuCategories']['add']>(),
+        remove: vi.fn<ApiClient['staff']['menuCategories']['remove']>(),
+        move: vi.fn<ApiClient['staff']['menuCategories']['move']>(),
+        show: vi.fn<ApiClient['staff']['menuCategories']['show']>(),
+        hide: vi.fn<ApiClient['staff']['menuCategories']['hide']>(),
+        setTimeWindow:
+          vi.fn<ApiClient['staff']['menuCategories']['setTimeWindow']>(),
+        clearTimeWindow:
+          vi.fn<ApiClient['staff']['menuCategories']['clearTimeWindow']>(),
+      },
       restaurant: {
         publish: vi.fn<ApiClient['staff']['restaurant']['publish']>(),
         unpublish: vi.fn<ApiClient['staff']['restaurant']['unpublish']>(),

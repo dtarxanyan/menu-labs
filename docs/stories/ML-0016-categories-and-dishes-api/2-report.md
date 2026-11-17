@@ -29,10 +29,10 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | Categories' tables and the plain `category` module | — | — |
-| 2 | Category edits | — | — |
-| 3 | Categories in menus | — | — |
-| 4 | Dishes' tables and the plain `dish` module | — | — |
+| 1 | Categories' tables and the plain `category` module | ✅ | ✅ |
+| 2 | Category edits | ✅ | ✅ |
+| 3 | Categories in menus | ✅ | ✅ |
+| 4 | Dishes' tables and the plain `dish` module | ✅ | ✅ |
 | 5 | Dish edits and the cook | — | — |
 | 6 | Dishes in categories | — | — |
 | 7 | Component variants | — | — |
@@ -46,15 +46,95 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 
 ### Step 1 — Categories' tables and the plain `category` module
 Notes:
+- Migration `20261116180627_add_categories`: `categories`, `category_translations`,
+  `menu_categories`; hand-written window `CHECK`s (both ends, not equal), sort order from
+  1, RLS and grants. `prisma format` also realigned the columns of `Restaurant` and `Menu`
+  in `schema.prisma` — whitespace only.
+- `scoped-models.ts`: the three tables `restaurantOwned`; `Category` soft-deleted.
+- `src/category/` — `CategoryRepository`, `CategoryTranslationRepository`.
+- `src/menu-management/` — `MenuCategoryRepository`: the "both ends live" filter in every
+  read, shift and count; `closeGapsLeftByCategory`, `openGapsForCategory`,
+  `renumberPlacesInMenu` as raw SQL.
+- `src/common/time-of-day.ts` — `TimeWindow` and the `"HH:MM"` ↔ `time` column helpers.
+- `PrismaService.executeScopedRaw` — see Deviations.
+- Tests: `database/category-tables.spec.ts` (policies, grants, `CHECK`s, foreign keys),
+  `database/execute-scoped-raw.spec.ts`, `category/prisma-category.repository.spec.ts`,
+  `menu-management/prisma-menu-category.repository.spec.ts`; `removeTestPartner` cleans
+  the new tables; `CategoryModule` in the module-imports test. Unit 267, integration 361,
+  all passing; lint and typecheck clean.
+- Module docs: `category/README.md` new; `menu-management`, `database` and the modules
+  list updated.
 
 ### Step 2 — Category edits
 Notes:
+- `CategoryManagementService` — create (optional `menuId`, put last there), list (with
+  the menus as `{ id, slug, name }`, `inMenu` filter), deleted list, texts, show and
+  hide, the window, delete (gaps closed in each menu) and restore (gaps opened at the old
+  sort orders). Each edit one unit of work with its history; an edit that changes nothing
+  writes none. Restoring a category's dish links comes with dishes, Step 6.
+- `StaffCategoryController` (`staff/categories`), its DTOs; twelve route policies, all
+  `editMenuPolicy`.
+- `src/common/`: `@TimeOfDay()` (`invalidTime`), `@NotSameAsStart()` (`sameAsStart`),
+  `@NameCharacters({ forCategoryOrDish: true })` adding `/ % № + # : ! ?`.
+- `menu-management/`: `texts-to-show.ts` and `restaurant-in-scope.ts` taken out of
+  `MenuManagementService`, which now uses them too (as the plan said);
+  `changed-sort-orders.ts` for the history of shifted neighbours.
+- Shared: `menus/categories-types.ts`, `staff/categories-api.ts` →
+  `api.staff.categories.*`; the fake clients of `admin` and `partners` follow.
+- Tests: `staff-categories.spec.ts` (the HTTP routes: 400s, "Сок 100%" saved, "🍔"
+  refused, 404 for another restaurant's category on every route, 403 for the cook and the
+  accountant on every route, delete and restore across two menus, history); unit tests
+  for the decorators, the name rule's new signs, `changedSortOrders`, the SDK.
+  `tests/support/staff-at-restaurants.ts` — the four staff members signed in at A1, for
+  this and the next steps' HTTP tests. The allowed-actions test and the SDK client test
+  list the new actions and group. Integration 406 passing; unit, lint, typecheck clean in
+  backend, shared, admin, partners.
+- Module doc: `menu-management` lists the new routes.
 
 ### Step 3 — Categories in menus
 Notes:
+- `CategoryManagementService` — put in (last, shown, no window; already there → no
+  change), take out (the place removed, the gap closed), move (below 1 first, past the
+  end last), show and hide in a menu, the window there. A deleted menu or category has no
+  place to edit: 404.
+- `StaffMenuCategoryController` (`staff/menus/:menuId/categories`), `MenuCategoryParams`,
+  `MoveCategoryInMenuRequest`; seven route policies, `editMenuPolicy`.
+- `MenuManagementService.restore` numbers the menu's places 1, 2, 3… again and keeps the
+  renumbered rows in its history; a table with no changed row is left out of it.
+  Deleting a menu already left its places alone.
+- Shared: `MoveCategoryInMenuRequestBody`; `staff/menu-categories-api.ts` →
+  `api.staff.menuCategories.*`; the fake clients follow.
+- Tests: `staff-menu-categories.spec.ts` — put in twice, take out to "No menu", 404 for
+  a deleted end, spec AC5 for categories, moves to 9 and 0, hidden in one menu only, a
+  place's window and `sameAsStart`, spec AC23, renumbering after a category deleted
+  while its menu was, 404 at another restaurant and 403 for the cook and the accountant
+  on every route; SDK unit test. Integration 433 passing; unit, lint, typecheck clean in
+  all four.
+- Module doc: `menu-management` lists the new routes.
 
 ### Step 4 — Dishes' tables and the plain `dish` module
 Notes:
+- Migration `20261117165044_add_dishes`: `dishes` (`price integer`, `shown`,
+  `deleted_at`), `dish_translations`, `dish_categories` (`dish_id`, `category_id`,
+  `sort_order`); hand-written price `CHECK` (0 to 10 000 000), sort order from 1, RLS and
+  grants. `schema.prisma`: `Dish`, `DishTranslation`, `DishCategory`; the relations on
+  `Restaurant` and `Category` (`dishPlaces`).
+- `scoped-models.ts`: the three tables `restaurantOwned`; `Dish` soft-deleted.
+- `src/dish/` — `DishRepository` (find, lists, deleted, create, price, show and hide,
+  delete, restore), `DishTranslationRepository`; `DishModule` imported by
+  `menu-management`, nothing uses it yet.
+- `src/menu-management/` — `DishCategoryRepository`: the "both ends live" filter in every
+  read, shift and count; `closeGapsLeftByDish`, `openGapsForDish`,
+  `renumberPlacesInCategory` as raw SQL through `executeScopedRaw`, as for categories.
+  Registered in `MenuManagementModule`, not used yet.
+- Tests: `database/dish-tables.spec.ts` (policies, grants, the price `CHECK` at -1,
+  0, 10 000 000, 10 000 001 and 1.5, sort order, foreign keys, uniques),
+  `dish/prisma-dish.repository.spec.ts`,
+  `menu-management/prisma-dish-category.repository.spec.ts` (skipped places, gaps closed
+  and opened in two categories, a deleted category left alone, back last, renumbering,
+  another restaurant untouched); `removeTestPartner` cleans the new tables; `DishModule`
+  in the module-imports test. Integration 458 passing; unit, lint, typecheck clean.
+- Module docs: `dish/README.md` new; `menu-management` and the modules list updated.
 
 ### Step 5 — Dish edits and the cook
 Notes:
@@ -72,7 +152,19 @@ Notes:
 Notes:
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 1 — a new pattern, raw SQL through `PrismaService.executeScopedRaw`** (developer's
+  decision, 2026-11-16, while implementing). Raw SQL passes the scope extension by, so
+  without the scope settings the tables' policies show it no row and it silently changes
+  nothing. The plan named the raw statements but not how they reach the policies; the
+  method was added to `database` and the rule recorded in `nest-dev.md` (Data Access —
+  raw SQL).
+- **Step 1 — `openGapsForCategory` is two statements, not one:** first the returning
+  place is limited to one past the places now in its menu, then the rest move down. Both
+  set-based; no write per row.
+- **Step 2 — the SDK, shared types and the fake clients of `admin` and `partners`,**
+  outside the story's "backend" scope, as the plan said (approved).
+- **Step 2 — one id type for a new record, `CreatedRecordData` (`{ id }`)**, shared by
+  categories now and dishes in Step 5, instead of one per resource. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

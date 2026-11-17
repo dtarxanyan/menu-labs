@@ -3,6 +3,8 @@ import type { LanguageCode } from '@menu-labs/shared/api/language';
 import { pagesApi } from '@menu-labs/shared/api/pages/pages-api';
 import { publicMenusApi } from '@menu-labs/shared/api/public/menus-api';
 import { rbacApi } from '@menu-labs/shared/api/rbac/rbac-api';
+import { staffCategoriesApi } from '@menu-labs/shared/api/staff/categories-api';
+import { staffMenuCategoriesApi } from '@menu-labs/shared/api/staff/menu-categories-api';
 import { staffMenusApi } from '@menu-labs/shared/api/staff/menus-api';
 import { staffRestaurantApi } from '@menu-labs/shared/api/staff/restaurant-api';
 import type {
@@ -75,6 +77,8 @@ export function createApiClient(options: ApiClientOptions) {
     public: { menus: publicMenusApi(send) },
     staff: {
       menus: staffMenusApi(send),
+      categories: staffCategoriesApi(send),
+      menuCategories: staffMenuCategoriesApi(send),
       restaurant: staffRestaurantApi(send),
     },
   };

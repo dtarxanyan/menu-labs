@@ -1,11 +1,20 @@
 import { Module } from '@nestjs/common';
+import { CategoryModule } from '../category/category.module';
 import { DatabaseModule } from '../database/database.module';
+import { DishModule } from '../dish/dish.module';
 import { MenuModule } from '../menu/menu.module';
 import { MenuHistoryModule } from '../menu-history/menu-history.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
+import { CategoryManagementService } from './category-management.service';
+import { dishCategoryRepositoryToken } from './dish-category.repository';
+import { menuCategoryRepositoryToken } from './menu-category.repository';
 import { MenuManagementService } from './menu-management.service';
+import { PrismaDishCategoryRepository } from './prisma-dish-category.repository';
+import { PrismaMenuCategoryRepository } from './prisma-menu-category.repository';
 import { PublicMenuController } from './public/public-menu.controller';
+import { StaffCategoryController } from './staff/staff-category.controller';
 import { StaffMenuController } from './staff/staff-menu.controller';
+import { StaffMenuCategoryController } from './staff/staff-menu-category.controller';
 import { StaffRestaurantController } from './staff/staff-restaurant.controller';
 
 /**
@@ -13,12 +22,33 @@ import { StaffRestaurantController } from './staff/staff-restaurant.controller';
  * from ML-0016, categories, dishes and the links between them (ADR-0027).
  */
 @Module({
-  imports: [DatabaseModule, MenuModule, RestaurantModule, MenuHistoryModule],
+  imports: [
+    DatabaseModule,
+    MenuModule,
+    CategoryModule,
+    DishModule,
+    RestaurantModule,
+    MenuHistoryModule,
+  ],
   controllers: [
     PublicMenuController,
     StaffMenuController,
+    StaffCategoryController,
+    StaffMenuCategoryController,
     StaffRestaurantController,
   ],
-  providers: [MenuManagementService],
+  providers: [
+    MenuManagementService,
+    CategoryManagementService,
+    // The link tables are this module's own (ADR-0027).
+    {
+      provide: menuCategoryRepositoryToken,
+      useClass: PrismaMenuCategoryRepository,
+    },
+    {
+      provide: dishCategoryRepositoryToken,
+      useClass: PrismaDishCategoryRepository,
+    },
+  ],
 })
 export class MenuManagementModule {}

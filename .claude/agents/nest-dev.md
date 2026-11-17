@@ -298,6 +298,16 @@ depend on the repository, never on the client.
   enough; and is checked at review. Postgres RLS
   ([ADR-0008](../../docs/architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md))
   backstops it, but is no reason to skip the scoping.
+  **It runs only through `PrismaService.executeScopedRaw(statementFor)`** (decided
+  2026-11-16, planning ML-0016), never `$executeRaw` itself: the method takes the scope
+  (none → an error, as the extension), sets `app.current_partner_id` and
+  `app.current_restaurant_id` in the same transaction — without them the table's policy
+  shows no row and the statement silently changes nothing — and runs the statement that
+  `statementFor(scope)` builds, so the partner and the restaurant in its `WHERE` come from
+  that scope. A tagged template (`Prisma.sql\`…\``), never a string put together by hand.
+  Raw SQL is for what one Prisma statement cannot say — a row compared with another row
+  of its table, or a value per row (`row_number()`); no query builder is added for it
+  until there is much of it.
 - **A unique rule broken by a write** (Prisma `P2002`) is turned into the module's own
   `ApiError` by the repository that wrote it — `isUniqueViolation(error, indexName)` from
   `src/database/unique-violation.ts`. The database rule is the final check: a read before

@@ -10,14 +10,11 @@ import { ValidationFailedError } from '../common/errors/validation-failed.error'
 import { slugBase, slugCandidate } from '../common/slug';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
-import type {
-  Language,
-  Menu,
-  MenuTranslation,
-} from '../generated/prisma/client';
+import type { Language, Menu } from '../generated/prisma/client';
 import {
   MenuHistoryService,
   type Editor,
+  type HistoryRecords,
 } from '../menu-history/menu-history.service';
 import {
   menuRepositoryToken,
@@ -34,6 +31,13 @@ import {
   type RestaurantSettings,
 } from '../restaurant/restaurant.repository';
 import { RestaurantService } from '../restaurant/restaurant.service';
+import { changedSortOrders } from './changed-sort-orders';
+import {
+  menuCategoryRepositoryToken,
+  type MenuCategoryRepository,
+} from './menu-category.repository';
+import { findRestaurantInScope } from './restaurant-in-scope';
+import { allTexts, textsToShow, translationsIn } from './texts-to-show';
 
 // Candidates checked per query, as for a restaurant's slug.
 const slugCandidatesPerQuery = 20;
@@ -66,6 +70,8 @@ export class MenuManagementService {
     private readonly translations: MenuTranslationRepository,
     @Inject(restaurantRepositoryToken)
     private readonly restaurants: RestaurantRepository,
+    @Inject(menuCategoryRepositoryToken)
+    private readonly places: MenuCategoryRepository,
     private readonly restaurantService: RestaurantService,
     private readonly menuHistory: MenuHistoryService,
     private readonly transaction: TransactionService,
@@ -119,7 +125,7 @@ export class MenuManagementService {
       restaurant: { name: restaurant.name },
       menus: menus.map((menu) => ({
         slug: menu.slug,
-        name: this.textsToShow(menu, language, restaurant.language).name,
+        name: textsToShow(menu, language, restaurant.language).name,
       })),
     };
   }
@@ -138,7 +144,7 @@ export class MenuManagementService {
         published: restaurant.published,
       },
       menus: menus.map((menu) => {
-        const texts = this.textsToShow(menu, language, restaurant.language);
+        const texts = textsToShow(menu, language, restaurant.language);
         return {
           id: menu.id,
           slug: menu.slug,
@@ -159,7 +165,7 @@ export class MenuManagementService {
       menus: menus.map((menu) => ({
         id: menu.id,
         slug: menu.slug,
-        name: this.textsToShow(menu, language, restaurant.language).name,
+        name: textsToShow(menu, language, restaurant.language).name,
         // Listed only when deleted, so the mark is there.
         deletedAt: (menu.deletedAt as Date).toISOString(),
       })),
@@ -244,7 +250,8 @@ export class MenuManagementService {
 
   /**
    * Brings a deleted menu back at its old sort order — or last, when fewer menus are left
-   * — and moves the ones from there down by one (SPEC-0002, FR24).
+   * — and moves the ones from there down by one. Its categories come back in their old
+   * order, numbered 1, 2, 3… again: any deleted meanwhile leave no gap (SPEC-0002, FR24).
    */
   restore(editor: Editor, menuId: string): Promise<void> {
     return this.transaction.run(async () => {
@@ -258,10 +265,25 @@ export class MenuManagementService {
       // While it is still deleted, so the shift leaves it alone.
       await this.menus.shiftSortOrders({ from: target }, 1);
       await this.menus.restoreMenu(menuId, target);
+      const placesBefore = await this.places.listPlacesInMenus([menuId]);
+      await this.places.renumberPlacesInMenu(menuId);
+      const renumbered = changedSortOrders(
+        placesBefore,
+        await this.places.listPlacesInMenus([menuId]),
+      );
+      // A table no row of which changed is left out, as in every other edit's history.
+      const renumberedPlaces = (rows: object[]): HistoryRecords =>
+        rows.length > 0 ? { menu_categories: rows } : {};
       await this.menuHistory.record(
         editor,
-        { menus: [deleted, ...following] },
-        { menus: await this.listMenuRows([menuId, ...following.map(idOf)]) },
+        {
+          menus: [deleted, ...following],
+          ...renumberedPlaces(renumbered.before),
+        },
+        {
+          menus: await this.listMenuRows([menuId, ...following.map(idOf)]),
+          ...renumberedPlaces(renumbered.after),
+        },
       );
     });
   }
@@ -294,13 +316,7 @@ export class MenuManagementService {
 
   /** Every language filled in of the menu `menuId`, with no fallback (SPEC-0002, FR8). */
   async findTexts(menuId: string): Promise<LocalizedTexts> {
-    const menu = await this.findMenuOrThrow(menuId);
-    return Object.fromEntries(
-      menu.translations.map((translation) => [
-        translation.language,
-        { name: translation.name, description: translation.description },
-      ]),
-    );
+    return allTexts(await this.findMenuOrThrow(menuId));
   }
 
   /**
@@ -323,7 +339,7 @@ export class MenuManagementService {
       });
       await this.menuHistory.record(
         editor,
-        { menu_translations: this.translationsIn(menu, language) },
+        { menu_translations: translationsIn(menu, language) },
         { menu_translations: [saved] },
       );
     });
@@ -345,7 +361,7 @@ export class MenuManagementService {
       if (language === restaurant.language) {
         throw new ValidationFailedError({ language: ['required'] });
       }
-      const removed = this.translationsIn(menu, language);
+      const removed = translationsIn(menu, language);
       if (removed.length === 0) {
         return;
       }
@@ -354,42 +370,12 @@ export class MenuManagementService {
     });
   }
 
-  /**
-   * The texts a reader gets: in the language asked for, else in the restaurant's — the
-   * name and description of one language together (nest-dev.md, Texts in several
-   * languages).
-   */
-  private textsToShow(
-    menu: MenuWithTranslations,
-    requestedLanguage: Language | undefined,
-    restaurantLanguage: Language,
-  ): MenuTranslation {
-    const texts =
-      menu.translations.find(
-        (translation) => translation.language === requestedLanguage,
-      ) ??
-      menu.translations.find(
-        (translation) => translation.language === restaurantLanguage,
-      );
-    if (!texts) {
-      // The restaurant's language cannot be removed (FR8); a menu without it is a bug.
-      throw new Error(`Menu ${menu.id} has no texts in ${restaurantLanguage}`);
-    }
-    return texts;
-  }
-
   /** The menus not deleted, in order, as rows — only `menuIds` when given. */
   private async listMenuRows(menuIds?: string[]): Promise<Menu[]> {
     const menus = (await this.menus.listMenus({ onlyPublished: false })).map(
       menuRow,
     );
     return menuIds ? menus.filter((menu) => menuIds.includes(menu.id)) : menus;
-  }
-
-  private translationsIn(menu: MenuWithTranslations, language: Language) {
-    return menu.translations.filter(
-      (translation) => translation.language === language,
-    );
   }
 
   private async findMenuOrThrow(menuId: string): Promise<MenuWithTranslations> {
@@ -401,16 +387,8 @@ export class MenuManagementService {
     return menu;
   }
 
-  private async restaurantInScope(): Promise<RestaurantSettings> {
-    const restaurantId = this.scopeContext.currentScope()?.restaurantId;
-    const restaurant = restaurantId
-      ? await this.restaurantService.findRestaurantSettings(restaurantId)
-      : null;
-    if (!restaurant) {
-      // The guard lets a closed menu route through only at a restaurant's address.
-      throw new Error('The menus need a restaurant in scope, and none is set');
-    }
-    return restaurant;
+  private restaurantInScope(): Promise<RestaurantSettings> {
+    return findRestaurantInScope(this.scopeContext, this.restaurantService);
   }
 
   private async findFreeSlug(base: string): Promise<string> {

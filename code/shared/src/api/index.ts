@@ -46,3 +46,16 @@ export type {
   StaffMenu,
   StaffMenusData,
 } from '@menu-labs/shared/api/menus/menus-types';
+export type {
+  CategoryTextsData,
+  CategoryTextsRequestBody,
+  CreateCategoryRequestBody,
+  CreatedRecordData,
+  DeletedCategoriesData,
+  MenuLink,
+  MoveCategoryInMenuRequestBody,
+  StaffCategoriesData,
+  StaffCategory,
+  TimeWindow,
+  TimeWindowRequestBody,
+} from '@menu-labs/shared/api/menus/categories-types';

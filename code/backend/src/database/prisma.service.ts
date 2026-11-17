@@ -2,9 +2,13 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client';
-import { createScopeExtension, type RawSqlClient } from './scope.extension';
-import { ScopeContextService } from './scope-context.service';
+import { PrismaClient, type Prisma } from '../generated/prisma/client';
+import {
+  createScopeExtension,
+  MissingScopeError,
+  type RawSqlClient,
+} from './scope.extension';
+import { ScopeContextService, type Scope } from './scope-context.service';
 import {
   createSoftDeleteExtension,
   type ModelClient,
@@ -46,7 +50,10 @@ export class PrismaService implements OnApplicationShutdown {
   private readonly transactionStorage =
     new AsyncLocalStorage<ScopedTransactionClient>();
 
-  constructor(configService: ConfigService, scopeContext: ScopeContextService) {
+  constructor(
+    configService: ConfigService,
+    private readonly scopeContext: ScopeContextService,
+  ) {
     this.scopedClient = createScopedPrismaClient(
       configService.getOrThrow<string>('DATABASE_URL'),
       scopeContext,
@@ -75,6 +82,29 @@ export class PrismaService implements OnApplicationShutdown {
     return this.scopedClient.$transaction((transactionClient) =>
       this.transactionStorage.run(transactionClient, work),
     );
+  }
+
+  /**
+   * Runs one raw statement, built by `statementFor` from the current scope, with that
+   * scope handed to Postgres in the same transaction — raw SQL passes the scope extension
+   * by, and without the settings the tables' policies show it no row, so it would change
+   * nothing and say nothing (nest-dev.md, Data Access — raw SQL). Answers how many rows
+   * it changed.
+   */
+  executeScopedRaw(
+    statementFor: (scope: Scope) => Prisma.Sql,
+  ): Promise<number> {
+    const scope = this.scopeContext.currentScope();
+    if (!scope) {
+      throw new MissingScopeError('raw SQL', 'executeScopedRaw');
+    }
+    return this.runInTransaction(async () => {
+      // Inside runInTransaction the client is always the transaction's own.
+      const transaction = this.client as ScopedTransactionClient;
+      await transaction.$executeRaw`SELECT set_config('app.current_partner_id', ${scope.partnerId}, true)`;
+      await transaction.$executeRaw`SELECT set_config('app.current_restaurant_id', ${scope.restaurantId ?? ''}, true)`;
+      return transaction.$executeRaw(statementFor(scope));
+    });
   }
 
   async onApplicationShutdown(): Promise<void> {

@@ -20,7 +20,9 @@ the classes in the [data model](../../data-model.md).
   `menulabs_app`, scopes every query, and hides soft-deleted rows of the models listed
   for it — a `delete` marks them instead ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md),
   Migrations — soft deletes). Inside a unit of work, `client` is that transaction's
-  client.
+  client. `executeScopedRaw(statementFor)` — the only way a repository runs raw SQL: it
+  hands the scope to Postgres in the same transaction, else the tables' policies show
+  the statement no row (nest-dev.md, Data Access — raw SQL; ML-0016).
 - `TransactionService` — `run(work)`, a unit of work for services: everything `work`
   writes is kept together, or nothing is (ML-0006).
 - `ScopeContextService` — `runWithScope(scope, work)` sets the partner, and optionally the

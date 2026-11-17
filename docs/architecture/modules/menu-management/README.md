@@ -13,12 +13,17 @@ and the links between them.
 
 ## Tables
 
-None — it writes through the repositories `menu` and `restaurant` export.
+| Table             | Class            | Notes                                                                                                                                                                                     |
+| ----------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `menu_categories` | restaurant-owned | A category's place in a menu: its sort order, flag and window there. Kept when either end is deleted; `MenuCategoryRepository` skips such places in every read, shift and count (ML-0016) |
+| `dish_categories` | restaurant-owned | A dish's place in a category: its sort order there. Kept when either end is deleted; `DishCategoryRepository` skips such places in every read, shift and count (ML-0016)                  |
+
+The other tables are the plain modules'; it writes them through their repositories.
 
 ## What it provides
 
 Endpoints, by audience ([ADR-0028](../../adr/ADR-0028-api-paths-by-audience.md)); types
-in `@menu-labs/shared/api`, `menus-types.ts`; texts come back in the `Accept-Language`
+in `@menu-labs/shared/api`, `menus-types.ts` and `categories-types.ts`; texts come back in the `Accept-Language`
 language, else the restaurant's:
 
 - `public/` — `PublicMenuController`: `GET /api/public/menus`, the guest's home page,
@@ -29,6 +34,15 @@ language, else the restaurant's:
 /api/staff/menus/:id/texts/:language`; `PUT /api/staff/menus/:id/sort-order`;
   `POST /api/staff/menus/:id/publish` and `…/unpublish`; `DELETE /api/staff/menus/:id`;
   `POST /api/staff/menus/:id/restore` — `editMenuPolicy`.
+  `StaffCategoryController` (ML-0016): `GET /api/staff/categories` (`?inMenu=false` for
+  those in no menu), `GET /api/staff/categories/deleted`, `POST /api/staff/categories`
+  (an optional `menuId` puts it last there), `GET`/`PUT`/`DELETE …/:id/texts…`,
+  `POST …/:id/show` and `…/hide`, `PUT` and `DELETE …/:id/time-window`,
+  `DELETE …/:id`, `POST …/:id/restore` — `editMenuPolicy`.
+  `StaffMenuCategoryController` (ML-0016): a category's place in a menu,
+  `/api/staff/menus/:menuId/categories/:categoryId` — `PUT` puts it last, `DELETE` takes
+  it out; `PUT …/sort-order`, `POST …/show` and `…/hide`, `PUT` and `DELETE
+…/time-window` — `editMenuPolicy`.
   `StaffRestaurantController`: `POST /api/staff/restaurant/publish` and `…/unpublish` —
   `editMenuPolicy`.
 
@@ -43,6 +57,8 @@ Nothing is exported: no module imports a management module.
 - `menu` — the menu and translation repositories.
 - `restaurant` — `RestaurantService` (the restaurant's language) and its repository
   (publishing).
+- `category` — the category and translation repositories (from ML-0016).
+- `dish` — the dish and translation repositories (from ML-0016).
 - `menu-history` — `MenuHistoryService`: every edit's history, in the same unit of work.
 
 ## Rules
@@ -56,4 +72,9 @@ Nothing is exported: no module imports a management module.
 - Every edit records the rows it changed, with `@CurrentAction()` and the signed-in
   person (nest-dev.md, An edit's history); one that changes nothing records nothing.
 - Many rows are changed by one statement, never a write per row (nest-dev.md, Data
-  Access).
+  Access). Where a row is compared with another row of its table — closing the gap a
+  deleted category leaves in each of its menus, or a deleted dish in each of its
+  categories — it is raw SQL through
+  `PrismaService.executeScopedRaw`.
+- A link row is never deleted with its menu, category or dish, only skipped; bringing either
+  back numbers its places 1, 2, 3… again (ML-0016 planning).

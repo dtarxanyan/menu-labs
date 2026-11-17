@@ -71,30 +71,36 @@ enum Language {
 }
 
 model Restaurant {
-  id               String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  partnerId        String            @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
-  name             String
+  id                   String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId            String                @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  name                 String
   /// This restaurant's part of the address: `demo` in demo.menulabs.localhost (ADR-0016).
-  slug             String
-  companyId        String            @map("company_id") @db.Uuid
+  slug                 String
+  companyId            String                @map("company_id") @db.Uuid
   /// IANA name, such as `Asia/Yerevan`: the time windows are counted in it (SPEC-0002, FR11).
-  timeZone         String            @map("time_zone")
+  timeZone             String                @map("time_zone")
   /// ISO 4217 code, such as `AMD`: prices are in it (SPEC-0002, FR7).
-  currency         String
+  currency             String
   /// The language every text must have, and the one shown when a text lacks the page's.
-  language         Language
+  language             Language
   /// Guests see nothing of an unpublished restaurant (SPEC-0002, FR16).
-  published        Boolean
-  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  partner          Partner           @relation(fields: [partnerId], references: [id])
+  published            Boolean
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  partner              Partner               @relation(fields: [partnerId], references: [id])
   /// Through the partner too, so a restaurant cannot belong to another partner's company.
-  company          Company           @relation(fields: [companyId, partnerId], references: [id, partnerId], onUpdate: Restrict)
-  roleAssignments  RoleAssignment[]
-  oneTimeCodes     OneTimeCode[]
-  menus            Menu[]
-  menuTranslations MenuTranslation[]
-  menuHistory      MenuHistory[]
+  company              Company               @relation(fields: [companyId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+  roleAssignments      RoleAssignment[]
+  oneTimeCodes         OneTimeCode[]
+  menus                Menu[]
+  menuTranslations     MenuTranslation[]
+  menuHistory          MenuHistory[]
+  categories           Category[]
+  categoryTranslations CategoryTranslation[]
+  menuCategories       MenuCategory[]
+  dishes               Dish[]
+  dishTranslations     DishTranslation[]
+  dishCategories       DishCategory[]
 
   // Also serves every lookup by partner, so partner_id needs no index of its own.
   @@unique([partnerId, slug])
@@ -289,21 +295,22 @@ model OneTimeCode {
 /// One of a restaurant's menus, at `/menu/<slug>` (SPEC-0002, FR3, FR4). Restaurant-owned;
 /// soft-deleted, and its texts are in `menu_translations`.
 model Menu {
-  id           String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  partnerId    String            @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
-  restaurantId String            @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  id             String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId      String            @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId   String            @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
   /// Made from the name once, never changed: printed QR codes point at it (FR4).
-  slug         String
-  published    Boolean
+  slug           String
+  published      Boolean
   /// 1 for the first among the restaurant's menus; a deleted menu keeps its old one. Not
   /// "position": that is the kitchen station of the glossary (ML-0022).
-  sortOrder    Int               @map("sort_order")
-  deletedAt    DateTime?         @map("deleted_at") @db.Timestamptz
-  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  sortOrder      Int               @map("sort_order")
+  deletedAt      DateTime?         @map("deleted_at") @db.Timestamptz
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   /// Through the partner too, so a menu is always in its restaurant's partner.
-  restaurant   Restaurant        @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
-  translations MenuTranslation[]
+  restaurant     Restaurant        @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+  translations   MenuTranslation[]
+  categoryPlaces MenuCategory[]
 
   // Deleted menus included: an old QR code never leads into another menu (FR24).
   @@unique([restaurantId, slug])
@@ -355,4 +362,149 @@ model MenuHistory {
   @@index([restaurantId, partnerId])
   @@index([identityId])
   @@map("menu_history")
+}
+
+/// A group of dishes. It can stand in several menus, each place with its own order, flag
+/// and window (SPEC-0002, FR5, FR9, FR10).
+model Category {
+  id             String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId      String                @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId   String                @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  /// The category's own flag: hidden, a guest sees it in no menu (FR10).
+  shown          Boolean
+  /// One window a day in the restaurant's time zone, both ends or neither, never equal;
+  /// 22:00 to 02:00 runs across midnight (FR11).
+  windowStartsAt DateTime?             @map("window_starts_at") @db.Time(0)
+  windowEndsAt   DateTime?             @map("window_ends_at") @db.Time(0)
+  deletedAt      DateTime?             @map("deleted_at") @db.Timestamptz
+  createdAt      DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  /// Through the partner too, so a category is always in its restaurant's partner.
+  restaurant     Restaurant            @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+  translations   CategoryTranslation[]
+  places         MenuCategory[]
+  dishPlaces     DishCategory[]
+
+  // The target of the foreign keys that keep a translation and a place — in a menu, or
+  // of a dish — in the category's restaurant.
+  @@unique([id, restaurantId])
+  @@index([restaurantId, partnerId])
+  @@map("categories")
+}
+
+/// A category's name and description in one language (nest-dev.md, Migrations). Only
+/// filled languages have a row.
+model CategoryTranslation {
+  id           String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String     @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId String     @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  categoryId   String     @map("category_id") @db.Uuid
+  language     Language
+  name         String
+  description  String?
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  /// Through the restaurant, so a translation is always in its category's restaurant.
+  category     Category   @relation(fields: [categoryId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
+  restaurant   Restaurant @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+
+  @@unique([categoryId, language])
+  @@index([categoryId, restaurantId])
+  @@index([restaurantId, partnerId])
+  @@map("category_translations")
+}
+
+/// A category's place in a menu: its sort order there, its flag and its window there
+/// (FR9, FR10). Kept as it is when either end is deleted, so bringing it back finds it;
+/// every read skips a place whose menu or category is deleted (ML-0016 planning).
+model MenuCategory {
+  id             String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId      String     @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId   String     @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  menuId         String     @map("menu_id") @db.Uuid
+  categoryId     String     @map("category_id") @db.Uuid
+  /// 1 for the first among the menu's categories.
+  sortOrder      Int        @map("sort_order")
+  /// Hidden here, the category is missing from this menu only (FR10).
+  shown          Boolean
+  /// Replaces the category's own window in this menu (FR10); both or neither, never equal.
+  windowStartsAt DateTime?  @map("window_starts_at") @db.Time(0)
+  windowEndsAt   DateTime?  @map("window_ends_at") @db.Time(0)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  /// Both through the restaurant, so a place joins a menu and a category of one restaurant.
+  menu           Menu       @relation(fields: [menuId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
+  category       Category   @relation(fields: [categoryId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
+  restaurant     Restaurant @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+
+  @@unique([menuId, categoryId])
+  @@index([menuId, restaurantId])
+  @@index([categoryId, restaurantId])
+  @@index([restaurantId, partnerId])
+  @@map("menu_categories")
+}
+
+model Dish {
+  id           String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String            @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId String            @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  /// A whole number from 0 to 10 000 000, in the restaurant's currency (FR7).
+  price        Int
+  /// Hidden, a guest sees the dish in no category (FR10).
+  shown        Boolean
+  deletedAt    DateTime?         @map("deleted_at") @db.Timestamptz
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  /// Through the partner too, so a dish is always in its restaurant's partner.
+  restaurant   Restaurant        @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+  translations DishTranslation[]
+  places       DishCategory[]
+
+  // The target of the foreign keys that keep a translation and a place in the dish's
+  // restaurant.
+  @@unique([id, restaurantId])
+  @@index([restaurantId, partnerId])
+  @@map("dishes")
+}
+
+model DishTranslation {
+  id           String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String     @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId String     @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  dishId       String     @map("dish_id") @db.Uuid
+  language     Language
+  name         String
+  description  String?
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  /// Through the restaurant, so a translation is always in its dish's restaurant.
+  dish         Dish       @relation(fields: [dishId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
+  restaurant   Restaurant @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+
+  @@unique([dishId, language])
+  @@index([dishId, restaurantId])
+  @@index([restaurantId, partnerId])
+  @@map("dish_translations")
+}
+
+model DishCategory {
+  id           String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String     @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId String     @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  dishId       String     @map("dish_id") @db.Uuid
+  categoryId   String     @map("category_id") @db.Uuid
+  /// 1 for the first among the category's dishes.
+  sortOrder    Int        @map("sort_order")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  /// Both through the restaurant, so a place joins a dish and a category of one restaurant.
+  dish         Dish       @relation(fields: [dishId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
+  category     Category   @relation(fields: [categoryId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
+  restaurant   Restaurant @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+
+  @@unique([dishId, categoryId])
+  @@index([dishId, restaurantId])
+  @@index([categoryId, restaurantId])
+  @@index([restaurantId, partnerId])
+  @@map("dish_categories")
 }

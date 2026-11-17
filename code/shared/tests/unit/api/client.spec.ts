@@ -122,7 +122,12 @@ describe('the API client', () => {
       'staff',
     ]);
     expect(Object.keys(api.public)).toEqual(['menus']);
-    expect(Object.keys(api.staff).sort()).toEqual(['menus', 'restaurant']);
+    expect(Object.keys(api.staff).sort()).toEqual([
+      'categories',
+      'menuCategories',
+      'menus',
+      'restaurant',
+    ]);
   });
 
   it('sends a PUT and a DELETE as the API expects them', async () => {
