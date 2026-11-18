@@ -30,6 +30,9 @@ export interface DishRepository {
   /** Shows the dish to guests, or hides it in every category (SPEC-0002, FR10). */
   setShown(dishId: string, shown: boolean): Promise<Dish>;
 
+  /** Points the dish at its photo (SPEC-0002, FR6, FR12). */
+  setImage(dishId: string, imageId: string): Promise<Dish>;
+
   /** Marks the dish deleted; its places in categories are left as they are. */
   deleteDish(dishId: string): Promise<Dish>;
 

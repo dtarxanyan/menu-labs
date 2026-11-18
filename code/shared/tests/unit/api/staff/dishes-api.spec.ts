@@ -59,6 +59,11 @@ describe('the staff’s dish endpoints', () => {
       ['POST', `/staff/dishes/${dishId}/hide`],
     ],
     [
+      'setImage',
+      () => dishes.setImage(dishId, { imageId: dishId }),
+      ['PUT', `/staff/dishes/${dishId}/image`, { imageId: dishId }],
+    ],
+    [
       'delete',
       () => dishes.delete(dishId),
       ['DELETE', `/staff/dishes/${dishId}`],

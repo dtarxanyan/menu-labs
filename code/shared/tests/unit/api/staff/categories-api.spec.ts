@@ -71,6 +71,11 @@ describe('the staff’s category endpoints', () => {
       ['DELETE', `/staff/categories/${categoryId}/time-window`],
     ],
     [
+      'setImage',
+      () => categories.setImage(categoryId, { imageId: categoryId }),
+      ['PUT', `/staff/categories/${categoryId}/image`, { imageId: categoryId }],
+    ],
+    [
       'delete',
       () => categories.delete(categoryId),
       ['DELETE', `/staff/categories/${categoryId}`],

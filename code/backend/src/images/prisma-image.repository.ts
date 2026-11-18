@@ -16,4 +16,17 @@ export class PrismaImageRepository implements ImageRepository {
       data: { ...image, status: 'pending' },
     });
   }
+
+  findPendingImage(imageId: string): Promise<Image | null> {
+    return this.prisma.client.image.findFirst({
+      where: { id: imageId, status: 'pending' },
+    });
+  }
+
+  markReady(imageId: string): Promise<Image> {
+    return this.prisma.client.image.update({
+      where: { id: imageId },
+      data: { status: 'ready' },
+    });
+  }
 }

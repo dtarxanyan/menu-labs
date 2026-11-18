@@ -82,4 +82,7 @@ export type {
   ComponentVariantName,
   ComponentVariants,
 } from '@menu-labs/shared/api/menus/component-variants-types';
-export type { CreatedImageData } from '@menu-labs/shared/api/images/images-types';
+export type {
+  AttachImageRequestBody,
+  CreatedImageData,
+} from '@menu-labs/shared/api/images/images-types';

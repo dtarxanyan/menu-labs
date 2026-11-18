@@ -262,6 +262,17 @@ export const routePolicies: RoutePolicy[] = [
     method: 'move',
     policy: editMenuPolicy,
   }),
+  // Attaching a photo: an edit of the dish or the category (FR28).
+  routePolicy({
+    controller: StaffDishController,
+    method: 'setImage',
+    policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffCategoryController,
+    method: 'setImage',
+    policy: editMenuPolicy,
+  }),
   // Asking for an upload: the Owner's and the Admin's while only the menu has images
   // (ADR-0024, as noted in ML-0017).
   routePolicy({

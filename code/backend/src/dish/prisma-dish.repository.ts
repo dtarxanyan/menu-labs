@@ -62,6 +62,13 @@ export class PrismaDishRepository implements DishRepository {
     });
   }
 
+  setImage(dishId: string, imageId: string): Promise<Dish> {
+    return this.prisma.client.dish.update({
+      where: { id: dishId },
+      data: { imageId },
+    });
+  }
+
   deleteDish(dishId: string): Promise<Dish> {
     // The soft-delete extension turns this into an update marking `deletedAt`.
     return this.prisma.client.dish.delete({ where: { id: dishId } });

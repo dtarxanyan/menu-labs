@@ -19,6 +19,7 @@ import { CategoryManagementService } from '../category-management.service';
 import { CategoryTextsParams } from './dto/category-texts.params';
 import { CategoryTextsResponse } from './dto/category-texts.response';
 import { CreateCategoryRequest } from './dto/create-category.request';
+import { AttachImageRequest } from './dto/attach-image.request';
 import { CreatedRecordResponse } from './dto/created-record.response';
 import { DeletedCategoriesResponse } from './dto/deleted-categories.response';
 import { SaveCategoryTextsRequest } from './dto/save-category-texts.request';
@@ -163,6 +164,21 @@ export class StaffCategoryController {
       { identityId: signedInStaff.identityId, actionName },
       params.id,
       null,
+    );
+  }
+
+  @Put(':id/image')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setImage(
+    @Param() params: IdParams,
+    @Body() body: AttachImageRequest,
+    @SignedInStaff() signedInStaff: SignedInStaff,
+    @CurrentAction() actionName: string,
+  ): Promise<void> {
+    await this.categoryManagementService.setImage(
+      { identityId: signedInStaff.identityId, actionName },
+      params.id,
+      body.imageId,
     );
   }
 

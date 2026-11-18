@@ -31,7 +31,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | The `storage` module | ✅ | ✅ |
 | 2 | The `images` module and the upload address | ✅ | ✅ |
-| 3 | Attaching an image | — | — |
+| 3 | Attaching an image | ✅ | ✅ |
 | 4 | Images in the menus | — | — |
 | 5 | Demo's photos in the seed | — | — |
 
@@ -110,6 +110,29 @@ Notes:
 
 ### Step 3 — Attaching an image
 Notes:
+- `ImageRepository.findPendingImage`, `markReady`; `ImageService.confirmUpload(imageId)` —
+  not pending here → 404, the disk says not uploaded → 400 `imageNotUploaded` on
+  `imageId`, a disk failure → 502; the rows before and after.
+- `DishRepository.setImage`, `CategoryRepository.setImage`;
+  `DishManagementService.setImage`, `CategoryManagementService.setImage` — one unit of
+  work: the record (404), the confirmation, the pointer, the history (`dishes` or
+  `categories`, and `images`). The disk is asked inside the unit of work, so nothing
+  changes between the check and the attaching; it holds a connection for at most the
+  10-second timeout. An image the record had is left as it is.
+- `StaffDishController.setImage`, `StaffCategoryController.setImage` (`PUT …/:id/image`,
+  `AttachImageRequest` with `imageId` UUID v7); route policies `editMenuPolicy`;
+  `menu-management` imports `images`.
+- Shared: `AttachImageRequestBody`; `api.staff.dishes.setImage`,
+  `api.staff.categories.setImage`; the fake clients follow.
+- Tests: `menu-management/staff/staff-attach-images.spec.ts` — attached and ready with
+  the history; a category too; AC2 (a draft, and a file unknown to the disk: 400, nothing
+  attached, still pending); AC4 (replaced: the old row still ready, no dish or category
+  points at it, the disk's delete never called and the file still there); 404 for an
+  unknown, attached or other restaurant's image, a deleted dish, another restaurant's
+  dish or category; 502 with nothing attached; 400 for a bad id; 403 for the cook and the
+  accountant on both routes. SDK unit tests; allowed actions. Integration 592, unit 345;
+  lint, typecheck clean in all five.
+- Docs: `api-contracts.md`, `modules/images`, `modules/menu-management`.
 
 ### Step 4 — Images in the menus
 Notes:

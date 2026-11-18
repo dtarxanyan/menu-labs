@@ -17,6 +17,7 @@ import type { Language } from '../../generated/prisma/client';
 import { CurrentAction } from '../../rbac/current-action.decorator';
 import { DishManagementService } from '../dish-management.service';
 import { CreateDishRequest } from './dto/create-dish.request';
+import { AttachImageRequest } from './dto/attach-image.request';
 import { CreatedRecordResponse } from './dto/created-record.response';
 import { DeletedDishesResponse } from './dto/deleted-dishes.response';
 import { DishPriceRequest } from './dto/dish-price.request';
@@ -147,6 +148,21 @@ export class StaffDishController {
       { identityId: signedInStaff.identityId, actionName },
       params.id,
       false,
+    );
+  }
+
+  @Put(':id/image')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async setImage(
+    @Param() params: IdParams,
+    @Body() body: AttachImageRequest,
+    @SignedInStaff() signedInStaff: SignedInStaff,
+    @CurrentAction() actionName: string,
+  ): Promise<void> {
+    await this.dishManagementService.setImage(
+      { identityId: signedInStaff.identityId, actionName },
+      params.id,
+      body.imageId,
     );
   }
 

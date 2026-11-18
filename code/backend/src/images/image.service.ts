@@ -1,6 +1,9 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Clock } from '../common/clock';
+import { NotFoundError } from '../common/errors/not-found.error';
+import { ValidationFailedError } from '../common/errors/validation-failed.error';
+import type { Image } from '../generated/prisma/client';
 import type { DiskName } from '../storage/storage.config';
 import {
   StorageUnavailableError,
@@ -65,6 +68,28 @@ export class ImageService {
       identityId: uploaderIdentityId,
     });
     return { id: image.id, uploadAddress };
+  }
+
+  /**
+   * Confirms a pending image's upload once its disk says the file is there and complete
+   * (ADR-0024, step 4): an unknown image, another restaurant's or one confirmed already is
+   * not found; one not uploaded — missing, or a draft — is refused on `imageId`. The rows
+   * before and after, for the history of the edit that attaches it.
+   */
+  async confirmUpload(
+    imageId: string,
+  ): Promise<{ before: Image; after: Image }> {
+    const before = await this.images.findPendingImage(imageId);
+    if (!before) {
+      throw new NotFoundError();
+    }
+    const uploaded = await this.callDisk(() =>
+      this.disk.isUploaded(before.fileId),
+    );
+    if (!uploaded) {
+      throw new ValidationFailedError({ imageId: ['imageNotUploaded'] });
+    }
+    return { before, after: await this.images.markReady(imageId) };
   }
 
   /** The proportion of each kind: the restaurant's own where it chose one, else the default. */

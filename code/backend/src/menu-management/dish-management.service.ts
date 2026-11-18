@@ -11,6 +11,7 @@ import {
 import { NotFoundError } from '../common/errors/not-found.error';
 import { ValidationFailedError } from '../common/errors/validation-failed.error';
 import { ScopeContextService } from '../database/scope-context.service';
+import { ImageService } from '../images/image.service';
 import { TransactionService } from '../database/transaction.service';
 import {
   dishRepositoryToken,
@@ -63,6 +64,7 @@ export class DishManagementService {
     @Inject(categoryRepositoryToken)
     private readonly categories: CategoryRepository,
     private readonly restaurantService: RestaurantService,
+    private readonly imageService: ImageService,
     private readonly menuHistory: MenuHistoryService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
@@ -250,6 +252,25 @@ export class DishManagementService {
         editor,
         { dishes: [dishRow(dish)] },
         { dishes: [after] },
+      );
+    });
+  }
+
+  /**
+   * Attaches a just uploaded image as the dish's photo, once its disk says the file is
+   * there (SPEC-0002, FR6, FR12; ADR-0024, step 4). An image it had stays as it was —
+   * nothing points at it any more, and nothing is deleted from the disk (ADR-0024, as
+   * noted in ML-0017).
+   */
+  setImage(editor: Editor, dishId: string, imageId: string): Promise<void> {
+    return this.transaction.run(async () => {
+      const dish = await this.findDishOrThrow(dishId);
+      const image = await this.imageService.confirmUpload(imageId);
+      const after = await this.dishes.setImage(dishId, imageId);
+      await this.menuHistory.record(
+        editor,
+        { dishes: [dishRow(dish)], images: [image.before] },
+        { dishes: [after], images: [image.after] },
       );
     });
   }

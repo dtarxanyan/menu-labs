@@ -69,6 +69,13 @@ export class PrismaCategoryRepository implements CategoryRepository {
     });
   }
 
+  setImage(categoryId: string, imageId: string): Promise<Category> {
+    return this.prisma.client.category.update({
+      where: { id: categoryId },
+      data: { imageId },
+    });
+  }
+
   deleteCategory(categoryId: string): Promise<Category> {
     // The soft-delete extension turns this into an update marking `deletedAt`.
     return this.prisma.client.category.delete({ where: { id: categoryId } });

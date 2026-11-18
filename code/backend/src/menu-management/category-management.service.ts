@@ -17,6 +17,7 @@ import { NotFoundError } from '../common/errors/not-found.error';
 import { ValidationFailedError } from '../common/errors/validation-failed.error';
 import { timeWindowFromColumns, type TimeWindow } from '../common/time-of-day';
 import { ScopeContextService } from '../database/scope-context.service';
+import { ImageService } from '../images/image.service';
 import { TransactionService } from '../database/transaction.service';
 import type {
   Category,
@@ -83,6 +84,7 @@ export class CategoryManagementService {
     @Inject(menuRepositoryToken)
     private readonly menus: MenuRepository,
     private readonly restaurantService: RestaurantService,
+    private readonly imageService: ImageService,
     private readonly menuHistory: MenuHistoryService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
@@ -271,6 +273,25 @@ export class CategoryManagementService {
         editor,
         { categories: [categoryRow(category)] },
         { categories: [after] },
+      );
+    });
+  }
+
+  /**
+   * Attaches a just uploaded image as the category's photo, once its disk says the file is
+   * there (SPEC-0002, FR5, FR12; ADR-0024, step 4). An image it had stays as it was —
+   * nothing points at it any more, and nothing is deleted from the disk (ADR-0024, as
+   * noted in ML-0017).
+   */
+  setImage(editor: Editor, categoryId: string, imageId: string): Promise<void> {
+    return this.transaction.run(async () => {
+      const category = await this.findCategoryOrThrow(categoryId);
+      const image = await this.imageService.confirmUpload(imageId);
+      const after = await this.categories.setImage(categoryId, imageId);
+      await this.menuHistory.record(
+        editor,
+        { categories: [categoryRow(category)], images: [image.before] },
+        { categories: [after], images: [image.after] },
       );
     });
   }

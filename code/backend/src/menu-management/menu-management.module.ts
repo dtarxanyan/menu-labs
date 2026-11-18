@@ -4,6 +4,7 @@ import { ComponentVariantModule } from '../component-variant/component-variant.m
 import { Clock } from '../common/clock';
 import { DatabaseModule } from '../database/database.module';
 import { DishModule } from '../dish/dish.module';
+import { ImagesModule } from '../images/images.module';
 import { MenuModule } from '../menu/menu.module';
 import { MenuHistoryModule } from '../menu-history/menu-history.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
@@ -33,6 +34,7 @@ import { StaffRestaurantController } from './staff/staff-restaurant.controller';
     CategoryModule,
     DishModule,
     ComponentVariantModule,
+    ImagesModule,
     RestaurantModule,
     MenuHistoryModule,
   ],

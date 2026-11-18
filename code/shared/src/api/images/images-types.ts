@@ -9,3 +9,11 @@ export type CreatedImageData = {
   id: string;
   uploadAddress: string;
 };
+
+/**
+ * `PUT /api/staff/dishes/:id/image`, `PUT /api/staff/categories/:id/image` — the image
+ * whose file the browser has uploaded; 400 `imageNotUploaded` on `imageId` while it is not.
+ */
+export type AttachImageRequestBody = {
+  imageId: string;
+};

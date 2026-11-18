@@ -22,7 +22,10 @@ upload is `storage-management`'s; attaching an image to a dish or a category is
 ## What it provides
 
 - `ImageService` (exported) — `createUpload(uploaderIdentityId)`: a pending image and its
-  upload address, valid 5 minutes; `findProportions()`: each kind's proportion, the
+  upload address, valid 5 minutes; `confirmUpload(imageId)`: a pending image whose file
+  the disk has, marked ready, the rows before and after — 404 for one not pending here,
+  400 `imageNotUploaded` while the file is missing or a draft; `findProportions()`: each
+  kind's proportion, the
   restaurant's own laid over the default. A disk's failure is 502
   `imageServiceUnavailable`.
 - `image-presets.ts` — the presets (`thumbnail`, `card`, `full`) and the default

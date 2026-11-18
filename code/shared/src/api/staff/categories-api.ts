@@ -1,4 +1,5 @@
 import type { SendToApi } from '@menu-labs/shared/api/client';
+import type { AttachImageRequestBody } from '@menu-labs/shared/api/images/images-types';
 import type { LanguageCode } from '@menu-labs/shared/api/language';
 import type {
   CategoryTextsData,
@@ -53,6 +54,12 @@ export function staffCategoriesApi(send: SendToApi) {
       ),
     clearTimeWindow: (categoryId: string) =>
       send<undefined>('DELETE', `/staff/categories/${categoryId}/time-window`),
+    setImage: (categoryId: string, requestBody: AttachImageRequestBody) =>
+      send<undefined>(
+        'PUT',
+        `/staff/categories/${categoryId}/image`,
+        requestBody,
+      ),
     delete: (categoryId: string) =>
       send<undefined>('DELETE', `/staff/categories/${categoryId}`),
     restore: (categoryId: string) =>

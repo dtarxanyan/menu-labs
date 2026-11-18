@@ -30,9 +30,9 @@ in [api-contracts.md](../../api-contracts.md), the types in `@menu-labs/shared/a
 | ----------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | `PublicMenuController`        | `/api/public/menus`                        | The guest's home page, and one menu by `?slug=`                                               |
 | `StaffMenuController`         | `/api/staff/menus`                         | The staff home page, one menu by `?slug=` with why a guest does not see each part; menu edits |
-| `StaffCategoryController`     | `/api/staff/categories`                    | The categories, with where each stands; category edits                                        |
+| `StaffCategoryController`     | `/api/staff/categories`                    | The categories, with where each stands; category edits, its photo                             |
 | `StaffMenuCategoryController` | `/api/staff/menus/:menuId/categories`      | A category's place in a menu                                                                  |
-| `StaffDishController`         | `/api/staff/dishes`                        | The dishes, with where each stands; dish edits — show and hide open to the Cook               |
+| `StaffDishController`         | `/api/staff/dishes`                        | The dishes, with where each stands; dish edits, its photo — show and hide open to the Cook    |
 | `StaffCategoryDishController` | `/api/staff/categories/:categoryId/dishes` | A dish's place in a category                                                                  |
 | `StaffRestaurantController`   | `/api/staff/restaurant`                    | Publishing the restaurant                                                                     |
 
@@ -47,6 +47,8 @@ Nothing is exported: no module imports a management module.
   its repository (publishing).
 - `category` — the category and translation repositories (from ML-0016).
 - `dish` — the dish and translation repositories (from ML-0016).
+- `images` — `ImageService`: confirming an upload before attaching it to a dish or a
+  category (from ML-0017).
 - `component-variant` — `ComponentVariantService`: the variants every page carries (from
   ML-0016).
 - `menu-history` — `MenuHistoryService`: every edit's history, in the same unit of work.

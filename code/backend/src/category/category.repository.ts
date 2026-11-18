@@ -34,6 +34,9 @@ export interface CategoryRepository {
     window: TimeWindow | null,
   ): Promise<Category>;
 
+  /** Points the category at its photo (SPEC-0002, FR5, FR12). */
+  setImage(categoryId: string, imageId: string): Promise<Category>;
+
   /** Marks the category deleted; its places in menus are left as they are. */
   deleteCategory(categoryId: string): Promise<Category>;
 

@@ -1,4 +1,5 @@
 import type { SendToApi } from '@menu-labs/shared/api/client';
+import type { AttachImageRequestBody } from '@menu-labs/shared/api/images/images-types';
 import type { LanguageCode } from '@menu-labs/shared/api/language';
 import type { CreatedRecordData } from '@menu-labs/shared/api/menus/categories-types';
 import type {
@@ -43,6 +44,8 @@ export function staffDishesApi(send: SendToApi) {
       send<undefined>('POST', `/staff/dishes/${dishId}/show`),
     hide: (dishId: string) =>
       send<undefined>('POST', `/staff/dishes/${dishId}/hide`),
+    setImage: (dishId: string, requestBody: AttachImageRequestBody) =>
+      send<undefined>('PUT', `/staff/dishes/${dishId}/image`, requestBody),
     delete: (dishId: string) =>
       send<undefined>('DELETE', `/staff/dishes/${dishId}`),
     restore: (dishId: string) =>

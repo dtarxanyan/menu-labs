@@ -52,6 +52,7 @@ export function createFakeApiClient() {
           vi.fn<ApiClient['staff']['categories']['setTimeWindow']>(),
         clearTimeWindow:
           vi.fn<ApiClient['staff']['categories']['clearTimeWindow']>(),
+        setImage: vi.fn<ApiClient['staff']['categories']['setImage']>(),
         delete: vi.fn<ApiClient['staff']['categories']['delete']>(),
         restore: vi.fn<ApiClient['staff']['categories']['restore']>(),
       },
@@ -76,6 +77,7 @@ export function createFakeApiClient() {
         setPrice: vi.fn<ApiClient['staff']['dishes']['setPrice']>(),
         show: vi.fn<ApiClient['staff']['dishes']['show']>(),
         hide: vi.fn<ApiClient['staff']['dishes']['hide']>(),
+        setImage: vi.fn<ApiClient['staff']['dishes']['setImage']>(),
         delete: vi.fn<ApiClient['staff']['dishes']['delete']>(),
         restore: vi.fn<ApiClient['staff']['dishes']['restore']>(),
       },
