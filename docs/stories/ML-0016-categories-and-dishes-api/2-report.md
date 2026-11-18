@@ -19,8 +19,8 @@ last_updated: 2026-11-17
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -280,7 +280,23 @@ Notes:
   categories and dishes have no unique key to find them by. Every run removes all of
   Demo's menu rows — hand edits and Demo's history included — and writes
   `demo-menus.ts` again with fixed ids, in one transaction; the rest of the database is
-  left alone. <!-- deviations from the plan, story, or (if any) parent spec -->
+  left alone.
+- **Review — four findings, all fixed (developer: "fix all"), 2026-11-17:**
+  - HIGH: `data-model.md` gained the seven tables; `api-contracts.md` every new route and
+    `componentVariants` on both home pages, whose rows had become false.
+  - MEDIUM: `MenuHistoryService.record` now leaves out a table with no row on a side, so
+    every edit's history names only what changed. The callers lost their own ways of
+    doing it — Step 3's `renumberedPlaces` in `MenuManagementService.restore` (with its
+    comment that was not true), Step 6's conditional `dish_categories` in
+    `CategoryManagementService.restore`, Steps 2 and 5's conditional place on create.
+    New test in `menu-history.service.spec.ts`; the rule added to `nest-dev.md` (An
+    edit's history) and the `menu-history` module description.
+  - MEDIUM: the `menu-management` module description lists its controllers in a table
+    and points at `api-contracts.md` for the routes, instead of retelling them (99 → 72
+    lines).
+  - LOW: `glossary.md` gained **Place** and **Time window**.
+  Integration 559 passing; unit, lint, typecheck clean in backend, shared, admin,
+  partners, customers. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

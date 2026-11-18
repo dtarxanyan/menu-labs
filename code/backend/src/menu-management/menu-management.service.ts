@@ -22,7 +22,6 @@ import type { Language, Menu } from '../generated/prisma/client';
 import {
   MenuHistoryService,
   type Editor,
-  type HistoryRecords,
 } from '../menu-history/menu-history.service';
 import {
   menuRepositoryToken,
@@ -364,18 +363,12 @@ export class MenuManagementService {
         placesBefore,
         await this.places.listPlacesInMenus([menuId]),
       );
-      // A table no row of which changed is left out, as in every other edit's history.
-      const renumberedPlaces = (rows: object[]): HistoryRecords =>
-        rows.length > 0 ? { menu_categories: rows } : {};
       await this.menuHistory.record(
         editor,
-        {
-          menus: [deleted, ...following],
-          ...renumberedPlaces(renumbered.before),
-        },
+        { menus: [deleted, ...following], menu_categories: renumbered.before },
         {
           menus: await this.listMenuRows([menuId, ...following.map(idOf)]),
-          ...renumberedPlaces(renumbered.after),
+          menu_categories: renumbered.after,
         },
       );
     });

@@ -106,7 +106,7 @@ export class DishManagementService {
         {
           dishes: [dish],
           dish_translations: [translation],
-          ...(place ? { dish_categories: [place] } : {}),
+          dish_categories: place ? [place] : [],
         },
       );
       return { id: dish.id };

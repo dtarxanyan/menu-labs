@@ -568,7 +568,8 @@ deleted row keeps its old sort order; bringing it back opens the gap there again
 `menu-history` module's `MenuHistoryService.record(editor, recordsBefore, recordsAfter)`,
 called by the service that makes the edit, **in the same unit of work**. Before and after
 hold every row the edit changed — shifted siblings too — grouped by table:
-`{ "menus": [...], "menu_translations": [...] }`. The editor is
+`{ "menus": [...], "menu_translations": [...] }`; a table with no changed row is left
+out, by `record` itself, so a caller passes what it has (ML-0016 review). The editor is
 `{ identityId, actionName }`: the controller takes the action's name from
 `@CurrentAction()` (`src/rbac/`, built on `actionNameOf`) and the identity from
 `@SignedInStaff()`, and passes both on — never a name written by hand.

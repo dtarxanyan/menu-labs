@@ -22,45 +22,19 @@ The other tables are the plain modules'; it writes them through their repositori
 
 ## What it provides
 
-Endpoints, by audience ([ADR-0028](../../adr/ADR-0028-api-paths-by-audience.md)); types
-in `@menu-labs/shared/api`, `menus-types.ts`, `categories-types.ts` and `dishes-types.ts`; texts come back in the `Accept-Language`
-language, else the restaurant's:
+Endpoints, one controller per resource and audience
+([ADR-0028](../../adr/ADR-0028-api-paths-by-audience.md)); every path, answer and policy is
+in [api-contracts.md](../../api-contracts.md), the types in `@menu-labs/shared/api`:
 
-- `public/` — `PublicMenuController`: `GET /api/public/menus`, the guest's home page,
-  open on a restaurant's address; 404 when the restaurant is not published.
-  `GET /api/public/menus?slug=bar` (ML-0016) — one published menu as a guest sees it now;
-  404 when the restaurant or the menu is not published, deleted or unknown.
-  Both home pages carry `componentVariants`, a variant for every kind (SPEC-0002, FR29);
-  so do both menu pages.
-- `staff/` — `StaffMenuController`: `GET /api/staff/menus` (every menu not deleted,
-  `readFullMenuPolicy`), `GET /api/staff/menus?slug=bar` (ML-0016, the same policy) — one
-  menu not deleted, every category and dish marked with why a guest does not see it;
-  `GET /api/staff/menus/deleted`, the last deleted first;
-  `POST /api/staff/menus`; `GET /api/staff/menus/:id/texts`; `PUT` and `DELETE
-/api/staff/menus/:id/texts/:language`; `PUT /api/staff/menus/:id/sort-order`;
-  `POST /api/staff/menus/:id/publish` and `…/unpublish`; `DELETE /api/staff/menus/:id`;
-  `POST /api/staff/menus/:id/restore` — `editMenuPolicy`.
-  `StaffCategoryController` (ML-0016): `GET /api/staff/categories` (`?inMenu=false` for
-  those in no menu), `GET /api/staff/categories/deleted`, `POST /api/staff/categories`
-  (an optional `menuId` puts it last there), `GET`/`PUT`/`DELETE …/:id/texts…`,
-  `POST …/:id/show` and `…/hide`, `PUT` and `DELETE …/:id/time-window`,
-  `DELETE …/:id`, `POST …/:id/restore` — `editMenuPolicy`.
-  `StaffMenuCategoryController` (ML-0016): a category's place in a menu,
-  `/api/staff/menus/:menuId/categories/:categoryId` — `PUT` puts it last, `DELETE` takes
-  it out; `PUT …/sort-order`, `POST …/show` and `…/hide`, `PUT` and `DELETE
-…/time-window` — `editMenuPolicy`.
-  `StaffDishController` (ML-0016): `GET /api/staff/dishes` (`?inCategory=false` for
-  those in no category), `GET /api/staff/dishes/deleted`, `POST /api/staff/dishes` (an
-  optional `categoryId` puts it last there), `GET`/`PUT`/`DELETE …/:id/texts…`,
-  `PUT …/:id/price`, `DELETE …/:id`, `POST …/:id/restore` — `editMenuPolicy`;
-  `POST …/:id/show` and `…/hide` — `showOrHideDishPolicy`, the Cook's one edit.
-  `StaffCategoryDishController` (ML-0016): a dish's place in a category,
-  `/api/staff/categories/:categoryId/dishes/:dishId` — `PUT` puts it last, `DELETE` takes
-  it out; `PUT …/sort-order` — `editMenuPolicy`.
-  `StaffRestaurantController`: `POST /api/staff/restaurant/publish` and `…/unpublish` —
-  `editMenuPolicy`.
-
-Each folder holds its own `dto/`.
+| Controller                    | Prefix                                     | Serves                                                                                        |
+| ----------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `PublicMenuController`        | `/api/public/menus`                        | The guest's home page, and one menu by `?slug=`                                               |
+| `StaffMenuController`         | `/api/staff/menus`                         | The staff home page, one menu by `?slug=` with why a guest does not see each part; menu edits |
+| `StaffCategoryController`     | `/api/staff/categories`                    | The categories, with where each stands; category edits                                        |
+| `StaffMenuCategoryController` | `/api/staff/menus/:menuId/categories`      | A category's place in a menu                                                                  |
+| `StaffDishController`         | `/api/staff/dishes`                        | The dishes, with where each stands; dish edits — show and hide open to the Cook               |
+| `StaffCategoryDishController` | `/api/staff/categories/:categoryId/dishes` | A dish's place in a category                                                                  |
+| `StaffRestaurantController`   | `/api/staff/restaurant`                    | Publishing the restaurant                                                                     |
 
 Nothing is exported: no module imports a management module.
 
@@ -69,8 +43,8 @@ Nothing is exported: no module imports a management module.
 - `database` — `ScopeContextService`, `TransactionService`: every edit is one unit of
   work.
 - `menu` — the menu and translation repositories.
-- `restaurant` — `RestaurantService` (the restaurant's language) and its repository
-  (publishing).
+- `restaurant` — `RestaurantService` (the restaurant's language, time zone, currency) and
+  its repository (publishing).
 - `category` — the category and translation repositories (from ML-0016).
 - `dish` — the dish and translation repositories (from ML-0016).
 - `component-variant` — `ComponentVariantService`: the variants every page carries (from
@@ -90,10 +64,9 @@ Nothing is exported: no module imports a management module.
 - Many rows are changed by one statement, never a write per row (nest-dev.md, Data
   Access). Where a row is compared with another row of its table — closing the gap a
   deleted category leaves in each of its menus, or a deleted dish in each of its
-  categories — it is raw SQL through
-  `PrismaService.executeScopedRaw`.
+  categories — it is raw SQL through `PrismaService.executeScopedRaw`.
 - The guest menu and the staff menu share one reading, differing only in the filter
   (SPEC-0002, FR20). "Now" for the time windows comes from `Clock`, in the restaurant's
   own time zone (`time-window.ts`); a window holds its start and not its end.
-- A link row is never deleted with its menu, category or dish, only skipped; bringing either
-  back numbers its places 1, 2, 3… again (ML-0016 planning).
+- A link row is never deleted with its menu, category or dish, only skipped; bringing a
+  menu or a category back numbers its places 1, 2, 3… again (ML-0016 planning).

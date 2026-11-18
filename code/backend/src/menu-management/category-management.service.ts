@@ -122,7 +122,7 @@ export class CategoryManagementService {
         {
           categories: [category],
           category_translations: [translation],
-          ...(place ? { menu_categories: [place] } : {}),
+          menu_categories: place ? [place] : [],
         },
       );
       return { id: category.id };
@@ -346,16 +346,12 @@ export class CategoryManagementService {
         {
           categories: [deleted],
           menu_categories: shifted.before,
-          ...(renumbered.before.length > 0
-            ? { dish_categories: renumbered.before }
-            : {}),
+          dish_categories: renumbered.before,
         },
         {
           categories: [restored],
           menu_categories: shifted.after,
-          ...(renumbered.after.length > 0
-            ? { dish_categories: renumbered.after }
-            : {}),
+          dish_categories: renumbered.after,
         },
       );
     });

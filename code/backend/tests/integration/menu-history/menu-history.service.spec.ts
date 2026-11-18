@@ -111,6 +111,24 @@ describe('MenuHistoryService, on the real database as the API role', () => {
     ]);
   });
 
+  it('leaves out a table with no row on that side', async () => {
+    await scopeContext.runWithScope(
+      { partnerId, restaurantId: restaurantA1 },
+      () =>
+        menuHistory.record(
+          editor,
+          { menus: [], menu_categories: [{ id: 'place-1', sortOrder: 2 }] },
+          { menus: [{ id: 'menu-1' }], menu_categories: [] },
+        ),
+    );
+
+    const [row] = await historyRows();
+    expect(row.recordsBefore).toEqual({
+      menu_categories: [{ id: 'place-1', sortOrder: 2 }],
+    });
+    expect(row.recordsAfter).toEqual({ menus: [{ id: 'menu-1' }] });
+  });
+
   it('keeps nothing when the unit of work rolls back', async () => {
     await expect(
       scopeContext.runWithScope({ partnerId, restaurantId: restaurantA1 }, () =>

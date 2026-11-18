@@ -24,6 +24,8 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **Main menu** — the Menu every Restaurant starts with, at `/menu/main`. Not a special kind of Menu: it can be renamed, unpublished or deleted like any other.
 - **Category** — a group of Dishes inside Menus. One Category can be in several Menus.
 - **Dish** — one item of a Menu, with a name and a price. One Dish can be in several Categories.
+- **Place** — a Category's standing in one Menu, or a Dish's in one Category: its Sort order there and, for a Category, its own Hidden flag and Time window. Not the Category or the Dish itself.
+- **Time window** — the hours of a day, in the Restaurant's time zone, in which Guests see a Category. Differs from Hidden, which takes it away at any hour.
 - **Published** — open to Guests; said of a Restaurant or a Menu. Differs from Hidden, which is said of a Category or a Dish.
 - **Hidden** — switched off for Guests by staff; said of a Category or a Dish. Differs from Published, which is said of a Restaurant or a Menu.
 - **Edit mode** — the Restaurant's guest pages with editing tools turned on, for staff whose Permissions allow it. Not the Admin Interface.

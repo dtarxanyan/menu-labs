@@ -19,7 +19,8 @@ edits — the module that edits calls it.
 
 - `MenuHistoryService` — `record(editor, recordsBefore, recordsAfter)`: one row in the
   restaurant in scope. `editor` is `{ identityId, actionName }`; before and after hold
-  the changed rows grouped by table, `{ menus: [...], menu_translations: [...] }`.
+  the changed rows grouped by table, `{ menus: [...], menu_translations: [...] }`; a
+  table with no row on a side is left out of that side (ML-0016).
 - The types `Editor` and `HistoryRecords`.
 
 ## Depends on
