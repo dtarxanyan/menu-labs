@@ -2,12 +2,12 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN an Owner, WHEN they ask for an upload address for a dish, THEN they get one, and the image is stored as pending; AND GIVEN a cook or an accountant, THEN it is refused with 403
-- [ ] AC2 — GIVEN an upload confirmed for an image Cloudflare reports as a draft or unknown, WHEN it is confirmed, THEN it is refused and nothing is attached
-- [ ] AC3 — GIVEN a confirmed image on a dish, WHEN the guest menu is read, THEN the dish carries an address for every preset, each with that preset's width, proportion, fit and `gravity=auto`
-- [ ] AC4 — GIVEN a dish's image replaced, WHEN the database is read, THEN the old image's row is still there, no dish or category points at it, and nothing was deleted in Cloudflare
-- [ ] AC5 — GIVEN the test suite, WHEN it runs with no Cloudflare settings, THEN it passes using the fake driver
-- [ ] AC6 — GIVEN the seed run with a developer's Cloudflare key, WHEN the guest menu of Demo Restaurant is read, THEN its dishes and categories carry photos
+- [x] AC1 — GIVEN an Owner, WHEN they ask for an upload address for a dish, THEN they get one, and the image is stored as pending; AND GIVEN a cook or an accountant, THEN it is refused with 403
+- [x] AC2 — GIVEN an upload confirmed for an image Cloudflare reports as a draft or unknown, WHEN it is confirmed, THEN it is refused and nothing is attached
+- [x] AC3 — GIVEN a confirmed image on a dish, WHEN the guest menu is read, THEN the dish carries an address for every preset, each with that preset's width, proportion, fit and `gravity=auto`
+- [x] AC4 — GIVEN a dish's image replaced, WHEN the database is read, THEN the old image's row is still there, no dish or category points at it, and nothing was deleted in Cloudflare
+- [x] AC5 — GIVEN the test suite, WHEN it runs with no Cloudflare settings, THEN it passes using the fake driver
+- [x] AC6 — GIVEN the seed run with a developer's Cloudflare key, WHEN the guest menu of Demo Restaurant is read, THEN its dishes and categories carry photos
 
 ## Decisions taken while planning (developer, 2026-11-18)
 
