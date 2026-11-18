@@ -480,8 +480,12 @@ resolved — partners, their domains, and rows a developer decided on (Demo Rest
 runs as the owner, through Prisma, with **`tsx`** (`yarn workspace backend prisma db seed`):
 Node 24 runs TypeScript itself, but not the generated client, whose imports name `.js`
 files that are `.ts` on disk. It is safe to run again — every row is found by a unique
-key before it is created. It exports its work as a function, so the integration tests
-call it on the test database.
+key before it is created. **Except Demo's menus** (developer's decision, 2026-11-17,
+ML-0016): categories and dishes have no unique key, and Demo is for showing, so every
+run removes everything of Demo's menu — hand edits and its history included — and writes
+`prisma/demo-menus.ts` again with fixed ids, in one transaction; the rest of the database
+is left alone. It exports its work as a function, so the integration tests call it on the
+test database.
 
 **Names:**
 - Tables plural `snake_case` (`restaurants`), columns `snake_case` (`partner_id`), mapped

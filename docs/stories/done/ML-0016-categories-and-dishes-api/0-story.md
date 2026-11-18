@@ -27,8 +27,8 @@ FR5–FR11, FR14, FR15, FR18, FR20–FR26, FR28, FR29, FR35).
 - **Edits:** create, change, show and hide, put into and take out of, reorder, delete
   softly and bring back — with the restore rules of FR24 — each with its policy, the cook
   only showing and hiding a dish; every edit in the history.
-- **Component variants:** the table of the chosen variant per kind, the default for every
-  restaurant, carried by every page answer.
+- **Component variants:** the table of a restaurant's own choices per kind, the default
+  in code; every page answer carries a variant for every kind.
 - **The seed:** Demo Restaurant's published menus, showing everything the spec does; their
   contents are settled with the developer in this story.
 
