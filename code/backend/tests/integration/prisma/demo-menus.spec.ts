@@ -270,8 +270,8 @@ describe("Demo's menus from the seed, read through the API", () => {
     }
     const dishes = main.categories.flatMap((category) => category.dishes);
     expect(dishes.find((dish) => dish.id === idOf('Omelette'))?.image).toEqual({
-      thumbnail: `fake://files/${demoPhotoFileId('omelette')}?width=160&height=120&fit=cover`,
-      card: `fake://files/${demoPhotoFileId('omelette')}?width=600&height=450&fit=cover`,
+      thumbnail: `fake://files/${demoPhotoFileId('omelette')}?width=160&height=100&fit=cover`,
+      card: `fake://files/${demoPhotoFileId('omelette')}?width=600&height=375&fit=cover`,
       full: `fake://files/${demoPhotoFileId('omelette')}?width=1600&fit=scaleDown`,
     });
     for (const without of ['Eggplant salad', 'Harissa', 'Gata']) {

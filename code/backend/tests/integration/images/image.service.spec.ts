@@ -44,11 +44,11 @@ describe('ImageService, on the real database as the API role', () => {
     await testingModule.close();
   });
 
-  it('gives every kind its default proportion: dish 4:3, category 16:9', async () => {
+  it('gives every kind its default proportion: dish 16:10, category 21:9', async () => {
     await expect(inRestaurant(() => images.findProportions())).resolves.toEqual(
       {
-        dish: { width: 4, height: 3 },
-        category: { width: 16, height: 9 },
+        dish: { width: 16, height: 10 },
+        category: { width: 21, height: 9 },
       },
     );
   });
@@ -62,15 +62,15 @@ describe('ImageService, on the real database as the API role', () => {
     await expect(inRestaurant(() => images.findProportions())).resolves.toEqual(
       {
         dish: { width: 1, height: 1 },
-        category: { width: 16, height: 9 },
+        category: { width: 21, height: 9 },
       },
     );
     // Another restaurant's choice is not this one's.
     await expect(
       inRestaurant(() => images.findProportions(), otherRestaurantId),
     ).resolves.toEqual({
-      dish: { width: 4, height: 3 },
-      category: { width: 16, height: 9 },
+      dish: { width: 16, height: 10 },
+      category: { width: 21, height: 9 },
     });
   });
 });

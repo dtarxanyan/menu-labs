@@ -35,7 +35,7 @@ upload is `storage-management`'s; attaching an image to a dish or a category is
     to the provider.
   - A disk's failure is 502 `imageServiceUnavailable`.
 - `image-presets.ts` — the presets (`thumbnail`, `card`, `full`) and the default
-  proportions (dish 4:3, category 16:9).
+  proportions (dish 16:10, category 21:9 — ML-0018).
 
 ## Depends on
 

@@ -30,7 +30,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | `pages/links` on an unknown restaurant's address | ✅ | ✅ |
-| 2 | Default image proportions: dish 16:10, category 21:9 | — | — |
+| 2 | Default image proportions: dish 16:10, category 21:9 | ✅ | ✅ |
 | 3 | Demo: a description and a photo for every dish | — | — |
 | 4 | `customers` groundwork | — | — |
 | 5 | The sections in `shared` | — | — |
@@ -64,6 +64,13 @@ Notes:
 
 ### Step 2 — Default image proportions: dish 16:10, category 21:9
 Notes:
+- `defaultImageProportions` in `images/image-presets.ts`: dish 16:10, category 21:9. The
+  addresses follow: a dish 160×100 and 600×375, a category 160×69 and 600×257 (rounded);
+  `full` keeps the image's own proportion. A restaurant's own row still wins.
+- Tests updated to the new heights: `image.service.spec` (defaults, own over default),
+  `menu-reading.spec` (guest and staff menu addresses), `demo-menus.spec` (Omelette).
+- Docs: the `images` module description. data-model names no numbers, so it stays.
+- Photos already on Cloudflare need nothing: each size is cut on the fly.
 
 ### Step 3 — Demo: a description and a photo for every dish
 Notes:

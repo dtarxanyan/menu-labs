@@ -606,15 +606,15 @@ describe('reading one menu, on the real application', () => {
 
       for (const answer of [guest, staffMenu]) {
         const [category] = answer.categories;
-        // Dish 4:3; category 16:9 — 600 × 9 / 16 = 337.5, rounded.
-        expect(category.image).toEqual(addressesOf('photo-hot', 90, 338));
+        // Dish 16:10; category 21:9 — 160 × 9 / 21 = 68.6 and 600 × 9 / 21 = 257.1, rounded.
+        expect(category.image).toEqual(addressesOf('photo-hot', 69, 257));
         expect(
           category.dishes.map((dish: { id: string; image: unknown }) => [
             dish.id,
             dish.image,
           ]),
         ).toEqual([
-          [barbecue, addressesOf('photo-barbecue', 120, 450)],
+          [barbecue, addressesOf('photo-barbecue', 100, 375)],
           [soup, null],
         ]);
       }
