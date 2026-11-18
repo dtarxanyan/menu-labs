@@ -1,6 +1,6 @@
 # ADR-0029: One `storage` module with disks chosen by configuration, as Laravel's `Storage` — images sit on it
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-18
 - **Deciders:** <owner>
 

@@ -115,7 +115,7 @@ the exported provider. No events for this.
 moves of what is built come in their own story before ML-0016):
 - A **plain module** owns its tables and the rules of its one thing (`menu`, `dish`,
   `restaurant`, `rbac`, `pages`…) and imports **only the foundation** — `database`, and
-  `storage` ([ADR-0029](../../docs/architecture/adr/ADR-0029-storage-disks.md), proposed).
+  `storage` ([ADR-0029](../../docs/architecture/adr/ADR-0029-storage-disks.md)).
 - A **management module** (`auth`, `menu-management`) puts an area together from plain
   modules: their links, cascades, pages, and the area's routes. It imports plain modules,
   **never another management module**, and only `src/app/` imports it. One area reacting
@@ -161,7 +161,7 @@ the database driver and supertest. Code written before (`auth`'s `new Date()`) m
 
 ### Calling outside services
 **Decided** (2026-11-18, planning ML-0017;
-[ADR-0029](../../docs/architecture/adr/ADR-0029-storage-disks.md), proposed). The first is
+[ADR-0029](../../docs/architecture/adr/ADR-0029-storage-disks.md)). The first is
 Cloudflare Images, through a `storage` disk.
 - **axios**, one instance per outside service, built from that service's settings — its
   base address, its authorisation header, its timeout — by the code that owns the service

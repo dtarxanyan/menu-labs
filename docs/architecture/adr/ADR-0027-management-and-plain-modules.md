@@ -4,7 +4,7 @@
 - **Date:** 2026-11-15
 - **Deciders:** <owner>
 
-> **Amended by [ADR-0029](ADR-0029-storage-disks.md)** (proposed). The foundation every
+> **Amended by [ADR-0029](ADR-0029-storage-disks.md)** (accepted). The foundation every
 > module may import is `database` and `storage`; "imports only `database`" below reads
 > "imports only the foundation".
 

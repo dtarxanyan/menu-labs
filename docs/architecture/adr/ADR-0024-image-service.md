@@ -4,7 +4,7 @@
 - **Date:** 2026-11-14
 - **Deciders:** <owner>
 
-> **Amended by [ADR-0029](ADR-0029-storage-disks.md)** (proposed). The provider is not a
+> **Amended by [ADR-0029](ADR-0029-storage-disks.md)** (accepted). The provider is not a
 > driver of `images` but a disk of a `storage` module, chosen by configuration
 > (`IMAGES_DISK`); `images` is a service on it. Files other than images will be new disks
 > of the same `storage`, not a service of their own. The upload flow, statuses, presets
