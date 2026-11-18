@@ -34,5 +34,5 @@ Side Effects, TBD today):
 ## Notes
 
 ### Explicitly out of scope
-- Deleting unused images (replaced, or of a deleted dish) — ADR-0024 open question, with
+- Deleting images nothing points at (replaced ones) — ADR-0024 open question, with
   the history's retention.

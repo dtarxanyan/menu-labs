@@ -114,7 +114,8 @@ restaurant-owned: `partner_id` and `restaurant_id`, tied to the restaurant by
 Decided, not built yet:
 
 - **Images** — restaurant-owned, one row per image: the provider's id, its status
-  (pending, ready, unused), who uploaded it and when; dishes and categories point at a row.
+  (pending, ready), who uploaded it and when; dishes and categories point at a row, and an
+  image nothing points at is unused.
   No sizes are stored ([ADR-0024](adr/ADR-0024-image-service.md), accepted).
 
 A domain that belongs to a restaurant (its own hostname) is not modelled yet; when it is, `domains` will need to say which restaurant owns it ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).

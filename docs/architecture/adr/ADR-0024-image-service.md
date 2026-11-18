@@ -9,6 +9,19 @@
 > (`IMAGES_DISK`); `images` is a service on it. Files other than images will be new disks
 > of the same `storage`, not a service of their own. The upload flow, statuses, presets
 > and settings below stand.
+>
+> **Note (developer's decision, planning ML-0017, 2026-11-18).** Step 2 asks for an
+> upload address without naming the record: `POST /api/staff/images` belongs to `images`
+> and its policy is the right to upload images at all (`editMenuPolicy` while only the
+> menu has images). The right over the dish or category is checked in step 4, when the
+> image is attached to it.
+>
+> **Note (developer's decision, planning ML-0017, 2026-11-18).** Two statuses, not three:
+> **pending** (asked for, not confirmed) and **ready** (confirmed). Whether an image is in
+> use is not stored: it is in use while a dish or a category — deleted ones included —
+> points at it. "Unused" below means an image nothing points at, found by a query when
+> deleting such images is built; a dish deleted or brought back changes nothing on its
+> image.
 
 ## Context
 

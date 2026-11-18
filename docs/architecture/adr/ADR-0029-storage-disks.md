@@ -59,7 +59,7 @@ decided here too.
   chosen on AWS (the developer's choice: a guard would be a complication for nothing).
 
 **`images` is a service on `storage`.** It keeps what ADR-0024 decided — the images
-table, pending, ready and unused, the presets in one place, the three-call upload, the
+table, pending and ready, the presets in one place, the three-call upload, the
 check with the provider before an image is attached — and reaches the files only through
 the disk `IMAGES_DISK` names. It does not know the provider. Files other than images
 (documents, exports) will be new disks of the same `storage`, not a service of their
