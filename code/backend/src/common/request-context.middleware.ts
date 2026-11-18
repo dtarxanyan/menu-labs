@@ -3,6 +3,7 @@ import { Injectable, type NestMiddleware } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ScopeContextService } from '../database/scope-context.service';
 import { AddressScopeService } from '../auth/address-scope.service';
+import { rememberAddressKind } from '../auth/request-address-kind';
 import { NotFoundError } from './errors/not-found.error';
 import { normalizeHostname } from './hostname';
 import { rememberRequestHost } from './request-host.decorator';
@@ -47,17 +48,20 @@ export class RequestContextMiddleware implements NestMiddleware {
         : request.method === pageMethod
           ? request.headers.host
           : undefined;
-    const scope = requestHost
-      ? await this.addressScope.resolveScope(requestHost)
+    const resolved = requestHost
+      ? await this.addressScope.resolveRequestAddress(requestHost)
       : null;
-    if (!scope || !requestHost) {
+    if (!resolved || !requestHost) {
       // 404, not 403: an address that resolves nothing must not hint that something is
       // there (nest-dev.md, Error Handling).
       throw new NotFoundError();
     }
     rememberRequestHost(request, normalizeHostname(requestHost));
+    // An address naming no restaurant goes on, in its partner's scope: the guard answers
+    // 404 to every route but the few public there (ML-0018 planning).
+    rememberAddressKind(request, resolved.addressKind);
     // `next` starts the rest of the request inside the scope, so everything it calls —
     // however much later — runs in it. Nothing here waits for the request to finish.
-    void this.scopeContext.runWithScope(scope, async () => next());
+    void this.scopeContext.runWithScope(resolved.scope, async () => next());
   }
 }

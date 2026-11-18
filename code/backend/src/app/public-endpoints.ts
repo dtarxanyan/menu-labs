@@ -36,7 +36,12 @@ export const publicEndpoints: PublicEndpoint[] = [
   publicEndpoint({
     controller: PagesController,
     method: 'links',
-    publicOn: ['partnerDomain', 'restaurantAddress'],
+    // Also where no restaurant is: the 404 page links to the partner (ML-0018 planning).
+    publicOn: [
+      'partnerDomain',
+      'restaurantAddress',
+      'unknownRestaurantAddress',
+    ],
   }),
   // Guests read the restaurant's menus with no sign-in (SPEC-0002, FR18).
   publicEndpoint({

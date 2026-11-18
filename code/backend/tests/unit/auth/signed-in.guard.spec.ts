@@ -1,9 +1,12 @@
 import type { ExecutionContext } from '@nestjs/common';
 import type { SessionService } from '../../../src/auth/session.service';
+import type { IncomingMessage } from 'node:http';
 import {
   publicEndpoint,
+  type AddressKind,
   type PublicEndpoint,
 } from '../../../src/auth/public-endpoint';
+import { rememberAddressKind } from '../../../src/auth/request-address-kind';
 import {
   accessTokenCookieName,
   refreshTokenCookieName,
@@ -12,6 +15,7 @@ import {
 import type { SignedInStaff } from '../../../src/auth/signed-in-staff.decorator';
 import { SignedInGuard } from '../../../src/auth/signed-in.guard';
 import { ForbiddenError } from '../../../src/common/errors/forbidden.error';
+import { NotFoundError } from '../../../src/common/errors/not-found.error';
 import { UnauthorizedError } from '../../../src/common/errors/unauthorized.error';
 import type { AuthService } from '../../../src/auth/auth.service';
 import { PermissionGate } from '../../../src/auth/permission-gate';
@@ -44,7 +48,12 @@ const restaurantAddress: Scope = {
 function contextFor(
   method: keyof MenuController,
   request: object = {},
+  addressKind?: AddressKind,
 ): ExecutionContext {
+  // What the middleware does before the guard runs.
+  if (addressKind) {
+    rememberAddressKind(request as IncomingMessage, addressKind);
+  }
   return {
     getClass: () => MenuController,
     getHandler: () => MenuController.prototype[method],
@@ -53,6 +62,14 @@ function contextFor(
       getResponse: () => ({}),
     }),
   } as unknown as ExecutionContext;
+}
+
+function partnerDomainOnly(): PublicEndpoint {
+  return publicEndpoint({
+    controller: MenuController,
+    method: 'showMenu',
+    publicOn: 'partnerDomain',
+  });
 }
 
 const validAccessToken = 'valid-access-token';
@@ -116,6 +133,8 @@ describe('SignedInGuard', () => {
     publicEndpoints: PublicEndpoint[],
     scope: Scope | undefined,
     method: keyof MenuController,
+    addressKind: AddressKind | undefined = scope &&
+      (scope.restaurantId ? 'restaurantAddress' : 'partnerDomain'),
   ) => {
     const guard = new SignedInGuard(
       publicEndpoints,
@@ -127,7 +146,7 @@ describe('SignedInGuard', () => {
     );
     return scope
       ? scopeContext.runWithScope(scope, async () =>
-          guard.canActivate(contextFor(method)),
+          guard.canActivate(contextFor(method, {}, addressKind)),
         )
       : Promise.resolve().then(() => guard.canActivate(contextFor(method)));
   };
@@ -191,6 +210,43 @@ describe('SignedInGuard', () => {
     });
   });
 
+  describe('on an address under a partner domain that names no restaurant', () => {
+    const showMenuWhereNoRestaurantIs = publicEndpoint({
+      controller: MenuController,
+      method: 'showMenu',
+      publicOn: 'unknownRestaurantAddress',
+    });
+
+    // AC7 — the 404 page's link to the partner
+    it('lets through an endpoint public there', async () => {
+      await expect(
+        canActivate(
+          [showMenuWhereNoRestaurantIs],
+          partnerDomain,
+          'showMenu',
+          'unknownRestaurantAddress',
+        ),
+      ).resolves.toBe(true);
+    });
+
+    it.each([
+      ['an endpoint not on the list', []],
+      ["one public on the partner's domain only", [partnerDomainOnly()]],
+    ] as [string, PublicEndpoint[]][])(
+      'answers 404, never 401, to %s',
+      async (_case, publicEndpoints) => {
+        await expect(
+          canActivate(
+            publicEndpoints,
+            partnerDomain,
+            'showMenu',
+            'unknownRestaurantAddress',
+          ),
+        ).rejects.toThrow(NotFoundError);
+      },
+    );
+  });
+
   it('refuses a request with no scope at all', async () => {
     await expect(
       canActivate([showMenuOnRestaurants], undefined, 'showMenu'),
@@ -215,7 +271,7 @@ describe('SignedInGuard', () => {
       return {
         request,
         result: scopeContext.runWithScope(restaurantAddress, () =>
-          guard.canActivate(contextFor(method, request)),
+          guard.canActivate(contextFor(method, request, 'restaurantAddress')),
         ),
       };
     };
@@ -227,7 +283,8 @@ describe('SignedInGuard', () => {
       });
 
       await expect(result).resolves.toBe(true);
-      expect(Object.getOwnPropertySymbols(request)).toHaveLength(1);
+      // The address kind the middleware left, and who they are.
+      expect(Object.getOwnPropertySymbols(request)).toHaveLength(2);
     });
 
     // AC5
@@ -238,7 +295,8 @@ describe('SignedInGuard', () => {
       );
 
       await expect(result).rejects.toThrow(ForbiddenError);
-      expect(Object.getOwnPropertySymbols(request)).toHaveLength(0);
+      // Only the address kind the middleware left: nobody is kept.
+      expect(Object.getOwnPropertySymbols(request)).toHaveLength(1);
     });
 
     it('answers 403 to a closed route with no policy, whatever the person may do', async () => {
@@ -275,7 +333,7 @@ describe('SignedInGuard', () => {
 
       await expect(result).resolves.toBe(true);
       expect(cookieCalls).toEqual(['both new-access new-refresh']);
-      expect(Object.getOwnPropertySymbols(request)).toHaveLength(1);
+      expect(Object.getOwnPropertySymbols(request)).toHaveLength(2);
     });
 
     // ML-0008 AC7
@@ -314,9 +372,11 @@ describe('SignedInGuard', () => {
       await expect(
         scopeContext.runWithScope(partnerDomain, () =>
           guard.canActivate(
-            contextFor('editMenu', {
-              cookies: { [accessTokenCookieName]: validAccessToken },
-            }),
+            contextFor(
+              'editMenu',
+              { cookies: { [accessTokenCookieName]: validAccessToken } },
+              'partnerDomain',
+            ),
           ),
         ),
       ).rejects.toThrow(UnauthorizedError);

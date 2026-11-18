@@ -24,7 +24,7 @@ const restaurantIdsByPartnerAndSlug: Record<string, string> = {
 
 // The scope comes from the real `pages` reading of the address and a fake restaurant
 // lookup — the same cases `DomainService` had before ML-0023.
-describe('AddressScopeService.resolveScope', () => {
+describe('AddressScopeService', () => {
   let scopeContext: ScopeContextService;
   let scopesSeenBySlugLookup: (Scope | undefined)[];
   let hostnamesLookedUp: string[];
@@ -105,6 +105,52 @@ describe('AddressScopeService.resolveScope', () => {
     ['an empty address', ''],
   ])('gives nothing for %s', async (_case, requestHost) => {
     await expect(addressScope.resolveScope(requestHost)).resolves.toBeNull();
+  });
+
+  describe('resolveRequestAddress', () => {
+    it.each([
+      [
+        'a partner domain',
+        'menulabs.localhost',
+        {
+          scope: { partnerId: 'menulabs-partner' },
+          addressKind: 'partnerDomain',
+        },
+      ],
+      [
+        "a restaurant's address",
+        'demo.menulabs.localhost',
+        {
+          scope: {
+            partnerId: 'menulabs-partner',
+            restaurantId: 'menulabs-demo',
+          },
+          addressKind: 'restaurantAddress',
+        },
+      ],
+      // AC7 — the partner is known, so the 404 page can link to it
+      [
+        'a slug no restaurant of the partner has',
+        'nobody.menulabs.localhost',
+        {
+          scope: { partnerId: 'menulabs-partner' },
+          addressKind: 'unknownRestaurantAddress',
+        },
+      ],
+    ])('names the kind of %s', async (_case, requestHost, expected) => {
+      await expect(
+        addressScope.resolveRequestAddress(requestHost),
+      ).resolves.toEqual(expected);
+    });
+
+    it.each([
+      ['a domain no partner has', 'nobody.localhost'],
+      ['a name two levels below a partner domain', 'a.demo.menulabs.localhost'],
+    ])('gives nothing for %s', async (_case, requestHost) => {
+      await expect(
+        addressScope.resolveRequestAddress(requestHost),
+      ).resolves.toBeNull();
+    });
   });
 
   it.each([

@@ -7,6 +7,7 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { ForbiddenError } from '../common/errors/forbidden.error';
+import { NotFoundError } from '../common/errors/not-found.error';
 import { readCookie } from '../common/request-cookie.decorator';
 import { responseCookiesOf } from '../common/response-cookies.decorator';
 import { UnauthorizedError } from '../common/errors/unauthorized.error';
@@ -15,11 +16,8 @@ import { actionNameOf } from '../rbac/action-name';
 import { AuthService } from './auth.service';
 import { PermissionGate } from './permission-gate';
 import { SessionService } from './session.service';
-import {
-  publicEndpointsToken,
-  type AddressKind,
-  type PublicEndpoint,
-} from './public-endpoint';
+import { publicEndpointsToken, type PublicEndpoint } from './public-endpoint';
+import { addressKindOf } from './request-address-kind';
 import {
   accessTokenCookieName,
   refreshTokenCookieName,
@@ -32,7 +30,7 @@ import {
 
 /**
  * Closes every route that is not public on the kind of address the request arrived on
- * (ADR-0017). At a restaurant's address it lets in a valid access token of a live SSO
+ * (ADR-0017); on an address that names no restaurant, with 404 (ML-0018). At a restaurant's address it lets in a valid access token of a live SSO
  * session — or, without one, refreshes from the refresh token on the same request
  * (SPEC-0001, FR12) — else 401; then the route's policy, through the gate, for the
  * person's permissions here — a no, or no policy, is 403 (ADR-0022) — and keeps who they
@@ -55,9 +53,8 @@ export class SignedInGuard implements CanActivate {
     if (!scope) {
       throw new UnauthorizedError();
     }
-    const addressKind: AddressKind = scope.restaurantId
-      ? 'restaurantAddress'
-      : 'partnerDomain';
+    const request = context.switchToHttp().getRequest<IncomingMessage>();
+    const addressKind = addressKindOf(request);
     const controller = context.getClass();
     const handler = context.getHandler();
 
@@ -70,13 +67,17 @@ export class SignedInGuard implements CanActivate {
     if (isPublicHere) {
       return true;
     }
+    // An address that names no restaurant answers as if it were not there, as before
+    // ML-0018 — only its few public endpoints are reached.
+    if (addressKind === 'unknownRestaurantAddress') {
+      throw new NotFoundError();
+    }
     // No access token ever reaches a partner domain: its cookie is a restaurant's
     // (ML-0007 planning).
     if (addressKind === 'partnerDomain') {
       throw new UnauthorizedError();
     }
 
-    const request = context.switchToHttp().getRequest<IncomingMessage>();
     const signedInStaff =
       (await this.sessionService.findSignedInStaff(
         readCookie(request, accessTokenCookieName),

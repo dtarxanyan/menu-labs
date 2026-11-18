@@ -67,4 +67,16 @@ describe('AddressScopeService, on the seeded database', () => {
       addressScope.resolveScope('nobody.menulabs.localhost'),
     ).resolves.toBeNull();
   });
+
+  // AC7 — MenuLabs is known there, for the 404 page's link to it
+  it('gives a slug MenuLabs does not have its partner alone, as an address that names no restaurant', async () => {
+    const resolved = await addressScope.resolveRequestAddress(
+      'nobody.menulabs.localhost',
+    );
+
+    expect(resolved?.addressKind).toBe('unknownRestaurantAddress');
+    expect(resolved?.scope).toEqual({
+      partnerId: expect.any(String),
+    });
+  });
 });

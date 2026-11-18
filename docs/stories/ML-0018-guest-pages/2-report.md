@@ -29,7 +29,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | `pages/links` on an unknown restaurant's address | — | — |
+| 1 | `pages/links` on an unknown restaurant's address | ✅ | ✅ |
 | 2 | Default image proportions: dish 16:10, category 21:9 | — | — |
 | 3 | Demo: a description and a photo for every dish | — | — |
 | 4 | `customers` groundwork | — | — |
@@ -45,6 +45,22 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 
 ### Step 1 — `pages/links` on an unknown restaurant's address
 Notes:
+- `AddressKind` gains `unknownRestaurantAddress`. `AddressScopeService.resolveRequestAddress`
+  gives the scope and the kind; `resolveScope` is built on it and still gives nothing for
+  an address naming no restaurant (the SSO keeps its behaviour).
+- The middleware keeps the kind on the request (`auth/request-address-kind.ts`, as the
+  request host is kept); the guard reads it instead of guessing from the scope. On the new
+  kind a route not public there is **404**, never 401 — so every other endpoint on
+  `nosuch.<partner>` answers as before.
+- `PagesController.links` is public on all three kinds; `findLinks` is unchanged — no
+  restaurant in scope gives the partner block alone.
+- Tests: unit — the guard on the new kind (public → through; not listed or public on the
+  partner's domain only → 404), `resolveRequestAddress` for each kind; integration —
+  `GET /api/pages/links` on `nosuch.menulabs.localhost` 200 with the partner block alone,
+  and `public/menus`, `rbac/allowed-actions`, `auth/sign-in`, `auth/sign-up`, `auth/sso`
+  404 there; the closed-by-default walker covers the third kind (404 expected there).
+- Docs: `nest-dev.md` (Permission / Role System), the `auth` and `pages` module
+  descriptions, api-contracts (`pages/links`; prettier re-padded the table).
 
 ### Step 2 — Default image proportions: dish 16:10, category 21:9
 Notes:

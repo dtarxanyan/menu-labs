@@ -82,8 +82,8 @@ export function listRoutes(
 }
 
 /**
- * The routes that answer something other than 401 to a caller with no sign-in, where the
- * public list does not open them — each named as "METHOD /path on <kind of address>".
+ * The routes that answer something other than 401 (404 on an address that names no
+ * restaurant) to a caller with no sign-in, where the public list does not open them — each named as "METHOD /path on <kind of address>".
  * An app with no public list treats every route as closed.
  */
 export async function findRoutesOpenWithoutSignIn(
@@ -124,7 +124,10 @@ export async function findRoutesOpenWithoutSignIn(
       const response = await request(app.getHttpServer())
         [route.httpMethod.toLowerCase() as 'get'](route.path)
         .set(options.requestHostHeader, address);
-      if (response.status !== 401) {
+      // An address that names no restaurant hides its closed routes behind 404 (ML-0018).
+      const closedStatus =
+        addressKind === 'unknownRestaurantAddress' ? 404 : 401;
+      if (response.status !== closedStatus) {
         openRoutes.push(
           `${route.httpMethod} ${route.path} on ${addressKind} answered ${response.status}`,
         );

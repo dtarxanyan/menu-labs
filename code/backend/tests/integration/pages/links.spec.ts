@@ -75,6 +75,31 @@ describe('GET /api/pages/links, on the real application', () => {
     );
   });
 
+  // AC7 — the 404 page of an unknown restaurant links to the partner
+  it("answers the partner's pages alone on an address under its domain that names no restaurant", async () => {
+    await request(app.getHttpServer())
+      .get('/api/pages/links')
+      .set(requestHostHeader, 'nosuch.menulabs.localhost')
+      .expect(200, { data: { partner: menuLabsPartnerLinks } });
+  });
+
+  // AC7 — nothing else answers there, signed in or not (ML-0018 planning)
+  it.each([
+    ['get', '/api/public/menus'],
+    ['get', '/api/rbac/allowed-actions'],
+    ['post', '/api/auth/sign-in'],
+    ['post', '/api/auth/sign-up'],
+    ['get', '/api/auth/sso'],
+  ] as const)(
+    'answers 404 to %s %s on an address that names no restaurant',
+    async (method, path) => {
+      await request(app.getHttpServer())
+        [method](path)
+        .set(requestHostHeader, 'nosuch.menulabs.localhost')
+        .expect(404, { statusCode: 404, message: 'notFound' });
+    },
+  );
+
   it('answers 404 on an address that belongs to no partner', async () => {
     await request(app.getHttpServer())
       .get('/api/pages/links')

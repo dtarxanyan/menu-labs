@@ -1,8 +1,13 @@
 import type { Type } from '@nestjs/common';
 import type { MethodName } from '../common/method-name';
 
-/** Where a request arrives: a restaurant in scope makes it a restaurant address. */
-export type AddressKind = 'partnerDomain' | 'restaurantAddress';
+/**
+ * Where a request arrives: a partner's domain; a restaurant's address; or an address under
+ * a partner's domain that names no restaurant — where only the page links are answered,
+ * for the 404 page's link to the partner (ML-0018 planning).
+ */
+export type AddressKind =
+  'partnerDomain' | 'restaurantAddress' | 'unknownRestaurantAddress';
 
 /** An endpoint anyone may call, without signing in, on the kinds of address listed. */
 export type PublicEndpoint = {

@@ -36,9 +36,12 @@ restaurant (`restaurant` and `rbac`), and runs the gate on every closed route.
   `findPersonHere(identityId)` / `findAllowedActions(identityId)` — the restaurant's
   company from `restaurant`, the permissions from `rbac`, the actions from the gate;
   `SessionService` — the SSO session and a restaurant's tokens: exchange, refresh,
-  sign-out everywhere; `AddressScopeService` (exported) — `resolveScope(requestHost)`:
-  the partner from `pages`, the restaurant by its slug from `restaurant`; the
-  request-context middleware calls it on every request.
+  sign-out everywhere; `AddressScopeService` (exported) — `resolveRequestAddress(requestHost)`:
+  the partner from `pages`, the restaurant by its slug from `restaurant`, and the kind of
+  address — a partner domain, a restaurant's address, or one naming no restaurant (the
+  partner's scope alone); the request-context middleware calls it on every request and
+  keeps the kind for the guard. `resolveScope(requestHost)` — the same scope, nothing for
+  an address naming no restaurant (the SSO).
 - `SignedInGuard` — registered for the whole application (`APP_GUARD`): at a restaurant's
   address a valid access token of a live session — or, without one, a refresh from the
   refresh token on the same request (a token replaced within 30 seconds gets an access
@@ -77,7 +80,8 @@ restaurant (`restaurant` and `rbac`), and runs the gate on every closed route.
 - A management module: it imports plain modules and `database`, never another
   management module (ADR-0027).
 
-- A route not on the public list for the request's kind of address needs a sign-in
+- A route not on the public list for the request's kind of address needs a sign-in — on
+  an address naming no restaurant it is 404
   ([`nest-dev.md`](../../../../.claude/agents/nest-dev.md), Permission / Role System);
   every route is checked by the closed-by-default test (Testing).
 - Every address a person is sent to comes from `pages` — never from the request

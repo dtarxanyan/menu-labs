@@ -613,9 +613,14 @@ out, by `record` itself, so a caller passes what it has (ML-0016 review). The ed
 
 **Closed by default.** One global guard, `SignedInGuard` (`src/auth/signed-in.guard.ts`),
 registered by the `auth` module with `APP_GUARD`, guards every route. It runs after the
-request-context middleware, so the request's kind of address is known: a restaurant in
-scope is a **restaurant address**, none is a **partner domain**.
+request-context middleware, which resolves the request's kind of address and keeps it on
+the request (`auth/request-address-kind.ts`): a **partner domain**; a **restaurant
+address**; or an **unknown restaurant address** — under a partner's domain, naming no
+restaurant, run in the partner's scope alone (ML-0018).
 - A route **on the public list for this kind of address** passes without a sign-in.
+- On an unknown restaurant address every other route is **404**, as for an address that
+  resolves nothing — today only `GET /api/pages/links` is public there, for the 404
+  page's link to the partner.
 - Every other route needs a signed-in account; without one → **401**
   (`UnauthorizedException`).
 

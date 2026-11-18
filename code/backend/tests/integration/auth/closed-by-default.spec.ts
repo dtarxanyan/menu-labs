@@ -25,6 +25,7 @@ const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 const addresses = {
   partnerDomain: 'menulabs.localhost',
   restaurantAddress: 'demo.menulabs.localhost',
+  unknownRestaurantAddress: 'nobody.menulabs.localhost',
 };
 
 /**
@@ -113,7 +114,7 @@ describe('every route is closed unless it is public', () => {
     });
 
     // AC1
-    it('answers 401 everywhere a route is not public, on both kinds of address', async () => {
+    it('answers 401 everywhere a route is not public — 404 where no restaurant is — on every kind of address', async () => {
       await expect(
         findRoutesOpenWithoutSignIn(app, { requestHostHeader, addresses }),
       ).resolves.toEqual([]);
@@ -152,10 +153,12 @@ describe('every route is closed unless it is public', () => {
         expect.arrayContaining([
           'POST /api/walker-check on partnerDomain answered 201',
           'POST /api/walker-check on restaurantAddress answered 201',
+          'POST /api/walker-check on unknownRestaurantAddress answered 201',
           'GET /api/walker-check/placeholder on partnerDomain answered 200',
         ]),
       );
-      expect(openRoutes).toHaveLength(6);
+      // Three routes, on each of the three kinds of address.
+      expect(openRoutes).toHaveLength(9);
     } finally {
       await app.close();
     }
