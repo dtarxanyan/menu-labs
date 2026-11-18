@@ -20,6 +20,7 @@ describe('validateSettings', () => {
     SIGN_IN_BLOCK_SECONDS: '900',
     SECURE_COOKIES: 'false',
     APP_ENV: 'local',
+    IMAGES_DISK: 'fake',
   };
 
   it('accepts the settings when every required one is there', () => {
@@ -140,4 +141,40 @@ describe('validateSettings', () => {
       ).toThrow(`Invalid settings: ${name} must contain ${placeholder}`);
     },
   );
+
+  // AC5 — the configuration side: no Cloudflare setting is needed with the fake disk
+  it('needs no Cloudflare setting when images are on the fake disk', () => {
+    expect(validateSettings(completeSettings)).toBe(completeSettings);
+  });
+
+  it('stops the API when images are on Cloudflare and its settings are missing, naming each', () => {
+    expect(() =>
+      validateSettings({
+        ...completeSettings,
+        IMAGES_DISK: 'cloudflareImages',
+      }),
+    ).toThrow(
+      'Missing required settings: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_IMAGES_API_TOKEN, CLOUDFLARE_IMAGES_DELIVERY_ADDRESS',
+    );
+  });
+
+  it('accepts images on Cloudflare with its settings', () => {
+    const onCloudflare = {
+      ...completeSettings,
+      IMAGES_DISK: 'cloudflareImages',
+      CLOUDFLARE_ACCOUNT_ID: 'account',
+      CLOUDFLARE_IMAGES_API_TOKEN: 'token',
+      CLOUDFLARE_IMAGES_DELIVERY_ADDRESS: 'https://imagedelivery.net/hash',
+    };
+
+    expect(validateSettings(onCloudflare)).toBe(onCloudflare);
+  });
+
+  it('stops the API when IMAGES_DISK names no disk', () => {
+    expect(() =>
+      validateSettings({ ...completeSettings, IMAGES_DISK: 'cloudflare' }),
+    ).toThrow(
+      'Invalid settings: IMAGES_DISK must be one of cloudflareImages, fake',
+    );
+  });
 });

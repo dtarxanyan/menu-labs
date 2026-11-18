@@ -15,6 +15,7 @@ import { MenuManagementModule } from '../../../src/menu-management/menu-manageme
 import { PagesModule } from '../../../src/pages/pages.module';
 import { RbacModule } from '../../../src/rbac/rbac.module';
 import { RestaurantModule } from '../../../src/restaurant/restaurant.module';
+import { StorageModule } from '../../../src/storage/storage.module';
 
 // The kinds of ADR-0027. A new module goes into one of these lists, or the last test
 // fails naming it.
@@ -30,8 +31,9 @@ const plainModules: unknown[] = [
   RbacModule,
   RestaurantModule,
 ];
-// What every module may stand on, and the application's own level above them all.
-const foundationModules: unknown[] = [DatabaseModule];
+// What every module may stand on (ADR-0027, ADR-0029), and the application's own level
+// above them all.
+const foundationModules: unknown[] = [DatabaseModule, StorageModule];
 const applicationModules: unknown[] = [AppModule, RegistriesModule];
 
 const sourceFolder = join(__dirname, '..', '..', '..', 'src');
@@ -55,7 +57,7 @@ function allModules(): unknown[] {
 describe('the imports between modules (ADR-0027)', () => {
   // AC1
   it.each(plainModules.map((module) => [nameOf(module), module]))(
-    'lets the plain module %s import only database',
+    'lets the plain module %s import only the foundation',
     (_name, module) => {
       expect(
         importsOf(module).filter(
@@ -94,4 +96,13 @@ describe('the imports between modules (ADR-0027)', () => {
         .map(nameOf),
     ).toEqual([]);
   });
+});
+
+describe('the foundation modules (ADR-0029)', () => {
+  it.each(foundationModules.map((module) => [nameOf(module), module]))(
+    'lets %s import no module of the application',
+    (_name, module) => {
+      expect(importsOf(module)).toEqual([]);
+    },
+  );
 });

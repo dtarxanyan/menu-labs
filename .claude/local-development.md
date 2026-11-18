@@ -196,6 +196,12 @@ machine and never need a secret.
 - `SIGN_IN_FAILURE_LIMIT` (`5`) and `SIGN_IN_BLOCK_SECONDS` (`900`) — how many failed
   sign-ins for one email block it, and for how long;
 - `SECURE_COOKIES` (`false`) — cookies only over HTTPS; `true` on AWS;
+- `IMAGES_DISK` (`fake`) — the disk images are kept on
+  ([ADR-0029](../docs/architecture/adr/ADR-0029-storage-disks.md)): `fake` keeps them in
+  memory and needs no key — the tests run on it; `cloudflareImages` is Cloudflare Images
+  and needs `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_IMAGES_API_TOKEN` and
+  `CLOUDFLARE_IMAGES_DELIVERY_ADDRESS` (`https://imagedelivery.net/<account hash>`), your
+  own key, never production's; flexible variants switched on for the account;
 - `APP_ENV` (`local`) — the environment: `local`, `dev`, `stage` or `prod`. Only `local`
   allows cross-origin calls — from any origin, with cookies — because locally a page and
   the API differ by port. Not `NODE_ENV`, whose values change how libraries and Jest

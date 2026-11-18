@@ -5,9 +5,10 @@ _One folder per NestJS module in `code/backend/src/`, each with a `README.md` wr
 more — diagrams, flows — as the module grows._
 
 Kinds ([ADR-0027](../adr/ADR-0027-management-and-plain-modules.md)): a **plain** module
-owns its tables and imports only `database`; a **management** module puts an area
-together from plain ones and imports no other management module; `database` is the
-foundation every module stands on. A test checks it (`tests/unit/app/module-imports.spec.ts`).
+owns its tables and imports only the foundation; a **management** module puts an area
+together from plain ones and imports no other management module; `database` and
+`storage` are the foundation every module stands on
+([ADR-0029](../adr/ADR-0029-storage-disks.md)). A test checks it (`tests/unit/app/module-imports.spec.ts`).
 
 | Module                                           | Kind       | Responsibility                                                                                                                                                | Tables                                                                  |
 | ------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -22,4 +23,5 @@ foundation every module stands on. A test checks it (`tests/unit/app/module-impo
 | [menu-management](menu-management/README.md)     | management | The menu put together: its endpoints, every edit with its history, the restaurant's publishing; the places of categories in menus and of dishes in categories | `menu_categories`, `dish_categories`                                    |
 | [pages](pages/README.md)                         | plain      | The web addresses: which partner a domain is, and every page's address across apps                                                                            | `domains`                                                               |
 | [restaurant](restaurant/README.md)               | plain      | The restaurants inside a partner, as the current scope may see them; creates one with its slug                                                                | `restaurants`                                                           |
+| [storage](storage/README.md)                     | foundation | Every file the platform keeps, through disks chosen by configuration — Cloudflare Images, or in memory                                                        | None                                                                    |
 | [rbac](rbac/README.md)                           | plain      | Who holds which role where, and the permissions and policies that come of it                                                                                  | `roles`, `role_assignments`, `permissions`, `role_permissions`          |

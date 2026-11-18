@@ -1,4 +1,9 @@
 import { join } from 'node:path';
+import {
+  diskNames,
+  settingsRequiredByDisk,
+  type DiskName,
+} from '../storage/storage.config';
 
 export const requiredSettings = [
   'DATABASE_URL',
@@ -15,6 +20,7 @@ export const requiredSettings = [
   'SIGN_IN_BLOCK_SECONDS',
   'SECURE_COOKIES',
   'APP_ENV',
+  'IMAGES_DISK',
 ] as const;
 
 type RequiredSetting = (typeof requiredSettings)[number];
@@ -72,9 +78,23 @@ function invalidSettingReason(
       return (appEnvironments as readonly string[]).includes(value)
         ? null
         : `must be one of ${appEnvironments.join(', ')}`;
+    case 'IMAGES_DISK':
+      return (diskNames as readonly string[]).includes(value)
+        ? null
+        : `must be one of ${diskNames.join(', ')}`;
     default:
       return null;
   }
+}
+
+// The settings that choose a disk; the settings of the disks they choose are required
+// too, and no others (ADR-0029).
+const diskChoosingSettings = ['IMAGES_DISK'] as const;
+
+function settingsOfChosenDisks(settings: Record<string, unknown>): string[] {
+  return diskChoosingSettings.flatMap(
+    (name) => settingsRequiredByDisk[settings[name] as DiskName] ?? [],
+  );
 }
 
 /**
@@ -84,7 +104,10 @@ function invalidSettingReason(
 export function validateSettings(
   settings: Record<string, unknown>,
 ): Record<string, unknown> {
-  const missingSettings = requiredSettings.filter(
+  const missingSettings = [
+    ...requiredSettings,
+    ...settingsOfChosenDisks(settings),
+  ].filter(
     (name) => typeof settings[name] !== 'string' || settings[name] === '',
   );
   if (missingSettings.length > 0) {
