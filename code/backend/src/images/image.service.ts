@@ -1,0 +1,97 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Clock } from '../common/clock';
+import type { DiskName } from '../storage/storage.config';
+import {
+  StorageUnavailableError,
+  type StorageDisk,
+} from '../storage/storage-disk';
+import { StorageManager } from '../storage/storage-manager';
+import {
+  imageProportionRepositoryToken,
+  type ImageProportionRepository,
+} from './image-proportion.repository';
+import {
+  defaultImageProportions,
+  type ImageKind,
+  type Proportion,
+} from './image-presets';
+import { imageRepositoryToken, type ImageRepository } from './image.repository';
+import { ImageServiceUnavailableError } from './image-service-unavailable.error';
+
+// How long the browser has to upload to the address it is given (ADR-0024).
+const uploadAddressLifetimeMilliseconds = 5 * 60 * 1000;
+
+/**
+ * Every image of a restaurant: its row, its status, its sizes — on the disk `IMAGES_DISK`
+ * names, whatever its provider (ADR-0024, ADR-0029). A plain module's service: attaching
+ * an image to a dish or a category is `menu-management`'s.
+ */
+@Injectable()
+export class ImageService {
+  private readonly logger = new Logger(ImageService.name);
+  private readonly disk: StorageDisk;
+
+  constructor(
+    @Inject(imageRepositoryToken)
+    private readonly images: ImageRepository,
+    @Inject(imageProportionRepositoryToken)
+    private readonly proportions: ImageProportionRepository,
+    storageManager: StorageManager,
+    configService: ConfigService,
+    private readonly clock: Clock,
+  ) {
+    this.disk = storageManager.disk(
+      configService.getOrThrow<DiskName>('IMAGES_DISK'),
+    );
+  }
+
+  /**
+   * A new image of the restaurant in scope, pending, and the one-time address the
+   * browser uploads it to, valid 5 minutes (ADR-0024, step 2). Asking writes no history:
+   * nothing in the menu has changed (ML-0017 planning).
+   */
+  async createUpload(
+    uploaderIdentityId: string,
+  ): Promise<{ id: string; uploadAddress: string }> {
+    const expiresAt = new Date(
+      this.clock.now().getTime() + uploadAddressLifetimeMilliseconds,
+    );
+    const { fileId, uploadAddress } = await this.callDisk(() =>
+      this.disk.createUploadAddress(expiresAt),
+    );
+    const image = await this.images.createPendingImage({
+      fileId,
+      identityId: uploaderIdentityId,
+    });
+    return { id: image.id, uploadAddress };
+  }
+
+  /** The proportion of each kind: the restaurant's own where it chose one, else the default. */
+  async findProportions(): Promise<Record<ImageKind, Proportion>> {
+    const chosen = await this.proportions.listChosenProportions();
+    return {
+      ...defaultImageProportions,
+      ...Object.fromEntries(
+        chosen.map((proportion) => [
+          proportion.kind,
+          { width: proportion.width, height: proportion.height },
+        ]),
+      ),
+    };
+  }
+
+  // A disk's failure becomes the API's 502; its details go to the log, never the answer
+  // (nest-dev.md, Calling outside services).
+  private async callDisk<Result>(work: () => Promise<Result>): Promise<Result> {
+    try {
+      return await work();
+    } catch (error) {
+      if (error instanceof StorageUnavailableError) {
+        this.logger.error(error);
+        throw new ImageServiceUnavailableError();
+      }
+      throw error;
+    }
+  }
+}

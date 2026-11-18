@@ -6,6 +6,7 @@ import { rbacApi } from '@menu-labs/shared/api/rbac/rbac-api';
 import { staffCategoriesApi } from '@menu-labs/shared/api/staff/categories-api';
 import { staffCategoryDishesApi } from '@menu-labs/shared/api/staff/category-dishes-api';
 import { staffDishesApi } from '@menu-labs/shared/api/staff/dishes-api';
+import { staffImagesApi } from '@menu-labs/shared/api/staff/images-api';
 import { staffMenuCategoriesApi } from '@menu-labs/shared/api/staff/menu-categories-api';
 import { staffMenusApi } from '@menu-labs/shared/api/staff/menus-api';
 import { staffRestaurantApi } from '@menu-labs/shared/api/staff/restaurant-api';
@@ -83,6 +84,7 @@ export function createApiClient(options: ApiClientOptions) {
       menuCategories: staffMenuCategoriesApi(send),
       dishes: staffDishesApi(send),
       categoryDishes: staffCategoryDishesApi(send),
+      images: staffImagesApi(send),
       restaurant: staffRestaurantApi(send),
     },
   };

@@ -102,6 +102,8 @@ model Restaurant {
   dishTranslations     DishTranslation[]
   dishCategories       DishCategory[]
   componentVariants    ComponentVariant[]
+  images               Image[]
+  imageProportions     ImageProportion[]
 
   // Also serves every lookup by partner, so partner_id needs no index of its own.
   @@unique([partnerId, slug])
@@ -129,6 +131,7 @@ model Identity {
   oneTimeCodes    OneTimeCode[]
   signIns         SignIn[]
   menuHistory     MenuHistory[]
+  images          Image[]
 
   @@map("identities")
 }
@@ -385,6 +388,11 @@ model Category {
   translations   CategoryTranslation[]
   places         MenuCategory[]
   dishPlaces     DishCategory[]
+  /// Its photo (SPEC-0002, FR5, FR12), or none. An image is in use while a dish or a
+  /// category points at it, deleted ones included (ADR-0024, as noted in ML-0017).
+  imageId        String?               @map("image_id") @db.Uuid
+  /// Through the restaurant, so the image is the category's restaurant's.
+  image          Image?                @relation(fields: [imageId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
 
   // The target of the foreign keys that keep a translation and a place — in a menu, or
   // of a dish — in the category's restaurant.
@@ -460,6 +468,10 @@ model Dish {
   restaurant   Restaurant        @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
   translations DishTranslation[]
   places       DishCategory[]
+  /// Its photo (SPEC-0002, FR6, FR12), or none; in use while the dish points at it.
+  imageId      String?           @map("image_id") @db.Uuid
+  /// Through the restaurant, so the image is the dish's restaurant's.
+  image        Image?            @relation(fields: [imageId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
 
   // The target of the foreign keys that keep a translation and a place in the dish's
   // restaurant.
@@ -547,4 +559,69 @@ model ComponentVariant {
   @@unique([restaurantId, kind])
   @@index([restaurantId, partnerId])
   @@map("component_variants")
+}
+
+/// An image's upload: asked for and not confirmed, or confirmed. Whether it is in use is
+/// not stored — it is while a dish or a category points at it (ADR-0024, as noted in
+/// ML-0017).
+enum ImageStatus {
+  pending
+  ready
+
+  @@map("images_status")
+}
+
+/// What an image is of; each has its own proportion (ML-0017 planning).
+enum ImageProportionKind {
+  dish
+  category
+
+  @@map("image_proportions_kind")
+}
+
+/// One row per image (ADR-0024): the file on the disk `IMAGES_DISK` names (ADR-0029).
+/// No sizes are stored; each is cut on the fly.
+model Image {
+  id           String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String      @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId String      @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  /// The file's id on its disk — Cloudflare's id on Cloudflare Images.
+  fileId       String      @unique @map("file_id")
+  status       ImageStatus
+  /// Who asked for the upload; when is `createdAt`.
+  identityId   String      @map("identity_id") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  /// Through the partner too, so an image is always in its restaurant's partner.
+  restaurant   Restaurant  @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+  identity     Identity    @relation(fields: [identityId], references: [id])
+  dishes       Dish[]
+  categories   Category[]
+
+  // The target of the foreign keys that keep a dish's or a category's image in its
+  // restaurant.
+  @@unique([id, restaurantId])
+  @@index([restaurantId, partnerId])
+  @@index([identityId])
+  @@map("images")
+}
+
+/// A restaurant's own proportion for the images of one kind. Only its own choices are
+/// rows; a kind with none takes the default in code (ML-0017 planning).
+model ImageProportion {
+  id           String              @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId    String              @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  restaurantId String              @default(dbgenerated("(NULLIF(current_setting('app.current_restaurant_id'::text, true), ''::text))::uuid")) @map("restaurant_id") @db.Uuid
+  kind         ImageProportionKind
+  /// 4 and 3 for 4:3.
+  width        Int
+  height       Int
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime            @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  restaurant   Restaurant          @relation(fields: [restaurantId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+
+  // One choice per kind; also serves every lookup by restaurant.
+  @@unique([restaurantId, kind])
+  @@index([restaurantId, partnerId])
+  @@map("image_proportions")
 }

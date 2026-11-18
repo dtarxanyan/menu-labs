@@ -9,6 +9,7 @@ import { CompanyModule } from '../../../src/company/company.module';
 import { ComponentVariantModule } from '../../../src/component-variant/component-variant.module';
 import { DatabaseModule } from '../../../src/database/database.module';
 import { DishModule } from '../../../src/dish/dish.module';
+import { ImagesModule } from '../../../src/images/images.module';
 import { MenuModule } from '../../../src/menu/menu.module';
 import { MenuHistoryModule } from '../../../src/menu-history/menu-history.module';
 import { MenuManagementModule } from '../../../src/menu-management/menu-management.module';
@@ -16,15 +17,21 @@ import { PagesModule } from '../../../src/pages/pages.module';
 import { RbacModule } from '../../../src/rbac/rbac.module';
 import { RestaurantModule } from '../../../src/restaurant/restaurant.module';
 import { StorageModule } from '../../../src/storage/storage.module';
+import { StorageManagementModule } from '../../../src/storage-management/storage-management.module';
 
 // The kinds of ADR-0027. A new module goes into one of these lists, or the last test
 // fails naming it.
-const managementModules: unknown[] = [AuthModule, MenuManagementModule];
+const managementModules: unknown[] = [
+  AuthModule,
+  MenuManagementModule,
+  StorageManagementModule,
+];
 const plainModules: unknown[] = [
   CategoryModule,
   CompanyModule,
   ComponentVariantModule,
   DishModule,
+  ImagesModule,
   MenuModule,
   MenuHistoryModule,
   PagesModule,

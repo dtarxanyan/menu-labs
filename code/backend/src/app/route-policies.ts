@@ -6,6 +6,7 @@ import { StaffDishController } from '../menu-management/staff/staff-dish.control
 import { StaffMenuController } from '../menu-management/staff/staff-menu.controller';
 import { StaffMenuCategoryController } from '../menu-management/staff/staff-menu-category.controller';
 import { StaffRestaurantController } from '../menu-management/staff/staff-restaurant.controller';
+import { StaffImageController } from '../storage-management/staff/staff-image.controller';
 import {
   basePolicy,
   editMenuPolicy,
@@ -259,6 +260,13 @@ export const routePolicies: RoutePolicy[] = [
   routePolicy({
     controller: StaffCategoryDishController,
     method: 'move',
+    policy: editMenuPolicy,
+  }),
+  // Asking for an upload: the Owner's and the Admin's while only the menu has images
+  // (ADR-0024, as noted in ML-0017).
+  routePolicy({
+    controller: StaffImageController,
+    method: 'create',
     policy: editMenuPolicy,
   }),
   routePolicy({

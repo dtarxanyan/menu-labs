@@ -126,6 +126,7 @@ describe('the API client', () => {
       'categories',
       'categoryDishes',
       'dishes',
+      'images',
       'menuCategories',
       'menus',
       'restaurant',

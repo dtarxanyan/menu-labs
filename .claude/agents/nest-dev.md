@@ -116,7 +116,7 @@ moves of what is built come in their own story before ML-0016):
 - A **plain module** owns its tables and the rules of its one thing (`menu`, `dish`,
   `restaurant`, `rbac`, `pages`…) and imports **only the foundation** — `database`, and
   `storage` ([ADR-0029](../../docs/architecture/adr/ADR-0029-storage-disks.md)).
-- A **management module** (`auth`, `menu-management`) puts an area together from plain
+- A **management module** (`auth`, `menu-management`, `storage-management`) puts an area together from plain
   modules: their links, cascades, pages, and the area's routes. It imports plain modules,
   **never another management module**, and only `src/app/` imports it. One area reacting
   to another is an event (Events, below).

@@ -7,6 +7,7 @@ export type ApiErrorCode =
   | 'emailAlreadyRegistered'
   | 'restaurantAddressTaken'
   | 'menuAddressTaken'
+  | 'imageServiceUnavailable'
   | 'wrongEmailOrPassword'
   | 'tooManyAttempts'
   | 'invalidCode'

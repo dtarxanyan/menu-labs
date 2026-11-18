@@ -84,6 +84,9 @@ export function createFakeApiClient() {
         remove: vi.fn<ApiClient['staff']['categoryDishes']['remove']>(),
         move: vi.fn<ApiClient['staff']['categoryDishes']['move']>(),
       },
+      images: {
+        create: vi.fn<ApiClient['staff']['images']['create']>(),
+      },
       restaurant: {
         publish: vi.fn<ApiClient['staff']['restaurant']['publish']>(),
         unpublish: vi.fn<ApiClient['staff']['restaurant']['unpublish']>(),

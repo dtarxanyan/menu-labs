@@ -30,7 +30,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | The `storage` module | ✅ | ✅ |
-| 2 | The `images` module and the upload address | — | — |
+| 2 | The `images` module and the upload address | ✅ | ✅ |
 | 3 | Attaching an image | — | — |
 | 4 | Images in the menus | — | — |
 | 5 | Demo's photos in the seed | — | — |
@@ -75,6 +75,38 @@ Notes:
 
 ### Step 2 — The `images` module and the upload address
 Notes:
+- Migration `20261118063500_add_images`: enums `images_status` (`pending`, `ready`) and
+  `image_proportions_kind` (`dish`, `category`); `images` (`file_id` unique, `status`,
+  `identity_id`), `image_proportions` (unique per restaurant and kind, `CHECK` both above
+  0), `dishes.image_id` and `categories.image_id` tied by (`image_id`, `restaurant_id`);
+  RLS; grants `images` `SELECT, INSERT, UPDATE`, `image_proportions` `SELECT`. In code
+  `ImageStatus`, `ImageProportionKind` (model and column, as `TokenKind`).
+- `src/images/` (plain): `ImageRepository.createPendingImage`,
+  `ImageProportionRepository.listChosenProportions`, `image-presets.ts` (presets,
+  defaults dish 4:3, category 16:9), `ImageService` — `createUpload` (5 minutes from
+  `Clock`, the disk `IMAGES_DISK` names, a `StorageUnavailableError` logged and turned
+  into 502 `imageServiceUnavailable`), `findProportions`; `ImagesModule` imports
+  `database` and `storage`, provides `Clock`.
+- `src/storage-management/` (management, new — see Deviations): `StaffImageController`
+  (`POST /api/staff/images`, `staffImage.create`, `editMenuPolicy`). In `AppModule`.
+- Shared: `images/images-types.ts` (`CreatedImageData`), `staff/images-api.ts` →
+  `api.staff.images.create()`, `imageServiceUnavailable` in `ApiErrorCode`; the fake
+  clients follow.
+- Tests: `database/image-tables.spec.ts` (policies, RLS, grants, another restaurant's
+  image refused on a dish and a category, a file id twice, the proportion `CHECK`, one
+  proportion per kind, no `unused` status, a dish with no image);
+  `images/image.service.spec.ts` (default proportions, a restaurant's own over one kind,
+  not another restaurant's); `storage-management/staff/staff-images.spec.ts` (AC1: the
+  Owner gets an address, the disk asked for 10:05 when it is 10:00, the row pending with
+  Anna and A1, not uploaded on the disk; the Admin too, no history; the cook and the
+  accountant 403, nothing kept; a disk failure 502, nothing kept). The module-imports,
+  allowed-actions and SDK client tests list the new module, action and group;
+  `removeTestPartner` cleans both tables. Unit 345, integration 579; lint, typecheck clean
+  in all five.
+- Docs: `modules/images/`, `modules/storage-management/`, the modules list;
+  `data-model.md` (two tables, `image_id` on dishes and categories, the "not built yet"
+  line gone); `api-contracts.md` (`POST /api/staff/images`); `nest-dev.md` and
+  `overview.md` name `storage-management` among the management modules.
 
 ### Step 3 — Attaching an image
 Notes:
@@ -92,7 +124,11 @@ Notes:
   expires.
 - **Step 1 — a disk throws `StorageUnavailableError`, not `imageServiceUnavailable`:**
   `storage` knows no images. `ImageService` turns it into the 502 `imageServiceUnavailable`
-  in Step 2. <!-- deviations from the plan, story, or (if any) parent spec -->
+  in Step 2.
+- **Step 2 — a new management module, `storage-management`** (developer's decision,
+  2026-11-18), holds `StaffImageController`; the plan had it in `images`. The route needs
+  the signed-in person (`@SignedInStaff()` from `auth`), and a plain module may not lean
+  on a management one (ADR-0027). Attaching an image stays in `menu-management`. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

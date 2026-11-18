@@ -150,6 +150,7 @@ describe('GET /api/rbac/allowed-actions, on the real application', () => {
       'staffDish.saveTexts',
       'staffDish.setPrice',
       'staffDish.show',
+      'staffImage.create',
       'staffMenu.create',
       'staffMenu.delete',
       'staffMenu.findTexts',

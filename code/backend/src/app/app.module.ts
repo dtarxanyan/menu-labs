@@ -15,6 +15,7 @@ import { localSettingsFiles, validateSettings } from '../config/configuration';
 import { DatabaseModule } from '../database/database.module';
 import { MenuManagementModule } from '../menu-management/menu-management.module';
 import { PagesModule } from '../pages/pages.module';
+import { StorageManagementModule } from '../storage-management/storage-management.module';
 import { RegistriesModule } from './registries.module';
 
 @Module({
@@ -30,6 +31,7 @@ import { RegistriesModule } from './registries.module';
     // Their own routes, not only what auth imports from them (ADR-0026).
     PagesModule,
     MenuManagementModule,
+    StorageManagementModule,
   ],
   // Registered here rather than in main.ts, so the tests' application gets them too.
   providers: [
