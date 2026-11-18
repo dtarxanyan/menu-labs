@@ -114,7 +114,8 @@ the exported provider. No events for this.
 [ADR-0027](../../docs/architecture/adr/ADR-0027-management-and-plain-modules.md); the
 moves of what is built come in their own story before ML-0016):
 - A **plain module** owns its tables and the rules of its one thing (`menu`, `dish`,
-  `restaurant`, `rbac`, `pages`…) and imports **only `database`**.
+  `restaurant`, `rbac`, `pages`…) and imports **only the foundation** — `database`, and
+  `storage` ([ADR-0029](../../docs/architecture/adr/ADR-0029-storage-disks.md), proposed).
 - A **management module** (`auth`, `menu-management`) puts an area together from plain
   modules: their links, cascades, pages, and the area's routes. It imports plain modules,
   **never another management module**, and only `src/app/` imports it. One area reacting
@@ -155,6 +156,30 @@ one method, `now(): Date`, provided by the module that needs it. A test sets the
 with `overrideProvider(Clock)`, as it replaces the registries; no fake timers, which stall
 the database driver and supertest. Code written before (`auth`'s `new Date()`) moves to
 `Clock` when a story of its own needs it.
+
+---
+
+### Calling outside services
+**Decided** (2026-11-18, planning ML-0017;
+[ADR-0029](../../docs/architecture/adr/ADR-0029-storage-disks.md), proposed). The first is
+Cloudflare Images, through a `storage` disk.
+- **axios**, one instance per outside service, built from that service's settings — its
+  base address, its authorisation header, its timeout — by the code that owns the service
+  (a `storage` driver builds its own, from its disk's configuration). No call names an
+  address, a token or a timeout of its own; no instance is shared between services.
+- **The timeout** is a named setting or constant (Constants and Settings, above).
+- **The whole answer is read.** A provider may answer 200 with a failure in its body
+  (Cloudflare's `success: false`), so the code checks the body, not only the status, and
+  tells "not there" from "refused" where the provider says so.
+- **No retries.** One attempt; the caller, or the person, tries again.
+- **A failure of the service** — down, timed out, an answer it should not give — is an
+  `ApiError` of its own: **502** with a `camelCase` code naming the service
+  (`imageServiceUnavailable`); the details go to the log, not the answer. What the
+  provider says about the request itself ("no such image") is an ordinary 400 or 404 on
+  the field.
+- **Tests never call an outside service.** The code reaches it through a choice made in
+  configuration — a `fake` disk for `storage` — or the test replaces the provider with
+  `overrideProvider`.
 
 ---
 
