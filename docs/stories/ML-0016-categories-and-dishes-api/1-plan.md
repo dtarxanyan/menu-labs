@@ -2,19 +2,19 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN a category or dish with an empty or 121-character name, a 501-character description, a price of -1, 10 000 001 or 1.5, or no name in the restaurant's language, WHEN it is saved, THEN it is refused with 400 naming each failing field (spec AC2)
-- [ ] AC2 — GIVEN a category in two menus and a dish in two categories, WHEN each is moved in its first place, THEN its place in the second does not change (spec AC5)
-- [ ] AC3 — GIVEN the windows of spec AC6, WHEN the guest menus are read at 07:30, 11:30, 23:00 and 01:00 restaurant time, THEN the categories are there exactly as spec AC6 says
-- [ ] AC4 — GIVEN a window whose start equals its end, WHEN it is saved, THEN it is refused with 400 naming the field (spec AC7)
-- [ ] AC5 — GIVEN a category hidden in one menu, and another hidden itself, WHEN the guest menus are read, THEN the first is missing from that menu only and the second from all (spec AC8)
-- [ ] AC6 — GIVEN the menu of spec AC9, WHEN the guest menu is read, THEN none of those items is in it; AND WHEN the staff menu is read, THEN each but the deleted dish is, marked with why (spec AC9, AC10)
-- [ ] AC7 — GIVEN a published menu with no category a guest sees, WHEN the guest menu is read, THEN it answers 200 with the menu and no categories (spec AC13, API side)
-- [ ] AC8 — GIVEN a person with `has_full_cook_access` only, WHEN they show or hide a dish, THEN it works; AND any other edit is refused with 403; AND GIVEN `has_full_accountant_access` only, THEN the staff menu and every edit are refused with 403 (spec AC17, AC18)
-- [ ] AC9 — GIVEN five dishes in a category, WHEN one is moved to sort order 9 and another to 0, THEN the first is last and the second first (spec AC19)
-- [ ] AC10 — GIVEN the dish, category and menu of spec AC21–AC23, WHEN each is deleted and brought back, THEN each ends where spec AC21–AC23 say
-- [ ] AC11 — GIVEN any restaurant, WHEN the guest or staff home page or menu is read, THEN the answer carries a chosen variant for every kind of component (spec AC25)
-- [ ] AC12 — GIVEN a category or dish of another restaurant, WHEN any endpoint names it, THEN it is not found (spec AC29)
-- [ ] AC13 — GIVEN the names dish "🍔", dish "Бургер 1/2" and category "Сок 100%", WHEN each is saved, THEN "🍔" is refused with 400 and the code `invalidCharacters` on the name, and the other two are saved (spec AC30, categories and dishes)
+- [x] AC1 — GIVEN a category or dish with an empty or 121-character name, a 501-character description, a price of -1, 10 000 001 or 1.5, or no name in the restaurant's language, WHEN it is saved, THEN it is refused with 400 naming each failing field (spec AC2)
+- [x] AC2 — GIVEN a category in two menus and a dish in two categories, WHEN each is moved in its first place, THEN its place in the second does not change (spec AC5)
+- [x] AC3 — GIVEN the windows of spec AC6, WHEN the guest menus are read at 07:30, 11:30, 23:00 and 01:00 restaurant time, THEN the categories are there exactly as spec AC6 says
+- [x] AC4 — GIVEN a window whose start equals its end, WHEN it is saved, THEN it is refused with 400 naming the field (spec AC7)
+- [x] AC5 — GIVEN a category hidden in one menu, and another hidden itself, WHEN the guest menus are read, THEN the first is missing from that menu only and the second from all (spec AC8)
+- [x] AC6 — GIVEN the menu of spec AC9, WHEN the guest menu is read, THEN none of those items is in it; AND WHEN the staff menu is read, THEN each but the deleted dish is, marked with why (spec AC9, AC10)
+- [x] AC7 — GIVEN a published menu with no category a guest sees, WHEN the guest menu is read, THEN it answers 200 with the menu and no categories (spec AC13, API side)
+- [x] AC8 — GIVEN a person with `has_full_cook_access` only, WHEN they show or hide a dish, THEN it works; AND any other edit is refused with 403; AND GIVEN `has_full_accountant_access` only, THEN the staff menu and every edit are refused with 403 (spec AC17, AC18)
+- [x] AC9 — GIVEN five dishes in a category, WHEN one is moved to sort order 9 and another to 0, THEN the first is last and the second first (spec AC19)
+- [x] AC10 — GIVEN the dish, category and menu of spec AC21–AC23, WHEN each is deleted and brought back, THEN each ends where spec AC21–AC23 say
+- [x] AC11 — GIVEN any restaurant, WHEN the guest or staff home page or menu is read, THEN the answer carries a chosen variant for every kind of component (spec AC25)
+- [x] AC12 — GIVEN a category or dish of another restaurant, WHEN any endpoint names it, THEN it is not found (spec AC29)
+- [x] AC13 — GIVEN the names dish "🍔", dish "Бургер 1/2" and category "Сок 100%", WHEN each is saved, THEN "🍔" is refused with 400 and the code `invalidCharacters` on the name, and the other two are saved (spec AC30, categories and dishes)
 
 ## Decisions taken while planning (developer, 2026-11-15 and 2026-11-16)
 

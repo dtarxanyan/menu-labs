@@ -2,7 +2,7 @@
 story: ML-0016
 spec: SPEC-0002
 started: 2026-11-16
-last_updated: 2026-11-17
+last_updated: 2026-11-18
 ---
 
 # Report: ML-0016 Categories and dishes, in the API
@@ -20,8 +20,8 @@ last_updated: 2026-11-17
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
