@@ -32,6 +32,19 @@ const inYerevan = (timeOfDay: string) => {
   return new Date(Date.UTC(2026, 10, 17, hours - 4, minutes));
 };
 
+/** The part of the guest menu these tests read. */
+type GuestMenu = {
+  categories: {
+    id: string;
+    image: { thumbnail: string } | null;
+    dishes: {
+      id: string;
+      description: string | null;
+      image: { thumbnail: string; card: string; full: string } | null;
+    }[];
+  }[];
+};
+
 const idOf = (englishName: string) => {
   const found = [...demoCategories, ...demoDishes].find(
     (record) => record.names.en === englishName,
@@ -148,7 +161,7 @@ describe("Demo's menus from the seed, read through the API", () => {
         ?.dishes ?? [];
 
     expect(dishesOf(main.body, 'Hot dishes').map((dish) => dish.id)).toEqual(
-      ['Pork barbecue', 'Khachapuri', 'Dolma', 'Harissa'].map(idOf),
+      ['Pork barbecue', 'Khachapuri', 'Dolma', 'Manti'].map(idOf),
     );
     expect(dishesOf(bar.body, 'Snacks').map((dish) => dish.id)).toContain(
       idOf('Khachapuri'),
@@ -249,36 +262,45 @@ describe("Demo's menus from the seed, read through the API", () => {
     ).resolves.toBe(demoDishes.length);
   });
 
-  // AC6 — on the fake disk, as the tests read `.env.example`; with a developer's key the
-  // same photos land on Cloudflare Images
-  it('gives every category and most dishes a photo, at every preset, and the few left without none', async () => {
+  // AC6 of ML-0017 — on the fake disk, as the tests read `.env.example`; with a developer's
+  // key the same photos land on Cloudflare Images. Every dish too since ML-0018.
+  // AC1 — Demo's menu shows with photos
+  it('gives every category and every dish a guest sees a photo, at every preset', async () => {
     const main = (
       await asGuest('/public/menus?slug=main').set('Accept-Language', 'en')
-    ).body.data as {
-      categories: {
-        id: string;
-        image: { thumbnail: string } | null;
-        dishes: {
-          id: string;
-          image: { thumbnail: string; card: string; full: string } | null;
-        }[];
-      }[];
-    };
+    ).body.data as GuestMenu;
 
     for (const category of main.categories) {
       expect(category.image).not.toBeNull();
     }
     const dishes = main.categories.flatMap((category) => category.dishes);
+    for (const dish of dishes) {
+      expect(dish.image).not.toBeNull();
+    }
     expect(dishes.find((dish) => dish.id === idOf('Omelette'))?.image).toEqual({
       thumbnail: `fake://files/${demoPhotoFileId('omelette')}?width=160&height=100&fit=cover`,
       card: `fake://files/${demoPhotoFileId('omelette')}?width=600&height=375&fit=cover`,
       full: `fake://files/${demoPhotoFileId('omelette')}?width=1600&fit=scaleDown`,
     });
-    for (const without of ['Eggplant salad', 'Harissa', 'Gata']) {
-      expect(
-        dishes.find((dish) => dish.id === idOf(without))?.image,
-      ).toBeNull();
+  });
+
+  // ML-0018 planning: every dish described, the page's language else the restaurant's
+  it('describes every dish in the page’s language, and the dish named only in Armenian in Armenian', async () => {
+    const main = (
+      await asGuest('/public/menus?slug=main').set('Accept-Language', 'en')
+    ).body.data as GuestMenu;
+    const dishes = main.categories.flatMap((category) => category.dishes);
+    const armenianOnly = demoDishes.find((dish) => !dish.names.en);
+
+    for (const dish of dishes) {
+      expect(dish.description).toBeTruthy();
     }
+    expect(
+      dishes.find((dish) => dish.id === idOf('Tabbouleh'))?.description,
+    ).toBe('Bulgur, parsley, tomatoes, mint, lemon');
+    expect(
+      dishes.find((dish) => dish.id === armenianOnly?.id)?.description,
+    ).toBe(armenianOnly?.descriptions.hy);
   });
 
   it('uploads each photo once, and nothing again on the next run, keeping the image ids', async () => {

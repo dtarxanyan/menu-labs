@@ -31,7 +31,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | `pages/links` on an unknown restaurant's address | ✅ | ✅ |
 | 2 | Default image proportions: dish 16:10, category 21:9 | ✅ | ✅ |
-| 3 | Demo: a description and a photo for every dish | — | — |
+| 3 | Demo: a description and a photo for every dish | ✅ | ✅ |
 | 4 | `customers` groundwork | — | — |
 | 5 | The sections in `shared` | — | — |
 | 6 | The home page | — | — |
@@ -74,6 +74,19 @@ Notes:
 
 ### Step 3 — Demo: a description and a photo for every dish
 Notes:
+- `DemoDish.descriptions` (required, the languages the dish is named in): short and
+  ingredient-like, for all 30 dishes; the seed writes each translation's `description`.
+  The Armenian texts are Claude's — the developer checks them.
+- Photos for the live dishes that had none: `eggplant-salad`, `gata`, `lavash-chips`, and
+  Harissa → **Manti** (`manti`), same id 212. Four Pexels photos, cut to 1600×1200 around
+  the dish, credited in `SOURCES.md` (Pexels License). The deleted Old burger has none.
+- `yarn workspace backend prisma db seed` against the developer's Cloudflare account put
+  exactly the four new photos (`demo-eggplant-salad`, `demo-manti`, `demo-gata`,
+  `demo-lavash-chips`); the 34 already there were left alone.
+- Tests (`demo-menus.spec`): every category and every dish a guest sees in Main menu has a
+  photo (was "most, and three without"); every dish is described in the page's language,
+  Tabbouleh's English text checked, the dish named only in Armenian described in Armenian;
+  Hot dishes' order now ends with Manti.
 
 ### Step 4 — `customers` groundwork
 Notes:

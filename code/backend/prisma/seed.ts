@@ -255,6 +255,7 @@ async function seedDemoMenus(
             ...ownedByDemo,
             dishId: dish.id,
             ...translation,
+            description: dish.descriptions[translation.language] ?? null,
           })),
         ),
       });
