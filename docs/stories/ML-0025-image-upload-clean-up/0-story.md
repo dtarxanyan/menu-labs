@@ -27,7 +27,7 @@ Side Effects, TBD today):
 - [ ] AC1 — GIVEN a pending image older than its upload address, WHEN the clean-up runs, THEN it is gone from the table and from Cloudflare
 
 ## References
-- Depends on: ML-0017 — the images table, the upload address and the Cloudflare driver
+- Depends on: ML-0017 — the images table, the upload address and the images disk
 - Architecture: [ADR-0024](../../architecture/adr/ADR-0024-image-service.md),
   [ADR-0010](../../architecture/adr/ADR-0010-partner-as-tenant.md)
 

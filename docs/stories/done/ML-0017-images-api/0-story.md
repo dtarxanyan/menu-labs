@@ -9,24 +9,31 @@ created: 2026-11-14
 
 # ML-0017: Images of categories and dishes, in the API
 
-**Scope:** backend — `code/backend/src/images/`, the menu module, seed
+**Scope:** backend — `code/backend/src/storage/`, `images/`, `storage-management/`, the menu module, seed
 
 ## What to build
 The image service, and real photos in Demo Restaurant's menus so the frontend is built
 with them ([ADR-0024](../../architecture/adr/ADR-0024-image-service.md); SPEC-0002 FR12).
 
-- **The `images` module:** the restaurant-owned images table — one row per image, its
-  status pending or ready; the Cloudflare Images driver behind an interface; size
-  presets in one place, turned into flexible-variant parameters with `gravity=auto`.
-- **Direct upload:** ask for an upload address — the permission for the dish or category
-  checked, 5 minutes, the image pending — then confirm: the API asks Cloudflare that the
-  image is there and no longer a draft, marks it ready and attaches it.
-- **Answers:** every page answer carries each image's addresses at the presets.
+- **The `storage` module:** disks chosen by configuration, one contract for every disk,
+  the `cloudflareImages` and `fake` drivers
+  ([ADR-0029](../../architecture/adr/ADR-0029-storage-disks.md)).
+- **The `images` module, on the disk `IMAGES_DISK` names:** the restaurant-owned images
+  table — one row per image, pending or ready; each restaurant's own image proportions;
+  size presets in one place, turned into the disk's sizes — on Cloudflare,
+  flexible-variant parameters with `gravity=auto`.
+- **Direct upload:** ask for an upload address — no record named, the Owner's and the
+  Admin's, 5 minutes, the image pending — then attach it to a dish or a category: the
+  permission for that record checked, the API asks the disk that the file is there and
+  no longer a draft, marks the image ready and attaches it.
+- **Answers:** the guest menu and the staff menu carry each dish's and category's image at
+  every preset.
 - **Replacing:** a replaced image stays; nothing points at it any more.
-- **Settings:** the Cloudflare account id, token and delivery address, required.
-- **Tests** use a fake driver; no key in tests or CI.
-- **The seed** uploads a few real photos to Cloudflare for Demo Restaurant's dishes and
-  categories.
+- **Settings:** `IMAGES_DISK`; the Cloudflare account id, token and delivery address,
+  required only when the disk chosen is `cloudflareImages`.
+- **Tests** run on the `fake` disk; no key in tests or CI.
+- **The seed** puts real photos of Demo Restaurant's dishes and categories on the images
+  disk under fixed ids, each uploaded once.
 
 ## Acceptance criteria
 - [ ] AC1 — GIVEN an Owner, WHEN they ask for an upload address for a dish, THEN they get one, and the image is stored as pending; AND GIVEN a cook or an accountant, THEN it is refused with 403

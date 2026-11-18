@@ -2,9 +2,9 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.6
+version: 1.7
 created: 2026-11-13
-updated: 2026-11-15
+updated: 2026-11-18
 ---
 
 # SPEC-0002: Menu display and editing
@@ -264,6 +264,7 @@ the plan.
 | Dishes in categories | Restaurant-owned | New | A dish, a category, and the dish's order in that category |
 | Menu history | Restaurant-owned | New | Action name, the identity who made it, when, records before and after (ADR-0023) |
 | Images | Restaurant-owned | New | One row per image, as ADR-0024 has it |
+| Image proportions | Restaurant-owned | New | A restaurant's own proportion for the images of one kind, dish or category; a kind with none takes the default |
 | Component variants | Restaurant-owned | New | The chosen variant for each kind of component (ADR-0023) |
 | `permissions`, `role_permissions` | Platform-level, read-only to the API | New | The four permissions and which role holds which (ADR-0022) |
 
@@ -278,6 +279,7 @@ request and answer shapes are settled in the plan.
 | Staff home page and staff menu | — (closed) | Everything not deleted, with what a guest does not see marked (FR20), with the chosen variants |
 | `GET /api/rbac/allowed-actions` | — (closed) | The actions allowed to this person here (ADR-0022) |
 | `GET /api/pages/links` | partner domain, restaurant address | The addresses of the partner's and the restaurant's pages (ADR-0026) |
+| Image upload | — (closed) | An address to upload one image to, before the file; the image is attached by a dish's or a category's operation (FR12, ADR-0024) |
 | Menu, category and dish operations | — (closed) | One per edit of FR22–FR25, each with its policy; errors 400 naming each failing field, 401, 403, 404 |
 
 ## 10. Acceptance criteria
@@ -355,8 +357,10 @@ request and answer shapes are settled in the plan.
   [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md),
   [ADR-0024](../architecture/adr/ADR-0024-image-service.md),
   [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md),
-  [ADR-0026](../architecture/adr/ADR-0026-pages-module.md).
-- **Images** (FR12): ADR-0024 — the `images` module, Cloudflare Images behind a driver.
+  [ADR-0026](../architecture/adr/ADR-0026-pages-module.md),
+  [ADR-0029](../architecture/adr/ADR-0029-storage-disks.md).
+- **Images** (FR12): ADR-0024, as amended by ADR-0029 — the `images` module on a disk of
+  the `storage` module, Cloudflare Images first.
 - **Secrets out of git:** ADR-0025 — `.env` files leave the repository for a committed
   `.env.example` before the Cloudflare key is used. Its own story.
 - **The `pages` module** (FR30–FR33): ADR-0026 — every address across apps.
@@ -380,7 +384,7 @@ request and answer shapes are settled in the plan.
 ### Architecture
 - Data model: Table classification, Menu, Permissions — [data-model](../architecture/data-model.md)
 - API contracts: the constraints on every endpoint, `GET /api/rbac/allowed-actions`, `GET /api/pages/links` — [api-contracts](../architecture/api-contracts.md)
-- ADRs: ADR-0010, ADR-0013, ADR-0016, ADR-0019, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026
+- ADRs: ADR-0010, ADR-0013, ADR-0016, ADR-0019, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0029
 
 ### Product
 - PRD goals: guests open the menu by NFC or QR in their language; staff manage the menu
@@ -398,3 +402,4 @@ request and answer shapes are settled in the plan.
 | 1.4 | 2026-11-15 | FR7: a menu's name allows only the characters of a restaurant's name (SPEC-0001, FR2), a category's or a dish's those and `/ % № + # : ! ?`, each with at least one letter or digit, refused otherwise with `invalidCharacters`; AC30. FR36 and AC31: every field of edit mode shows a placeholder with an example (developer's decisions while implementing ML-0015) |
 | 1.5 | 2026-11-15 | §11: two menus created at once with one slug — the second gets 409 `menuAddressTaken`; §13: soft delete and the other patterns ML-0015 needed are decided, in `nest-dev.md`; §14: the order question closed — a whole-number position from 1, the others shifted, no fractional keys (decided planning ML-0015) (documentation audit of ML-0015) |
 | 1.6 | 2026-11-15 | §3, §5, FR23, FR24, AC5, AC19, AC21: an item's place in order is its *sort order*, not its position — "position" is the kitchen station of the glossary; no requirement changes (developer's decision, ML-0022) |
+| 1.7 | 2026-11-18 | §8: image proportions, a restaurant's own per kind; §9: the image upload; §13: images on a disk of the `storage` module (ADR-0029). No requirement changes (developer's decisions, ML-0017) |
