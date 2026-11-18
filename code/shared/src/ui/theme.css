@@ -13,12 +13,26 @@
 @import '@fontsource/noto-sans-armenian/500.css';
 @import '@fontsource/noto-sans-armenian/600.css';
 
-/* Every app that imports the theme also builds the classes the shared components use. */
-@source "./components";
+/* Every app that imports the theme also builds the classes the shared components use —
+   shadcn's, ours beside them and the guest menu's sections (ML-0018: `./components` alone
+   left out every component of ours). */
+@source ".";
 
 /* Not inline, so the font is a variable on :root that branding can set like the colours. */
 @theme {
   --font-sans: 'Noto Sans', 'Noto Sans Armenian', sans-serif;
+
+  /* A guest menu's photo breathes slowly inside its frame (ML-0018 planning). */
+  --animate-breathe: breathe 8s ease-in-out infinite alternate;
+
+  @keyframes breathe {
+    from {
+      transform: scale(1) translateX(1.5%);
+    }
+    to {
+      transform: scale(1.09) translateX(-2.5%);
+    }
+  }
 }
 
 :root {

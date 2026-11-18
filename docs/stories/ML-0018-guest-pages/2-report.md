@@ -33,7 +33,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 2 | Default image proportions: dish 16:10, category 21:9 | ✅ | ✅ |
 | 3 | Demo: a description and a photo for every dish | ✅ | ✅ |
 | 4 | `customers` groundwork | ✅ | ✅ |
-| 5 | The sections in `shared` | — | — |
+| 5 | The sections in `shared` | ✅ | ✅ |
 | 6 | The home page | — | — |
 | 7 | The menu page | — | — |
 | 8 | The 404 page | — | — |
@@ -116,6 +116,31 @@ Notes:
 
 ### Step 5 — The sections in `shared`
 Notes:
+- `code/shared/src/ui/sections/`: `header`, `menu-list`, `dish-list` (with its sticky
+  `category-bar.tsx`), `dish`, `image` (`MenuImage`) — each a picker by variant and its
+  `standard` one, imported by package path as the rest of `shared`.
+- `MenuImage` fills the frame its caller sizes by the photo's own width and height;
+  moving, the picture is 150% tall, drifts ±6% and zooms to 1.12 at the screen's middle
+  (one scroll listener for all, on animation frames) and breathes (`animate-breathe`,
+  defined in the theme); still under "reduce motion" (the JS checks it, the CSS uses
+  `motion-safe:`). Covers and list rows are still.
+- `Dish`: `view` photos — a card; list — a row with the small photo. Texts in one block,
+  where labels will join later. Photo `alt` is empty: the dish's name is beside it.
+- `DishList`: the category bar (chips as links to `#category-<id>`, scripted to scroll the
+  cover up to the bar; the current chip from the scroll; ‹ › and edge fades only when the
+  chips overflow), the still 21:9-or-own cover edge to edge with the darker top and the
+  fade into the page, name and number on the fade; or the heading alone; the empty text.
+- Beside the sections: `ui/bottom-bar.tsx` (start and end places, the page's column on a
+  wide screen) and `ui/menus-sheet.tsx`, on shadcn's Sheet (`ui/components/sheet.tsx`,
+  added with the CLI, `yarn dlx shadcn@3.5.0 add sheet`; Radix Dialog came with
+  `radix-ui` already).
+- Tests (19 new, 96 in `shared`): the header's link and title, the menus as links or the
+  empty text, the dish card and row, the photo moving on scroll and still under "reduce
+  motion", the categories in order with numbers, covers and dishes, the empty menu, the
+  chips (current, scroll to the category), the arrows only on overflow, the bottom bar's
+  places, the menus sheet (current marked, home last). `customers`, `partners` and
+  `admin` build with the changed theme.
+- Docs: `react-dev.md`, Styling — the sections, `.tsx`-only exports, the theme's source.
 
 ### Step 6 — The home page
 Notes:
@@ -127,7 +152,14 @@ Notes:
 Notes:
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 5 of 8 — the theme scans all of `src/ui/`** (`@source "."`, was `./components`):
+  the components of ours outside `components/` — `language-select.tsx` already — had their
+  classes built only by chance. Every app's CSS now has them.
+- **Step 5 of 8 — the motion hook lives in `standard-menu-image.tsx`**, not a file of its
+  own: the package exports `.tsx` files only. Recorded in `react-dev.md`.
+- **Step 5 of 8 — the category bar's edge fade uses `#000` in a CSS mask**, the only
+  literal colour: a mask's colour is never drawn, only its opacity.
+<!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

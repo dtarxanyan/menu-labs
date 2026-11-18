@@ -507,8 +507,20 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
     ui/
       components/         shadcn's components: button.tsx, input.tsx, label.tsx, form.tsx…
       theme.css           the theme's CSS variables, Tailwind's @theme, the font imports
-      sections/           later — the guest menu's section variants
+      sections/<kind>/    the guest menu's components, one folder per kind (ML-0018)
+      bottom-bar.tsx, menus-sheet.tsx, language-select.tsx   ours, beside them
   ```
+- **A section is a kind of component a restaurant picks a variant of** (SPEC-0002, FR29;
+  the API's `ComponentKind`): `sections/<kind>/<kind>.tsx` takes `variant` and draws
+  `standard-<kind>.tsx` through a `Record<ComponentVariantName, …>`; a new variant is a new
+  file and one line there. A variant is a whole different look — not a guest's choice such
+  as photos or list, which is a prop (`view`). The page's own frame — the bottom bar, the
+  menus sheet — is not a kind and has no variants (ML-0018).
+- **The package exports `.tsx` files only** (`./ui/*`): a hook or helper a component alone
+  uses sits in that component's file, not exported (ML-0018).
+- **Theme's `@source "."`** scans all of `src/ui/`, so every app builds the classes of
+  shadcn's components, ours and the sections (it named `./components` alone before
+  ML-0018).
 - **One component per import, no index file** (decided 2026-11-10, implementing
   ML-0009): `import { Button } from '@menu-labs/shared/ui/components/button'`. The
   package exports `./ui/components/*` and `./ui/theme.css`. shadcn's components import
