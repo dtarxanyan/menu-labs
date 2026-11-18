@@ -509,7 +509,8 @@ key before it is created. **Except Demo's menus** (developer's decision, 2026-11
 ML-0016): categories and dishes have no unique key, and Demo is for showing, so every
 run removes everything of Demo's menu — hand edits and its history included — and writes
 `prisma/demo-menus.ts` again with fixed ids, in one transaction; the rest of the database
-is left alone. It exports its work as a function, so the integration tests call it on the
+is left alone. Its photos (ML-0017) go on the images disk first, outside the transaction,
+each under a fixed file id and only when the disk lacks it. It exports its work as a function, so the integration tests call it on the
 test database.
 
 **Names:**

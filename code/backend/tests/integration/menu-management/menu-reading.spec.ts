@@ -65,6 +65,8 @@ describe('reading one menu, on the real application', () => {
     await owner.menuCategory.deleteMany({ where: { partnerId } });
     await owner.categoryTranslation.deleteMany({ where: { partnerId } });
     await owner.category.deleteMany({ where: { partnerId } });
+    await owner.image.deleteMany({ where: { partnerId } });
+    await owner.imageProportion.deleteMany({ where: { partnerId } });
     await owner.menuTranslation.deleteMany({ where: { partnerId } });
     await owner.menu.deleteMany({ where: { partnerId } });
   });
@@ -234,17 +236,20 @@ describe('reading one menu, on the real application', () => {
               id: hot,
               name: 'Տաք ուտեստներ',
               description: null,
+              image: null,
               dishes: [
                 {
                   id: barbecue,
                   name: 'Խորոված',
                   description: null,
+                  image: null,
                   price: 2500,
                 },
                 {
                   id: khachapuri,
                   name: 'Խաչապուրի',
                   description: null,
+                  image: null,
                   price: 2200,
                 },
               ],
@@ -254,11 +259,13 @@ describe('reading one menu, on the real application', () => {
               id: snacks,
               name: 'Խորտիկներ',
               description: null,
+              image: null,
               dishes: [
                 {
                   id: khachapuri,
                   name: 'Խաչապուրի',
                   description: null,
+                  image: null,
                   price: 2200,
                 },
               ],
@@ -362,11 +369,13 @@ describe('reading one menu, on the real application', () => {
             id: salads,
             name: 'Աղցաններ',
             description: null,
+            image: null,
             dishes: [
               {
                 id: tabbouleh,
                 name: 'Տաբուլե',
                 description: null,
+                image: null,
                 price: 1000,
               },
             ],
@@ -383,6 +392,7 @@ describe('reading one menu, on the real application', () => {
       id,
       name,
       description: null,
+      image: null,
       price: 1000,
       shown,
       sortOrder: dishSortOrder,
@@ -397,6 +407,7 @@ describe('reading one menu, on the real application', () => {
       id,
       name,
       description: null,
+      image: null,
       shown: true,
       timeWindow: null,
       place: { sortOrder: placeSortOrder, shown: true, timeWindow: null },
@@ -542,5 +553,94 @@ describe('reading one menu, on the real application', () => {
 
     await asStaff('main', 'kolya').expect(200);
     await asStaff('main', 'alla').expect(403, forbidden);
+  });
+
+  describe('photos', () => {
+    /** A ready image of A1 on the fake disk, as an attached upload leaves it. */
+    const readyImage = async (fileId: string) => {
+      const { identityId } = await owner.roleAssignment.findFirstOrThrow({
+        where: { partnerId: staff.partnerId, role: { name: 'owner' } },
+        select: { identityId: true },
+      });
+      return (
+        await owner.image.create({
+          data: {
+            ...ownerColumns(),
+            fileId,
+            status: 'ready',
+            identityId,
+          },
+          select: { id: true },
+        })
+      ).id;
+    };
+
+    const addressesOf = (
+      fileId: string,
+      height: number,
+      cardHeight: number,
+    ) => ({
+      thumbnail: `fake://files/${fileId}?width=160&height=${height}&fit=cover`,
+      card: `fake://files/${fileId}?width=600&height=${cardHeight}&fit=cover`,
+      full: `fake://files/${fileId}?width=1600&fit=scaleDown`,
+    });
+
+    // AC3
+    it("gives a dish's and a category's photo at every preset, in the kind's default proportion", async () => {
+      const main = await createMenu('main');
+      const hot = await createCategory('Տաք ուտեստներ');
+      await placeCategory(main, hot, 1);
+      const barbecue = await createDish('Խորոված', [hot]);
+      const soup = await createDish('Ապուր', [hot]);
+      await owner.dish.update({
+        where: { id: barbecue },
+        data: { imageId: await readyImage('photo-barbecue') },
+      });
+      await owner.category.update({
+        where: { id: hot },
+        data: { imageId: await readyImage('photo-hot') },
+      });
+
+      const guest = (await asGuest('main').expect(200)).body.data;
+      const staffMenu = (await asStaff('main').expect(200)).body.data;
+
+      for (const answer of [guest, staffMenu]) {
+        const [category] = answer.categories;
+        // Dish 4:3; category 16:9 — 600 × 9 / 16 = 337.5, rounded.
+        expect(category.image).toEqual(addressesOf('photo-hot', 90, 338));
+        expect(
+          category.dishes.map((dish: { id: string; image: unknown }) => [
+            dish.id,
+            dish.image,
+          ]),
+        ).toEqual([
+          [barbecue, addressesOf('photo-barbecue', 120, 450)],
+          [soup, null],
+        ]);
+      }
+    });
+
+    // AC3 — a restaurant's own proportion
+    it("cuts a dish's photo in the restaurant's own proportion, and the category's in its default", async () => {
+      const main = await createMenu('main');
+      const hot = await createCategory('Տաք ուտեստներ');
+      await placeCategory(main, hot, 1);
+      const barbecue = await createDish('Խորոված', [hot]);
+      await owner.dish.update({
+        where: { id: barbecue },
+        data: { imageId: await readyImage('photo-square') },
+      });
+      // Written as the owner: nothing chooses a proportion yet (ML-0017 planning).
+      await owner.imageProportion.create({
+        data: { ...ownerColumns(), kind: 'dish', width: 1, height: 1 },
+      });
+
+      const [category] = (await asGuest('main').expect(200)).body.data
+        .categories;
+
+      expect(category.dishes[0].image).toEqual(
+        addressesOf('photo-square', 160, 600),
+      );
+    });
   });
 });

@@ -18,8 +18,8 @@ last_updated: 2026-11-18
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -32,8 +32,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | The `storage` module | ✅ | ✅ |
 | 2 | The `images` module and the upload address | ✅ | ✅ |
 | 3 | Attaching an image | ✅ | ✅ |
-| 4 | Images in the menus | — | — |
-| 5 | Demo's photos in the seed | — | — |
+| 4 | Images in the menus | ✅ | ✅ |
+| 5 | Demo's photos in the seed | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -136,9 +136,47 @@ Notes:
 
 ### Step 4 — Images in the menus
 Notes:
+- `MenuCategoryRepository.listForMenu` brings each category's and dish's image file id
+  through the relation (same class, tied by `restaurant_id`), in the same one query.
+- `ImageService.addressesOf(fileId, proportion)` — `thumbnail` 160 and `card` 600 wide,
+  the height counted from the kind's proportion and rounded (600 × 9 / 16 = 338), `cover`;
+  `full` 1600 wide, `scaleDown`, no height. `MenuManagementService` reads the proportions
+  once per menu and puts `image` (or `null`) on every category and dish of both menus;
+  the guest's keeps it.
+- Shared: `ImageAddresses`; `image` on `GuestMenuCategory`, `GuestMenuDish`,
+  `StaffMenuCategory`, `StaffMenuDish`.
+- Tests: `menu-reading.spec.ts` — AC3 (a dish's and a category's photo at every preset in
+  the default proportions, 4:3 and 16:9, in both menus; a dish with none `null`); a
+  restaurant's own dish proportion (1:1) while the category keeps its default; the full
+  answers of ML-0016's tests now carry `image: null`. Integration 594, unit 345; lint,
+  typecheck clean in all five.
+- Docs: `api-contracts.md` (both menus), `modules/images`.
 
 ### Step 5 — Demo's photos in the seed
 Notes:
+- `prisma/demo-photos/` — 34 free photos from Unsplash (Unsplash License), every one 1600 ×
+  1200 (4:3), cropped by Unsplash's own image service, one dish in each (developer's
+  request), 11 MB in all; `SOURCES.md` names each file's photographer and page. Chosen
+  through the official web search and the photos' public download links; each checked to
+  be served from `images.unsplash.com` (free), not Unsplash+, and looked at — eleven first
+  picks replaced (two dishes on one table, a branded bottle, a dish that was not the one
+  named, a bad crop). Unsplash's internal search API was refused by the safety rules and
+  not used.
+- `demo-menus.ts` — a `photo` on every category and on 25 of the 29 live dishes;
+  `demoId` exported.
+- `seed.ts` — `seedDatabase(prisma, storage?)`: the disks from the environment as the API
+  builds them, the one `IMAGES_DISK` names; Demo's owner seeded first (images carry who
+  uploaded them); each photo put on the disk under `demo-<photo>`, only when the disk lacks
+  it, before the transaction; the transaction removes Demo's `images` and
+  `image_proportions` too and writes the image rows ready, with fixed ids from
+  `demoId(301)`, and the categories' and dishes' `image_id`.
+- Tests: `prisma/demo-menus.spec.ts` — every category of Main menu has a photo, the
+  Omelette's at every preset in 4:3, Eggplant salad, Harissa and Gata none (AC6 on the fake
+  disk); a second run with the same disks uploads nothing and keeps the image ids.
+  Integration 596, unit 345; lint, typecheck clean.
+- Docs: `.claude/local-development.md` (the photos and what the seed does with a key),
+  `nest-dev.md` (the seed's exception names the photos).
+- AC6 itself — the seed run with a developer's Cloudflare key — is the developer's to run.
 
 ## Deviations
 - **Step 1 — `createUploadAddress(expiresAt: Date)`**, not `expiresInSeconds`: the disks
@@ -151,7 +189,11 @@ Notes:
 - **Step 2 — a new management module, `storage-management`** (developer's decision,
   2026-11-18), holds `StaffImageController`; the plan had it in `images`. The route needs
   the signed-in person (`@SignedInStaff()` from `auth`), and a plain module may not lean
-  on a management one (ADR-0027). Attaching an image stays in `menu-management`. <!-- deviations from the plan, story, or (if any) parent spec -->
+  on a management one (ADR-0027). Attaching an image stays in `menu-management`.
+- **Step 5 — four live dishes without a photo, not two or three:** Eggplant salad,
+  Harissa, Lavash chips and Gata — no free photo of one such dish alone was found (the
+  candidates showed other food, or several dishes). The developer may add theirs:
+  a file in `demo-photos/` and a `photo` in `demo-menus.ts`. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

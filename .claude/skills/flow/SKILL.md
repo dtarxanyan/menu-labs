@@ -56,6 +56,10 @@ Check these in order. The first one that matches wins.
 | `Document ⏳` | `document`, scoped to this story, then archive (Step 7) |
 | All four `✅` | archive (Step 7) — the story is finished but was never moved |
 
+Whenever a step is named — in any message to the developer, in any phase — name it with
+the total from the **Plan steps** table: "Step 2 of 5", never "Step 2" alone (developer's
+request, 2026-11-18).
+
 Say which phase you are on and why before you start:
 
 > "This story is on Review. Running the review skill now."

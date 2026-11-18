@@ -11,6 +11,17 @@ export type CreatedImageData = {
 };
 
 /**
+ * An image's addresses at each preset (ADR-0024): `thumbnail` and `card` cut to the
+ * proportion of its kind — a dish's or a category's, the restaurant's own or the default —
+ * and `full` in the image's own proportion, never made larger.
+ */
+export type ImageAddresses = {
+  thumbnail: string;
+  card: string;
+  full: string;
+};
+
+/**
  * `PUT /api/staff/dishes/:id/image`, `PUT /api/staff/categories/:id/image` — the image
  * whose file the browser has uploaded; 400 `imageNotUploaded` on `imageId` while it is not.
  */

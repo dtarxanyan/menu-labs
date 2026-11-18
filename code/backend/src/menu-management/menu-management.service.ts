@@ -17,6 +17,7 @@ import { ValidationFailedError } from '../common/errors/validation-failed.error'
 import { slugBase, slugCandidate } from '../common/slug';
 import { timeWindowFromColumns } from '../common/time-of-day';
 import { ScopeContextService } from '../database/scope-context.service';
+import { ImageService } from '../images/image.service';
 import { TransactionService } from '../database/transaction.service';
 import type { Language, Menu } from '../generated/prisma/client';
 import {
@@ -82,6 +83,7 @@ export class MenuManagementService {
     private readonly places: MenuCategoryRepository,
     private readonly restaurantService: RestaurantService,
     private readonly componentVariantService: ComponentVariantService,
+    private readonly imageService: ImageService,
     private readonly clock: Clock,
     private readonly menuHistory: MenuHistoryService,
     private readonly transaction: TransactionService,
@@ -203,12 +205,14 @@ export class MenuManagementService {
           id: category.id,
           name: category.name,
           description: category.description,
+          image: category.image,
           dishes: category.dishes
             .filter((dish) => dish.hiddenFromGuestsBecause.length === 0)
             .map((dish) => ({
               id: dish.id,
               name: dish.name,
               description: dish.description,
+              image: dish.image,
               price: dish.price,
             })),
         })),
@@ -485,12 +489,22 @@ export class MenuManagementService {
   ): Promise<StaffMenuCategory[]> {
     const places = await this.places.listForMenu(menuId);
     const now = timeOfDayIn(restaurant.timeZone, this.clock.now());
+    // Once for the whole menu: each kind's proportion, the restaurant's own or the default.
+    const proportions = await this.imageService.findProportions();
+    const imageOf = (
+      image: { fileId: string } | null,
+      kind: 'dish' | 'category',
+    ) =>
+      image
+        ? this.imageService.addressesOf(image.fileId, proportions[kind])
+        : null;
     return places.map((place) => {
       const { category } = place;
       const dishes: StaffMenuDish[] = category.dishPlaces.map(
         ({ dish, sortOrder }) => ({
           id: dish.id,
           ...textsToShow(dish, language, restaurant.language),
+          image: imageOf(dish.image, 'dish'),
           price: dish.price,
           shown: dish.shown,
           sortOrder,
@@ -516,6 +530,7 @@ export class MenuManagementService {
       return {
         id: category.id,
         ...textsToShow(category, language, restaurant.language),
+        image: imageOf(category.image, 'category'),
         shown: category.shown,
         timeWindow: ownWindow,
         place: {

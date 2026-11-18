@@ -9,11 +9,14 @@ import {
 import {
   demoOwnerEmail,
   demoOwnerPassword,
+  demoPhotoFileId,
   seedDatabase,
 } from '../../../prisma/seed';
 import { AppModule } from '../../../src/app/app.module';
 import { accessTokenCookieName } from '../../../src/auth/session-cookies';
 import { Clock } from '../../../src/common/clock';
+import { storageConfiguration } from '../../../src/storage/storage.config';
+import { StorageManager } from '../../../src/storage/storage-manager';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { accessTokenAt } from '../../support/staff-sign-in';
 import { startTestApp } from '../../support/test-app';
@@ -244,5 +247,69 @@ describe("Demo's menus from the seed, read through the API", () => {
     await expect(
       owner.dish.count({ where: { restaurantId: demo.id } }),
     ).resolves.toBe(demoDishes.length);
+  });
+
+  // AC6 — on the fake disk, as the tests read `.env.example`; with a developer's key the
+  // same photos land on Cloudflare Images
+  it('gives every category and most dishes a photo, at every preset, and the few left without none', async () => {
+    const main = (
+      await asGuest('/public/menus?slug=main').set('Accept-Language', 'en')
+    ).body.data as {
+      categories: {
+        id: string;
+        image: { thumbnail: string } | null;
+        dishes: {
+          id: string;
+          image: { thumbnail: string; card: string; full: string } | null;
+        }[];
+      }[];
+    };
+
+    for (const category of main.categories) {
+      expect(category.image).not.toBeNull();
+    }
+    const dishes = main.categories.flatMap((category) => category.dishes);
+    expect(dishes.find((dish) => dish.id === idOf('Omelette'))?.image).toEqual({
+      thumbnail: `fake://files/${demoPhotoFileId('omelette')}?width=160&height=120&fit=cover`,
+      card: `fake://files/${demoPhotoFileId('omelette')}?width=600&height=450&fit=cover`,
+      full: `fake://files/${demoPhotoFileId('omelette')}?width=1600&fit=scaleDown`,
+    });
+    for (const without of ['Eggplant salad', 'Harissa', 'Gata']) {
+      expect(
+        dishes.find((dish) => dish.id === idOf(without))?.image,
+      ).toBeNull();
+    }
+  });
+
+  it('uploads each photo once, and nothing again on the next run, keeping the image ids', async () => {
+    const storage = new StorageManager(
+      storageConfiguration((name) => process.env[name]),
+    );
+    const putFile = jest.spyOn(storage.disk('fake'), 'putFile');
+    const photos = new Set(
+      [...demoCategories, ...demoDishes].flatMap((record) =>
+        record.photo ? [record.photo] : [],
+      ),
+    );
+
+    await seedDatabase(owner, storage);
+    const imagesAfterFirst = await owner.image.findMany({
+      where: { dishes: { some: {} } },
+      select: { id: true, fileId: true, status: true },
+      orderBy: { id: 'asc' },
+    });
+    await seedDatabase(owner, storage);
+
+    expect(putFile).toHaveBeenCalledTimes(photos.size);
+    expect(imagesAfterFirst.every((image) => image.status === 'ready')).toBe(
+      true,
+    );
+    await expect(
+      owner.image.findMany({
+        where: { dishes: { some: {} } },
+        select: { id: true, fileId: true, status: true },
+        orderBy: { id: 'asc' },
+      }),
+    ).resolves.toEqual(imagesAfterFirst);
   });
 });

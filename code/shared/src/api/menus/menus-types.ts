@@ -2,6 +2,7 @@
 // answers carry them, so a field that drifts fails a build on either side (ADR-0021).
 import type { LanguageCode } from '@menu-labs/shared/api/language';
 import type { TimeWindow } from '@menu-labs/shared/api/menus/categories-types';
+import type { ImageAddresses } from '@menu-labs/shared/api/images/images-types';
 import type { ComponentVariants } from '@menu-labs/shared/api/menus/component-variants-types';
 
 /**
@@ -73,6 +74,8 @@ export type GuestMenuDish = {
   id: string;
   name: string;
   description: string | null;
+  /** Its photo at each preset, or null when it has none. */
+  image: ImageAddresses | null;
   /** A whole number in the restaurant's currency. */
   price: number;
 };
@@ -82,6 +85,8 @@ export type GuestMenuCategory = {
   id: string;
   name: string;
   description: string | null;
+  /** Its photo at each preset, or null when it has none. */
+  image: ImageAddresses | null;
   dishes: GuestMenuDish[];
 };
 
@@ -112,6 +117,8 @@ export type StaffMenuDish = {
   id: string;
   name: string;
   description: string | null;
+  /** Its photo at each preset, or null when it has none. */
+  image: ImageAddresses | null;
   price: number;
   shown: boolean;
   sortOrder: number;
@@ -124,6 +131,8 @@ export type StaffMenuCategory = {
   id: string;
   name: string;
   description: string | null;
+  /** Its photo at each preset, or null when it has none. */
+  image: ImageAddresses | null;
   shown: boolean;
   timeWindow: TimeWindow | null;
   place: { sortOrder: number; shown: boolean; timeWindow: TimeWindow | null };

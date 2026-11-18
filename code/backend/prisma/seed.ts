@@ -1,11 +1,20 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hashPassword } from '../src/auth/password';
 import { timeWindowColumns } from '../src/common/time-of-day';
 import type { Language } from '../src/generated/prisma/client.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import {
+  storageConfiguration,
+  type DiskName,
+} from '../src/storage/storage.config';
+import type { StorageDisk } from '../src/storage/storage-disk';
+import { StorageManager } from '../src/storage/storage-manager';
+import {
   demoCategories,
   demoDishes,
+  demoId,
   demoMenus,
   type DemoNames,
 } from './demo-menus';
@@ -20,6 +29,13 @@ const menuLabsHostname = 'menulabs.localhost';
 // the default five seconds on a slow machine.
 const demoMenusTransactionTimeoutMilliseconds = 30_000;
 
+// Demo's photos, beside this file; their sources in SOURCES.md.
+const demoPhotosFolder = join(__dirname, 'demo-photos');
+
+// Demo's images take fixed ids after its menus' (`demo-menus.ts`), so a run gives each the
+// same id again.
+const firstDemoImageSerial = 301;
+
 // Someone to sign in as on a developer's machine (ML-0011 planning). Known on purpose and
 // local only: the seed never runs on AWS.
 export const demoOwnerEmail = 'owner@demo.localhost';
@@ -29,7 +45,14 @@ export const demoOwnerPassword = 'demo-owner-password';
  * Safe to run again: each row is looked up by a unique key before it is created — except
  * Demo's menus, which are written anew on every run (below).
  */
-export async function seedDatabase(prisma: PrismaClient): Promise<void> {
+export async function seedDatabase(
+  prisma: PrismaClient,
+  // The disks from the environment, as the API builds them — `fake` in the tests, which
+  // read `.env.example`; a developer's own Cloudflare Images with their key.
+  storage = new StorageManager(
+    storageConfiguration((name) => process.env[name]),
+  ),
+): Promise<void> {
   // A partner has no unique column of its own; its domain is what identifies it.
   const menuLabsDomain = await prisma.domain.findUnique({
     where: { hostname: menuLabsHostname },
@@ -87,8 +110,18 @@ export async function seedDatabase(prisma: PrismaClient): Promise<void> {
     data: { published: true },
   });
 
-  await seedDemoMenus(prisma, menuLabsPartnerId);
-  await seedDemoOwner(prisma, menuLabsPartnerId, demoCompanyId);
+  // The owner first: Demo's images are uploaded in their name.
+  const demoOwnerId = await seedDemoOwner(
+    prisma,
+    menuLabsPartnerId,
+    demoCompanyId,
+  );
+  await seedDemoMenus(
+    prisma,
+    menuLabsPartnerId,
+    demoOwnerId,
+    imagesDiskOf(storage),
+  );
 }
 
 /** One translation row per language filled in. */
@@ -107,6 +140,8 @@ function translationsOf(names: DemoNames) {
 async function seedDemoMenus(
   prisma: PrismaClient,
   menuLabsPartnerId: string,
+  demoOwnerId: string,
+  imagesDisk: StorageDisk,
 ): Promise<void> {
   const demo = await prisma.restaurant.findUniqueOrThrow({
     where: {
@@ -116,6 +151,19 @@ async function seedDemoMenus(
   });
   const ownedByDemo = { partnerId: menuLabsPartnerId, restaurantId: demo.id };
   const ofDemo = { where: { restaurantId: demo.id } };
+  const photos = [
+    ...new Set(
+      [...demoCategories, ...demoDishes].flatMap((record) =>
+        record.photo ? [record.photo] : [],
+      ),
+    ),
+  ];
+  const imageIdOf = new Map(
+    photos.map((photo, index) => [photo, demoId(firstDemoImageSerial + index)]),
+  );
+  const imageIdFor = (photo?: string) => (photo ? imageIdOf.get(photo) : null);
+  // Before the transaction: a provider's call is not held inside one.
+  await putDemoPhotos(imagesDisk, photos);
 
   await prisma.$transaction(
     async (transaction) => {
@@ -128,6 +176,8 @@ async function seedDemoMenus(
       await transaction.menuCategory.deleteMany(ofDemo);
       await transaction.categoryTranslation.deleteMany(ofDemo);
       await transaction.category.deleteMany(ofDemo);
+      await transaction.image.deleteMany(ofDemo);
+      await transaction.imageProportion.deleteMany(ofDemo);
       await transaction.menuTranslation.deleteMany(ofDemo);
       await transaction.menu.deleteMany(ofDemo);
 
@@ -149,10 +199,20 @@ async function seedDemoMenus(
           })),
         ),
       });
+      await transaction.image.createMany({
+        data: photos.map((photo) => ({
+          ...ownedByDemo,
+          id: imageIdOf.get(photo) as string,
+          fileId: demoPhotoFileId(photo),
+          status: 'ready' as const,
+          identityId: demoOwnerId,
+        })),
+      });
       await transaction.category.createMany({
         data: demoCategories.map((category) => ({
           ...ownedByDemo,
           id: category.id,
+          imageId: imageIdFor(category.photo),
           shown: category.shown ?? true,
           ...timeWindowColumns(category.timeWindow ?? null),
         })),
@@ -183,6 +243,7 @@ async function seedDemoMenus(
         data: demoDishes.map((dish) => ({
           ...ownedByDemo,
           id: dish.id,
+          imageId: imageIdFor(dish.photo),
           price: dish.price,
           shown: dish.shown ?? true,
           deletedAt: dish.deleted ? deletedAt : null,
@@ -214,12 +275,48 @@ async function seedDemoMenus(
   );
 }
 
-/** Demo's Owner, at company level — the same as sign-up makes (ADR-0018). */
+/** The disk images are kept on, as `IMAGES_DISK` names it (ADR-0029). */
+function imagesDiskOf(storage: StorageManager): StorageDisk {
+  const diskName = process.env.IMAGES_DISK;
+  if (!diskName) {
+    throw new Error('Missing required settings: IMAGES_DISK');
+  }
+  return storage.disk(diskName as DiskName);
+}
+
+/** A Demo photo's id on the disk — fixed, so a run finds what an earlier one uploaded. */
+export function demoPhotoFileId(photo: string): string {
+  return `demo-${photo}`;
+}
+
+/**
+ * Puts each of Demo's photos on the images disk under its fixed id, only when the disk
+ * lacks it: Cloudflare charges for every image it stores, so a run never uploads a copy
+ * (ML-0017 planning). One at a time — calls to the provider, not database writes.
+ */
+async function putDemoPhotos(
+  disk: StorageDisk,
+  photos: string[],
+): Promise<void> {
+  for (const photo of photos) {
+    const fileId = demoPhotoFileId(photo);
+    if (await disk.isUploaded(fileId)) {
+      continue;
+    }
+    await disk.putFile({
+      fileId,
+      contents: await readFile(join(demoPhotosFolder, `${photo}.jpg`)),
+      fileName: `${photo}.jpg`,
+    });
+  }
+}
+
+/** Demo's Owner, at company level — the same as sign-up makes (ADR-0018); their id. */
 async function seedDemoOwner(
   prisma: PrismaClient,
   partnerId: string,
   companyId: string,
-): Promise<void> {
+): Promise<string> {
   const identityId =
     (
       await prisma.identity.findUnique({
@@ -258,6 +355,7 @@ async function seedDemoOwner(
       },
     });
   }
+  return identityId;
 }
 
 // Run by `prisma db seed`; imported by the tests, which call seedDatabase themselves.

@@ -25,8 +25,9 @@ upload is `storage-management`'s; attaching an image to a dish or a category is
   upload address, valid 5 minutes; `confirmUpload(imageId)`: a pending image whose file
   the disk has, marked ready, the rows before and after — 404 for one not pending here,
   400 `imageNotUploaded` while the file is missing or a draft; `findProportions()`: each
-  kind's proportion, the
-  restaurant's own laid over the default. A disk's failure is 502
+  kind's proportion, the restaurant's own laid over the default; `addressesOf(fileId,
+proportion)`: the addresses at every preset, built with no call to the provider. A
+  disk's failure is 502
   `imageServiceUnavailable`.
 - `image-presets.ts` — the presets (`thumbnail`, `card`, `full`) and the default
   proportions (dish 4:3, category 16:9).

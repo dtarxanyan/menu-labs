@@ -48,7 +48,8 @@ If the answer is in none of them, stop and ask the developer. Never guess, and n
 widen the step beyond what the plan says.
 
 ### Step N — Execute one step
-1. State clearly: **"Implementing Step N: <title>"**
+1. State clearly, always with the total from the **Plan steps** table:
+   **"Implementing Step N of M: <title>"**
 2. Write the code or make the change
 3. Write the tests for it, in the same step:
    - Follow the Testing pattern in `nest-dev.md`, `react-dev.md`, or `devops.md` —
@@ -62,11 +63,11 @@ widen the step beyond what the plan says.
 4. Show a summary of what was changed and why, including what the new tests assert
 5. In `2-report.md`: mark step N `Implemented = ✅`, update `last_updated`, add notes if needed
 6. **Stop. Ask the user:**
-   > "Step N implemented. Please verify: <specific thing to check>. Confirm when done."
+   > "Step N of M implemented. Please verify: <specific thing to check>. Confirm when done."
 
 ### On user verification
 - Mark step N `Verified = ✅` in `2-report.md`
-- Proceed to Step N+1
+- Proceed to Step N+1 — and say so with the total: "Step N+1 of M is next"
 
 ### On user-reported issue
 - Fix the issue, do not mark `Verified = ✅` until the user confirms

@@ -54,11 +54,15 @@ export class PrismaMenuCategoryRepository implements MenuCategoryRepository {
         category: {
           include: {
             translations: { orderBy: { language: 'asc' } },
+            image: { select: { fileId: true } },
             dishPlaces: {
               where: { dish: { deletedAt: null } },
               include: {
                 dish: {
-                  include: { translations: { orderBy: { language: 'asc' } } },
+                  include: {
+                    translations: { orderBy: { language: 'asc' } },
+                    image: { select: { fileId: true } },
+                  },
                 },
               },
               orderBy: [...inOrder],

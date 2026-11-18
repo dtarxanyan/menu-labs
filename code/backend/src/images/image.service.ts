@@ -16,7 +16,9 @@ import {
 } from './image-proportion.repository';
 import {
   defaultImageProportions,
+  imagePresets,
   type ImageKind,
+  type ImagePresetName,
   type Proportion,
 } from './image-presets';
 import { imageRepositoryToken, type ImageRepository } from './image.repository';
@@ -103,6 +105,36 @@ export class ImageService {
           { width: proportion.width, height: proportion.height },
         ]),
       ),
+    };
+  }
+
+  /**
+   * An image's addresses at every preset (ADR-0024): `thumbnail` and `card` in
+   * `proportion` — its kind's — the height counted from the width; `full` in its own. No
+   * call to the disk's provider: an address is built, not fetched.
+   */
+  addressesOf(
+    fileId: string,
+    proportion: Proportion,
+  ): Record<ImagePresetName, string> {
+    const addressAt = (name: ImagePresetName) => {
+      const preset = imagePresets[name];
+      return this.disk.publicAddress(fileId, {
+        width: preset.width,
+        ...(preset.inKindProportion
+          ? {
+              height: Math.round(
+                (preset.width * proportion.height) / proportion.width,
+              ),
+            }
+          : {}),
+        fit: preset.fit,
+      });
+    };
+    return {
+      thumbnail: addressAt('thumbnail'),
+      card: addressAt('card'),
+      full: addressAt('full'),
     };
   }
 

@@ -22,8 +22,12 @@ export type PlaceWithMenu = MenuCategory & {
 export type PlaceWithCategoryAndDishes = MenuCategory & {
   category: Category & {
     translations: CategoryTranslation[];
+    image: { fileId: string } | null;
     dishPlaces: (DishCategory & {
-      dish: Dish & { translations: DishTranslation[] };
+      dish: Dish & {
+        translations: DishTranslation[];
+        image: { fileId: string } | null;
+      };
     })[];
   };
 };
@@ -44,7 +48,8 @@ export interface MenuCategoryRepository {
 
   /**
    * The places of `menuId` in order, each with its category and the category's dishes in
-   * order — deleted categories and dishes left out — in one query: what one menu page
+   * order — deleted categories and dishes left out — and each one's photo file, in one
+   * query: what one menu page
    * reads (SPEC-0002, FR14, FR20).
    */
   listForMenu(menuId: string): Promise<PlaceWithCategoryAndDishes[]>;

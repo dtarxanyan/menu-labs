@@ -227,6 +227,12 @@ edited or added in Demo's menus by hand, and Demo's history of edits, is removed
 is always ready to show (ML-0016). The rest of the database is left alone; `prisma migrate
 reset` is what clears everything.
 
+Demo's photos are in `code/backend/prisma/demo-photos/` (sources and licence in its
+`SOURCES.md`). The seed puts them on the disk `IMAGES_DISK` names: with `fake` nothing leaves
+your machine; with `cloudflareImages` and your key they go to your Cloudflare Images account,
+each under a fixed id (`demo-omelette`), **uploaded only when the account lacks it** — a
+second run uploads nothing (ML-0017).
+
 The seed also makes someone to sign in as: **`owner@demo.localhost`**, password
 **`demo-owner-password`**, the Owner of Demo Restaurant's company — at company level, as
 sign-up makes one (ML-0011). Known on purpose and local only: the seed never runs on AWS.
