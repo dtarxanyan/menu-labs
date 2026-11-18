@@ -73,25 +73,37 @@ export class ImageService {
   }
 
   /**
-   * Confirms a pending image's upload once its disk says the file is there and complete
+   * A pending image of the restaurant in scope whose file its disk has, complete
    * (ADR-0024, step 4): an unknown image, another restaurant's or one confirmed already is
-   * not found; one not uploaded — missing, or a draft — is refused on `imageId`. The rows
-   * before and after, for the history of the edit that attaches it.
+   * not found; one not uploaded — missing, or a draft — is refused on `imageId`. Asked
+   * before the transaction that attaches it: the disk's provider may take up to 10
+   * seconds, too long to hold a transaction open (nest-dev.md, a unit of work).
    */
-  async confirmUpload(
-    imageId: string,
-  ): Promise<{ before: Image; after: Image }> {
-    const before = await this.images.findPendingImage(imageId);
-    if (!before) {
+  async findUploadedImage(imageId: string): Promise<Image> {
+    const image = await this.images.findPendingImage(imageId);
+    if (!image) {
       throw new NotFoundError();
     }
     const uploaded = await this.callDisk(() =>
-      this.disk.isUploaded(before.fileId),
+      this.disk.isUploaded(image.fileId),
     );
     if (!uploaded) {
       throw new ValidationFailedError({ imageId: ['imageNotUploaded'] });
     }
-    return { before, after: await this.images.markReady(imageId) };
+    return image;
+  }
+
+  /**
+   * Marks an image `findUploadedImage` gave ready, inside the transaction that attaches it;
+   * not found when another request confirmed it in between. The rows before and after, for
+   * the history of the edit.
+   */
+  async confirmUpload(image: Image): Promise<{ before: Image; after: Image }> {
+    const after = await this.images.markReady(image.id);
+    if (!after) {
+      throw new NotFoundError();
+    }
+    return { before: image, after };
   }
 
   /** The proportion of each kind: the restaurant's own where it chose one, else the default. */

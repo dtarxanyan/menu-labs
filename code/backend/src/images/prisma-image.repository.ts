@@ -23,10 +23,12 @@ export class PrismaImageRepository implements ImageRepository {
     });
   }
 
-  markReady(imageId: string): Promise<Image> {
-    return this.prisma.client.image.update({
-      where: { id: imageId },
+  async markReady(imageId: string): Promise<Image | null> {
+    // Only while pending: two requests attaching one image at once, one wins.
+    const [marked] = await this.prisma.client.image.updateManyAndReturn({
+      where: { id: imageId, status: 'pending' },
       data: { status: 'ready' },
     });
+    return marked ?? null;
   }
 }

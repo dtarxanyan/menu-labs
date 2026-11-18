@@ -262,10 +262,15 @@ export class DishManagementService {
    * nothing points at it any more, and nothing is deleted from the disk (ADR-0024, as
    * noted in ML-0017).
    */
-  setImage(editor: Editor, dishId: string, imageId: string): Promise<void> {
+  async setImage(
+    editor: Editor,
+    dishId: string,
+    imageId: string,
+  ): Promise<void> {
+    const uploaded = await this.imageService.findUploadedImage(imageId);
     return this.transaction.run(async () => {
       const dish = await this.findDishOrThrow(dishId);
-      const image = await this.imageService.confirmUpload(imageId);
+      const image = await this.imageService.confirmUpload(uploaded);
       const after = await this.dishes.setImage(dishId, imageId);
       await this.menuHistory.record(
         editor,

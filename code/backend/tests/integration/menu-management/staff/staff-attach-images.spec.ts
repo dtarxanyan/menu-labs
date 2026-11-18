@@ -233,6 +233,51 @@ describe("a dish's and a category's photo, on the real application", () => {
     await expect(statusOf(imageId)).resolves.toBe('pending');
   });
 
+  it('attaches an image to one dish only when two ask for it at once', async () => {
+    const [firstDishId, secondDishId] = [
+      await createDish(),
+      await createDish(),
+    ];
+    const { imageId } = await uploadImage();
+    const historyBefore = await owner.menuHistory.count({
+      where: { partnerId: staff.partnerId },
+    });
+
+    const answers = await Promise.all(
+      [firstDishId, secondDishId].map((dishId) =>
+        staff.call('put', `/staff/dishes/${dishId}/image`).send({ imageId }),
+      ),
+    );
+
+    expect(answers.map((answer) => answer.status).sort()).toEqual([204, 404]);
+    const imageIds = [
+      await imageOfDish(firstDishId),
+      await imageOfDish(secondDishId),
+    ];
+    expect(imageIds.filter((attached) => attached === imageId)).toHaveLength(1);
+    await expect(
+      owner.menuHistory.count({ where: { partnerId: staff.partnerId } }),
+    ).resolves.toBe(historyBefore + 1);
+  });
+
+  // Prisma closes a transaction after 5 seconds; the disk is asked before one opens.
+  it('attaches an image when the disk takes longer than a transaction may stay open', async () => {
+    const dishId = await createDish();
+    const { imageId } = await uploadImage();
+    jest
+      .spyOn(disk, 'isUploaded')
+      .mockImplementation(
+        () => new Promise((resolve) => setTimeout(() => resolve(true), 5_500)),
+      );
+
+    await staff
+      .call('put', `/staff/dishes/${dishId}/image`)
+      .send({ imageId })
+      .expect(204);
+
+    await expect(imageOfDish(dishId)).resolves.toBe(imageId);
+  }, 15_000);
+
   // AC12 of ML-0016 — another restaurant's dish is not found
   it.each(['dishes', 'categories'])(
     "answers 404 for another restaurant's %s",
@@ -242,6 +287,10 @@ describe("a dish's and a category's photo, on the real application", () => {
       const atA2 = (
         await staff.callAsAnnaAtA2('post', '/staff/images').expect(201)
       ).body.data.id as string;
+      // Uploaded, so only the record is what is not found here.
+      disk.markUploaded(
+        (await owner.image.findUniqueOrThrow({ where: { id: atA2 } })).fileId,
+      );
 
       await staff
         .callAsAnnaAtA2('put', `/staff/${resource}/${recordId}/image`)

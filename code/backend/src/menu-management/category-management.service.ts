@@ -283,10 +283,15 @@ export class CategoryManagementService {
    * nothing points at it any more, and nothing is deleted from the disk (ADR-0024, as
    * noted in ML-0017).
    */
-  setImage(editor: Editor, categoryId: string, imageId: string): Promise<void> {
+  async setImage(
+    editor: Editor,
+    categoryId: string,
+    imageId: string,
+  ): Promise<void> {
+    const uploaded = await this.imageService.findUploadedImage(imageId);
     return this.transaction.run(async () => {
       const category = await this.findCategoryOrThrow(categoryId);
-      const image = await this.imageService.confirmUpload(imageId);
+      const image = await this.imageService.confirmUpload(uploaded);
       const after = await this.categories.setImage(categoryId, imageId);
       await this.menuHistory.record(
         editor,

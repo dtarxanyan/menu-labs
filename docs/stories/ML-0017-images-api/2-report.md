@@ -19,8 +19,8 @@ last_updated: 2026-11-18
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -193,7 +193,21 @@ Notes:
 - **Step 5 — four live dishes without a photo, not two or three:** Eggplant salad,
   Harissa, Lavash chips and Gata — no free photo of one such dish alone was found (the
   candidates showed other food, or several dishes). The developer may add theirs:
-  a file in `demo-photos/` and a `photo` in `demo-menus.ts`. <!-- deviations from the plan, story, or (if any) parent spec -->
+  a file in `demo-photos/` and a `photo` in `demo-menus.ts`.
+- **Review — step 3 of 5 changed: the disk is asked before the transaction.** Prisma
+  closes an interactive transaction after 5 seconds and Cloudflare is waited on for 10,
+  so a slow answer gave 500 instead of 502 and held a connection. `ImageService.confirmUpload`
+  is split: `findUploadedImage(imageId)` (pending row, disk check — 404 / 400 / 502)
+  runs before `transaction.run`; `confirmUpload(image)` inside it marks the image ready
+  only while it is still pending (`updateManyAndReturn`), else 404 — so two requests
+  attaching one image at once attach it once. A side effect: a request naming both a
+  record not found and an image not uploaded now answers 400, not 404. nest-dev's unit
+  of work rule now names a call to an outside service beside hashing. Tests: one image
+  asked for by two dishes at once; a disk slower than 5 seconds; another restaurant's
+  record test now uploads its image so only the record is missing.
+- **Review — docs:** the images module's description of `ImageService` rewritten as a
+  list (a code span was broken across lines); a comment in `menu-category.repository.ts`
+  rejoined. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

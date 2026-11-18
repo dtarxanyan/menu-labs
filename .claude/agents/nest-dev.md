@@ -454,8 +454,9 @@ await this.transaction.run(async () => {
 - **Statements inside are awaited one after another, never with `Promise.all`.** They
   share one connection, and side by side under different scopes one could set its scope
   between another's setting and its query.
-- Slow work that needs no database — hashing a password — is done **before** `run`, so
-  the transaction stays short.
+- Slow work that needs no database — hashing a password, a call to an outside service —
+  is done **before** `run`, so the transaction stays short. Prisma closes an interactive
+  transaction after 5 seconds, and an outside service may take longer (found in ML-0017).
 
 **How a request gets its scope** (ML-0004,
 [ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)):

@@ -49,8 +49,7 @@ export interface MenuCategoryRepository {
   /**
    * The places of `menuId` in order, each with its category and the category's dishes in
    * order — deleted categories and dishes left out — and each one's photo file, in one
-   * query: what one menu page
-   * reads (SPEC-0002, FR14, FR20).
+   * query: what one menu page reads (SPEC-0002, FR14, FR20).
    */
   listForMenu(menuId: string): Promise<PlaceWithCategoryAndDishes[]>;
 

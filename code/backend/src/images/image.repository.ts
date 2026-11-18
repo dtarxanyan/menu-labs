@@ -13,8 +13,11 @@ export interface ImageRepository {
    */
   findPendingImage(imageId: string): Promise<Image | null>;
 
-  /** Marks a pending image's upload confirmed. */
-  markReady(imageId: string): Promise<Image>;
+  /**
+   * Marks the image ready while it is still pending, in one statement; null when it is not
+   * any more — another request confirmed it first.
+   */
+  markReady(imageId: string): Promise<Image | null>;
 }
 
 export const imageRepositoryToken = Symbol('ImageRepository');
