@@ -32,7 +32,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | `pages/links` on an unknown restaurant's address | ✅ | ✅ |
 | 2 | Default image proportions: dish 16:10, category 21:9 | ✅ | ✅ |
 | 3 | Demo: a description and a photo for every dish | ✅ | ✅ |
-| 4 | `customers` groundwork | — | — |
+| 4 | `customers` groundwork | ✅ | ✅ |
 | 5 | The sections in `shared` | — | — |
 | 6 | The home page | — | — |
 | 7 | The menu page | — | — |
@@ -90,6 +90,29 @@ Notes:
 
 ### Step 4 — `customers` groundwork
 Notes:
+- Dependencies added to `customers`: `next-intl`, `server-only`, Tailwind
+  (`@tailwindcss/postcss`, `tailwindcss`), `country-flag-icons`; Testing Library's
+  jest-dom and user-event for the tests. `next.config.js` gains the next-intl plugin and
+  `transpilePackages`, as `partners`.
+- As in `partners`: the shared theme, the root layout (`connection()`, `<html lang>`,
+  `NextIntlClientProvider`), `error.tsx`, the language cookie, request config and switcher
+  (copied — apps own their behaviour), settings checked in `instrumentation.ts`.
+- Settings are server-only: `INTERNAL_API_ADDRESS`, `REQUEST_HOST_HEADER`
+  (`.env.example`; a developer's `.env` copied from it). No browser settings yet.
+- `api/server-api-client.ts` (`import 'server-only'`): the SDK client for the request —
+  the internal address, the request's `host` as the request host, the cookie's language,
+  `sendCookies: false`.
+- The Nx starter page and `specs/` removed; tests in `tests/unit/`, setup in
+  `tests/support/`. Until the home page (step 6 of 8), `/` is Next's own 404.
+- Tests (28): settings, stopping without them, languages, request config, the switcher,
+  the error page, and the server client (internal address, the guest's host, no cookies,
+  `Accept-Language` from the cookie, Armenian first; no host refused). `yarn nx build
+  customers` passes (Next's type check included; the app has no `typecheck` target).
+- Docs: `react-dev.md` — Component Structure, State Management, API Integration, Settings,
+  Translations, Next.js Server Rendering (the open list for `customers` is decided),
+  Error Handling, Testing; `local-development.md` — `code/customers/.env`.
+- Starting `yarn nx dev customers` was not checked by Claude: the safety classifier
+  refused the run that stops the server and moves `.env` aside. Left to the developer.
 
 ### Step 5 — The sections in `shared`
 Notes:

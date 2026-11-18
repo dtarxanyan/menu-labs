@@ -159,6 +159,7 @@ clone, copy them once:
 ```bash
 cp code/backend/.env.example code/backend/.env
 cp code/partners/.env.example code/partners/.env
+cp code/customers/.env.example code/customers/.env
 ```
 
 Then fill in your own secrets, when a setting needs one — never a production key. A
@@ -250,6 +251,20 @@ server at request time — never baked into the build — and both are required:
 
 The server stops at startup with "Missing required settings" if one is missing, and with
 "Invalid settings" if the template lacks `{pageHost}`.
+
+## Configuration — `code/customers/.env`
+
+Copied from `code/customers/.env.example`, local values only, no secrets
+([react-dev.md](agents/react-dev.md), Settings in the Next apps). Read on the server at
+request time, both required, and neither ever reaches the browser — the guest's pages are
+built on the server (ML-0018):
+
+- `INTERNAL_API_ADDRESS` (`http://localhost:3000/api`) — where the server calls the API
+  while it builds a page. On AWS the API's internal address;
+- `REQUEST_HOST_HEADER` (`x-request-host`) — the header naming the address the guest
+  opened, the same as the API's.
+
+The server stops at startup with "Missing required settings" if one is missing.
 
 ## Configuration — `code/admin/public/config.json`
 

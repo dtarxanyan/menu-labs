@@ -1,0 +1,14 @@
+{
+  "languageSwitcher": {
+    "label": "Language"
+  },
+  "languageNames": {
+    "hy": "Հայերեն",
+    "en": "English",
+    "ru": "Русский"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "tryAgain": "Try again"
+  }
+}

@@ -122,6 +122,13 @@ folders by feature (`home/`, `language/`, `settings/`, `api/`, and `app/` for th
 named exports, one exported component per file. A Vite SPA has no server components, so
 `'use client'` does not apply.
 
+**`code/customers/` follows the `partners` rules** (decided 2026-11-18, planning ML-0018) —
+thin pages, folders by feature (`home/`, `menu/`, `not-found/`, `language/`,
+`settings/`, `api/`), kebab-case files, named exports. Server components by default;
+client ones only where the browser is needed: the language switcher, the category bar,
+the menu's view (it holds the guest's photos-or-list choice), the view switch, the menus
+sheet, the moving photo.
+
 ---
 
 ### State Management
@@ -135,6 +142,11 @@ named exports, one exported component per file. A Vite SPA has no server compone
 
 **`code/admin/` the same** (decided 2026-11-10, planning ML-0010): local state only, and
 React contexts for the settings from `config.json` and for the SDK client.
+
+**`code/customers/` the same** (decided 2026-11-18, planning ML-0018): local state only, no
+store and no server-state library — the server reads the data while it renders. The
+guest's choice of view lives in the menu view's state, and in a `menuView` cookie the
+server reads on the next visit.
 
 Still open, for the other apps:
 - Local state only (`useState`), or a global store (Redux, Zustand, Jotai)?
@@ -179,10 +191,23 @@ Still open, for the other apps:
 - Is there a centralized API client (e.g. axios instance with base URL + auth header)?
 - Where do API calls live — inside components, in custom hooks, or in a service layer?
 - How are loading and error states handled consistently?
-- **Guest app:** which fetches happen on the server during render and which in the
-  browser, and how is the same client used in both places without leaking a server-only
-  credential into the bundle?
-- Partner and restaurant come from the address the app is served on — `<partner-domain>/<restaurant>`, or the restaurant's own domain ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md)). How the client reads them and passes them on is still undefined.
+- **Edit mode in the guest app** (ML-0019): the browser's client, its settings and its
+  cookies.
+
+**`code/customers/` reads the API on the server, while it renders** (decided 2026-11-18,
+planning ML-0018):
+- **The page loads its data:** `page.tsx` calls a load function of its feature
+  (`menu/load-menu-page.ts`), which calls the SDK and gives `null` for the API's 404 —
+  the page then calls `notFound()`. Any other failure throws, to `error.tsx`. No Route
+  Handlers, no Server Actions.
+- **One client per request, on the server only:** `api/server-api-client.ts` starts with
+  `import 'server-only'`, so it can never reach the browser's bundle. Its address is
+  `INTERNAL_API_ADDRESS`; the request host is the address the guest opened (the request's
+  `host` header) — the API resolves partner and restaurant from it, as for every caller
+  (ADR-0012, ADR-0016); the language is the page's, for `Accept-Language`.
+- **No cookies are sent.** The server render asserts nobody (ADR-0013, ADR-0023): it reads
+  only open endpoints, which answer what any guest may see. A registered guest's pages
+  will decide how a person's sign-in reaches the API — with their spec.
 
 ---
 
@@ -203,6 +228,14 @@ Still open, for the other apps:
   The browser fills it with `window.location.hostname`, so it works on any host the page
   is served on — a partner domain, a restaurant's subdomain or its own domain
   ([ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)).
+
+---
+
+**`code/customers/`** (decided 2026-11-18, planning ML-0018) — the same rules, with
+server settings only: `INTERNAL_API_ADDRESS` (locally `http://localhost:3000/api`, on AWS
+the API's internal address) and `REQUEST_HOST_HEADER`, checked as the server starts and
+never handed to the browser. The browser gets settings when edit mode first calls the
+API from it (ML-0019).
 
 ---
 
@@ -324,6 +357,11 @@ in their first story.
   `code/partners/intl/common/<lang>.json`.
 - **Every text a person sees is a key** in those files, never a string in the code.
 
+**`code/customers/` the same as `partners`** (decided 2026-11-18, planning ML-0018):
+next-intl, cookie `language`, Armenian first (SPEC-0002, FR17), `intl/<page>/<lang>.json`
+and `intl/common/`. The menu's own texts come from the API in the page's language, else
+the restaurant's.
+
 **Decided for `code/admin/`** (2026-11-10, planning ML-0010) — the same rules, on a SPA:
 
 - **Library: `use-intl`** — next-intl's own core for plain React: the same text format
@@ -361,20 +399,21 @@ framework and the hosting, not the idioms).
   browser needs are handed to it (Settings in the Next apps).
 - **No streaming or Suspense** — one rendered response.
 
-Still open, for `code/customers/` (the guest menu) — _Pattern: TBD — ask the user._:
-- Server Components by default with client islands, or client components throughout?
-- Where does server-side data fetching live — the page/layout itself, or a server-side
-  data layer?
-- **How does the end user's credential reach NestJS from the server render** — forward the
-  browser's cookie or token, or a service credential plus an asserted user? This is an
-  open question in the ADR and must be answered before the first authenticated page.
-- Is any page cached — full route cache, ISR, `revalidate`? If yes, how is the key made
-  from partner + restaurant, and what invalidates it when the menu changes?
-- Are Route Handlers / server actions used at all, or does every write go straight to the
-  NestJS API from the client?
-- How are runtime environment values read on the server, and how is it enforced that none
-  of them end up in the client bundle?
-- Streaming and Suspense — used, or a single rendered response?
+**Decided for `code/customers/`** (2026-11-18, planning ML-0018):
+
+- **Server components by default, client islands** where the browser is needed
+  (Component Structure).
+- **Data is read on the server, in the page** — API Integration.
+- **The server sends no person's credential**: only open endpoints, no cookies (API
+  Integration).
+- **Nothing is cached** — `connection()` in the root layout; no full route cache, ISR or
+  `revalidate` (SPEC-0002, FR13). A cache would have to be keyed by partner and
+  restaurant (Key constraints).
+- **No Route Handlers, no Server Actions.** Edits go from the browser straight to the API
+  (ADR-0023, ML-0019).
+- **Runtime values** are read on the server at request time; the server-only ones live
+  in files that import `server-only`.
+- **No streaming or Suspense** — one rendered response.
 
 ---
 
@@ -422,6 +461,11 @@ Still open:
 - **An unknown address** gets Next's default 404. What a partner domain answers at its
   root is an open question of
   [ADR-0016](../../docs/architecture/adr/ADR-0016-restaurant-subdomains.md).
+
+**`code/customers/`** (decided 2026-11-18, planning ML-0018) — the same `error.tsx`; and its
+own `not-found.tsx`, the 404 of an unknown or unpublished restaurant or menu (SPEC-0002,
+FR16, FR33): HTTP 404, "404" in the page's language, a link to the partner's page from
+`GET /api/pages/links`.
 
 **`code/admin/`** (decided 2026-11-10, planning ML-0010) — the same, on a SPA:
 - **API errors show in place**, no toasts; no answer, a 5xx or a code with no text →
@@ -512,6 +556,12 @@ Testing Library, user-event and jest-dom; the Nx starter test goes with the star
   its cookies is covered in parts by each side's unit tests and walked whole by hand in
   the test phase. How end-to-end runs is decided separately.
 
+**A server-rendered page in `code/customers/`** (decided 2026-11-18, planning ML-0018) is
+tested in its parts: its load functions with a fake SDK client (the request's address,
+language and no cookies; the API's 404 → `null`), its views and the shared sections with
+made-up data, the cookies of the language and the view. `server-only` and `next/headers`
+are replaced with `vi.mock`. The thin page itself and the real 404 status are walked by
+hand in the test phase.
+
 Still open:
-- How a server-rendered page is tested in the guest app.
 - End-to-end testing.
