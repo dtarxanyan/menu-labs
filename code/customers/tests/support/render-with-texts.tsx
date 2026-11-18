@@ -4,13 +4,16 @@ import type { ReactElement } from 'react';
 import commonInArmenian from '../../intl/common/hy.json';
 import commonInEnglish from '../../intl/common/en.json';
 import commonInRussian from '../../intl/common/ru.json';
+import homeInArmenian from '../../intl/home/hy.json';
+import homeInEnglish from '../../intl/home/en.json';
+import homeInRussian from '../../intl/home/ru.json';
 import type { Language } from '@/language/languages';
 
 /** The real texts of every page, by language, as the request config loads them. */
 export const textsByLanguage = {
-  hy: { common: commonInArmenian },
-  en: { common: commonInEnglish },
-  ru: { common: commonInRussian },
+  hy: { common: commonInArmenian, home: homeInArmenian },
+  en: { common: commonInEnglish, home: homeInEnglish },
+  ru: { common: commonInRussian, home: homeInRussian },
 };
 
 /** Renders a client component with the real texts of one language, as the layout does. */

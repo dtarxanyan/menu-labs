@@ -34,7 +34,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 3 | Demo: a description and a photo for every dish | ✅ | ✅ |
 | 4 | `customers` groundwork | ✅ | ✅ |
 | 5 | The sections in `shared` | ✅ | ✅ |
-| 6 | The home page | — | — |
+| 6 | The home page | ✅ | ✅ |
 | 7 | The menu page | — | — |
 | 8 | The 404 page | — | — |
 
@@ -144,6 +144,19 @@ Notes:
 
 ### Step 6 — The home page
 Notes:
+- `app/page.tsx` loads through `loadHomePage(await serverApiClient())` — the API's 404 →
+  `notFound()`, any other failure thrown to `error.tsx` — and draws `HomeView`: `Header`
+  (the restaurant's name, the switcher, the name as the title) and `MenuList` by the
+  answer's variants; each menu links to `/menu/<slug>` (`menu/menu-address.ts`, shared
+  with the menu page). Title "Меню" from `intl/home`; "Menu coming soon" in three
+  languages.
+- `tests/support/fake-api-client.ts`: a client whose guest functions are `vi.fn()`.
+- Tests (9 new, 37 in `customers`): `loadHomePage` (200 → data, 404 → null, 500 and no
+  answer → thrown), `HomeView` (menus in order as links, "coming soon" in English and
+  Armenian, the switcher), `menuAddress`.
+- Checked by Claude on the running app: `demo.menulabs.localhost:4300/` answers 200 with
+  Demo's three menus, in Armenian with no cookie and in Russian with `language=ru`;
+  `nosuch.menulabs.localhost:4300/` answers 404 (Next's own page until step 8 of 8).
 
 ### Step 7 — The menu page
 Notes:
