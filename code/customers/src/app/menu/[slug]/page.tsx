@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { serverApiClient } from '@/api/server-api-client';
 import { loadMenuPage } from '@/menu/load-menu-page';
 import { MenuView } from '@/menu/menu-view';
@@ -10,18 +10,24 @@ import {
   menuViewFromCookie,
 } from '@/menu/menu-view-cookie';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const translate = await getTranslations('menu');
-  return { title: translate('pageTitle') };
+// Once per request: the title and the page read the same menu (react-dev.md, Next.js
+// Server Rendering).
+const loadMenuPageOnce = cache(async (slug: string) =>
+  loadMenuPage(await serverApiClient(), slug),
+);
+
+type MenuPageProps = { params: Promise<{ slug: string }> };
+
+/** The menu's own name on the tab, so two menus open side by side are told apart. */
+export async function generateMetadata({
+  params,
+}: MenuPageProps): Promise<Metadata> {
+  const page = await loadMenuPageOnce((await params).slug);
+  return page ? { title: page.menu.menu.name } : {};
 }
 
-export default async function MenuPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const page = await loadMenuPage(await serverApiClient(), slug);
+export default async function MenuPage({ params }: MenuPageProps) {
+  const page = await loadMenuPageOnce((await params).slug);
   if (!page) {
     notFound();
   }

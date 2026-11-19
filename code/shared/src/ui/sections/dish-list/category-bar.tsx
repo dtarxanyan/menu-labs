@@ -49,14 +49,20 @@ export function CategoryBar({
     });
   }, []);
 
-  // The current category follows the page's scroll.
+  // The ids alone, so a new array of the same categories — every render of the page —
+  // does not set the listeners again.
+  const categoryIds = categories.map(({ id }) => id).join('\n');
+
+  // The current category follows the page's scroll — and is found at once, for a page
+  // opened or reloaded part way down.
   useEffect(() => {
+    const ids = categoryIds.split('\n');
     let scheduled = false;
     const markCurrent = () => {
       scheduled = false;
       const line = (barRef.current?.getBoundingClientRect().bottom ?? 0) + 2;
-      let current = categories[0]?.id;
-      for (const { id } of categories) {
+      let current = ids[0];
+      for (const id of ids) {
         const start = startOf(id);
         if (start && start.getBoundingClientRect().top <= line) {
           current = id;
@@ -72,12 +78,13 @@ export function CategoryBar({
     };
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', updateArrows);
+    schedule();
     updateArrows();
     return () => {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', updateArrows);
     };
-  }, [categories, updateArrows]);
+  }, [categoryIds, updateArrows]);
 
   // The current chip is kept in view, in the middle of the bar.
   useEffect(() => {

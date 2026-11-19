@@ -19,8 +19,8 @@ last_updated: 2026-11-19
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -213,6 +213,18 @@ Notes:
 - **Step 7 of 8 — the view switch's look is in `shared`** (`ui/view-switch.tsx`), not in
   `customers` as the plan placed it: it is a component that only presents; the choice and
   its cookie stay in `customers`' `MenuView`.
+- **Review — steps 5 and 7 of 8 changed (5 findings, all fixed):**
+  - the category bar marks the current category at once, not only after the first
+    scroll — a page reloaded part way down showed the first chip (test added);
+  - its listeners hang on the categories' ids, not the array the page draws anew each
+    render;
+  - a list row's photo is 80 px, so the 160-px thumbnail is sharp on a double-density
+    screen (was 96 px);
+  - `DishList` says the page must give it 16 px of side padding (its covers and bar reach
+    the edges through it);
+  - the menu page's tab shows the menu's name: `generateMetadata` and the page read the
+    menu once through React's `cache` (`loadMenuPageOnce`) — a new pattern, recorded in
+    `react-dev.md` (Next.js Server Rendering); `intl/menu` loses its `pageTitle`.
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues

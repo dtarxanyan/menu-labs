@@ -105,6 +105,37 @@ describe('DishList', () => {
     expect(chips[1]).not.toHaveAttribute('aria-current');
   });
 
+  // ML-0018 review: a page opened or reloaded part way down
+  it('marks the category already under the bar as soon as the bar appears', () => {
+    vi.stubGlobal('requestAnimationFrame', (draw: FrameRequestCallback) => {
+      draw(0);
+      return 0;
+    });
+    // The bar ends at 50 px; Breakfast's cover has gone above it, Salads' heading just
+    // reached it.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        const top = this.closest('[data-category="breakfast"]')
+          ? -300
+          : this.closest('[data-category="salads"]')
+            ? 40
+            : 0;
+        return {
+          top,
+          bottom: this.matches('.sticky') ? 50 : top + 100,
+        } as DOMRect;
+      },
+    );
+
+    renderList([breakfast, salads]);
+
+    expect(screen.getByRole('link', { name: 'Салаты' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    vi.unstubAllGlobals();
+  });
+
   it("scrolls a chip's category up to the bar, staying on the page", async () => {
     const scrollTo = vi
       .spyOn(window, 'scrollTo')

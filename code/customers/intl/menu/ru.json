@@ -1,5 +1,4 @@
 {
-  "pageTitle": "Меню",
   "nothingRightNow": "Сейчас в этом меню ничего нет",
   "dishCount": "{count, plural, one {# блюдо} few {# блюда} many {# блюд} other {# блюда}}",
   "categoryBar": {

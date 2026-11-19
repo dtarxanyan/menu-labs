@@ -32,8 +32,9 @@ export function StandardDish({
     return (
       <article className="flex items-center gap-3.5 border-b py-3">
         {image && (
+          // 80 px: the 160-px thumbnail stays sharp on a screen of double density.
           <div
-            className="w-24 shrink-0 overflow-hidden rounded-md"
+            className="w-20 shrink-0 overflow-hidden rounded-md"
             style={{ aspectRatio: `${image.width} / ${image.height}` }}
           >
             <MenuImage

@@ -414,6 +414,10 @@ framework and the hosting, not the idioms).
 - **Runtime values** are read on the server at request time; the server-only ones live
   in files that import `server-only`.
 - **No streaming or Suspense** — one rendered response.
+- **A page and its `generateMetadata` read the same data once** (decided 2026-11-19, ML-0018
+  review): the page's load function wrapped in React's `cache` at the top of `page.tsx`
+  (`loadMenuPageOnce`) — `cache` keeps an answer for one request only, so nothing is
+  shared between requests or restaurants.
 
 ---
 

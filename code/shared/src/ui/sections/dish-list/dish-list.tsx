@@ -35,7 +35,11 @@ const dishListVariants: Record<
   standard: StandardDishList,
 };
 
-/** A menu's categories and their dishes, drawn by the restaurant's chosen variant (SPEC-0002, FR29). */
+/**
+ * A menu's categories and their dishes, drawn by the restaurant's chosen variant
+ * (SPEC-0002, FR29). Its covers and category bar reach the screen's edges through the
+ * page's side padding, so the page gives it exactly 16 px (`px-4`) on each side.
+ */
 export function DishList({
   variant,
   ...props

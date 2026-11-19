@@ -1,5 +1,4 @@
 {
-  "pageTitle": "Menu",
   "nothingRightNow": "Nothing in this menu right now",
   "dishCount": "{count, plural, one {# dish} other {# dishes}}",
   "categoryBar": {
