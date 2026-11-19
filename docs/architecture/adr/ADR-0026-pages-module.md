@@ -9,6 +9,12 @@
 > partner and the restaurant's slug an address names; the restaurant itself is found by
 > `auth`. The rest stands.
 
+> **Note, 2026-11-19 (ML-0018).** `GET /api/pages/links` is answered on an address under a
+> partner's domain that names no restaurant too, with the `partner` block alone — the 404
+> page links to it. Every other endpoint there answers 404, as before; the request runs in
+> the partner's scope as a third kind of address (`nest-dev.md`, Permission / Role
+> System). The rest stands.
+
 ## Context
 
 The product's pages live in four apps on two kinds of address

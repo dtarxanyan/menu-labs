@@ -9,25 +9,34 @@ created: 2026-11-14
 
 # ML-0018: The guest's pages
 
-**Scope:** frontend — `code/customers/`, `code/shared/` (components, SDK)
+**Scope:** frontend — `code/customers/`, `code/shared/` (components, SDK); backend — the
+page links on an unknown restaurant's address, the image proportions; the seed (Demo)
 
 ## What to build
 What a guest sees, rendered on the server by `customers` with no cache (SPEC-0002
-FR13–FR17, FR29, FR32, FR33).
+FR13–FR17, FR29, FR32, FR33), mobile first, as agreed on the mock-up (ML-0018 planning).
 
-- **Groundwork for `customers`** as for `partners`: settings, the API through the SDK,
-  translations, the error page, tests — and the patterns `react-dev.md` still lacks for
-  it (Server and client components, data loading).
+- **Groundwork for `customers`** as for `partners`: server-only settings, the API read
+  through the SDK on the server while the page renders, translations, the error page,
+  tests — and the patterns `react-dev.md` lacked for it.
 - **Home page** `/`: the restaurant's name, a language switcher, its published menus as
   links; "Menu coming soon" with none.
-- **Menu page** `/menu/<slug>`: the menu's name, a language switcher, its categories with
-  their dishes and photos; "Nothing in this menu right now" with none.
+- **Menu page** `/menu/<slug>`: the restaurant's name linking home, a language switcher,
+  the menu's name; a sticky category bar; each category a still cover from edge to edge
+  with its name and number of dishes; each dish with its photo, name, price and
+  description — as large photos or a list, the guest's choice, remembered; the photos
+  move softly inside their frames; "Nothing in this menu right now" with none. A bottom
+  bar holds the menus sheet — another menu in one tap — and the view switch.
 - **Components** in `@menu-labs/shared/ui`, each drawn by the restaurant's chosen
   variant — one each for now — with room on a dish for labels later.
 - **404:** an unknown or unpublished restaurant, an unpublished or deleted menu — HTTP 404
-  and a plain page in three languages, with a link to the partner's page.
+  and one plain page in the page's language, with a link to the partner's page.
 - **Languages:** Armenian first, English and Russian, remembered; a text with none in the
   page's language shows in the restaurant's.
+- **The API around it:** the page links answered on an address naming no restaurant (the
+  partner's alone); the menu answers carry each kind's image proportion; the default
+  proportions are a dish 16:10 and a category 21:9.
+- **Demo Restaurant:** a description for every dish and a photo for every live one.
 
 ## Acceptance criteria
 - [ ] AC1 — GIVEN Demo Restaurant's menus, WHEN `demo.menulabs.localhost:4300/menu/<slug>` opens, THEN the categories and dishes a guest may see show, in order, with photos (spec AC9, AC6 on the page)

@@ -20,8 +20,8 @@ last_updated: 2026-11-19
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | skipped (developer) |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -225,6 +225,15 @@ Notes:
   - the menu page's tab shows the menu's name: `generateMetadata` and the page read the
     menu once through React's `cache` (`loadMenuPageOnce`) — a new pattern, recorded in
     `react-dev.md` (Next.js Server Rendering); `intl/menu` loses its `pageTitle`.
+- **Test phase skipped — the developer's decision (2026-11-19).** Not run: the test
+  skill's map of every acceptance criterion to its test and the manual pass on the running
+  app. What exists instead: each step's tests (backend 606 integration, `customers` 65,
+  `shared` 97 unit) and the checks done on the running app while building (Demo's home
+  and menu pages, 404 on an unknown restaurant and menu, the menu's tab title).
+- **Document — docs brought up to date:** the story's scope and "What to build" rewritten
+  to what was built; SPEC-0002 1.8 closes §14 (the 404 page's link); a note in ADR-0026
+  (links on an address naming no restaurant); `infrastructure.md` names `customers`'
+  settings.
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues

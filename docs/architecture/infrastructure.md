@@ -144,7 +144,10 @@ hard to reverse, an ADR — before any Terraform is written against it.
   `RESTAURANT_ADMIN_ADDRESS_TEMPLATE` `https://{restaurantAddress}/admin`,
   `API_ADDRESS_TEMPLATE` `https://{address}/api` (ML-0013), and `APP_ENV` is `dev`, `stage` or `prod` — never `local`, which turns
   cross-origin calls on (ML-0009). The `partners` app needs `API_ADDRESS_TEMPLATE`
-  (`https://{pageHost}/api`) and `REQUEST_HOST_HEADER`. The admin, static on S3, reads
+  (`https://{pageHost}/api`) and `REQUEST_HOST_HEADER`. The `customers` app needs
+  `INTERNAL_API_ADDRESS` — the API's address on the internal network, which its server
+  calls while it renders a page — and `REQUEST_HOST_HEADER`; neither reaches the browser
+  (ML-0018). The admin, static on S3, reads
   the same two from `/admin/config.json` beside its files; the deploy writes that file
   for each environment, since one build serves them all (ML-0010). `/admin` with no
   trailing slash — where the API sends a person (SPEC-0001, FR19) — must reach the

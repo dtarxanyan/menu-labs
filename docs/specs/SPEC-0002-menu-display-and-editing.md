@@ -2,9 +2,9 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.7
+version: 1.8
 created: 2026-11-13
-updated: 2026-11-18
+updated: 2026-11-19
 ---
 
 # SPEC-0002: Menu display and editing
@@ -374,10 +374,10 @@ request and answer shapes are settled in the plan.
   open, decided at the first case that needs it.
 
 ## 14. Open questions
-- How the 404 page on an address that resolves to no restaurant gets the partner's page
-  address, since `GET /api/pages/links` cannot resolve such an address — and how
-  `pages/links` answers for an unpublished restaurant without revealing it exists.
-  Decided in the plan.
+None. Closed: how the 404 page on an address naming no restaurant gets the partner's page
+— `GET /api/pages/links` answers there with the partner's links alone, and every other
+endpoint there answers 404; an unpublished restaurant's links stay as they were, since
+its staff need them (ML-0018 planning, 2026-11-18).
 
 ## 15. References
 
@@ -403,3 +403,4 @@ request and answer shapes are settled in the plan.
 | 1.5 | 2026-11-15 | §11: two menus created at once with one slug — the second gets 409 `menuAddressTaken`; §13: soft delete and the other patterns ML-0015 needed are decided, in `nest-dev.md`; §14: the order question closed — a whole-number position from 1, the others shifted, no fractional keys (decided planning ML-0015) (documentation audit of ML-0015) |
 | 1.6 | 2026-11-15 | §3, §5, FR23, FR24, AC5, AC19, AC21: an item's place in order is its *sort order*, not its position — "position" is the kitchen station of the glossary; no requirement changes (developer's decision, ML-0022) |
 | 1.7 | 2026-11-18 | §8: image proportions, a restaurant's own per kind; §9: the image upload; §13: images on a disk of the `storage` module (ADR-0029). No requirement changes (developer's decisions, ML-0017) |
+| 1.8 | 2026-11-19 | §14: the 404 page's link to the partner decided — `pages/links` answers on an address naming no restaurant with the partner's links alone. No requirement changes (developer's decision, ML-0018) |
