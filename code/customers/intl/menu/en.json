@@ -1,0 +1,17 @@
+{
+  "pageTitle": "Menu",
+  "nothingRightNow": "Nothing in this menu right now",
+  "dishCount": "{count, plural, one {# dish} other {# dishes}}",
+  "categoryBar": {
+    "categories": "Categories",
+    "previous": "Previous categories",
+    "next": "More categories"
+  },
+  "menus": "Menus",
+  "homePage": "Home page",
+  "view": {
+    "label": "View",
+    "photos": "Large photos",
+    "list": "List"
+  }
+}

@@ -86,4 +86,6 @@ export type {
   AttachImageRequestBody,
   CreatedImageData,
   ImageAddresses,
+  ImageProportion,
+  ImageProportions,
 } from '@menu-labs/shared/api/images/images-types';

@@ -1,0 +1,17 @@
+{
+  "pageTitle": "Меню",
+  "nothingRightNow": "Сейчас в этом меню ничего нет",
+  "dishCount": "{count, plural, one {# блюдо} few {# блюда} many {# блюд} other {# блюда}}",
+  "categoryBar": {
+    "categories": "Категории",
+    "previous": "Предыдущие категории",
+    "next": "Ещё категории"
+  },
+  "menus": "Меню",
+  "homePage": "Главная",
+  "view": {
+    "label": "Вид",
+    "photos": "Большие фото",
+    "list": "Списком"
+  }
+}

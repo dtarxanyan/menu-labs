@@ -21,6 +21,19 @@ export type ImageAddresses = {
   full: string;
 };
 
+/** A proportion as two whole numbers: 16 and 10 for 16:10. */
+export type ImageProportion = { width: number; height: number };
+
+/**
+ * The proportion each kind of photo is cut to here — the restaurant's own, else the
+ * default — once per answer, so a page shapes every frame before its photo arrives
+ * (ML-0018 planning).
+ */
+export type ImageProportions = {
+  dish: ImageProportion;
+  category: ImageProportion;
+};
+
 /**
  * `PUT /api/staff/dishes/:id/image`, `PUT /api/staff/categories/:id/image` — the image
  * whose file the browser has uploaded; 400 `imageNotUploaded` on `imageId` while it is not.

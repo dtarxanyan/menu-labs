@@ -7,7 +7,7 @@ import {
 } from './languages';
 
 /** Each folder of intl/ is one namespace of texts (react-dev.md, Translations). */
-export const messageFolders = ['common', 'home'] as const;
+export const messageFolders = ['common', 'home', 'menu'] as const;
 
 async function loadMessages(language: Language) {
   const namespaces = await Promise.all(

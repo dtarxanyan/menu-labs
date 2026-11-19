@@ -35,7 +35,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 4 | `customers` groundwork | ✅ | ✅ |
 | 5 | The sections in `shared` | ✅ | ✅ |
 | 6 | The home page | ✅ | ✅ |
-| 7 | The menu page | — | — |
+| 7 | The menu page | ✅ | ✅ |
 | 8 | The 404 page | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -160,6 +160,30 @@ Notes:
 
 ### Step 7 — The menu page
 Notes:
+- **API, first (developer's answer A, 2026-11-19):** the guest and the staff menu carry
+  `imageProportions` `{ dish, category }` once per answer — the restaurant's own, else the
+  default — which the page shapes every frame by before its photo arrives. `readCategories`
+  returns them with the categories; `ImageProportion(s)` in the SDK's images types;
+  api-contracts updated; `menu-reading.spec` checks the defaults in both answers and a
+  restaurant's own 1:1.
+- `app/menu/[slug]/page.tsx`: `loadMenuPage` reads the menu and the restaurant's menus
+  side by side (the menu's 404 → `notFound()`), the `menuView` cookie gives the first
+  view, `MenuView` draws.
+- `MenuView` (client): `Header` (the restaurant's name → `/`), `DishList` with the
+  category cover at `card` and each `Dish` at `card` (photos) or `thumbnail` (list), sized
+  by the proportions; the number of dishes an ICU plural in `intl/menu`; prices through
+  `formatPrice` — "2 500 ֏", grouped by a narrow no-break space, the sign after a no-break
+  space; the bottom bar with the menus sheet (only with more than one menu) and the view
+  switch. The switch changes the view in the browser at once and writes `menuView` for
+  400 days; no request.
+- Tests (21 new: 58 in `customers`, 2 in `shared`): `loadMenuPage` (both read, 404 → null,
+  500 or no answer → thrown), `formatPrice`, `menuViewFromCookie`, `MenuView` (categories
+  and dishes in order with photos at their sizes, numbers, prices, descriptions, the dish
+  named only in Armenian, the empty menu, the list at once with the cookie and no fetch,
+  opening in the remembered view, the menus sheet and its absence with one menu, the name
+  linking home), `ViewSwitch`.
+- Checked by Claude on the running app: `/menu/main` 200 with Demo's categories, covers,
+  dishes, prices and descriptions, the bar and the bottom bar; `/menu/nosuch` 404.
 
 ### Step 8 — The 404 page
 Notes:
@@ -172,6 +196,12 @@ Notes:
   own: the package exports `.tsx` files only. Recorded in `react-dev.md`.
 - **Step 5 of 8 — the category bar's edge fade uses `#000` in a CSS mask**, the only
   literal colour: a mask's colour is never drawn, only its opacity.
+- **Step 7 of 8 — the API carries `imageProportions`** in the guest and staff menu
+  answers, not in the plan: the page needs each frame's shape before its photo, and the
+  answer had only addresses. Option A of three, the developer's choice (2026-11-19).
+- **Step 7 of 8 — the view switch's look is in `shared`** (`ui/view-switch.tsx`), not in
+  `customers` as the plan placed it: it is a component that only presents; the choice and
+  its cookie stay in `customers`' `MenuView`.
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues

@@ -1,0 +1,17 @@
+{
+  "pageTitle": "Մենյու",
+  "nothingRightNow": "Այս պահին այս մենյուում ոչինչ չկա",
+  "dishCount": "{count, plural, other {# ուտեստ}}",
+  "categoryBar": {
+    "categories": "Կատեգորիաներ",
+    "previous": "Նախորդ կատեգորիաները",
+    "next": "Հաջորդ կատեգորիաները"
+  },
+  "menus": "Մենյուներ",
+  "homePage": "Գլխավոր էջ",
+  "view": {
+    "label": "Տեսք",
+    "photos": "Մեծ նկարներ",
+    "list": "Ցուցակ"
+  }
+}

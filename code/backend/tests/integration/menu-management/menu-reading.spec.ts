@@ -18,6 +18,11 @@ import { removeTestPartner } from '../../support/test-data';
 const requestHostHeader = process.env.REQUEST_HOST_HEADER as string;
 const notFound = { statusCode: 404, message: 'notFound' };
 const forbidden = { statusCode: 403, message: 'forbidden' };
+// The proportions of a restaurant that chose none (ML-0018).
+const defaultProportions = {
+  dish: { width: 16, height: 10 },
+  category: { width: 21, height: 9 },
+};
 const defaultVariants = {
   menuList: 'standard',
   header: 'standard',
@@ -271,6 +276,7 @@ describe('reading one menu, on the real application', () => {
               ],
             },
           ],
+          imageProportions: defaultProportions,
           componentVariants: defaultVariants,
         },
       });
@@ -457,6 +463,7 @@ describe('reading one menu, on the real application', () => {
             dishes: [dish(pancakes, 'Բլիթ', 1)],
           }),
         ],
+        imageProportions: defaultProportions,
         componentVariants: defaultVariants,
       },
     });
@@ -499,6 +506,7 @@ describe('reading one menu, on the real application', () => {
           description: 'main նկարագրություն',
         },
         categories: [],
+        imageProportions: defaultProportions,
         componentVariants: defaultVariants,
       },
     });
@@ -605,6 +613,11 @@ describe('reading one menu, on the real application', () => {
       const staffMenu = (await asStaff('main').expect(200)).body.data;
 
       for (const answer of [guest, staffMenu]) {
+        // ML-0018: the frames' shape, once per answer
+        expect(answer.imageProportions).toEqual({
+          dish: { width: 16, height: 10 },
+          category: { width: 21, height: 9 },
+        });
         const [category] = answer.categories;
         // Dish 16:10; category 21:9 — 160 × 9 / 21 = 68.6 and 600 × 9 / 21 = 257.1, rounded.
         expect(category.image).toEqual(addressesOf('photo-hot', 69, 257));
@@ -635,12 +648,17 @@ describe('reading one menu, on the real application', () => {
         data: { ...ownerColumns(), kind: 'dish', width: 1, height: 1 },
       });
 
-      const [category] = (await asGuest('main').expect(200)).body.data
-        .categories;
+      const guest = (await asGuest('main').expect(200)).body.data;
+      const [category] = guest.categories;
 
       expect(category.dishes[0].image).toEqual(
         addressesOf('photo-square', 160, 600),
       );
+      // ML-0018: the restaurant's own proportion shapes its dishes' frames
+      expect(guest.imageProportions).toEqual({
+        dish: { width: 1, height: 1 },
+        category: { width: 21, height: 9 },
+      });
     });
   });
 });

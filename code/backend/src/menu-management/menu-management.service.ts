@@ -3,6 +3,7 @@ import type {
   DeletedMenusData,
   GuestMenuData,
   GuestMenusData,
+  ImageProportions,
   LocalizedTexts,
   StaffMenuCategory,
   StaffMenuData,
@@ -192,7 +193,11 @@ export class MenuManagementService {
       throw new NotFoundError();
     }
     // One reading for both, differing only in the filter (FR20).
-    const categories = await this.readCategories(menu.id, language, restaurant);
+    const { categories, imageProportions } = await this.readCategories(
+      menu.id,
+      language,
+      restaurant,
+    );
     return {
       restaurant: { name: restaurant.name, currency: restaurant.currency },
       menu: {
@@ -216,6 +221,7 @@ export class MenuManagementService {
               price: dish.price,
             })),
         })),
+      imageProportions,
       componentVariants:
         await this.componentVariantService.findChosenVariants(),
     };
@@ -234,6 +240,11 @@ export class MenuManagementService {
     if (!menu) {
       throw new NotFoundError();
     }
+    const { categories, imageProportions } = await this.readCategories(
+      menu.id,
+      language,
+      restaurant,
+    );
     return {
       restaurant: {
         name: restaurant.name,
@@ -247,7 +258,8 @@ export class MenuManagementService {
         ...textsToShow(menu, language, restaurant.language),
         published: menu.published,
       },
-      categories: await this.readCategories(menu.id, language, restaurant),
+      categories,
+      imageProportions,
       componentVariants:
         await this.componentVariantService.findChosenVariants(),
     };
@@ -480,13 +492,17 @@ export class MenuManagementService {
   /**
    * The menu's categories in order with their dishes, each with the reasons a guest does
    * not see it now — an empty list when a guest does (SPEC-0002, FR15; ML-0016 planning).
-   * "Now" is the time of day in the restaurant's own time zone (FR11).
+   * "Now" is the time of day in the restaurant's own time zone (FR11). With them, the
+   * proportion each kind's photos are cut to, for the page's frames (ML-0018 planning).
    */
   private async readCategories(
     menuId: string,
     language: Language | undefined,
     restaurant: RestaurantSettings,
-  ): Promise<StaffMenuCategory[]> {
+  ): Promise<{
+    categories: StaffMenuCategory[];
+    imageProportions: ImageProportions;
+  }> {
     const places = await this.places.listForMenu(menuId);
     const now = timeOfDayIn(restaurant.timeZone, this.clock.now());
     // Once for the whole menu: each kind's proportion, the restaurant's own or the default.
@@ -498,7 +514,7 @@ export class MenuManagementService {
       image
         ? this.imageService.addressesOf(image.fileId, proportions[kind])
         : null;
-    return places.map((place) => {
+    const categories = places.map((place) => {
       const { category } = place;
       const dishes: StaffMenuDish[] = category.dishPlaces.map(
         ({ dish, sortOrder }) => ({
@@ -542,6 +558,7 @@ export class MenuManagementService {
         dishes,
       };
     });
+    return { categories, imageProportions: proportions };
   }
 
   private restaurantInScope(): Promise<RestaurantSettings> {
