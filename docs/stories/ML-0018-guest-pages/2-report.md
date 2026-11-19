@@ -2,7 +2,7 @@
 story: ML-0018
 spec: SPEC-0002
 started: 2026-11-18
-last_updated: 2026-11-18
+last_updated: 2026-11-19
 ---
 
 # Report: ML-0018 The guest's pages
@@ -18,8 +18,8 @@ last_updated: 2026-11-18
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -36,7 +36,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 5 | The sections in `shared` | ✅ | ✅ |
 | 6 | The home page | ✅ | ✅ |
 | 7 | The menu page | ✅ | ✅ |
-| 8 | The 404 page | — | — |
+| 8 | The 404 page | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -187,6 +187,17 @@ Notes:
 
 ### Step 8 — The 404 page
 Notes:
+- `app/not-found.tsx`, every 404 of the app (Next answers it with HTTP 404): it asks
+  `GET /api/pages/links` through the server's client — answered on an address naming no
+  restaurant too (step 1 of 8) — and draws `NotFoundView`: the language switcher, "404",
+  "This page could not be found" in the page's language, and "To the main site" linking
+  to `partner.homeUrl`. Any failure to get the links shows the page without the link.
+- One page for an unknown restaurant, an unpublished one, and an unknown, unpublished or
+  deleted menu — a guest cannot tell which (SPEC-0002, FR16, FR33).
+- `fakeApiClient` names the SDK's `pages.getLinks`, as the SDK does.
+- Tests (7 new, 65 in `customers`): `loadPartnerHomeAddress` (the partner's home, none on
+  404 or no answer), `NotFoundView` (404 with the link, none without, Armenian and Russian
+  with the switcher).
 
 ## Deviations
 - **Step 5 of 8 — the theme scans all of `src/ui/`** (`@source "."`, was `./components`):

@@ -7,7 +7,7 @@ import type { ApiClient, ApiResult } from '@menu-labs/shared/api';
 export function fakeApiClient() {
   const apiClient = {
     public: { menus: { list: vi.fn(), find: vi.fn() } },
-    pages: { links: vi.fn() },
+    pages: { getLinks: vi.fn() },
   };
   return {
     apiClient: apiClient as unknown as ApiClient,

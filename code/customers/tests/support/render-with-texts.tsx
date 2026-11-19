@@ -10,13 +10,31 @@ import homeInRussian from '../../intl/home/ru.json';
 import menuInArmenian from '../../intl/menu/hy.json';
 import menuInEnglish from '../../intl/menu/en.json';
 import menuInRussian from '../../intl/menu/ru.json';
+import notFoundInArmenian from '../../intl/not-found/hy.json';
+import notFoundInEnglish from '../../intl/not-found/en.json';
+import notFoundInRussian from '../../intl/not-found/ru.json';
 import type { Language } from '@/language/languages';
 
 /** The real texts of every page, by language, as the request config loads them. */
 export const textsByLanguage = {
-  hy: { common: commonInArmenian, home: homeInArmenian, menu: menuInArmenian },
-  en: { common: commonInEnglish, home: homeInEnglish, menu: menuInEnglish },
-  ru: { common: commonInRussian, home: homeInRussian, menu: menuInRussian },
+  hy: {
+    common: commonInArmenian,
+    home: homeInArmenian,
+    menu: menuInArmenian,
+    'not-found': notFoundInArmenian,
+  },
+  en: {
+    common: commonInEnglish,
+    home: homeInEnglish,
+    menu: menuInEnglish,
+    'not-found': notFoundInEnglish,
+  },
+  ru: {
+    common: commonInRussian,
+    home: homeInRussian,
+    menu: menuInRussian,
+    'not-found': notFoundInRussian,
+  },
 };
 
 /** Renders a client component with the real texts of one language, as the layout does. */
