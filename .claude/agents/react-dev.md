@@ -513,6 +513,8 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
       components/         shadcn's components: button.tsx, input.tsx, label.tsx, form.tsx…
       theme.css           the theme's CSS variables, Tailwind's @theme, the font imports
       sections/<kind>/    the guest menu's components, one folder per kind (ML-0018)
+      editing/            edit mode's pieces: the edit bar, item tools, the hidden veil,
+                          the edit sheet, the language-tabs, time-window and photo fields (ML-0019)
       bottom-bar.tsx, menus-sheet.tsx, language-select.tsx   ours, beside them
   ```
 - **A section is a kind of component a restaurant picks a variant of** (SPEC-0002, FR29;
@@ -521,6 +523,9 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
   file and one line there. A variant is a whole different look — not a guest's choice such
   as photos or list, which is a prop (`view`). The page's own frame — the bottom bar, the
   menus sheet — is not a kind and has no variants (ML-0018).
+- **Edit mode lays its pieces into the sections through slots** — `tools`, `veil`,
+  `badges`, `after`, `actions`, `photoPlaceholder` — empty on a guest's page, so a section
+  draws the guest's look and the staff's from one component (ML-0019).
 - **The package exports `.tsx` files only** (`./ui/*`): a hook or helper a component alone
   uses sits in that component's file, not exported (ML-0018).
 - **Theme's `@source "."`** scans all of `src/ui/`, so every app builds the classes of

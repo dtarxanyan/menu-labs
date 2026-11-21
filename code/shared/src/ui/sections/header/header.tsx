@@ -10,6 +10,8 @@ export type HeaderProps = {
   title?: string;
   /** The app's language switcher: choosing a language is the app's to do. */
   languageSwitcher: ReactNode;
+  /** Beside the switcher: "Edit", for a person who may (ML-0019). */
+  actions?: ReactNode;
 };
 
 const headerVariants: Record<

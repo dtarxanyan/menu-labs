@@ -30,7 +30,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | The browser's API in `customers` | ✅ | ✅ |
-| 2 | Editing components in `shared` | — | — |
+| 2 | Editing components in `shared` | ✅ | ✅ |
 | 3 | Edit mode on a published page | — | — |
 | 4 | Show, hide and publish | — | — |
 | 5 | The dish sheet | — | — |
@@ -67,6 +67,22 @@ Notes:
 
 ### Step 2 — Editing components in `shared`
 Notes:
+- `code/shared/src/ui/editing/`: `EditBar`, `ItemTools` (hide / show / edit, in the
+  corner or inline in a list row), `HiddenVeil` (grey veil with `backdrop-grayscale`, a
+  round drawing — eye crossed out, clock, basket — and the words; compact on a cover),
+  `ReasonBadges`, `AddButton`, `PublishRow`, `EditSheet` (on shadcn's Sheet, a form with
+  "Cancel" and "Save", "Save" disabled while saving), `LanguageTabsField` (tabs with a dot
+  on each language that has text; the app gives the input), `TimeWindowField` (switch,
+  two 24-hour inputs), `PhotoField` (current photo or none, choose/replace, progress).
+- shadcn's `switch` and `textarea` added with the CLI (`yarn dlx shadcn@3.5.0 add switch
+  textarea`).
+- The sections gain slots, empty for a guest: `Dish` `tools`, `veil`, `badges`,
+  `photoPlaceholder`; a category's `tools`, `veil`, `badges`, `after`; `DishList`'s and
+  `MenuList`'s `after` (shown with an empty list too); a menu's `badges`; `Header`'s
+  `actions`.
+- Tests (33 new, 130 in `shared`): every component, and the slots in place — none drawn
+  for a guest.
+- Docs: `react-dev.md`, Styling — the `editing/` folder and the slots.
 
 ### Step 3 — Edit mode on a published page
 Notes:
@@ -93,7 +109,11 @@ Notes:
 Notes:
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Step 2 of 10 — a few pieces beyond the plan's list:** `ReasonBadges` (the reasons
+  beyond the one a veil draws), `ItemTools`' inline placement (a list row has no photo
+  corner), and the dish's `badges` and `photoPlaceholder` slots (a hidden dish with no
+  photo still carries its veil).
+<!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

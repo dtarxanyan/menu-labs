@@ -14,9 +14,15 @@ export function StandardDishList({
   emptyText,
   imageVariant,
   categoryBarLabels,
+  after,
 }: DishListProps) {
   if (categories.length === 0) {
-    return <p className="mt-6 text-muted-foreground">{emptyText}</p>;
+    return (
+      <div>
+        <p className="mt-6 mb-4 text-muted-foreground">{emptyText}</p>
+        {after}
+      </div>
+    );
   }
   return (
     <div>
@@ -57,6 +63,7 @@ export function StandardDishList({
                   alt=""
                   moving={false}
                 />
+                {category.veil}
                 <div
                   aria-hidden="true"
                   className="absolute inset-x-0 top-0 h-[55%] bg-linear-to-b from-foreground/40 to-transparent"
@@ -65,11 +72,18 @@ export function StandardDishList({
                   aria-hidden="true"
                   className="absolute inset-x-0 bottom-0 h-[72%] bg-linear-to-t from-background from-[4%] via-background/85 via-[39%] to-transparent"
                 />
-                <div className="absolute inset-x-4 bottom-0.5">{heading}</div>
+                <div className="absolute inset-x-4 bottom-0.5 z-10">
+                  {heading}
+                </div>
+                {category.tools}
               </div>
             ) : (
-              <div data-category-start="">{heading}</div>
+              <div data-category-start="" className="relative pr-24">
+                {heading}
+                {category.tools}
+              </div>
             )}
+            {category.badges}
             {category.description && (
               <p className="mt-2 text-sm text-muted-foreground">
                 {category.description}
@@ -81,10 +95,12 @@ export function StandardDishList({
               )}
             >
               {category.dishes}
+              {category.after}
             </div>
           </section>
         );
       })}
+      {after && <div className="mt-[22px]">{after}</div>}
     </div>
   );
 }

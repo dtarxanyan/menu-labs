@@ -13,6 +13,10 @@ export function StandardDish({
   price,
   image,
   imageVariant,
+  tools,
+  veil,
+  badges,
+  photoPlaceholder,
 }: DishProps) {
   const texts = (
     <div className="min-w-0 flex-1">
@@ -25,6 +29,7 @@ export function StandardDish({
           {description}
         </p>
       )}
+      {badges}
     </div>
   );
 
@@ -46,17 +51,25 @@ export function StandardDish({
           </div>
         )}
         {texts}
+        {tools}
       </article>
     );
   }
 
   return (
-    <article className="overflow-hidden rounded-xl border bg-background">
-      {image && (
-        <div style={{ aspectRatio: `${image.width} / ${image.height}` }}>
+    <article className="relative overflow-hidden rounded-xl border bg-background">
+      {image ? (
+        <div
+          className="relative"
+          style={{ aspectRatio: `${image.width} / ${image.height}` }}
+        >
           <MenuImage variant={imageVariant} {...image} alt="" moving />
+          {veil}
         </div>
+      ) : (
+        photoPlaceholder
       )}
+      {tools}
       <div className="px-3.5 pt-3 pb-3.5">{texts}</div>
     </article>
   );

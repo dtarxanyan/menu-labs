@@ -6,6 +6,7 @@ export function StandardHeader({
   restaurantHomeAddress,
   title,
   languageSwitcher,
+  actions,
 }: HeaderProps) {
   return (
     <header className="pt-3">
@@ -23,7 +24,10 @@ export function StandardHeader({
             {restaurantName}
           </span>
         )}
-        {languageSwitcher}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {actions}
+          {languageSwitcher}
+        </div>
       </div>
       {title && (
         <h1 className="mt-4 mb-2 text-[30px] leading-tight font-bold tracking-tight text-balance">

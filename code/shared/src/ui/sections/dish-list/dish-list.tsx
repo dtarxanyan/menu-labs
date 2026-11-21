@@ -16,6 +16,11 @@ export type DishListCategory = {
   cover: MenuImageSource | null;
   /** Its dishes, already drawn — each by the dish's variant. */
   dishes: ReactNode;
+  /** Edit mode's: its tools, the veil over its cover, its marks, what follows its dishes. */
+  tools?: ReactNode;
+  veil?: ReactNode;
+  badges?: ReactNode;
+  after?: ReactNode;
 };
 
 export type DishListProps = {
@@ -26,6 +31,8 @@ export type DishListProps = {
   imageVariant: ComponentVariantName;
   /** The category bar's names for a screen reader. */
   categoryBarLabels: { categories: string; previous: string; next: string };
+  /** Edit mode's: what follows the categories — "+ Category". */
+  after?: ReactNode;
 };
 
 const dishListVariants: Record<

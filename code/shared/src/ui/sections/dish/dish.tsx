@@ -1,5 +1,5 @@
 import type { ComponentVariantName } from '@menu-labs/shared/api/menus/component-variants-types';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { MenuImageSource } from '@menu-labs/shared/ui/sections/image/menu-image';
 import { StandardDish } from '@menu-labs/shared/ui/sections/dish/standard-dish';
 
@@ -15,6 +15,12 @@ export type DishProps = {
   /** At the size the view needs — a card for photos, a thumbnail for the list. */
   image: MenuImageSource | null;
   imageVariant: ComponentVariantName;
+  /** Edit mode's: the item's tools, the veil over its photo, its marks — none for a guest. */
+  tools?: ReactNode;
+  veil?: ReactNode;
+  badges?: ReactNode;
+  /** Edit mode's: what stands where a dish with no photo has none, to carry its veil. */
+  photoPlaceholder?: ReactNode;
 };
 
 const dishVariants: Record<ComponentVariantName, ComponentType<DishProps>> = {
