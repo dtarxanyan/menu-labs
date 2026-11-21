@@ -87,7 +87,7 @@ describe('UnpublishedPageForStaff', () => {
 
   // AC3 — the Owner of an unpublished restaurant sees its home page, marked
   it('shows staff the unpublished home page, marked, with "Edit"', async () => {
-    renderNotFound('/', succeeded(ownersActions));
+    const fake = renderNotFound('/', succeeded(ownersActions));
     const user = userEvent.setup();
 
     expect(
@@ -105,6 +105,8 @@ describe('UnpublishedPageForStaff', () => {
     await user.click(screen.getByRole('button', { name: 'Done' }));
     expect(navigation.refresh).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('switch')).toBeNull();
+    // Turning edit mode on and off reads the page no more.
+    expect(fake.staff.menus.list).toHaveBeenCalledTimes(1);
   });
 
   it('shows staff an unpublished menu from its address', async () => {

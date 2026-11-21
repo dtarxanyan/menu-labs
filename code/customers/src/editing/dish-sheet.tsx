@@ -3,22 +3,20 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type {
   ImageProportion,
-  LocalizedTexts,
   StaffMenuCategory,
   StaffMenuDish,
 } from '@menu-labs/shared/api';
 import { Input } from '@menu-labs/shared/ui/components/input';
 import { EditSheet } from '@menu-labs/shared/ui/editing/edit-sheet';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useApiClient } from '@/api/api-client-context';
 import { maximumPrice, type FieldErrorCode } from '@/forms/field-rules';
 import type { Language } from '@/language/languages';
-import { callOrSignIn } from './call-or-sign-in';
 import { SheetPhotoField, useSheetPhoto } from './sheet-photo';
 import { useSheetCalls } from './sheet-calls';
+import { useSheetRecord } from './sheet-record';
 import { TextsFields } from './texts-fields';
 import {
   textChanges,
@@ -56,7 +54,6 @@ export function DishSheet({
   onSaved: () => void;
 }) {
   const translate = useTranslations('editing');
-  const getApiClient = useApiClient();
   const schema = useMemo(() => {
     const fieldErrorText = (code: FieldErrorCode) =>
       translate(`fieldErrors.${code}`);
@@ -83,55 +80,30 @@ export function DishSheet({
       price: target.mode === 'edit' ? String(target.dish.price) : '',
     },
   });
-  const [savedTexts, setSavedTexts] = useState<LocalizedTexts | null>(
-    target.mode === 'edit' ? null : {},
-  );
   const [saving, setSaving] = useState(false);
   const photo = useSheetPhoto();
-  // A dish created on an earlier "Save" whose later calls failed: never created twice.
-  const createdDish = useRef<{
-    id: string;
-    texts: LocalizedTexts;
-    price: number;
-  } | null>(null);
-  const {
-    commonError,
-    clearCommonError,
-    showCommonError,
-    sent,
-    sentTextChanges,
-  } = useSheetCalls(form);
-
-  // A dish there is: every language read first, for its tabs.
-  useEffect(() => {
-    if (target.mode !== 'edit') {
-      return;
-    }
-    void callOrSignIn(getApiClient(), (api) =>
-      api.staff.dishes.getTexts(target.dish.id),
-    ).then((result) => {
-      if (result.outcome === 'success') {
-        setSavedTexts(result.data.texts);
-        form.reset({
-          texts: textsValuesOf(result.data.texts),
-          price: String(target.dish.price),
-        });
-      } else {
-        showCommonError();
-      }
-    });
-  }, [form, getApiClient, showCommonError, target]);
+  const calls = useSheetCalls(form);
+  const { commonError, clearCommonError, sentTextChanges, sent } = calls;
+  const { textsRead, recordToSave } = useSheetRecord({
+    form,
+    calls,
+    resource: 'dishes',
+    existingId: target.mode === 'edit' ? target.dish.id : null,
+    restaurantLanguage,
+  });
+  // The price a new dish was created with, to tell whether it changed since.
+  const priceAtCreation = useRef<number | null>(null);
 
   const pricePath = (apiField: string) =>
     apiField === 'price' ? ('price' as const) : null;
 
   const save = form.handleSubmit(async (values) => {
-    if (savedTexts === null) {
+    if (!textsRead) {
       return;
     }
     setSaving(true);
     clearCommonError();
-    const saved = await saveDish(values, savedTexts);
+    const saved = await saveDish(values);
     setSaving(false);
     if (saved) {
       onSaved();
@@ -139,51 +111,30 @@ export function DishSheet({
   });
 
   /** Every call "Save" needs, in turn; false at the first that fails. */
-  async function saveDish(
-    values: DishFormValues,
-    savedTexts: LocalizedTexts,
-  ): Promise<boolean> {
+  async function saveDish(values: DishFormValues): Promise<boolean> {
     const price = Number(values.price.trim());
-    if (target.mode === 'create' && createdDish.current === null) {
-      const first = values.texts[restaurantLanguage];
-      const name = first.name.trim();
-      const description = first.description.trim();
-      const created = await sent(
-        (api) =>
-          api.staff.dishes.create({
-            name,
-            ...(description === '' ? {} : { description }),
-            price,
-            categoryId: target.category.id,
-          }),
-        (apiField) =>
-          apiField === 'name' || apiField === 'description'
-            ? (`texts.${restaurantLanguage}.${apiField}` as const)
-            : pricePath(apiField),
-      );
-      if (!created) {
-        return false;
-      }
-      createdDish.current = {
-        id: created.data.id,
-        texts: {
-          [restaurantLanguage]: { name, description: description || null },
-        },
-        price,
-      };
-    }
-    const before =
-      target.mode === 'edit'
-        ? { id: target.dish.id, texts: savedTexts, price: target.dish.price }
-        : createdDish.current;
-    if (before === null) {
+    const dish = await recordToSave(
+      values.texts,
+      (api, firstTexts) => {
+        priceAtCreation.current = price;
+        // Only a new dish is created, always at the end of its category.
+        return api.staff.dishes.create({
+          ...firstTexts,
+          price,
+          categoryId: target.mode === 'create' ? target.category.id : undefined,
+        });
+      },
+      pricePath,
+    );
+    if (!dish) {
       return false;
     }
-    const dishId = before.id;
+    const priceBefore =
+      target.mode === 'edit' ? target.dish.price : priceAtCreation.current;
     if (
-      price !== before.price &&
+      price !== priceBefore &&
       !(await sent(
-        (api) => api.staff.dishes.setPrice(dishId, { price }),
+        (api) => api.staff.dishes.setPrice(dish.id, { price }),
         pricePath,
       ))
     ) {
@@ -191,16 +142,16 @@ export function DishSheet({
     }
     return (
       (await sentTextChanges(
-        textChanges(before.texts, values.texts, restaurantLanguage),
+        textChanges(dish.texts, values.texts, restaurantLanguage),
         {
           save: (api, language, texts) =>
-            api.staff.dishes.saveTexts(dishId, language, texts),
+            api.staff.dishes.saveTexts(dish.id, language, texts),
           remove: (api, language) =>
-            api.staff.dishes.removeTexts(dishId, language),
+            api.staff.dishes.removeTexts(dish.id, language),
         },
       )) &&
       (await photo.attach((api, imageId) =>
-        api.staff.dishes.setImage(dishId, { imageId }),
+        api.staff.dishes.setImage(dish.id, { imageId }),
       ))
     );
   }
@@ -215,7 +166,7 @@ export function DishSheet({
       saveLabel={translate('sheet.save')}
       cancelLabel={translate('sheet.cancel')}
       onSave={() => void save()}
-      saving={saving || savedTexts === null || photo.uploading}
+      saving={saving || !textsRead || photo.uploading}
       error={commonError}
     >
       <SheetPhotoField

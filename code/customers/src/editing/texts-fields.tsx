@@ -16,6 +16,14 @@ const languageShortNames: Record<Language, string> = {
 
 type WithTexts = { texts: TextsValues };
 
+/** The tab to show: this one if it holds an error or none does, else the first that does. */
+function towardError(current: Language, errorLanguages: string): Language {
+  const languagesInError = errorLanguages.split(' ').filter(Boolean);
+  return languagesInError.length === 0 || languagesInError.includes(current)
+    ? current
+    : (languagesInError[0] as Language);
+}
+
 /** The languages of one field that hold an error. */
 function languagesWithError(
   errors: FieldErrors<WithTexts>,
@@ -56,22 +64,23 @@ export function TextsFields<Values extends WithTexts>({
   const errors = form.formState.errors as FieldErrors<WithTexts>;
   const texts = (form.watch as (name: 'texts') => TextsValues)('texts');
 
+  // A field turns to a language with an error when the errors change or "Save" is
+  // pressed again — never when the person turns to another tab, so every tab can be
+  // looked at while an error is open.
+  const nameErrorLanguages = languagesWithError(errors, 'name').join(' ');
+  const descriptionErrorLanguages = languagesWithError(
+    errors,
+    'description',
+  ).join(' ');
+  const submitCount = form.formState.submitCount;
   useEffect(() => {
-    const [nameErrorLanguage] = languagesWithError(errors, 'name');
-    if (nameErrorLanguage && !errors.texts?.[nameLanguage]?.name) {
-      setNameLanguage(nameErrorLanguage);
-    }
-    const [descriptionErrorLanguage] = languagesWithError(
-      errors,
-      'description',
+    setNameLanguage((current) => towardError(current, nameErrorLanguages));
+  }, [nameErrorLanguages, submitCount]);
+  useEffect(() => {
+    setDescriptionLanguage((current) =>
+      towardError(current, descriptionErrorLanguages),
     );
-    if (
-      descriptionErrorLanguage &&
-      !errors.texts?.[descriptionLanguage]?.description
-    ) {
-      setDescriptionLanguage(descriptionErrorLanguage);
-    }
-  }, [errors, form.formState.submitCount, nameLanguage, descriptionLanguage]);
+  }, [descriptionErrorLanguages, submitCount]);
 
   const tabsOf = (field: 'name' | 'description') =>
     languages.map((code) => ({

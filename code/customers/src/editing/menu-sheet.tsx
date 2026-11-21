@@ -1,17 +1,15 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { LocalizedTexts } from '@menu-labs/shared/api';
 import { EditSheet } from '@menu-labs/shared/ui/editing/edit-sheet';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useApiClient } from '@/api/api-client-context';
 import type { FieldErrorCode } from '@/forms/field-rules';
 import type { Language } from '@/language/languages';
-import { callOrSignIn } from './call-or-sign-in';
 import { useSheetCalls } from './sheet-calls';
+import { useSheetRecord } from './sheet-record';
 import { TextsFields } from './texts-fields';
 import {
   textChanges,
@@ -43,7 +41,6 @@ export function MenuSheet({
   onSaved: () => void;
 }) {
   const translate = useTranslations('editing');
-  const getApiClient = useApiClient();
   const schema = useMemo(() => {
     const fieldErrorText = (code: FieldErrorCode) =>
       translate(`fieldErrors.${code}`);
@@ -59,46 +56,24 @@ export function MenuSheet({
     resolver: zodResolver(schema),
     defaultValues: { texts: textsValuesOf({}) },
   });
-  const [savedTexts, setSavedTexts] = useState<LocalizedTexts | null>(
-    target.mode === 'edit' ? null : {},
-  );
   const [saving, setSaving] = useState(false);
-  // A menu created on an earlier "Save" whose later calls failed: never created twice.
-  const createdMenu = useRef<{ id: string; texts: LocalizedTexts } | null>(
-    null,
-  );
-  const {
-    commonError,
-    clearCommonError,
-    showCommonError,
-    sent,
-    sentTextChanges,
-  } = useSheetCalls(form);
-
-  // A menu there is: every language read first, for its tabs.
-  useEffect(() => {
-    if (target.mode !== 'edit') {
-      return;
-    }
-    void callOrSignIn(getApiClient(), (api) =>
-      api.staff.menus.getTexts(target.menuId),
-    ).then((result) => {
-      if (result.outcome === 'success') {
-        setSavedTexts(result.data.texts);
-        form.reset({ texts: textsValuesOf(result.data.texts) });
-      } else {
-        showCommonError();
-      }
-    });
-  }, [form, getApiClient, showCommonError, target]);
+  const calls = useSheetCalls(form);
+  const { commonError, clearCommonError, sentTextChanges } = calls;
+  const { textsRead, recordToSave } = useSheetRecord({
+    form,
+    calls,
+    resource: 'menus',
+    existingId: target.mode === 'edit' ? target.menuId : null,
+    restaurantLanguage,
+  });
 
   const save = form.handleSubmit(async (values) => {
-    if (savedTexts === null) {
+    if (!textsRead) {
       return;
     }
     setSaving(true);
     clearCommonError();
-    const saved = await saveMenu(values, savedTexts);
+    const saved = await saveMenu(values);
     setSaving(false);
     if (saved) {
       onSaved();
@@ -106,50 +81,20 @@ export function MenuSheet({
   });
 
   /** Every call "Save" needs, in turn; false at the first that fails. */
-  async function saveMenu(
-    values: MenuFormValues,
-    savedTexts: LocalizedTexts,
-  ): Promise<boolean> {
-    if (target.mode === 'create' && createdMenu.current === null) {
-      const first = values.texts[restaurantLanguage];
-      const name = first.name.trim();
-      const description = first.description.trim();
-      const created = await sent(
-        (api) =>
-          api.staff.menus.create({
-            name,
-            ...(description === '' ? {} : { description }),
-          }),
-        (apiField) =>
-          apiField === 'name' || apiField === 'description'
-            ? (`texts.${restaurantLanguage}.${apiField}` as const)
-            : null,
-      );
-      if (!created) {
-        return false;
-      }
-      createdMenu.current = {
-        id: created.data.id,
-        texts: {
-          [restaurantLanguage]: { name, description: description || null },
-        },
-      };
-    }
-    const before =
-      target.mode === 'edit'
-        ? { id: target.menuId, texts: savedTexts }
-        : createdMenu.current;
-    if (before === null) {
+  async function saveMenu(values: MenuFormValues): Promise<boolean> {
+    const menu = await recordToSave(values.texts, (api, firstTexts) =>
+      api.staff.menus.create(firstTexts),
+    );
+    if (!menu) {
       return false;
     }
-    const menuId = before.id;
     return sentTextChanges(
-      textChanges(before.texts, values.texts, restaurantLanguage),
+      textChanges(menu.texts, values.texts, restaurantLanguage),
       {
         save: (api, language, texts) =>
-          api.staff.menus.saveTexts(menuId, language, texts),
+          api.staff.menus.saveTexts(menu.id, language, texts),
         remove: (api, language) =>
-          api.staff.menus.removeTexts(menuId, language),
+          api.staff.menus.removeTexts(menu.id, language),
       },
     );
   }
@@ -164,7 +109,7 @@ export function MenuSheet({
       saveLabel={translate('sheet.save')}
       cancelLabel={translate('sheet.cancel')}
       onSave={() => void save()}
-      saving={saving || savedTexts === null}
+      saving={saving || !textsRead}
       error={commonError}
     >
       <TextsFields

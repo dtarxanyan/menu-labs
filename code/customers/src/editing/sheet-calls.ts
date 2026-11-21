@@ -1,20 +1,13 @@
 'use client';
 
-import type { ApiClient, ApiErrorCode, ApiResult } from '@menu-labs/shared/api';
+import type { ApiClient, ApiResult } from '@menu-labs/shared/api';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 import { useApiClient } from '@/api/api-client-context';
-import type { FieldErrorCode } from '@/forms/field-rules';
 import type { Language } from '@/language/languages';
 import { callOrSignIn } from './call-or-sign-in';
 import type { textChanges } from './texts-schema';
-
-// The API's errors with no field that have a text of their own; any other is "Something
-// went wrong". A menu's address taken: two menus created at the same moment (ML-0015).
-const commonErrorsWithText: ReadonlySet<ApiErrorCode> = new Set([
-  'menuAddressTaken',
-]);
 
 /** Where an API field of one call shows in the form; null — nowhere, so the common error. */
 export type FieldPathOf<Values extends FieldValues> = (
@@ -22,9 +15,8 @@ export type FieldPathOf<Values extends FieldValues> = (
 ) => Path<Values> | null;
 
 /**
- * The calls a sheet sends on "Save", one after another: each failure shown — every field
- * error under its field, else the common error above the buttons (react-dev.md, Forms).
- * A 401 has already sent the person to sign in, so it shows nothing.
+ * The calls a sheet sends on "Save", one after another, each failure shown where it
+ * belongs. A 401 has already sent the person to sign in, so it shows nothing.
  */
 export function useSheetCalls<Values extends FieldValues>(
   form: UseFormReturn<Values>,
@@ -38,38 +30,57 @@ export function useSheetCalls<Values extends FieldValues>(
     [translate],
   );
 
+  /** The page's text for a key of `editing`, or nothing when there is none. */
+  const textOf = useCallback(
+    (key: string): string | undefined =>
+      translate.has(key as Parameters<typeof translate.has>[0])
+        ? translate(key as Parameters<typeof translate>[0])
+        : undefined,
+    [translate],
+  );
+
+  /**
+   * A failed call shown as `partners` shows one (react-dev.md, Forms): each field error
+   * under its field, with the first of its codes we have a text for; above the buttons,
+   * the API's `message` when we have a text for it (`menuAddressTaken`), else "Something
+   * went wrong" whenever a field error could not be shown.
+   */
   const showFailure = useCallback(
     (result: ApiResult<unknown>, fieldPathOf: FieldPathOf<Values>) => {
-      if (result.outcome === 'error' && result.statusCode === 401) {
+      if (result.outcome === 'success') {
         return;
       }
-      let anyFieldError = false;
-      if (result.outcome === 'error') {
-        for (const [apiField, codes] of Object.entries(result.fields ?? {})) {
-          const path = fieldPathOf(apiField);
-          if (path && codes[0]) {
-            form.setError(path, {
-              type: 'server',
-              message: translate(`fieldErrors.${codes[0] as FieldErrorCode}`),
-            });
-            anyFieldError = true;
-          }
+      if (result.outcome === 'networkFailure') {
+        showCommonError();
+        return;
+      }
+      if (result.statusCode === 401) {
+        return;
+      }
+      let anyFieldErrorShown = false;
+      let everyFieldErrorShown = true;
+      for (const [apiField, codes] of Object.entries(result.fields ?? {})) {
+        const path = fieldPathOf(apiField);
+        const fieldErrorText = codes
+          .map((code) => textOf(`fieldErrors.${code}`))
+          .find((text) => text !== undefined);
+        if (path && fieldErrorText) {
+          form.setError(path, { type: 'server', message: fieldErrorText });
+          anyFieldErrorShown = true;
+        } else {
+          everyFieldErrorShown = false;
         }
       }
-      if (anyFieldError) {
-        return;
-      }
-      if (
-        result.outcome === 'error' &&
-        result.message !== undefined &&
-        commonErrorsWithText.has(result.message)
-      ) {
-        setCommonError(translate(`commonErrors.${result.message}`));
-      } else {
+      const messageText = result.message
+        ? textOf(`commonErrors.${result.message}`)
+        : undefined;
+      if (messageText) {
+        setCommonError(messageText);
+      } else if (!(anyFieldErrorShown && everyFieldErrorShown)) {
         showCommonError();
       }
     },
-    [form, showCommonError, translate],
+    [form, showCommonError, textOf],
   );
 
   /** One call sent: its answer when it went through; else its failure shown and null. */

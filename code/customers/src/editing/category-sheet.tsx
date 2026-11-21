@@ -3,7 +3,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type {
   ImageProportion,
-  LocalizedTexts,
   StaffMenuCategory,
   TimeWindow,
 } from '@menu-labs/shared/api';
@@ -11,7 +10,7 @@ import { EditSheet } from '@menu-labs/shared/ui/editing/edit-sheet';
 import { SwitchField } from '@menu-labs/shared/ui/editing/switch-field';
 import { TimeWindowField } from '@menu-labs/shared/ui/editing/time-window-field';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   Controller,
   useForm,
@@ -19,12 +18,11 @@ import {
   type Path,
 } from 'react-hook-form';
 import { z } from 'zod';
-import { useApiClient } from '@/api/api-client-context';
 import type { FieldErrorCode } from '@/forms/field-rules';
 import type { Language } from '@/language/languages';
-import { callOrSignIn } from './call-or-sign-in';
 import { SheetPhotoField, useSheetPhoto } from './sheet-photo';
 import { useSheetCalls } from './sheet-calls';
+import { useSheetRecord } from './sheet-record';
 import { TextsFields } from './texts-fields';
 import {
   textChanges,
@@ -93,7 +91,6 @@ export function CategorySheet({
   onSaved: () => void;
 }) {
   const translate = useTranslations('editing');
-  const getApiClient = useApiClient();
   const schema = useMemo(() => {
     const fieldErrorText = (code: FieldErrorCode) =>
       translate(`fieldErrors.${code}`);
@@ -127,50 +124,25 @@ export function CategorySheet({
     resolver: zodResolver(schema),
     defaultValues: { texts: textsValuesOf({}), ...settingsBefore },
   });
-  const [savedTexts, setSavedTexts] = useState<LocalizedTexts | null>(
-    target.mode === 'edit' ? null : {},
-  );
   const [saving, setSaving] = useState(false);
   const photo = useSheetPhoto();
-  // A category created on an earlier "Save" whose later calls failed: never created twice.
-  const createdCategory = useRef<{ id: string; texts: LocalizedTexts } | null>(
-    null,
-  );
-  const {
-    commonError,
-    clearCommonError,
-    showCommonError,
-    sent,
-    sentTextChanges,
-  } = useSheetCalls(form);
-
-  // A category there is: every language read first, for its tabs.
-  useEffect(() => {
-    if (target.mode !== 'edit') {
-      return;
-    }
-    void callOrSignIn(getApiClient(), (api) =>
-      api.staff.categories.getTexts(target.category.id),
-    ).then((result) => {
-      if (result.outcome === 'success') {
-        setSavedTexts(result.data.texts);
-        form.reset({
-          ...form.getValues(),
-          texts: textsValuesOf(result.data.texts),
-        });
-      } else {
-        showCommonError();
-      }
-    });
-  }, [form, getApiClient, showCommonError, target]);
+  const calls = useSheetCalls(form);
+  const { commonError, clearCommonError, sent, sentTextChanges } = calls;
+  const { textsRead, recordToSave } = useSheetRecord({
+    form,
+    calls,
+    resource: 'categories',
+    existingId: target.mode === 'edit' ? target.category.id : null,
+    restaurantLanguage,
+  });
 
   const save = form.handleSubmit(async (values) => {
-    if (savedTexts === null) {
+    if (!textsRead) {
       return;
     }
     setSaving(true);
     clearCommonError();
-    const saved = await saveCategory(values, savedTexts);
+    const saved = await saveCategory(values);
     setSaving(false);
     if (saved) {
       onSaved();
@@ -178,46 +150,16 @@ export function CategorySheet({
   });
 
   /** Every call "Save" needs, in turn; false at the first that fails. */
-  async function saveCategory(
-    values: CategoryFormValues,
-    savedTexts: LocalizedTexts,
-  ): Promise<boolean> {
-    if (target.mode === 'create' && createdCategory.current === null) {
-      const first = values.texts[restaurantLanguage];
-      const name = first.name.trim();
-      const description = first.description.trim();
-      const created = await sent(
-        (api) =>
-          api.staff.categories.create({
-            name,
-            ...(description === '' ? {} : { description }),
-            menuId,
-          }),
-        (apiField) =>
-          apiField === 'name' || apiField === 'description'
-            ? (`texts.${restaurantLanguage}.${apiField}` as const)
-            : null,
-      );
-      if (!created) {
-        return false;
-      }
-      createdCategory.current = {
-        id: created.data.id,
-        texts: {
-          [restaurantLanguage]: { name, description: description || null },
-        },
-      };
-    }
-    const before =
-      target.mode === 'edit'
-        ? { id: target.category.id, texts: savedTexts }
-        : createdCategory.current;
-    if (before === null) {
+  async function saveCategory(values: CategoryFormValues): Promise<boolean> {
+    const category = await recordToSave(values.texts, (api, firstTexts) =>
+      api.staff.categories.create({ ...firstTexts, menuId }),
+    );
+    if (!category) {
       return false;
     }
-    const categoryId = before.id;
+    const categoryId = category.id;
     const textsSent = await sentTextChanges(
-      textChanges(before.texts, values.texts, restaurantLanguage),
+      textChanges(category.texts, values.texts, restaurantLanguage),
       {
         save: (api, language, texts) =>
           api.staff.categories.saveTexts(categoryId, language, texts),
@@ -377,7 +319,7 @@ export function CategorySheet({
       saveLabel={translate('sheet.save')}
       cancelLabel={translate('sheet.cancel')}
       onSave={() => void save()}
-      saving={saving || savedTexts === null || photo.uploading}
+      saving={saving || !textsRead || photo.uploading}
       error={commonError}
     >
       <SheetPhotoField

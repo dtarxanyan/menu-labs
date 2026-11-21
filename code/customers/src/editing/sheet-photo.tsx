@@ -3,7 +3,7 @@
 import type { ApiClient, ApiResult } from '@menu-labs/shared/api';
 import { PhotoField } from '@menu-labs/shared/ui/editing/photo-field';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApiClient } from '@/api/api-client-context';
 import { maximumPhotoBytes, photoTypes } from '@/forms/field-rules';
 import { callOrSignIn } from './call-or-sign-in';
@@ -29,6 +29,9 @@ export function useSheetPhoto() {
   const [progress, setProgress] = useState<number | null>(null);
   const [imageId, setImageId] = useState<string | null>(null);
   const [error, setError] = useState<PhotoError | null>(null);
+  // Which choice is the last: a file chosen while another uploads replaces it, and the
+  // earlier one's answer, coming later, must not attach a photo the sheet no longer shows.
+  const lastChoice = useRef(0);
 
   // The chosen file is shown from memory until the page shows the stored one.
   useEffect(
@@ -38,6 +41,7 @@ export function useSheetPhoto() {
 
   const choose = useCallback(
     async (file: File) => {
+      const choice = ++lastChoice.current;
       setError(null);
       if (!photoTypes.includes(photoTypeOf(file))) {
         setError('wrongType');
@@ -55,7 +59,14 @@ export function useSheetPhoto() {
       );
       const uploaded =
         created.outcome === 'success' &&
-        (await uploadFile(created.data.uploadAddress, file, setProgress));
+        (await uploadFile(created.data.uploadAddress, file, (percent) => {
+          if (choice === lastChoice.current) {
+            setProgress(percent);
+          }
+        }));
+      if (choice !== lastChoice.current) {
+        return;
+      }
       setProgress(null);
       if (created.outcome === 'success' && uploaded) {
         setImageId(created.data.id);

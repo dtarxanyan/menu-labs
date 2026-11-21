@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useEditAccess } from './edit-access';
 import type { EditedPage } from './edit-mode-host';
 import { EditModeLoader } from './edit-mode-loader';
@@ -27,7 +27,9 @@ export function UnpublishedPageForStaff({
   /** The 404 page a guest sees. */
   children: ReactNode;
 }) {
-  const page = pageAt(usePathname());
+  const pathname = usePathname();
+  // One page per address: a new one each render would read the staff page again.
+  const page = useMemo(() => pageAt(pathname), [pathname]);
   const access = useEditAccess();
   const router = useRouter();
   const [editing, setEditing] = useState(false);

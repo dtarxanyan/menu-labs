@@ -174,7 +174,7 @@ describe('DishSheet', () => {
     expect(screen.getByPlaceholderText('1800')).toBeInTheDocument();
   });
 
-  it('turns the name to the language whose error it holds', async () => {
+  it('turns the name to the language whose error it holds, and lets it be left', async () => {
     renderSheet({ mode: 'create', category: breakfast });
     const user = userEvent.setup();
 
@@ -196,6 +196,37 @@ describe('DishSheet', () => {
       ),
     );
     expect(screen.getByText('Required')).toBeInTheDocument();
+
+    // Another tab can still be looked at while the error is open.
+    await user.click(screen.getAllByRole('button', { name: 'EN' })[0]);
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute(
+      'lang',
+      'en',
+    );
+  });
+
+  it('shows a code it has no text for as "Something went wrong", never as a key', async () => {
+    const { fake, onSaved } = renderSheet({
+      mode: 'create',
+      category: breakfast,
+    });
+    fake.staff.dishes.create.mockResolvedValue({
+      ...failed(400),
+      fields: { name: ['someNewRule'], price: ['max'] },
+    });
+    const user = userEvent.setup();
+
+    await fill(user, screen.getByRole('textbox', { name: 'Name' }), 'Ձվածեղ');
+    await fill(user, screen.getByRole('textbox', { name: 'Price' }), '1800');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    // The price's error under the price, and the one with no text above the buttons.
+    expect(await screen.findByText('At most 10 000 000')).toBeInTheDocument();
+    expect(
+      screen.getByText('Something went wrong, try again'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/fieldErrors/)).toBeNull();
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it('shows a failure no field can show above the buttons', async () => {

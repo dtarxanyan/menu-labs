@@ -147,6 +147,39 @@ describe('a sheet’s photo', () => {
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
+  it('attaches the last photo chosen, though an earlier one finishes after it', async () => {
+    const finishUploads: ((uploaded: boolean) => void)[] = [];
+    vi.mocked(uploadFile).mockImplementation(
+      () => new Promise((resolve) => finishUploads.push(resolve)),
+    );
+    const { fake, onSaved } = renderDishSheet();
+    fake.staff.images.create
+      .mockResolvedValueOnce(succeeded({ id: 'first', uploadAddress }))
+      .mockResolvedValueOnce(succeeded({ id: 'second', uploadAddress }));
+    await namesRead();
+
+    await user().upload(
+      screen.getByLabelText('Replace'),
+      photoOf('first.jpg', 'image/jpeg'),
+    );
+    await user().upload(
+      screen.getByLabelText('Replace'),
+      photoOf('second.jpg', 'image/jpeg'),
+    );
+    await waitFor(() => expect(finishUploads).toHaveLength(2));
+    finishUploads[1](true);
+    finishUploads[0](true);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled(),
+    );
+    await user().click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(fake.staff.dishes.setImage).toHaveBeenCalledWith('omelette', {
+      imageId: 'second',
+    });
+  });
+
   it('says when the upload failed, and attaches nothing', async () => {
     vi.mocked(uploadFile).mockResolvedValue(false);
     const { fake, onSaved } = renderDishSheet();

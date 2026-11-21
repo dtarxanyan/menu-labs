@@ -19,8 +19,8 @@ last_updated: 2026-11-21
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -280,6 +280,23 @@ Notes:
   mock-up puts the menu's ✏️ beside its title.
 - **Step 8 of 10 — a fix to steps 5–7,** beyond this step: a sheet whose record was
   created but a later call failed no longer creates it again on the next "Save".
+- **Review — 7 findings, all fixed** (code of steps 5–9 of 10, verified before):
+  - Step 5: `TextsFields` turned back to the language with an error whenever another tab
+    was chosen; it now turns only when the errors change or "Save" is pressed again.
+  - Steps 5–7: `useSheetCalls` shows a failure as `partners`' `applyApiError` does — the
+    first code with a text, the API's `message` when it has one, "Something went wrong"
+    whenever a field error could not be shown; a code with no text no longer shows as a
+    key.
+  - Steps 5–8: the three sheets' reading of texts and creating once moved into
+    `editing/sheet-record.ts` (`useSheetRecord`).
+  - Step 8: a file chosen while another uploads replaces it; the earlier one's late answer
+    is ignored, so the photo shown is the one attached.
+  - Step 9: `UnpublishedPageForStaff` keeps one page per address, so "Edit" and "Done"
+    no longer read the staff page again.
+  - `react-dev.md`: the edit sheets, the photo's upload outside the SDK, the unpublished
+    page for staff; the full list of `shared/ui/editing` and the `titleTools` slot.
+  - Tests (4 new): another tab open while an error is, a code with no text, the last
+    photo attached, the staff page read once.
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues

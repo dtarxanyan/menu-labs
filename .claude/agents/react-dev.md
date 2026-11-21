@@ -191,8 +191,14 @@ Still open, for the other apps:
 - Is there a centralized API client (e.g. axios instance with base URL + auth header)?
 - Where do API calls live — inside components, in custom hooks, or in a service layer?
 - How are loading and error states handled consistently?
-- **Edit mode in the guest app** (ML-0019): the browser's client, its settings and its
-  cookies.
+
+**`code/customers/`'s edit mode calls the API from the browser** (decided 2026-11-21,
+planning ML-0019), as `partners` does: the browser's client with cookies, from the
+settings context; every call through `editing/call-or-sign-in.ts`, which sends the person
+to the restaurant's `signInUrl` on a 401. **The one call not through the SDK** is a photo's
+upload: `editing/upload-file.ts` posts the file as the form's `file` to the one-time
+address the API gave, straight to the image service (ADR-0024), with an `XMLHttpRequest` —
+the SDK speaks only to the API, and `fetch` tells no upload progress.
 
 **`code/customers/` reads the API on the server, while it renders** (decided 2026-11-18,
 planning ML-0018):
@@ -338,6 +344,18 @@ the app, addresses of another app come from `GET /api/pages/links`.
   `applyApiError` (`forms/form-errors.ts`). The Zod schema is built with the page's
   texts, not codes, because shadcn's `FormMessage` shows a message as it is; the API's
   limits and the codes live in `forms/field-rules.ts`.
+- **Edit sheets in `customers`** (decided 2026-11-21, ML-0019 review): a sheet's "Save"
+  is several calls in turn — create, texts by language, price, settings, photo — so it
+  does not use `useApiFormSubmit`:
+  - `editing/sheet-calls.ts` (`useSheetCalls`) sends each and shows a failure by the rules
+    above, as `applyApiError` does; it writes only the languages whose texts changed
+    (`textChanges`);
+  - `editing/sheet-record.ts` (`useSheetRecord`) reads a record's texts in every language
+    when the sheet opens, and creates a new one in the restaurant's language once — a
+    "Save" pressed again after a later call failed writes to it, never a second record;
+  - a photo is uploaded as soon as it is chosen, checked first in the browser
+    (`photoTypes`, `maximumPhotoBytes`), and attached on "Save" (`editing/sheet-photo.tsx`);
+    "Save" waits while it uploads, and only the last file chosen counts.
 
 ---
 
@@ -421,6 +439,12 @@ framework and the hosting, not the idioms).
   `next/dynamic` (`ssr: false`). A guest's browser fetches the probe and nothing more.
   "Done" calls `router.refresh()`, so the guest's page is rendered again with what was
   saved. Each tool needs its action allowed (`editing/edits.ts`, `actionOfEdit`).
+- **An unpublished page for staff** (decided 2026-11-21, ML-0019): the server still
+  answers the 404 page, knowing nobody. The 404 page wraps itself in
+  `editing/unpublished-page-for-staff.tsx`, which reads the address (`/` or
+  `/menu/<slug>`) and asks the allowed actions; staff get the edit-mode chunk in its
+  viewing state — the page from the staff endpoints, marked "Not published", no tools,
+  "Edit" to start; a guest keeps the 404.
 - **A page and its `generateMetadata` read the same data once** (decided 2026-11-19, ML-0018
   review): the page's load function wrapped in React's `cache` at the top of `page.tsx`
   (`loadMenuPageOnce`) — `cache` keeps an answer for one request only, so nothing is
@@ -519,8 +543,10 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
       components/         shadcn's components: button.tsx, input.tsx, label.tsx, form.tsx…
       theme.css           the theme's CSS variables, Tailwind's @theme, the font imports
       sections/<kind>/    the guest menu's components, one folder per kind (ML-0018)
-      editing/            edit mode's pieces: the edit bar, item tools, the hidden veil,
-                          the edit sheet, the language-tabs, time-window and photo fields (ML-0019)
+      editing/            edit mode's pieces: the edit bar, "Edit", item tools, the hidden
+                          veil and reason badges, "+" buttons, the publish row, the edit
+                          sheet, the switch, language-tabs, time-window and photo fields,
+                          the "Saved" notice (ML-0019)
       bottom-bar.tsx, menus-sheet.tsx, language-select.tsx   ours, beside them
   ```
 - **A section is a kind of component a restaurant picks a variant of** (SPEC-0002, FR29;
@@ -530,7 +556,7 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
   as photos or list, which is a prop (`view`). The page's own frame — the bottom bar, the
   menus sheet — is not a kind and has no variants (ML-0018).
 - **Edit mode lays its pieces into the sections through slots** — `tools`, `veil`,
-  `badges`, `after`, `actions`, `photoPlaceholder` — empty on a guest's page, so a section
+  `badges`, `after`, `actions`, `titleTools`, `photoPlaceholder` — empty on a guest's page, so a section
   draws the guest's look and the staff's from one component (ML-0019).
 - **The package exports `.tsx` files only** (`./ui/*`): a hook or helper a component alone
   uses sits in that component's file, not exported (ML-0018).
