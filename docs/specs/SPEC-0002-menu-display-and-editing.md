@@ -2,9 +2,9 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.8
+version: 1.9
 created: 2026-11-13
-updated: 2026-11-19
+updated: 2026-11-21
 ---
 
 # SPEC-0002: Menu display and editing
@@ -151,8 +151,9 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 **Edit mode**
 - FR19: In the browser, the home page and the menu pages ask for the allowed actions
   (`GET /api/rbac/allowed-actions`, ADR-0022). When an editing action is among them they
-  show an "Edit mode" button and a "To admin" link; otherwise — a guest, nobody signed
-  in, a 401 or a 403 — neither. The editing tools are loaded only when edit mode is on.
+  show an "Edit" button; otherwise — a guest, nobody signed in, a 401 or a 403 — none.
+  The editing tools are loaded only when edit mode is on; its bar then carries "To admin"
+  and "Done".
 - FR20: In edit mode the pages are read through closed endpoints of their own. They answer
   everything not deleted, marking what a guest does not see and why: not published,
   hidden, hidden in this menu, outside its time window, empty, in no menu, in no
@@ -220,9 +221,11 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
   published. Their contents are settled in the story.
 
 **Forms**
-- FR36: Every field of edit mode shows a placeholder with an example of what goes in it,
-  in the page's language; a short description under it only where a person could still
-  go wrong (PRD, Goals). The texts are chosen by the story that builds the form.
+- FR36: Every field of edit mode where text is typed shows a placeholder with an example
+  of what goes in it, in the page's language; a field where nothing is typed — a time
+  window's times, a photo — carries its example or its rule under it instead. A short
+  description under a field only where a person could still go wrong (PRD, Goals). The
+  texts are chosen by the story that builds the form.
 
 ## 7. UX flow
 Layout and the editing tools' look are settled in the stories.
@@ -297,8 +300,8 @@ request and answer shapes are settled in the plan.
 - [ ] AC12 — GIVEN a published restaurant with one published and one unpublished menu, WHEN a guest opens `/`, THEN only the published menu is listed and no jump happens; AND the unpublished menu's address answers 404 (FR13, FR16)
 - [ ] AC13 — GIVEN a published restaurant with no published menu, and a published menu with no category a guest sees, WHEN a guest opens them, THEN they answer 200 with "Menu coming soon" and "Nothing in this menu right now" (FR13, FR14)
 - [ ] AC14 — GIVEN a dish named only in Armenian and the page in English, WHEN a guest opens the menu, THEN the dish shows its Armenian name (FR17)
-- [ ] AC15 — GIVEN a guest with no sign-in, a 403 or a 401 from the allowed actions, WHEN a page opens, THEN there is no "Edit mode" and no "To admin", and the editing tools are not downloaded (FR19)
-- [ ] AC16 — GIVEN an Owner signed in at the restaurant, WHEN a page opens, THEN "Edit mode" and "To admin" are shown; AND in edit mode the Owner can create, change, reorder, publish, hide and delete menus, categories and dishes (FR19, FR22, FR23, FR28)
+- [ ] AC15 — GIVEN a guest with no sign-in, a 403 or a 401 from the allowed actions, WHEN a page opens, THEN there is no "Edit" and no "To admin", and the editing tools are not downloaded (FR19)
+- [ ] AC16 — GIVEN an Owner signed in at the restaurant, WHEN a page opens, THEN "Edit" is shown, and in edit mode "To admin"; AND in edit mode the Owner can create, change, reorder, publish, hide and delete menus, categories and dishes (FR19, FR22, FR23, FR28)
 - [ ] AC17 — GIVEN a person with only `has_full_cook_access`, WHEN they hide or show a dish, THEN it succeeds; AND WHEN they try any other edit, THEN it is refused with 403 (FR28)
 - [ ] AC18 — GIVEN a person with only `has_full_accountant_access`, WHEN they read a staff endpoint or try any edit, THEN it is refused with 403 (FR28)
 - [ ] AC19 — GIVEN five dishes in a category, WHEN one is moved to sort order 9 and another to sort order 0, THEN the first is last and the second is first (FR23)
@@ -313,7 +316,7 @@ request and answer shapes are settled in the plan.
 - [ ] AC28 — GIVEN `menulabs.com/`, WHEN it is opened, THEN the partner's page shows, with "Register a restaurant" leading to `/signup` and "Sign in" to `/login` (FR34)
 - [ ] AC29 — GIVEN a restaurant, WHEN a guest endpoint, a closed endpoint or an edit names a menu, a category or a dish of another restaurant, THEN it is not found (FR18, FR20, FR22)
 - [ ] AC30 — GIVEN the names menu "Бар!", dish "🍔", dish "Бургер 1/2", category "Сок 100%" and menu "Café", WHEN each is saved, THEN "Бар!" and "🍔" are refused with 400 and the code `invalidCharacters` on the name, the other three are saved, and "Café" gets the address `/menu/cafe` (FR4, FR7)
-- [ ] AC31 — GIVEN edit mode, WHEN any of its fields is shown, THEN it carries a placeholder with an example in the page's language (FR36)
+- [ ] AC31 — GIVEN edit mode, WHEN any of its fields is shown, THEN a field where text is typed carries a placeholder with an example, and a time window's times or a photo their example or rule under them, in the page's language (FR36)
 
 ## 11. Edge cases & error states
 - An edit of a menu, category or dish deleted meanwhile by someone else — 404.
@@ -404,3 +407,4 @@ its staff need them (ML-0018 planning, 2026-11-18).
 | 1.6 | 2026-11-15 | §3, §5, FR23, FR24, AC5, AC19, AC21: an item's place in order is its *sort order*, not its position — "position" is the kitchen station of the glossary; no requirement changes (developer's decision, ML-0022) |
 | 1.7 | 2026-11-18 | §8: image proportions, a restaurant's own per kind; §9: the image upload; §13: images on a disk of the `storage` module (ADR-0029). No requirement changes (developer's decisions, ML-0017) |
 | 1.8 | 2026-11-19 | §14: the 404 page's link to the partner decided — `pages/links` answers on an address naming no restaurant with the partner's links alone. No requirement changes (developer's decision, ML-0018) |
+| 1.9 | 2026-11-21 | FR19, AC15, AC16: staff see "Edit" on the page, and "To admin" on edit mode's bar once it is on. FR36, AC31: a placeholder with an example in every field where text is typed; a time window's times and a photo carry their example or rule under them. No new requirements (developer's decisions, ML-0019 mock-up and document phase) |

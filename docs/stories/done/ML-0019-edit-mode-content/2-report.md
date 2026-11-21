@@ -21,7 +21,7 @@ last_updated: 2026-11-21
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | 🚫 |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -304,18 +304,10 @@ Notes:
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
-- **Spec change asked for (document phase, developer, 2026-11-21) — not done yet, through
-  `/spec` on SPEC-0002:** FR19, AC15 and AC16 (and this story's AC1, AC2) say a page shows
-  an "Edit mode" button and a "To admin" link on opening. Built as agreed on the mock-up
-  (planning decision 1): the page shows "Edit"; "To admin" is on the edit bar once edit
-  mode is on. The spec is to say so.
-- **Spec change asked for (document phase, developer, 2026-11-21) — not done yet, through
-  `/spec` on SPEC-0002:** FR36 and AC31 (and this story's AC9) say every field of edit
-  mode shows a placeholder with an example. Built: the name, the description and the price
-  do; the time window's fields (the browser's own time input) and the photo field do not —
-  an example and the rule are written under them. The spec is to say a placeholder goes
-  where text is typed, and an explanation under the others.
-Blocked on: the two SPEC-0002 changes above, made by the developer through `/spec`.
+_None._ The two SPEC-0002 changes asked for in the document phase are made: SPEC-0002 1.9
+(FR19, AC15, AC16 — "Edit" on the page, "To admin" on the edit bar; FR36, AC31 — a
+placeholder where text is typed, an example or rule under a time window's times and a
+photo), and this story's AC1, AC2 and AC9 worded the same (developer, 2026-11-21).
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->
