@@ -232,10 +232,11 @@ planning ML-0018):
 ---
 
 **`code/customers/`** (decided 2026-11-18, planning ML-0018) — the same rules, with
-server settings only: `INTERNAL_API_ADDRESS` (locally `http://localhost:3000/api`, on AWS
-the API's internal address) and `REQUEST_HOST_HEADER`, checked as the server starts and
-never handed to the browser. The browser gets settings when edit mode first calls the
-API from it (ML-0019).
+`INTERNAL_API_ADDRESS` (locally `http://localhost:3000/api`, on AWS the API's internal
+address), for the server only, and `REQUEST_HOST_HEADER`, checked as the server starts.
+Edit mode calls the API from the browser (ML-0019), so the browser gets, as in
+`partners`, `API_ADDRESS_TEMPLATE` and `REQUEST_HOST_HEADER` through the settings
+context, and the SDK's client with cookies through the client context.
 
 ---
 

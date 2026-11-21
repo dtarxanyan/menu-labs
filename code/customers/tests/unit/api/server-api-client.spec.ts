@@ -27,6 +27,7 @@ describe('serverApiClient', () => {
   beforeEach(() => {
     calls = [];
     vi.stubEnv('INTERNAL_API_ADDRESS', 'http://localhost:3000/api');
+    vi.stubEnv('API_ADDRESS_TEMPLATE', 'http://{pageHost}:3000/api');
     vi.stubEnv('REQUEST_HOST_HEADER', 'x-request-host');
     vi.stubGlobal(
       'fetch',

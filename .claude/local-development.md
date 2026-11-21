@@ -256,15 +256,19 @@ The server stops at startup with "Missing required settings" if one is missing, 
 
 Copied from `code/customers/.env.example`, local values only, no secrets
 ([react-dev.md](agents/react-dev.md), Settings in the Next apps). Read on the server at
-request time, both required, and neither ever reaches the browser — the guest's pages are
-built on the server (ML-0018):
+request time, all three required:
 
 - `INTERNAL_API_ADDRESS` (`http://localhost:3000/api`) — where the server calls the API
-  while it builds a page. On AWS the API's internal address;
-- `REQUEST_HOST_HEADER` (`x-request-host`) — the header naming the address the guest
-  opened, the same as the API's.
+  while it builds a page (ML-0018). On AWS the API's internal address; never handed to
+  the browser;
+- `API_ADDRESS_TEMPLATE` (`http://{pageHost}:3000/api`) — where edit mode calls the API
+  from the browser, `{pageHost}` the host the page is open on (ML-0019). On AWS
+  `https://{pageHost}/api`;
+- `REQUEST_HOST_HEADER` (`x-request-host`) — the header naming the address the page is
+  open on, the same as the API's.
 
-The server stops at startup with "Missing required settings" if one is missing.
+The server stops at startup with "Missing required settings" if one is missing, and with
+"Invalid settings" if the template lacks `{pageHost}`.
 
 ## Configuration — `code/admin/public/config.json`
 

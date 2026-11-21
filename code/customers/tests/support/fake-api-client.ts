@@ -8,6 +8,7 @@ export function fakeApiClient() {
   const apiClient = {
     public: { menus: { list: vi.fn(), find: vi.fn() } },
     pages: { getLinks: vi.fn() },
+    rbac: { getAllowedActions: vi.fn() },
   };
   return {
     apiClient: apiClient as unknown as ApiClient,

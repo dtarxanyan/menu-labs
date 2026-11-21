@@ -2,6 +2,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
 import { connection } from 'next/server';
 import type { ReactNode } from 'react';
+import { ApiClientProvider } from '@/api/api-client-context';
+import { readBrowserSettings } from '@/settings/settings';
+import { SettingsProvider } from '@/settings/settings-context';
 import './global.css';
 
 // Proves this app reaches `shared` through the workspace package, never a relative
@@ -20,7 +23,12 @@ export default async function RootLayout({
   return (
     <html lang={language}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {/* For edit mode's calls from the browser; a guest's page makes none but the probe. */}
+          <SettingsProvider settings={readBrowserSettings()}>
+            <ApiClientProvider>{children}</ApiClientProvider>
+          </SettingsProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

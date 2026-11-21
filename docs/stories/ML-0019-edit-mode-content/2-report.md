@@ -29,7 +29,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The browser's API in `customers` | — | — |
+| 1 | The browser's API in `customers` | ✅ | ✅ |
 | 2 | Editing components in `shared` | — | — |
 | 3 | Edit mode on a published page | — | — |
 | 4 | Show, hide and publish | — | — |
@@ -47,6 +47,23 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 
 ### Step 1 — The browser's API in `customers`
 Notes:
+- Settings: `API_ADDRESS_TEMPLATE` (must hold `{pageHost}`) joins `INTERNAL_API_ADDRESS`
+  and `REQUEST_HOST_HEADER`; `readBrowserSettings` hands the browser its two through
+  `SettingsProvider` in the root layout; `ApiClientProvider` makes the browser's client on
+  first use, with cookies — both as in `partners`. `.env.example` (and the developer's
+  `.env`) gained the setting.
+- `editing/edit-access.tsx`: `useEditAccess()` asks `GET /api/rbac/allowed-actions` once —
+  the actions of a person who may make at least one edit (a staff action that is not a
+  read), else null for a 401, 403, no answer or reading only (AC1).
+- `editing/call-or-sign-in.ts`: a 401 sends the person to `restaurant.signInUrl` from the
+  page links (AC7); `editing/go-to-address.ts` as in `partners`.
+- Tests (21 new, 86 in `customers`): settings (the template's placeholder, the browser's two), the settings
+  context, the browser client (the page's host, cookies), the probe (an Owner's and a
+  cook's actions; nobody for 401, 403, no answer, reading only, none; asked once),
+  `canEditAnything`, `callOrSignIn` (401 → SSO; success, 403, 404 stay). `yarn nx build
+  customers` passes.
+- Docs: `react-dev.md` (Settings in the Next apps), `local-development.md`,
+  `infrastructure.md`.
 
 ### Step 2 — Editing components in `shared`
 Notes:
