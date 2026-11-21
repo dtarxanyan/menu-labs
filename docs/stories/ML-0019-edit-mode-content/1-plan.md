@@ -2,15 +2,15 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN a guest, no sign-in, or a 401 or 403 from the allowed actions, WHEN a page opens, THEN there is no "Edit mode" and no "To admin", and the editing tools are not downloaded (spec AC15)
-- [ ] AC2 — GIVEN the Owner signed in, WHEN a page opens, THEN "Edit mode" and "To admin" show; AND in edit mode they create and change menus, categories and dishes, show and hide them, and publish the restaurant and a menu (spec AC16, without reordering and deleting)
-- [ ] AC3 — GIVEN an unpublished restaurant, WHEN the Owner opens its home page, THEN in edit mode it is shown, marked "not published" (spec AC11)
-- [ ] AC4 — GIVEN a dish being edited, WHEN its English name is typed in the field's English tab, THEN the page's language does not change, and the Armenian name stays
-- [ ] AC5 — GIVEN the Owner in edit mode, WHEN they upload a JPEG for a dish, THEN the dish shows it; AND a GIF or a file over 10 MB is refused in the browser with an error
-- [ ] AC6 — GIVEN a cook signed in, WHEN they turn on edit mode, THEN they can show and hide a dish and nothing else (spec AC17)
-- [ ] AC7 — GIVEN edit mode, WHEN the sign-in ends and the next edit gets 401, THEN the person is sent to the partner's SSO endpoint carrying the restaurant's address (spec AC24)
-- [ ] AC8 — GIVEN the admin, WHEN "Menu" is chosen, THEN the restaurant's home page opens; AND "To admin" there leads back (spec AC26)
-- [ ] AC9 — GIVEN edit mode, WHEN any field of this story is shown, THEN it carries a placeholder with an example in the page's language (spec AC31)
+- [x] AC1 — GIVEN a guest, no sign-in, or a 401 or 403 from the allowed actions, WHEN a page opens, THEN there is no "Edit mode" and no "To admin", and the editing tools are not downloaded (spec AC15)
+- [x] AC2 — GIVEN the Owner signed in, WHEN a page opens, THEN "Edit mode" and "To admin" show; AND in edit mode they create and change menus, categories and dishes, show and hide them, and publish the restaurant and a menu (spec AC16, without reordering and deleting)
+- [x] AC3 — GIVEN an unpublished restaurant, WHEN the Owner opens its home page, THEN in edit mode it is shown, marked "not published" (spec AC11)
+- [x] AC4 — GIVEN a dish being edited, WHEN its English name is typed in the field's English tab, THEN the page's language does not change, and the Armenian name stays
+- [x] AC5 — GIVEN the Owner in edit mode, WHEN they upload a JPEG for a dish, THEN the dish shows it; AND a GIF or a file over 10 MB is refused in the browser with an error
+- [x] AC6 — GIVEN a cook signed in, WHEN they turn on edit mode, THEN they can show and hide a dish and nothing else (spec AC17)
+- [x] AC7 — GIVEN edit mode, WHEN the sign-in ends and the next edit gets 401, THEN the person is sent to the partner's SSO endpoint carrying the restaurant's address (spec AC24)
+- [x] AC8 — GIVEN the admin, WHEN "Menu" is chosen, THEN the restaurant's home page opens; AND "To admin" there leads back (spec AC26)
+- [x] AC9 — GIVEN edit mode, WHEN any field of this story is shown, THEN it carries a placeholder with an example in the page's language (spec AC31)
 
 ## Decisions taken while planning (developer, 2026-11-21)
 

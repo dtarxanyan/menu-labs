@@ -20,8 +20,8 @@ last_updated: 2026-11-21
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | 🚫 |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -297,10 +297,25 @@ Notes:
     page for staff; the full list of `shared/ui/editing` and the `titleTools` slot.
   - Tests (4 new): another tab open while an error is, a code with no text, the last
     photo attached, the staff page read once.
+- **Test — every criterion mapped to its tests;** the suite last seen green after the
+  review's fixes (lint, tests and build of `customers`, `shared`, `admin`, commit
+  59cc1b3, no code changed since); the test phase's own run was stopped by the developer,
+  who confirmed the manual pass.
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
-_None yet._
+- **Spec change asked for (document phase, developer, 2026-11-21) — not done yet, through
+  `/spec` on SPEC-0002:** FR19, AC15 and AC16 (and this story's AC1, AC2) say a page shows
+  an "Edit mode" button and a "To admin" link on opening. Built as agreed on the mock-up
+  (planning decision 1): the page shows "Edit"; "To admin" is on the edit bar once edit
+  mode is on. The spec is to say so.
+- **Spec change asked for (document phase, developer, 2026-11-21) — not done yet, through
+  `/spec` on SPEC-0002:** FR36 and AC31 (and this story's AC9) say every field of edit
+  mode shows a placeholder with an example. Built: the name, the description and the price
+  do; the time window's fields (the browser's own time input) and the photo field do not —
+  an example and the rule are written under them. The spec is to say a placeholder goes
+  where text is typed, and an explanation under the others.
+Blocked on: the two SPEC-0002 changes above, made by the developer through `/spec`.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

@@ -346,7 +346,10 @@ the app, addresses of another app come from `GET /api/pages/links`.
   limits and the codes live in `forms/field-rules.ts`.
 - **Edit sheets in `customers`** (decided 2026-11-21, ML-0019 review): a sheet's "Save"
   is several calls in turn — create, texts by language, price, settings, photo — so it
-  does not use `useApiFormSubmit`:
+  does not use `useApiFormSubmit`; and its fields are edit mode's own, from
+  `shared/ui/editing` (`LanguageTabsField`, `TimeWindowField`, `SwitchField`,
+  `PhotoField`), each with its label and its error, joined to React Hook Form with
+  `register` or `Controller` — not shadcn's `FormField` (ML-0019 document phase):
   - `editing/sheet-calls.ts` (`useSheetCalls`) sends each and shows a failure by the rules
     above, as `applyApiError` does; it writes only the languages whose texts changed
     (`textChanges`);
