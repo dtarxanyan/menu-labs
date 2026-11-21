@@ -2,12 +2,17 @@ import { Button } from '@menu-labs/shared/ui/components/button';
 import { useEffect } from 'react';
 import { useTranslations } from 'use-intl';
 import { useAdminSession } from './use-admin-session';
+import { useMenuAddress } from './use-menu-address';
 
-/** The admin's one screen: who is signed in, at which restaurant (SPEC-0001, FR14). */
+/**
+ * The admin's one screen: who is signed in, at which restaurant (SPEC-0001, FR14), and the
+ * way to its menus (SPEC-0002, FR36).
+ */
 export function HomeScreen() {
   const translate = useTranslations('home');
   const translateCommon = useTranslations('common');
   const { adminSession, tryAgain, signOut } = useAdminSession();
+  const menuAddress = useMenuAddress(adminSession.status === 'signedIn');
 
   const pageTitle = translate('pageTitle');
   useEffect(() => {
@@ -38,6 +43,12 @@ export function HomeScreen() {
       <p className="text-muted-foreground">
         {translate('signedInAs', { email: adminSession.session.email })}
       </p>
+      {menuAddress && (
+        // The guest's pages, where the menus are edited; "To admin" there leads back.
+        <Button asChild>
+          <a href={menuAddress}>{translate('menu')}</a>
+        </Button>
+      )}
       <Button variant="outline" onClick={() => void signOut()}>
         {translate('signOut')}
       </Button>

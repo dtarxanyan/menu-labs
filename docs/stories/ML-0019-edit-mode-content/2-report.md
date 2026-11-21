@@ -18,8 +18,8 @@ last_updated: 2026-11-21
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -38,7 +38,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 7 | The menu sheet | ✅ | ✅ |
 | 8 | Photos | ✅ | ✅ |
 | 9 | Unpublished pages for staff | ✅ | ✅ |
-| 10 | The admin's "Menu" | — | — |
+| 10 | The admin's "Menu" | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -252,6 +252,13 @@ Notes:
 
 ### Step 10 — The admin's "Menu"
 Notes:
+- `HomeScreen` in `admin`: once signed in, "Menu" — a link to the restaurant's home page,
+  its address from the page links (`restaurant.homeUrl`, `useMenuAddress` in
+  `admin/src/home/use-menu-address.ts`); no home page in the links, no "Menu". "To admin"
+  on the guest's pages leads back (step 3 of 10).
+- Texts: `home.menu` in `admin/intl/home` (en, hy, ru).
+- Tests (2 new): "Menu" leads to the address the links give; none while the links give no
+  home page.
 
 ## Deviations
 - **Step 2 of 10 — a few pieces beyond the plan's list:** `ReasonBadges` (the reasons

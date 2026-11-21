@@ -1,5 +1,5 @@
 // @vitest-environment-options {"url": "http://demo.menulabs.localhost:4400/admin/"}
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
 import { HomeScreen } from '@/home/home-screen';
@@ -95,6 +95,40 @@ describe('HomeScreen', () => {
     expect(window.location.pathname).toBe('/admin/');
     expect(window.location.search).toBe('?tab=menu');
     expect(document.title).toBe('Restaurant admin');
+  });
+
+  // AC8 — "Menu" opens the restaurant's home page, its address from the links
+  it('leads to the restaurant’s menus, at the address the links give', async () => {
+    apiClient.auth.getSession.mockResolvedValue({
+      outcome: 'success',
+      data: demoSession,
+    });
+
+    openAdminAt('/admin/');
+
+    expect(await screen.findByRole('link', { name: 'Menu' })).toHaveAttribute(
+      'href',
+      'http://demo.menulabs.localhost:4300/',
+    );
+  });
+
+  it('offers no "Menu" while the links give no home page', async () => {
+    apiClient.pages.getLinks.mockResolvedValue({
+      outcome: 'success',
+      data: { partner: demoLinks.partner, restaurant: null },
+    });
+    apiClient.auth.getSession.mockResolvedValue({
+      outcome: 'success',
+      data: demoSession,
+    });
+
+    openAdminAt('/admin/');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Demo Restaurant' }),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(apiClient.pages.getLinks).toHaveBeenCalled());
+    expect(screen.queryByRole('link', { name: 'Menu' })).toBeNull();
   });
 
   // AC3 — no sign-in here: through the partner's SSO endpoint
