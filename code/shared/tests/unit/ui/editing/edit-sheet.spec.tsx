@@ -48,4 +48,12 @@ describe('EditSheet', () => {
 
     expect(screen.getByRole('button', { name: 'Сохранить' })).toBeDisabled();
   });
+
+  it('shows an error no field can show above the buttons', () => {
+    renderSheet({ error: 'Не удалось сохранить. Попробуйте ещё раз.' });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Не удалось сохранить. Попробуйте ещё раз.',
+    );
+  });
 });

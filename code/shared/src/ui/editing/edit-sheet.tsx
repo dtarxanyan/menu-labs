@@ -21,6 +21,7 @@ export function EditSheet({
   cancelLabel,
   onSave,
   saving,
+  error,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -31,6 +32,8 @@ export function EditSheet({
   onSave: () => void;
   /** While saving, "Save" waits, so nothing is sent twice. */
   saving: boolean;
+  /** The common error above the buttons: one no field can show. */
+  error?: string;
 }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -56,6 +59,14 @@ export function EditSheet({
           <div className="grid min-h-0 gap-[18px] overflow-y-auto px-4 py-3.5">
             {children}
           </div>
+          {error && (
+            <p
+              role="alert"
+              className="border-t px-4 pt-3 text-sm font-medium text-destructive"
+            >
+              {error}
+            </p>
+          )}
           <div className="flex gap-2 border-t px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
             <button
               type="button"

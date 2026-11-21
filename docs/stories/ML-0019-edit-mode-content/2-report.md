@@ -33,7 +33,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 2 | Editing components in `shared` | ✅ | ✅ |
 | 3 | Edit mode on a published page | ✅ | ✅ |
 | 4 | Show, hide and publish | ✅ | ✅ |
-| 5 | The dish sheet | — | — |
+| 5 | The dish sheet | ✅ | ✅ |
 | 6 | The category sheet | — | — |
 | 7 | The menu sheet | — | — |
 | 8 | Photos | — | — |
@@ -127,6 +127,34 @@ Notes:
 
 ### Step 5 — The dish sheet
 Notes:
+- `DishSheet` in `customers/src/editing/`: "Edit" on a dish opens it with the dish's
+  texts read first (`api.staff.dishes.getTexts`); "+ Dish" opens it empty for that
+  category. React Hook Form + Zod; the rules built once per restaurant language and page
+  language.
+- Saving a change: the price (`setPrice`) only if it changed, then each language whose
+  texts changed (`saveTexts`), and each language emptied (`removeTexts`) — never the
+  restaurant's. Creating: `create` in the restaurant's language with `categoryId`, then
+  the other languages filled. Then the menu is read again and "Saved" shown.
+- `TextsFields`: the name and the description, each with its own language tabs, opening in
+  the restaurant's language; the page's language never changes. A field whose error is in
+  another language turns to it.
+- `texts-schema.ts`: the texts' rules (a name up to 120, a description up to 500; a name
+  needed in the restaurant's language and in any language with a description) and
+  `textChanges` (what to save, what to remove).
+- `forms/field-rules.ts`: the limits and the name's signs (`hasNameCharacters`) and the
+  error codes, shared by the sheets to come (category, menu).
+- The API's field errors are shown under the field, in the language sent; any other
+  failure above the buttons (`EditSheet`'s new `error`, with `role="alert"`).
+- Placeholders and hints in the page's language (en, hy, ru — `intl/editing`).
+- Tests (24 new): `field-rules` (9), `texts-schema` and `textChanges` (6), `DishSheet` (8 —
+  the English tab keeping the Armenian name and writing only English, the price alone,
+  create in its category, checks in the browser sending nothing, the API's error under the
+  field, examples in the page's language, the tab turning to the language with an error,
+  a failure above the buttons), `EditSheet`'s error (1, `shared`). Text in the tests is
+  pasted, not typed key by key — the same change to the form, far fewer events.
+- All pass alone and together while the machine was idle; under a machine load of
+  70–165 (outside the project) slow first tests in several files — old ones too — ran
+  past Vitest's 5-second limit.
 
 ### Step 6 — The category sheet
 Notes:

@@ -11,7 +11,10 @@ import { EditNotice } from '@menu-labs/shared/ui/editing/edit-notice';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApiClient } from '@/api/api-client-context';
+import { currencySign } from '@/menu/price';
+import type { Language } from '@/language/languages';
 import { callOrSignIn } from './call-or-sign-in';
+import { DishSheet, type DishSheetTarget } from './dish-sheet';
 import type { EditedPage } from './edit-mode-host';
 import { allowedEdits, type HomeEdits, type MenuEdits } from './edits';
 import { StaffHomeView } from './staff-home-view';
@@ -45,6 +48,7 @@ export function EditMode({
   const [staffPage, setStaffPage] = useState<StaffPage>({ status: 'loading' });
   const [adminAddress, setAdminAddress] = useState<string | null>(null);
   const [notice, setNotice] = useState<'saved' | 'failed' | null>(null);
+  const [dishSheet, setDishSheet] = useState<DishSheetTarget | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const reload = useCallback(async () => {
@@ -115,6 +119,8 @@ export function EditMode({
     {
       hideDish: (dish) => void save((api) => api.staff.dishes.hide(dish.id)),
       showDish: (dish) => void save((api) => api.staff.dishes.show(dish.id)),
+      editDish: (dish) => setDishSheet({ mode: 'edit', dish }),
+      addDish: (category) => setDishSheet({ mode: 'create', category }),
       hideCategory: (category) =>
         void save((api) => api.staff.categories.hide(category.id)),
       showCategory: (category) =>
@@ -174,6 +180,18 @@ export function EditMode({
       )}
       {staffPage.status === 'menu' && (
         <StaffMenuView menu={staffPage.menu} edits={menuEdits} />
+      )}
+      {staffPage.status === 'menu' && dishSheet && (
+        <DishSheet
+          target={dishSheet}
+          restaurantLanguage={staffPage.menu.restaurant.language as Language}
+          currencySign={currencySign(staffPage.menu.restaurant.currency)}
+          onClose={() => setDishSheet(null)}
+          onSaved={() => {
+            setDishSheet(null);
+            void reload().then(() => showNotice('saved'));
+          }}
+        />
       )}
       {notice && (
         <EditNotice kind={notice} text={translate(`notice.${notice}`)} />

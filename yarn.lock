@@ -11259,6 +11259,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "customers@workspace:code/customers"
   dependencies:
+    "@hookform/resolvers": "npm:^7.0.5"
     "@menu-labs/shared": "workspace:*"
     "@tailwindcss/postcss": "npm:^4.3.5"
     "@testing-library/jest-dom": "npm:^7.0.1"
@@ -11268,8 +11269,10 @@ __metadata:
     next-intl: "npm:~4.14.9"
     react: "npm:^19.0.0"
     react-dom: "npm:^19.0.0"
+    react-hook-form: "npm:^7.91.0"
     server-only: "npm:^0.0.1"
     tailwindcss: "npm:^4.3.5"
+    zod: "npm:^4.6.4"
   languageName: unknown
   linkType: soft
 

@@ -29,6 +29,7 @@
     }
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.5",
     "@menu-labs/shared": "workspace:*",
     "@tailwindcss/postcss": "^4.3.5",
     "country-flag-icons": "^1.6.20",
@@ -36,8 +37,10 @@
     "next-intl": "~4.14.9",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-hook-form": "^7.91.0",
     "server-only": "^0.0.1",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.4"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",

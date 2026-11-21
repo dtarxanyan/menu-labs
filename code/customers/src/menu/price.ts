@@ -2,7 +2,7 @@
 const groupSeparator = '\u202f';
 
 /** The currency's own sign — ֏ for AMD — or its code when it has none. */
-function currencySign(currency: string): string {
+export function currencySign(currency: string): string {
   const sign = new Intl.NumberFormat('en', {
     style: 'currency',
     currency,
