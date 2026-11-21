@@ -45,18 +45,37 @@
     "save": "Save",
     "cancel": "Cancel",
     "nameLanguages": "Language of the name",
-    "descriptionLanguages": "Language of the description"
+    "descriptionLanguages": "Language of the description",
+    "name": "Name",
+    "description": "Description"
   },
   "dishSheet": {
     "title": "Dish",
     "newTitle": "New dish",
-    "name": "Name",
-    "description": "Description",
     "descriptionHint": "What is in it, or a few words about it.",
     "price": "Price",
     "namePlaceholder": "e.g. Omelette",
     "descriptionPlaceholder": "e.g. Three eggs, butter, fresh herbs",
     "pricePlaceholder": "1800"
+  },
+  "categorySheet": {
+    "title": "Category",
+    "newTitle": "New category",
+    "namePlaceholder": "e.g. Salads",
+    "descriptionPlaceholder": "e.g. Fresh, every day",
+    "everywhere": "Everywhere",
+    "shown": "Shown to guests",
+    "shownHint": "Off — the category leaves every menu",
+    "timeWindow": "Time shown",
+    "allDay": "All day",
+    "startsAt": "From",
+    "endsAt": "To",
+    "timeWindowHint": "22:00–02:00 works too: until the next morning.",
+    "thisMenu": "In this menu only",
+    "shownHere": "Shown in this menu",
+    "shownHereHint": "Other menus keep the category",
+    "timeWindowHere": "Time shown in this menu",
+    "timeWindowHereHint": "Used here instead of the time above. 22:00–02:00 works too."
   },
   "fieldErrors": {
     "required": "Required",

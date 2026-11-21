@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import type {
-  ApiResult,
+  LocalizedTexts,
   StaffMenuCategory,
   StaffMenuDish,
 } from '@menu-labs/shared/api';
@@ -10,12 +10,13 @@ import { Input } from '@menu-labs/shared/ui/components/input';
 import { EditSheet } from '@menu-labs/shared/ui/editing/edit-sheet';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
-import { useForm, type Path } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useApiClient } from '@/api/api-client-context';
 import { maximumPrice, type FieldErrorCode } from '@/forms/field-rules';
 import type { Language } from '@/language/languages';
 import { callOrSignIn } from './call-or-sign-in';
+import { useSheetCalls } from './sheet-calls';
 import { TextsFields } from './texts-fields';
 import {
   textChanges,
@@ -77,11 +78,17 @@ export function DishSheet({
       price: target.mode === 'edit' ? String(target.dish.price) : '',
     },
   });
-  const [savedTexts, setSavedTexts] = useState(
+  const [savedTexts, setSavedTexts] = useState<LocalizedTexts | null>(
     target.mode === 'edit' ? null : {},
   );
   const [saving, setSaving] = useState(false);
-  const [commonError, setCommonError] = useState<string>();
+  const {
+    commonError,
+    clearCommonError,
+    showCommonError,
+    sent,
+    sentTextChanges,
+  } = useSheetCalls(form);
 
   // A dish there is: every language read first, for its tabs.
   useEffect(() => {
@@ -98,128 +105,81 @@ export function DishSheet({
           price: String(target.dish.price),
         });
       } else {
-        setCommonError(translate('fieldErrors.somethingWentWrong'));
+        showCommonError();
       }
     });
-  }, [form, getApiClient, target, translate]);
+  }, [form, getApiClient, showCommonError, target]);
 
-  /**
-   * A call that failed: each field error under its field — a text's in the language it
-   * was sent in — else the common error. A 401 has already sent the person to sign in.
-   */
-  const showFailure = (
-    result: ApiResult<unknown>,
-    fieldsAt: { language?: Language },
-  ) => {
-    if (result.outcome === 'error' && result.statusCode === 401) {
-      return;
-    }
-    let anyFieldError = false;
-    if (result.outcome === 'error') {
-      for (const [field, codes] of Object.entries(result.fields ?? {})) {
-        const path =
-          field === 'price'
-            ? 'price'
-            : fieldsAt.language && (field === 'name' || field === 'description')
-              ? `texts.${fieldsAt.language}.${field}`
-              : null;
-        if (path && codes[0]) {
-          form.setError(path as Path<DishFormValues>, {
-            type: 'server',
-            message: translate(`fieldErrors.${codes[0] as FieldErrorCode}`),
-          });
-          anyFieldError = true;
-        }
-      }
-    }
-    if (!anyFieldError) {
-      setCommonError(translate('fieldErrors.somethingWentWrong'));
-    }
-  };
-
-  /** One call: true when it went through; else its failure is shown and false. */
-  const sent = async (
-    call: Parameters<typeof callOrSignIn<unknown>>[1],
-    fieldsAt: { language?: Language },
-  ): Promise<boolean> => {
-    const result = await callOrSignIn(getApiClient(), call);
-    if (result.outcome === 'success') {
-      return true;
-    }
-    showFailure(result, fieldsAt);
-    return false;
-  };
+  const pricePath = (apiField: string) =>
+    apiField === 'price' ? ('price' as const) : null;
 
   const save = form.handleSubmit(async (values) => {
     if (savedTexts === null) {
       return;
     }
     setSaving(true);
-    setCommonError(undefined);
+    clearCommonError();
+    const saved = await saveDish(values, savedTexts);
+    setSaving(false);
+    if (saved) {
+      onSaved();
+    }
+  });
+
+  /** Every call "Save" needs, in turn; false at the first that fails. */
+  async function saveDish(
+    values: DishFormValues,
+    savedTexts: LocalizedTexts,
+  ): Promise<boolean> {
     const price = Number(values.price.trim());
     let dishId: string;
     let saved = savedTexts;
     if (target.mode === 'create') {
       const first = values.texts[restaurantLanguage];
+      const name = first.name.trim();
       const description = first.description.trim();
-      const created = await callOrSignIn(getApiClient(), (api) =>
-        api.staff.dishes.create({
-          name: first.name.trim(),
-          ...(description === '' ? {} : { description }),
-          price,
-          categoryId: target.category.id,
-        }),
+      const created = await sent(
+        (api) =>
+          api.staff.dishes.create({
+            name,
+            ...(description === '' ? {} : { description }),
+            price,
+            categoryId: target.category.id,
+          }),
+        (apiField) =>
+          apiField === 'name' || apiField === 'description'
+            ? (`texts.${restaurantLanguage}.${apiField}` as const)
+            : pricePath(apiField),
       );
-      if (created.outcome !== 'success') {
-        showFailure(created, { language: restaurantLanguage });
-        setSaving(false);
-        return;
+      if (!created) {
+        return false;
       }
       dishId = created.data.id;
       saved = {
-        [restaurantLanguage]: {
-          name: first.name.trim(),
-          description: description || null,
-        },
+        [restaurantLanguage]: { name, description: description || null },
       };
     } else {
       dishId = target.dish.id;
-      if (price !== target.dish.price) {
-        const priceSet = await sent(
-          (api) => api.staff.dishes.setPrice(dishId, { price }),
-          {},
-        );
-        if (!priceSet) {
-          setSaving(false);
-          return;
-        }
-      }
-    }
-    const changes = textChanges(saved, values.texts, restaurantLanguage);
-    for (const { language, texts } of changes.save) {
       if (
+        price !== target.dish.price &&
         !(await sent(
-          (api) => api.staff.dishes.saveTexts(dishId, language, texts),
-          { language },
+          (api) => api.staff.dishes.setPrice(dishId, { price }),
+          pricePath,
         ))
       ) {
-        setSaving(false);
-        return;
+        return false;
       }
     }
-    for (const language of changes.remove) {
-      if (
-        !(await sent((api) => api.staff.dishes.removeTexts(dishId, language), {
-          language,
-        }))
-      ) {
-        setSaving(false);
-        return;
-      }
-    }
-    setSaving(false);
-    onSaved();
-  });
+    return sentTextChanges(
+      textChanges(saved, values.texts, restaurantLanguage),
+      {
+        save: (api, language, texts) =>
+          api.staff.dishes.saveTexts(dishId, language, texts),
+        remove: (api, language) =>
+          api.staff.dishes.removeTexts(dishId, language),
+      },
+    );
+  }
 
   return (
     <EditSheet
@@ -239,8 +199,8 @@ export function DishSheet({
         idPrefix="dish"
         restaurantLanguage={restaurantLanguage}
         labels={{
-          name: translate('dishSheet.name'),
-          description: translate('dishSheet.description'),
+          name: translate('sheet.name'),
+          description: translate('sheet.description'),
           nameLanguages: translate('sheet.nameLanguages'),
           descriptionLanguages: translate('sheet.descriptionLanguages'),
           descriptionHint: translate('dishSheet.descriptionHint'),

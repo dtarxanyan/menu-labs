@@ -45,18 +45,37 @@
     "save": "Сохранить",
     "cancel": "Отмена",
     "nameLanguages": "Язык названия",
-    "descriptionLanguages": "Язык описания"
+    "descriptionLanguages": "Язык описания",
+    "name": "Название",
+    "description": "Описание"
   },
   "dishSheet": {
     "title": "Блюдо",
     "newTitle": "Новое блюдо",
-    "name": "Название",
-    "description": "Описание",
     "descriptionHint": "Состав или пара слов о блюде.",
     "price": "Цена",
     "namePlaceholder": "Например, Омлет",
     "descriptionPlaceholder": "Например, три яйца, сливочное масло, зелень",
     "pricePlaceholder": "1800"
+  },
+  "categorySheet": {
+    "title": "Категория",
+    "newTitle": "Новая категория",
+    "namePlaceholder": "Например, Салаты",
+    "descriptionPlaceholder": "Например, свежие, каждый день",
+    "everywhere": "Везде",
+    "shown": "Показывать гостям",
+    "shownHint": "Выключите — категория пропадёт из всех меню",
+    "timeWindow": "Время показа",
+    "allDay": "Весь день",
+    "startsAt": "С",
+    "endsAt": "До",
+    "timeWindowHint": "22:00–02:00 тоже можно: до утра следующего дня.",
+    "thisMenu": "Только в этом меню",
+    "shownHere": "Показывать в этом меню",
+    "shownHereHint": "В других меню категория останется",
+    "timeWindowHere": "Время показа в этом меню",
+    "timeWindowHereHint": "Здесь действует вместо времени выше. 22:00–02:00 тоже можно."
   },
   "fieldErrors": {
     "required": "Обязательное поле",

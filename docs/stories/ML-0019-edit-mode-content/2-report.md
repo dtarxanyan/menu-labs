@@ -34,7 +34,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 3 | Edit mode on a published page | ✅ | ✅ |
 | 4 | Show, hide and publish | ✅ | ✅ |
 | 5 | The dish sheet | ✅ | ✅ |
-| 6 | The category sheet | — | — |
+| 6 | The category sheet | ✅ | ✅ |
 | 7 | The menu sheet | — | — |
 | 8 | Photos | — | — |
 | 9 | Unpublished pages for staff | — | — |
@@ -158,6 +158,34 @@ Notes:
 
 ### Step 6 — The category sheet
 Notes:
+- `CategorySheet` in `customers/src/editing/`: ✏️ on a category opens it with its texts
+  read first (`api.staff.categories.getTexts`); "+ Category" opens it empty, for the end
+  of this menu.
+- Its fields: the texts (`TextsFields`, as the dish's); **Everywhere** — "Shown to guests"
+  and "Time shown"; **In this menu only** — "Shown in this menu" and "Time shown in this
+  menu", which here takes the place of the time above (spec FR10, FR11).
+- Saving: the texts that changed, then each setting that differs from what was there —
+  `categories.show|hide`, `categories.setTimeWindow|clearTimeWindow`,
+  `menuCategories.show|hide`, `menuCategories.setTimeWindow|clearTimeWindow`. Creating:
+  `create` with `menuId` in the restaurant's language, then the other languages, then
+  the settings that differ from a new category's (shown, all day, shown here, all day).
+- Each setting shows only when its action is allowed (`staffCategory.hide`,
+  `staffCategory.setTimeWindow`, `staffMenuCategory.hide`,
+  `staffMenuCategory.setTimeWindow`); a group with none is left out.
+- `time-window-schema.ts`: "HH:MM" both ends, across midnight allowed, the end never the
+  start (`sameAsStart`, under the window); `sameTimeWindow` tells what changed.
+- `sheet-calls.ts` (`useSheetCalls`): the calls a sheet sends on "Save" and where their
+  errors go — taken out of `DishSheet`, which now uses it too, unchanged in what it does.
+- `SwitchField` in `shared`: a switch with its name and what it does.
+- The labels "Name" and "Description" moved to `sheet` in `intl/editing`, shared by the
+  sheets.
+- `customers`' Vitest setup gets a `ResizeObserver` stub: Radix's Switch calls it inside
+  a form, and jsdom lacks it.
+- Tests (14 new): `CategorySheet` (9 — hide everywhere sending that alone, a window across
+  midnight, clearing the window, hidden and windowed in this menu, an end equal to the
+  start refused, the API's error under its window, create in this menu then the setting
+  that differs, examples in the page's language, settings not allowed left out),
+  `time-window-schema` (4), `SwitchField` (1, `shared`).
 
 ### Step 7 — The menu sheet
 Notes:
@@ -180,6 +208,13 @@ Notes:
   choice: the tools sit on the photos (the mock-up's way).
 - **Step 4 of 10 — `EditNotice`,** not in the plan's list of components: the mock-up's
   "Saved" — and "Could not save" — after an edit.
+- **Step 6 of 10 — "Time shown in this menu" in the category sheet,** though the mock-up's
+  sheet had only "Shown in this menu": the story and the plan's step ask for the window
+  on a category's place in a menu too; it is laid out as the one above it.
+- **Step 6 of 10 — the sheet's settings by allowed action,** as the tools on the page: a
+  setting whose action is not allowed is not in the sheet.
+- **Step 6 of 10 — `useSheetCalls` and `SwitchField`,** not in the plan's file list: the
+  calls the dish and category sheets share, and the switch rows of the category sheet.
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues

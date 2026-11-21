@@ -14,6 +14,7 @@ import { useApiClient } from '@/api/api-client-context';
 import { currencySign } from '@/menu/price';
 import type { Language } from '@/language/languages';
 import { callOrSignIn } from './call-or-sign-in';
+import { CategorySheet, type CategorySheetTarget } from './category-sheet';
 import { DishSheet, type DishSheetTarget } from './dish-sheet';
 import type { EditedPage } from './edit-mode-host';
 import { allowedEdits, type HomeEdits, type MenuEdits } from './edits';
@@ -49,6 +50,8 @@ export function EditMode({
   const [adminAddress, setAdminAddress] = useState<string | null>(null);
   const [notice, setNotice] = useState<'saved' | 'failed' | null>(null);
   const [dishSheet, setDishSheet] = useState<DishSheetTarget | null>(null);
+  const [categorySheet, setCategorySheet] =
+    useState<CategorySheetTarget | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const reload = useCallback(async () => {
@@ -125,6 +128,8 @@ export function EditMode({
         void save((api) => api.staff.categories.hide(category.id)),
       showCategory: (category) =>
         void save((api) => api.staff.categories.show(category.id)),
+      editCategory: (category) => setCategorySheet({ mode: 'edit', category }),
+      addCategory: () => setCategorySheet({ mode: 'create' }),
       publishMenu: (published) =>
         menuId &&
         void save((api) =>
@@ -189,6 +194,19 @@ export function EditMode({
           onClose={() => setDishSheet(null)}
           onSaved={() => {
             setDishSheet(null);
+            void reload().then(() => showNotice('saved'));
+          }}
+        />
+      )}
+      {staffPage.status === 'menu' && categorySheet && (
+        <CategorySheet
+          target={categorySheet}
+          menuId={staffPage.menu.menu.id}
+          restaurantLanguage={staffPage.menu.restaurant.language as Language}
+          allowed={allowed}
+          onClose={() => setCategorySheet(null)}
+          onSaved={() => {
+            setCategorySheet(null);
             void reload().then(() => showNotice('saved'));
           }}
         />

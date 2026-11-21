@@ -45,18 +45,37 @@
     "save": "Պահպանել",
     "cancel": "Չեղարկել",
     "nameLanguages": "Անվան լեզուն",
-    "descriptionLanguages": "Նկարագրության լեզուն"
+    "descriptionLanguages": "Նկարագրության լեզուն",
+    "name": "Անուն",
+    "description": "Նկարագրություն"
   },
   "dishSheet": {
     "title": "Ուտեստ",
     "newTitle": "Նոր ուտեստ",
-    "name": "Անուն",
-    "description": "Նկարագրություն",
     "descriptionHint": "Բաղադրությունը կամ մի քանի բառ ուտեստի մասին։",
     "price": "Գին",
     "namePlaceholder": "Օրինակ՝ Ձվածեղ",
     "descriptionPlaceholder": "Օրինակ՝ երեք ձու, կարագ, կանաչի",
     "pricePlaceholder": "1800"
+  },
+  "categorySheet": {
+    "title": "Կատեգորիա",
+    "newTitle": "Նոր կատեգորիա",
+    "namePlaceholder": "Օրինակ՝ Աղցաններ",
+    "descriptionPlaceholder": "Օրինակ՝ թարմ, ամեն օր",
+    "everywhere": "Ամենուր",
+    "shown": "Ցույց տալ հյուրերին",
+    "shownHint": "Անջատեք — կատեգորիան կանհետանա բոլոր մենյուներից",
+    "timeWindow": "Ցուցադրման ժամը",
+    "allDay": "Ամբողջ օրը",
+    "startsAt": "Սկսած",
+    "endsAt": "Մինչև",
+    "timeWindowHint": "22:00–02:00 նույնպես կարելի է՝ մինչև հաջորդ օրվա առավոտ։",
+    "thisMenu": "Միայն այս մենյուում",
+    "shownHere": "Ցույց տալ այս մենյուում",
+    "shownHereHint": "Մյուս մենյուներում կատեգորիան կմնա",
+    "timeWindowHere": "Ցուցադրման ժամը այս մենյուում",
+    "timeWindowHereHint": "Այստեղ գործում է վերևի ժամի փոխարեն։ 22:00–02:00 նույնպես կարելի է։"
   },
   "fieldErrors": {
     "required": "Պարտադիր դաշտ",

@@ -25,7 +25,22 @@ export function fakeApiClient() {
         removeTexts: vi.fn(),
         setPrice: vi.fn(),
       },
-      categories: { show: vi.fn(), hide: vi.fn() },
+      categories: {
+        show: vi.fn(),
+        hide: vi.fn(),
+        getTexts: vi.fn(),
+        create: vi.fn(),
+        saveTexts: vi.fn(),
+        removeTexts: vi.fn(),
+        setTimeWindow: vi.fn(),
+        clearTimeWindow: vi.fn(),
+      },
+      menuCategories: {
+        show: vi.fn(),
+        hide: vi.fn(),
+        setTimeWindow: vi.fn(),
+        clearTimeWindow: vi.fn(),
+      },
       restaurant: { publish: vi.fn(), unpublish: vi.fn() },
     },
   };
