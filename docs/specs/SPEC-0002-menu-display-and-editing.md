@@ -2,7 +2,7 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.9
+version: 1.10
 created: 2026-11-13
 updated: 2026-11-21
 ---
@@ -167,10 +167,16 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
   unpublish the restaurant and each menu; put a category into a menu or take it out, and
   set its flag and window there; put a dish into a category or take it out; and show or
   hide a category or a dish.
-- FR23: Menus, categories within a menu, and dishes within a category are reordered by
-  drag and drop on a computer or a tablet, and on every screen by typing a sort order or
-  with "up" and "down". Sort orders are whole numbers; one past the end puts the item
-  last, one below 1 puts it first.
+- FR23: Menus, categories within a menu, and dishes within a category are reordered, on
+  every screen — a phone too:
+  - menus on the home page and categories within a menu, by drag and drop, by typing a
+    sort order, or with "up" and "down";
+  - dishes, by drag and drop in the menu's list view (dishes as rows); the photo view
+    (dishes as photo cards) offers no drag and drop — there a dish's sort order is typed
+    or moved with "up" and "down".
+
+  Sort orders are whole numbers; one past the end puts the item last, one below 1 puts it
+  first.
 - FR24: Deleting is soft: the menu, category or dish stays stored, marked deleted, and
   staff can bring it back. A deleted row never blocks a uniqueness rule — except a
   menu's slug, which stays taken while its deleted menu is stored, so an old QR code never
@@ -317,6 +323,7 @@ request and answer shapes are settled in the plan.
 - [ ] AC29 — GIVEN a restaurant, WHEN a guest endpoint, a closed endpoint or an edit names a menu, a category or a dish of another restaurant, THEN it is not found (FR18, FR20, FR22)
 - [ ] AC30 — GIVEN the names menu "Бар!", dish "🍔", dish "Бургер 1/2", category "Сок 100%" and menu "Café", WHEN each is saved, THEN "Бар!" and "🍔" are refused with 400 and the code `invalidCharacters` on the name, the other three are saved, and "Café" gets the address `/menu/cafe` (FR4, FR7)
 - [ ] AC31 — GIVEN edit mode, WHEN any of its fields is shown, THEN a field where text is typed carries a placeholder with an example, and a time window's times or a photo their example or rule under them, in the page's language (FR36)
+- [ ] AC32 — GIVEN a phone and a menu's list view in edit mode, WHEN a dish is dragged to another place, THEN it moves there; AND GIVEN the photo view, THEN no drag and drop is offered, and the dish's sort order is typed or moved with "up" and "down" (FR23)
 
 ## 11. Edge cases & error states
 - An edit of a menu, category or dish deleted meanwhile by someone else — 404.
@@ -408,3 +415,4 @@ its staff need them (ML-0018 planning, 2026-11-18).
 | 1.7 | 2026-11-18 | §8: image proportions, a restaurant's own per kind; §9: the image upload; §13: images on a disk of the `storage` module (ADR-0029). No requirement changes (developer's decisions, ML-0017) |
 | 1.8 | 2026-11-19 | §14: the 404 page's link to the partner decided — `pages/links` answers on an address naming no restaurant with the partner's links alone. No requirement changes (developer's decision, ML-0018) |
 | 1.9 | 2026-11-21 | FR19, AC15, AC16: staff see "Edit" on the page, and "To admin" on edit mode's bar once it is on. FR36, AC31: a placeholder with an example in every field where text is typed; a time window's times and a photo carry their example or rule under them. No new requirements (developer's decisions, ML-0019 mock-up and document phase) |
+| 1.10 | 2026-11-21 | FR23, AC32: drag and drop on every screen, a phone too — menus and categories by drag and drop, a typed sort order or "up" and "down"; dishes dragged in the menu's list view only, and in the photo view given a typed sort order or "up" and "down" (developer's decision, ML-0020 mock-up) |
