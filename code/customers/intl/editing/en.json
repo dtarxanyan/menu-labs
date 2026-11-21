@@ -36,5 +36,9 @@
     "restaurant": "Restaurant published",
     "guestsSeeIt": "Guests see it",
     "guestsSee404": "Guests see the 404 page"
+  },
+  "notice": {
+    "saved": "Saved",
+    "failed": "Could not save. Try again."
   }
 }

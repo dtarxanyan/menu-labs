@@ -32,7 +32,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | The browser's API in `customers` | ✅ | ✅ |
 | 2 | Editing components in `shared` | ✅ | ✅ |
 | 3 | Edit mode on a published page | ✅ | ✅ |
-| 4 | Show, hide and publish | — | — |
+| 4 | Show, hide and publish | ✅ | ✅ |
 | 5 | The dish sheet | — | — |
 | 6 | The category sheet | — | — |
 | 7 | The menu sheet | — | — |
@@ -111,6 +111,19 @@ Notes:
 
 ### Step 4 — Show, hide and publish
 Notes:
+- `EditMode.save(call)`: one edit sent at once through `callOrSignIn`; success → the page
+  read again (decision 2) and "Saved"; any other failure but 401 → "Could not save. Try
+  again."; a 401 has already sent the person to sign in.
+- Built edits: `hideDish` / `showDish` (`api.staff.dishes.hide|show`), `hideCategory` /
+  `showCategory` (`api.staff.categories.hide|show` — everywhere; "in this menu" is the
+  category sheet's, step 6 of 10), `publishMenu` (`api.staff.menus.publish|unpublish`),
+  `publishRestaurant` (`api.staff.restaurant.publish|unpublish`). Their tools and switches
+  now show, by allowed action.
+- `EditNotice` in `shared`: the short notice at the bottom, `role="status"`.
+- Tests (9 new: 112 in `customers`, 133 in `shared`): hide a dish (sent, menu read again,
+  "Saved"), show a hidden one, hide a category, unpublish the menu, a 500 → "Could not
+  save", a 401 → sign in and no notice, publish the restaurant from the home page; the
+  notice.
 
 ### Step 5 — The dish sheet
 Notes:
@@ -137,6 +150,8 @@ Notes:
   photo still carries its veil).
 - **Step 3 of 10 — edit mode always draws the photos view,** whatever the guest's
   choice: the tools sit on the photos (the mock-up's way).
+- **Step 4 of 10 — `EditNotice`,** not in the plan's list of components: the mock-up's
+  "Saved" — and "Could not save" — after an edit.
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues

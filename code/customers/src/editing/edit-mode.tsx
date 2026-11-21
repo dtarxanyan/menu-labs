@@ -1,9 +1,15 @@
 'use client';
 
-import type { StaffMenuData, StaffMenusData } from '@menu-labs/shared/api';
+import type {
+  ApiClient,
+  ApiResult,
+  StaffMenuData,
+  StaffMenusData,
+} from '@menu-labs/shared/api';
 import { EditBar } from '@menu-labs/shared/ui/editing/edit-bar';
+import { EditNotice } from '@menu-labs/shared/ui/editing/edit-notice';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApiClient } from '@/api/api-client-context';
 import { callOrSignIn } from './call-or-sign-in';
 import type { EditedPage } from './edit-mode-host';
@@ -16,6 +22,9 @@ type StaffPage =
   | { status: 'failed' }
   | { status: 'home'; home: StaffMenusData }
   | { status: 'menu'; menu: StaffMenuData };
+
+// How long "Saved" stays on screen.
+const noticeMilliseconds = 1600;
 
 /**
  * Edit mode: the page as staff read it — everything not deleted, marked where a guest does
@@ -35,6 +44,8 @@ export function EditMode({
   const getApiClient = useApiClient();
   const [staffPage, setStaffPage] = useState<StaffPage>({ status: 'loading' });
   const [adminAddress, setAdminAddress] = useState<string | null>(null);
+  const [notice, setNotice] = useState<'saved' | 'failed' | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const reload = useCallback(async () => {
     const apiClient = getApiClient();
@@ -72,8 +83,63 @@ export function EditMode({
       );
   }, [getApiClient, reload]);
 
-  const menuEdits = allowedEdits<MenuEdits>({}, allowed);
-  const homeEdits = allowedEdits<HomeEdits>({}, allowed);
+  const showNotice = useCallback((kind: 'saved' | 'failed') => {
+    clearTimeout(noticeTimer.current);
+    setNotice(kind);
+    noticeTimer.current = setTimeout(() => setNotice(null), noticeMilliseconds);
+  }, []);
+  useEffect(() => () => clearTimeout(noticeTimer.current), []);
+
+  /**
+   * One edit: sent at once, no draft (SPEC-0002, FR21); then the page read again, so it
+   * shows what is stored with the API's marks (ML-0019 planning). A 401 has already sent
+   * the person to sign in.
+   */
+  const save = useCallback(
+    async (call: (api: ApiClient) => Promise<ApiResult<unknown>>) => {
+      const result = await callOrSignIn(getApiClient(), call);
+      if (result.outcome === 'success') {
+        await reload();
+        showNotice('saved');
+        return;
+      }
+      if (!(result.outcome === 'error' && result.statusCode === 401)) {
+        showNotice('failed');
+      }
+    },
+    [getApiClient, reload, showNotice],
+  );
+
+  const menuId = staffPage.status === 'menu' ? staffPage.menu.menu.id : null;
+  const menuEdits = allowedEdits<MenuEdits>(
+    {
+      hideDish: (dish) => void save((api) => api.staff.dishes.hide(dish.id)),
+      showDish: (dish) => void save((api) => api.staff.dishes.show(dish.id)),
+      hideCategory: (category) =>
+        void save((api) => api.staff.categories.hide(category.id)),
+      showCategory: (category) =>
+        void save((api) => api.staff.categories.show(category.id)),
+      publishMenu: (published) =>
+        menuId &&
+        void save((api) =>
+          published
+            ? api.staff.menus.publish(menuId)
+            : api.staff.menus.unpublish(menuId),
+        ),
+    },
+    allowed,
+  );
+  const homeEdits = allowedEdits<HomeEdits>(
+    {
+      publishRestaurant: (published) =>
+        void save((api) =>
+          published
+            ? api.staff.restaurant.publish()
+            : api.staff.restaurant.unpublish(),
+        ),
+    },
+    allowed,
+  );
 
   return (
     <>
@@ -108,6 +174,9 @@ export function EditMode({
       )}
       {staffPage.status === 'menu' && (
         <StaffMenuView menu={staffPage.menu} edits={menuEdits} />
+      )}
+      {notice && (
+        <EditNotice kind={notice} text={translate(`notice.${notice}`)} />
       )}
     </>
   );
