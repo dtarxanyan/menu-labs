@@ -36,7 +36,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 5 | The dish sheet | ✅ | ✅ |
 | 6 | The category sheet | ✅ | ✅ |
 | 7 | The menu sheet | ✅ | ✅ |
-| 8 | Photos | — | — |
+| 8 | Photos | ✅ | ✅ |
 | 9 | Unpublished pages for staff | — | — |
 | 10 | The admin's "Menu" | — | — |
 
@@ -208,6 +208,28 @@ Notes:
 
 ### Step 8 — Photos
 Notes:
+- The photo field first in the dish and category sheets (`SheetPhotoField`,
+  `useSheetPhoto` in `customers/src/editing/sheet-photo.tsx`): the stored photo at the
+  card's size, in the kind's proportion (`imageProportions`), or "No photo"; "Upload" /
+  "Replace".
+- A chosen file is checked in the browser — JPEG, PNG, WebP or HEIC (a HEIC with no type
+  known by its name), at most 10 MB (`photoTypes`, `maximumPhotoBytes` in
+  `forms/field-rules.ts`); else an error under the photo and nothing sent.
+- A good one shows at once from memory; `api.staff.images.create()` gives the one-time
+  address; `uploadFile` (`upload-file.ts`) sends it there as the form's `file` with an
+  `XMLHttpRequest`, the progress bar filling; "Save" waits until it is done. A failed
+  upload: "The photo did not upload. Try again."
+- On "Save", after the other calls: `dishes.setImage` / `categories.setImage` with the
+  image's id; a refusal (`imageNotUploaded`) shown under the photo.
+- **Fixed in the sheets of steps 5–7:** a record created on a "Save" whose later call
+  failed was created again on the next "Save". Each sheet now keeps what it created and,
+  on the next "Save", sends the rest to it.
+- Tests (11 new): photos (7 — a GIF and a file over 10 MB refused sending nothing, a JPEG
+  uploaded to its address and attached on "Save", "Save" waiting with the progress shown,
+  a failed upload attaching nothing, the API's refusal under the photo, a category's
+  photo attached to it), `uploadFile` (3 — the form's `file` posted with progress, a 400
+  and a network error), a dish never created twice (1).
+- By hand on Demo with a real JPEG: for the developer.
 
 ### Step 9 — Unpublished pages for staff
 Notes:
@@ -233,6 +255,8 @@ Notes:
   calls the dish and category sheets share, and the switch rows of the category sheet.
 - **Step 7 of 10 — `Header`'s `titleTools` slot,** not in the plan's list of slots: the
   mock-up puts the menu's ✏️ beside its title.
+- **Step 8 of 10 — a fix to steps 5–7,** beyond this step: a sheet whose record was
+  created but a later call failed no longer creates it again on the next "Save".
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues

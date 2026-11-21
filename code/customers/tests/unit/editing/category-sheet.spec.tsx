@@ -55,6 +55,7 @@ function renderSheet(
         target={target}
         menuId="main"
         restaurantLanguage="hy"
+        photoProportion={{ width: 16, height: 10 }}
         allowed={allowed}
         onClose={vi.fn()}
         onSaved={onSaved}

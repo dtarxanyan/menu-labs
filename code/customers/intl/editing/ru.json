@@ -49,6 +49,16 @@
     "name": "Название",
     "description": "Описание"
   },
+  "photo": {
+    "label": "Фото",
+    "choose": "Загрузить",
+    "replace": "Заменить",
+    "none": "Нет фото",
+    "hint": "JPEG, PNG, WebP или HEIC, до 10 МБ.",
+    "wrongType": "Этот формат не подходит. Выберите JPEG, PNG, WebP или HEIC.",
+    "tooLarge": "Файл больше 10 МБ. Выберите фото поменьше.",
+    "uploadFailed": "Фото не загрузилось. Попробуйте ещё раз."
+  },
   "dishSheet": {
     "title": "Блюдо",
     "newTitle": "Новое блюдо",

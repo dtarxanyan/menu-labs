@@ -2,6 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import type {
+  ImageProportion,
   LocalizedTexts,
   StaffMenuCategory,
   TimeWindow,
@@ -10,7 +11,7 @@ import { EditSheet } from '@menu-labs/shared/ui/editing/edit-sheet';
 import { SwitchField } from '@menu-labs/shared/ui/editing/switch-field';
 import { TimeWindowField } from '@menu-labs/shared/ui/editing/time-window-field';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Controller,
   useForm,
@@ -22,6 +23,7 @@ import { useApiClient } from '@/api/api-client-context';
 import type { FieldErrorCode } from '@/forms/field-rules';
 import type { Language } from '@/language/languages';
 import { callOrSignIn } from './call-or-sign-in';
+import { SheetPhotoField, useSheetPhoto } from './sheet-photo';
 import { useSheetCalls } from './sheet-calls';
 import { TextsFields } from './texts-fields';
 import {
@@ -68,14 +70,15 @@ function windowError(
 }
 
 /**
- * A category's sheet: its texts in every language; everywhere — shown to guests, its time
- * window; in this menu only — shown here, its window here (SPEC-0002, FR9–FR11). Only
+ * A category's sheet: its photo, its texts in every language; everywhere — shown to guests, its time
+ * window; in this menu only — shown here, its window here (SPEC-0002, FR9–FR12). Only
  * what changed is sent; the API's errors go under their fields (react-dev.md, Forms).
  */
 export function CategorySheet({
   target,
   menuId,
   restaurantLanguage,
+  photoProportion,
   allowed,
   onClose,
   onSaved,
@@ -83,6 +86,8 @@ export function CategorySheet({
   target: CategorySheetTarget;
   menuId: string;
   restaurantLanguage: Language;
+  /** The shape a photo of this kind is cut to (ADR-0024). */
+  photoProportion: ImageProportion;
   allowed: ReadonlySet<string>;
   onClose: () => void;
   onSaved: () => void;
@@ -126,6 +131,11 @@ export function CategorySheet({
     target.mode === 'edit' ? null : {},
   );
   const [saving, setSaving] = useState(false);
+  const photo = useSheetPhoto();
+  // A category created on an earlier "Save" whose later calls failed: never created twice.
+  const createdCategory = useRef<{ id: string; texts: LocalizedTexts } | null>(
+    null,
+  );
   const {
     commonError,
     clearCommonError,
@@ -172,9 +182,7 @@ export function CategorySheet({
     values: CategoryFormValues,
     savedTexts: LocalizedTexts,
   ): Promise<boolean> {
-    let categoryId: string;
-    let saved = savedTexts;
-    if (target.mode === 'create') {
+    if (target.mode === 'create' && createdCategory.current === null) {
       const first = values.texts[restaurantLanguage];
       const name = first.name.trim();
       const description = first.description.trim();
@@ -193,15 +201,23 @@ export function CategorySheet({
       if (!created) {
         return false;
       }
-      categoryId = created.data.id;
-      saved = {
-        [restaurantLanguage]: { name, description: description || null },
+      createdCategory.current = {
+        id: created.data.id,
+        texts: {
+          [restaurantLanguage]: { name, description: description || null },
+        },
       };
-    } else {
-      categoryId = target.category.id;
     }
+    const before =
+      target.mode === 'edit'
+        ? { id: target.category.id, texts: savedTexts }
+        : createdCategory.current;
+    if (before === null) {
+      return false;
+    }
+    const categoryId = before.id;
     const textsSent = await sentTextChanges(
-      textChanges(saved, values.texts, restaurantLanguage),
+      textChanges(before.texts, values.texts, restaurantLanguage),
       {
         save: (api, language, texts) =>
           api.staff.categories.saveTexts(categoryId, language, texts),
@@ -266,7 +282,9 @@ export function CategorySheet({
     ) {
       return false;
     }
-    return true;
+    return photo.attach((api, imageId) =>
+      api.staff.categories.setImage(categoryId, { imageId }),
+    );
   }
 
   const errors = form.formState.errors;
@@ -359,9 +377,16 @@ export function CategorySheet({
       saveLabel={translate('sheet.save')}
       cancelLabel={translate('sheet.cancel')}
       onSave={() => void save()}
-      saving={saving || savedTexts === null}
+      saving={saving || savedTexts === null || photo.uploading}
       error={commonError}
     >
+      <SheetPhotoField
+        photo={photo}
+        storedAddress={
+          target.mode === 'edit' ? (target.category.image?.card ?? null) : null
+        }
+        aspectRatio={`${photoProportion.width} / ${photoProportion.height}`}
+      />
       <TextsFields
         form={form}
         idPrefix="category"

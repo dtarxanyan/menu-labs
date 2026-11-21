@@ -49,6 +49,16 @@
     "name": "Անուն",
     "description": "Նկարագրություն"
   },
+  "photo": {
+    "label": "Նկար",
+    "choose": "Վերբեռնել",
+    "replace": "Փոխարինել",
+    "none": "Նկար չկա",
+    "hint": "JPEG, PNG, WebP կամ HEIC, մինչև 10 ՄԲ։",
+    "wrongType": "Այս ձևաչափը չի համապատասխանում։ Ընտրեք JPEG, PNG, WebP կամ HEIC։",
+    "tooLarge": "Ֆայլը 10 ՄԲ-ից մեծ է։ Ընտրեք ավելի փոքր նկար։",
+    "uploadFailed": "Նկարը չվերբեռնվեց։ Փորձեք կրկին։"
+  },
   "dishSheet": {
     "title": "Ուտեստ",
     "newTitle": "Նոր ուտեստ",

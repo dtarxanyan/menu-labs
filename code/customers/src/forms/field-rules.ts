@@ -4,6 +4,16 @@ export const maximumNameLength = 120;
 export const maximumDescriptionLength = 500;
 export const maximumPrice = 10_000_000;
 
+// A photo the image service takes (ADR-0024): checked in the browser before it is sent,
+// as the API never sees the file.
+export const maximumPhotoBytes = 10 * 1024 * 1024;
+export const photoTypes = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+];
+
 // The characters of a name (SPEC-0002, FR7) — the API's `hasNameCharacters`.
 const armenianLetter = /^[Ա-Ֆա-և]$/u; // Ա–Ֆ, ա–և
 const russianLetter = /^[а-яёА-ЯЁ]$/u;

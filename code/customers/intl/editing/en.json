@@ -49,6 +49,16 @@
     "name": "Name",
     "description": "Description"
   },
+  "photo": {
+    "label": "Photo",
+    "choose": "Upload",
+    "replace": "Replace",
+    "none": "No photo",
+    "hint": "JPEG, PNG, WebP or HEIC, up to 10 MB.",
+    "wrongType": "This format does not fit. Choose a JPEG, PNG, WebP or HEIC.",
+    "tooLarge": "The file is over 10 MB. Choose a smaller photo.",
+    "uploadFailed": "The photo did not upload. Try again."
+  },
   "dishSheet": {
     "title": "Dish",
     "newTitle": "New dish",

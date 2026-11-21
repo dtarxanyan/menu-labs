@@ -202,6 +202,7 @@ export function EditMode({
           target={dishSheet}
           restaurantLanguage={staffPage.menu.restaurant.language as Language}
           currencySign={currencySign(staffPage.menu.restaurant.currency)}
+          photoProportion={staffPage.menu.imageProportions.dish}
           onClose={() => setDishSheet(null)}
           onSaved={() => {
             setDishSheet(null);
@@ -214,6 +215,7 @@ export function EditMode({
           target={categorySheet}
           menuId={staffPage.menu.menu.id}
           restaurantLanguage={staffPage.menu.restaurant.language as Language}
+          photoProportion={staffPage.menu.imageProportions.category}
           allowed={allowed}
           onClose={() => setCategorySheet(null)}
           onSaved={() => {

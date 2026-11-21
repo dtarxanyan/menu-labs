@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { LocalizedTexts } from '@menu-labs/shared/api';
 import { EditSheet } from '@menu-labs/shared/ui/editing/edit-sheet';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useApiClient } from '@/api/api-client-context';
@@ -63,6 +63,10 @@ export function MenuSheet({
     target.mode === 'edit' ? null : {},
   );
   const [saving, setSaving] = useState(false);
+  // A menu created on an earlier "Save" whose later calls failed: never created twice.
+  const createdMenu = useRef<{ id: string; texts: LocalizedTexts } | null>(
+    null,
+  );
   const {
     commonError,
     clearCommonError,
@@ -106,9 +110,7 @@ export function MenuSheet({
     values: MenuFormValues,
     savedTexts: LocalizedTexts,
   ): Promise<boolean> {
-    let menuId: string;
-    let saved = savedTexts;
-    if (target.mode === 'create') {
+    if (target.mode === 'create' && createdMenu.current === null) {
       const first = values.texts[restaurantLanguage];
       const name = first.name.trim();
       const description = first.description.trim();
@@ -126,15 +128,23 @@ export function MenuSheet({
       if (!created) {
         return false;
       }
-      menuId = created.data.id;
-      saved = {
-        [restaurantLanguage]: { name, description: description || null },
+      createdMenu.current = {
+        id: created.data.id,
+        texts: {
+          [restaurantLanguage]: { name, description: description || null },
+        },
       };
-    } else {
-      menuId = target.menuId;
     }
+    const before =
+      target.mode === 'edit'
+        ? { id: target.menuId, texts: savedTexts }
+        : createdMenu.current;
+    if (before === null) {
+      return false;
+    }
+    const menuId = before.id;
     return sentTextChanges(
-      textChanges(saved, values.texts, restaurantLanguage),
+      textChanges(before.texts, values.texts, restaurantLanguage),
       {
         save: (api, language, texts) =>
           api.staff.menus.saveTexts(menuId, language, texts),

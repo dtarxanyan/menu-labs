@@ -28,7 +28,9 @@ export function fakeApiClient() {
         saveTexts: vi.fn(),
         removeTexts: vi.fn(),
         setPrice: vi.fn(),
+        setImage: vi.fn(),
       },
+      images: { create: vi.fn() },
       categories: {
         show: vi.fn(),
         hide: vi.fn(),
@@ -38,6 +40,7 @@ export function fakeApiClient() {
         removeTexts: vi.fn(),
         setTimeWindow: vi.fn(),
         clearTimeWindow: vi.fn(),
+        setImage: vi.fn(),
       },
       menuCategories: {
         show: vi.fn(),

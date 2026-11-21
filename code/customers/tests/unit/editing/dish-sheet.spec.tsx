@@ -35,6 +35,7 @@ function renderSheet(target: DishSheetTarget, pageLanguage: Language = 'en') {
       <DishSheet
         target={target}
         restaurantLanguage="hy"
+        photoProportion={{ width: 16, height: 10 }}
         currencySign="֏"
         onClose={vi.fn()}
         onSaved={onSaved}
@@ -213,5 +214,32 @@ describe('DishSheet', () => {
       'Something went wrong',
     );
     expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it('never creates the dish twice when a later call failed', async () => {
+    const { fake, onSaved } = renderSheet({
+      mode: 'create',
+      category: breakfast,
+    });
+    fake.staff.dishes.saveTexts.mockResolvedValueOnce(failed(500));
+    const user = userEvent.setup();
+
+    await fill(user, screen.getByRole('textbox', { name: 'Name' }), 'Ձվածեղ');
+    await fill(user, screen.getByRole('textbox', { name: 'Price' }), '1800');
+    await user.click(screen.getAllByRole('button', { name: 'EN' })[0]);
+    await fill(user, screen.getByRole('textbox', { name: 'Name' }), 'Omelette');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(fake.staff.dishes.create).toHaveBeenCalledTimes(1);
+    expect(fake.staff.dishes.saveTexts).toHaveBeenLastCalledWith(
+      'new-dish',
+      'en',
+      { name: 'Omelette' },
+    );
   });
 });
