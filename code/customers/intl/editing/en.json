@@ -77,6 +77,13 @@
     "timeWindowHere": "Time shown in this menu",
     "timeWindowHereHint": "Used here instead of the time above. 22:00–02:00 works too."
   },
+  "menuSheet": {
+    "title": "Menu",
+    "newTitle": "New menu",
+    "namePlaceholder": "e.g. Bar",
+    "descriptionPlaceholder": "e.g. Cocktails and snacks",
+    "addressHint": "The menu's address is made from its name and never changes — QR codes stay right."
+  },
   "fieldErrors": {
     "required": "Required",
     "tooLong": "Too long",
@@ -86,5 +93,8 @@
     "max": "At most 10 000 000",
     "sameAsStart": "The end cannot be the start",
     "somethingWentWrong": "Something went wrong, try again"
+  },
+  "commonErrors": {
+    "menuAddressTaken": "Another menu took this address just now. Save again."
   }
 }

@@ -16,6 +16,7 @@ import type { Language } from '@/language/languages';
 import { callOrSignIn } from './call-or-sign-in';
 import { CategorySheet, type CategorySheetTarget } from './category-sheet';
 import { DishSheet, type DishSheetTarget } from './dish-sheet';
+import { MenuSheet, type MenuSheetTarget } from './menu-sheet';
 import type { EditedPage } from './edit-mode-host';
 import { allowedEdits, type HomeEdits, type MenuEdits } from './edits';
 import { StaffHomeView } from './staff-home-view';
@@ -52,6 +53,7 @@ export function EditMode({
   const [dishSheet, setDishSheet] = useState<DishSheetTarget | null>(null);
   const [categorySheet, setCategorySheet] =
     useState<CategorySheetTarget | null>(null);
+  const [menuSheet, setMenuSheet] = useState<MenuSheetTarget | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const reload = useCallback(async () => {
@@ -118,6 +120,13 @@ export function EditMode({
   );
 
   const menuId = staffPage.status === 'menu' ? staffPage.menu.menu.id : null;
+  // The language a sheet opens in: the restaurant's, from either page (SPEC-0002, FR8).
+  const restaurantLanguage =
+    staffPage.status === 'menu'
+      ? (staffPage.menu.restaurant.language as Language)
+      : staffPage.status === 'home'
+        ? (staffPage.home.restaurant.language as Language)
+        : null;
   const menuEdits = allowedEdits<MenuEdits>(
     {
       hideDish: (dish) => void save((api) => api.staff.dishes.hide(dish.id)),
@@ -130,6 +139,7 @@ export function EditMode({
         void save((api) => api.staff.categories.show(category.id)),
       editCategory: (category) => setCategorySheet({ mode: 'edit', category }),
       addCategory: () => setCategorySheet({ mode: 'create' }),
+      editMenu: () => menuId && setMenuSheet({ mode: 'edit', menuId }),
       publishMenu: (published) =>
         menuId &&
         void save((api) =>
@@ -148,6 +158,7 @@ export function EditMode({
             ? api.staff.restaurant.publish()
             : api.staff.restaurant.unpublish(),
         ),
+      addMenu: () => setMenuSheet({ mode: 'create' }),
     },
     allowed,
   );
@@ -207,6 +218,17 @@ export function EditMode({
           onClose={() => setCategorySheet(null)}
           onSaved={() => {
             setCategorySheet(null);
+            void reload().then(() => showNotice('saved'));
+          }}
+        />
+      )}
+      {restaurantLanguage && menuSheet && (
+        <MenuSheet
+          target={menuSheet}
+          restaurantLanguage={restaurantLanguage}
+          onClose={() => setMenuSheet(null)}
+          onSaved={() => {
+            setMenuSheet(null);
             void reload().then(() => showNotice('saved'));
           }}
         />

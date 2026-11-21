@@ -117,6 +117,20 @@ export function StaffMenuView({
         restaurantHomeAddress="/"
         title={menu.menu.name}
         languageSwitcher={<LanguageSwitcher />}
+        titleTools={
+          edits.editMenu && (
+            <ItemTools
+              placement="inline"
+              tools={[
+                {
+                  kind: 'edit',
+                  label: translate('tools.editMenu'),
+                  onClick: edits.editMenu,
+                },
+              ]}
+            />
+          )
+        }
       />
       {!menu.menu.published && (
         <ReasonBadges texts={[translate('marks.notPublished')]} />

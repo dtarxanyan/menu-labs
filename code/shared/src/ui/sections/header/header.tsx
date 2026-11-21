@@ -12,6 +12,8 @@ export type HeaderProps = {
   languageSwitcher: ReactNode;
   /** Beside the switcher: "Edit", for a person who may (ML-0019). */
   actions?: ReactNode;
+  /** Beside the title: the tool that edits what it names, in edit mode (ML-0019). */
+  titleTools?: ReactNode;
 };
 
 const headerVariants: Record<

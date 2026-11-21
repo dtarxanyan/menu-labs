@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { allowedEdits, type MenuEdits } from '@/editing/edits';
 import { StaffMenuView } from '@/editing/staff-menu-view';
 import { renderWithTexts } from '../../support/render-with-texts';
@@ -82,5 +83,18 @@ describe('StaffMenuView', () => {
     renderWithTexts(<StaffMenuView menu={menu} edits={{}} />, 'ru');
 
     expect(screen.getByText('Не опубликовано')).toBeInTheDocument();
+  });
+
+  it('puts the menu’s ✏️ beside its title', async () => {
+    const editMenu = vi.fn();
+    renderWithTexts(
+      <StaffMenuView menu={staffMenu()} edits={{ editMenu }} />,
+      'en',
+    );
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Edit the menu' }));
+    expect(editMenu).toHaveBeenCalledTimes(1);
   });
 });

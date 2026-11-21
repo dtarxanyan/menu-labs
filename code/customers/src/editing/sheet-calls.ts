@@ -1,6 +1,6 @@
 'use client';
 
-import type { ApiClient, ApiResult } from '@menu-labs/shared/api';
+import type { ApiClient, ApiErrorCode, ApiResult } from '@menu-labs/shared/api';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
@@ -9,6 +9,12 @@ import type { FieldErrorCode } from '@/forms/field-rules';
 import type { Language } from '@/language/languages';
 import { callOrSignIn } from './call-or-sign-in';
 import type { textChanges } from './texts-schema';
+
+// The API's errors with no field that have a text of their own; any other is "Something
+// went wrong". A menu's address taken: two menus created at the same moment (ML-0015).
+const commonErrorsWithText: ReadonlySet<ApiErrorCode> = new Set([
+  'menuAddressTaken',
+]);
 
 /** Where an API field of one call shows in the form; null — nowhere, so the common error. */
 export type FieldPathOf<Values extends FieldValues> = (
@@ -50,7 +56,16 @@ export function useSheetCalls<Values extends FieldValues>(
           }
         }
       }
-      if (!anyFieldError) {
+      if (anyFieldError) {
+        return;
+      }
+      if (
+        result.outcome === 'error' &&
+        result.message !== undefined &&
+        commonErrorsWithText.has(result.message)
+      ) {
+        setCommonError(translate(`commonErrors.${result.message}`));
+      } else {
         showCommonError();
       }
     },

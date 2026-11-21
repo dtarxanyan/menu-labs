@@ -148,6 +148,22 @@ describe('the sections in edit mode', () => {
     ).toEqual(['Редактировать', 'Язык']);
   });
 
+  it('puts the title’s tool beside the title', () => {
+    render(
+      <Header
+        variant="standard"
+        restaurantName="Demo Restaurant"
+        title="Основное меню"
+        languageSwitcher={<button type="button">Язык</button>}
+        titleTools={<button type="button">Изменить меню</button>}
+      />,
+    );
+
+    expect(
+      screen.getByRole('heading', { name: 'Основное меню' }).parentElement,
+    ).toContainElement(screen.getByRole('button', { name: 'Изменить меню' }));
+  });
+
   // AC1 — a guest's page has none of it
   it('draws none of it for a guest', () => {
     const { container } = render(

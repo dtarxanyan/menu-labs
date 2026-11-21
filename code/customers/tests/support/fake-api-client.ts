@@ -15,6 +15,10 @@ export function fakeApiClient() {
         find: vi.fn(),
         publish: vi.fn(),
         unpublish: vi.fn(),
+        getTexts: vi.fn(),
+        create: vi.fn(),
+        saveTexts: vi.fn(),
+        removeTexts: vi.fn(),
       },
       dishes: {
         show: vi.fn(),

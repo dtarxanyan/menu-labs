@@ -35,7 +35,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 4 | Show, hide and publish | ✅ | ✅ |
 | 5 | The dish sheet | ✅ | ✅ |
 | 6 | The category sheet | ✅ | ✅ |
-| 7 | The menu sheet | — | — |
+| 7 | The menu sheet | ✅ | ✅ |
 | 8 | Photos | — | — |
 | 9 | Unpublished pages for staff | — | — |
 | 10 | The admin's "Menu" | — | — |
@@ -189,6 +189,22 @@ Notes:
 
 ### Step 7 — The menu sheet
 Notes:
+- `MenuSheet` in `customers/src/editing/`: ✏️ beside the menu's title opens it with its
+  texts read first (`api.staff.menus.getTexts`); "+ Menu" on the home page opens it
+  empty. Texts only, with a menu's name rule (no dish signs such as `/`).
+- Creating: `create` in the restaurant's language, then the other languages filled; the
+  home page read again. A new menu's name says its address is made from it and never
+  changes — only when creating.
+- A 409 `menuAddressTaken` (two menus created at the same moment) has its own text above
+  the buttons: "Another menu took this address just now. Save again." —
+  `useSheetCalls` keeps the API's codes with a text of their own (`commonErrors` in
+  `intl/editing`); any other is "Something went wrong".
+- `Header` in `shared` gets a `titleTools` slot: the menu's ✏️ sits beside its title, as in
+  the mock-up. `TextsFields` takes a hint under the name.
+- Tests (8 new): `MenuSheet` (6 — create then the other languages, the address hint, only
+  the changed language written in a menu there is, a dish's sign refused in a menu's
+  name, the 409 shown, examples in the page's language), the menu's ✏️ in
+  `StaffMenuView` (1), the title's slot in `Header` (1, `shared`).
 
 ### Step 8 — Photos
 Notes:
@@ -215,6 +231,8 @@ Notes:
   setting whose action is not allowed is not in the sheet.
 - **Step 6 of 10 — `useSheetCalls` and `SwitchField`,** not in the plan's file list: the
   calls the dish and category sheets share, and the switch rows of the category sheet.
+- **Step 7 of 10 — `Header`'s `titleTools` slot,** not in the plan's list of slots: the
+  mock-up puts the menu's ✏️ beside its title.
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues

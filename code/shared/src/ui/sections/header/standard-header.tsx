@@ -7,6 +7,7 @@ export function StandardHeader({
   title,
   languageSwitcher,
   actions,
+  titleTools,
 }: HeaderProps) {
   return (
     <header className="pt-3">
@@ -30,9 +31,12 @@ export function StandardHeader({
         </div>
       </div>
       {title && (
-        <h1 className="mt-4 mb-2 text-[30px] leading-tight font-bold tracking-tight text-balance">
-          {title}
-        </h1>
+        <div className="mt-4 mb-2 flex items-start justify-between gap-3">
+          <h1 className="min-w-0 text-[30px] leading-tight font-bold tracking-tight text-balance">
+            {title}
+          </h1>
+          {titleTools}
+        </div>
       )}
     </header>
   );

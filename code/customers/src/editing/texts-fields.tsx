@@ -44,6 +44,7 @@ export function TextsFields<Values extends WithTexts>({
     description: string;
     nameLanguages: string;
     descriptionLanguages: string;
+    nameHint?: string;
     descriptionHint?: string;
   };
   placeholders: { name: string; description: string };
@@ -90,6 +91,7 @@ export function TextsFields<Values extends WithTexts>({
         currentLanguage={nameLanguage}
         onLanguageChange={(code) => setNameLanguage(code as Language)}
         languagesLabel={labels.nameLanguages}
+        hint={labels.nameHint}
         error={errors.texts?.[nameLanguage]?.name?.message}
       >
         <Input
