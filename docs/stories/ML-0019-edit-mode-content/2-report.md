@@ -37,7 +37,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 6 | The category sheet | ✅ | ✅ |
 | 7 | The menu sheet | ✅ | ✅ |
 | 8 | Photos | ✅ | ✅ |
-| 9 | Unpublished pages for staff | — | — |
+| 9 | Unpublished pages for staff | ✅ | ✅ |
 | 10 | The admin's "Menu" | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -233,6 +233,22 @@ Notes:
 
 ### Step 9 — Unpublished pages for staff
 Notes:
+- `UnpublishedPageForStaff` (`customers/src/editing/unpublished-page-for-staff.tsx`)
+  wraps the 404 page (`app/not-found.tsx`): it reads the address (`pageAt` — `/` the home
+  page, `/menu/<slug>` a menu, anything else none) and asks the allowed actions in the
+  browser. A guest keeps the 404; the server still answers HTTP 404 and learns nobody
+  (ADR-0023).
+- Staff get the edit-mode chunk in a new **viewing** state (`EditMode`'s `editing`
+  false): the page from the staff endpoints, "Not published" marked, no tools and no
+  edit bar, "Edit" beside the language switcher (`headerActions` on the staff views).
+  "Edit" → edit mode; "Done" → back to viewing, and the server asked again — published
+  now, it draws the guest's page.
+- A menu staff cannot find either (the staff endpoint's 404): the 404 page stays
+  (`EditMode`'s `notFound`).
+- Tests (10 new): `pageAt` (6), a guest keeping the 404 with no staff call, the Owner
+  seeing the unpublished home page marked then editing it and "Done", an unpublished menu
+  from its address, a menu not there keeping the 404.
+- By hand on Demo unpublished: for the developer.
 
 ### Step 10 — The admin's "Menu"
 Notes:

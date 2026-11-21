@@ -8,8 +8,15 @@ import type {
 } from '@menu-labs/shared/api';
 import { EditBar } from '@menu-labs/shared/ui/editing/edit-bar';
 import { EditNotice } from '@menu-labs/shared/ui/editing/edit-notice';
+import { StartEditButton } from '@menu-labs/shared/ui/editing/start-edit-button';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useApiClient } from '@/api/api-client-context';
 import { currencySign } from '@/menu/price';
 import type { Language } from '@/language/languages';
@@ -25,6 +32,7 @@ import { StaffMenuView } from './staff-menu-view';
 type StaffPage =
   | { status: 'loading' }
   | { status: 'failed' }
+  | { status: 'notFound' }
   | { status: 'home'; home: StaffMenusData }
   | { status: 'menu'; menu: StaffMenuData };
 
@@ -40,10 +48,21 @@ export function EditMode({
   page,
   allowed,
   onDone,
+  editing = true,
+  onStartEditing,
+  notFound,
 }: {
   page: EditedPage;
   allowed: ReadonlySet<string>;
   onDone: () => void;
+  /**
+   * Off: the page as staff read it, marked, with no tools and "Edit" to start — an
+   * unpublished page, which a guest sees as the 404 page (ML-0019 planning).
+   */
+  editing?: boolean;
+  onStartEditing?: () => void;
+  /** Drawn when staff cannot find the page either — a menu that is not there. */
+  notFound?: ReactNode;
 }) {
   const translate = useTranslations('editing');
   const getApiClient = useApiClient();
@@ -75,7 +94,9 @@ export function EditMode({
     setStaffPage(
       result.outcome === 'success'
         ? { status: 'menu', menu: result.data }
-        : { status: 'failed' },
+        : result.outcome === 'error' && result.statusCode === 404
+          ? { status: 'notFound' }
+          : { status: 'failed' },
     );
   }, [getApiClient, page]);
 
@@ -119,6 +140,8 @@ export function EditMode({
     [getApiClient, reload, showNotice],
   );
 
+  // Not editing yet: the page with no tools.
+  const editsAllowed = editing ? allowed : new Set<string>();
   const menuId = staffPage.status === 'menu' ? staffPage.menu.menu.id : null;
   // The language a sheet opens in: the restaurant's, from either page (SPEC-0002, FR8).
   const restaurantLanguage =
@@ -148,7 +171,7 @@ export function EditMode({
             : api.staff.menus.unpublish(menuId),
         ),
     },
-    allowed,
+    editsAllowed,
   );
   const homeEdits = allowedEdits<HomeEdits>(
     {
@@ -160,26 +183,35 @@ export function EditMode({
         ),
       addMenu: () => setMenuSheet({ mode: 'create' }),
     },
-    allowed,
+    editsAllowed,
+  );
+
+  if (staffPage.status === 'notFound' && notFound) {
+    return notFound;
+  }
+  const headerActions = !editing && onStartEditing && (
+    <StartEditButton label={translate('edit')} onClick={onStartEditing} />
   );
 
   return (
     <>
-      <EditBar
-        title={translate('editBar.title')}
-        toAdmin={
-          adminAddress
-            ? { label: translate('editBar.toAdmin'), address: adminAddress }
-            : null
-        }
-        done={{ label: translate('editBar.done'), onClick: onDone }}
-      />
+      {editing && (
+        <EditBar
+          title={translate('editBar.title')}
+          toAdmin={
+            adminAddress
+              ? { label: translate('editBar.toAdmin'), address: adminAddress }
+              : null
+          }
+          done={{ label: translate('editBar.done'), onClick: onDone }}
+        />
+      )}
       {staffPage.status === 'loading' && (
         <p className="mx-auto max-w-[640px] px-4 py-8 text-muted-foreground">
           {translate('loading')}
         </p>
       )}
-      {staffPage.status === 'failed' && (
+      {(staffPage.status === 'failed' || staffPage.status === 'notFound') && (
         <div className="mx-auto grid max-w-[640px] justify-items-start gap-3 px-4 py-8">
           <p>{translate('couldNotLoad')}</p>
           <button
@@ -192,10 +224,18 @@ export function EditMode({
         </div>
       )}
       {staffPage.status === 'home' && (
-        <StaffHomeView home={staffPage.home} edits={homeEdits} />
+        <StaffHomeView
+          home={staffPage.home}
+          edits={homeEdits}
+          headerActions={headerActions}
+        />
       )}
       {staffPage.status === 'menu' && (
-        <StaffMenuView menu={staffPage.menu} edits={menuEdits} />
+        <StaffMenuView
+          menu={staffPage.menu}
+          edits={menuEdits}
+          headerActions={headerActions}
+        />
       )}
       {staffPage.status === 'menu' && dishSheet && (
         <DishSheet

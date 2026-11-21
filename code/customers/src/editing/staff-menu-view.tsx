@@ -17,6 +17,7 @@ import { Dish } from '@menu-labs/shared/ui/sections/dish/dish';
 import { DishList } from '@menu-labs/shared/ui/sections/dish-list/dish-list';
 import { Header } from '@menu-labs/shared/ui/sections/header/header';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { LanguageSwitcher } from '@/language/language-switcher';
 import { cardWidth, sizeAt } from '@/menu/image-size';
 import { formatPrice } from '@/menu/price';
@@ -32,9 +33,12 @@ import { categoryMarks, dishMarks, type MarkTexts } from './hidden-marks';
 export function StaffMenuView({
   menu,
   edits,
+  headerActions,
 }: {
   menu: StaffMenuData;
   edits: MenuEdits;
+  /** Beside the language switcher: "Edit", on a page not yet in edit mode. */
+  headerActions?: ReactNode;
 }) {
   const translate = useTranslations('editing');
   const translateMenu = useTranslations('menu');
@@ -117,6 +121,7 @@ export function StaffMenuView({
         restaurantHomeAddress="/"
         title={menu.menu.name}
         languageSwitcher={<LanguageSwitcher />}
+        actions={headerActions}
         titleTools={
           edits.editMenu && (
             <ItemTools

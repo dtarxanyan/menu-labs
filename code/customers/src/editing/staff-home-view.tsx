@@ -7,6 +7,7 @@ import { ReasonBadges } from '@menu-labs/shared/ui/editing/reason-badges';
 import { Header } from '@menu-labs/shared/ui/sections/header/header';
 import { MenuList } from '@menu-labs/shared/ui/sections/menu-list/menu-list';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { LanguageSwitcher } from '@/language/language-switcher';
 import { menuAddress } from '@/menu/menu-address';
 import type { HomeEdits } from './edits';
@@ -18,9 +19,12 @@ import type { HomeEdits } from './edits';
 export function StaffHomeView({
   home,
   edits,
+  headerActions,
 }: {
   home: StaffMenusData;
   edits: HomeEdits;
+  /** Beside the language switcher: "Edit", on a page not yet in edit mode. */
+  headerActions?: ReactNode;
 }) {
   const translate = useTranslations('editing');
   const translateHome = useTranslations('home');
@@ -32,6 +36,7 @@ export function StaffHomeView({
         restaurantName={home.restaurant.name}
         title={home.restaurant.name}
         languageSwitcher={<LanguageSwitcher />}
+        actions={headerActions}
       />
       {!home.restaurant.published && <ReasonBadges texts={[notPublished]} />}
       {edits.publishRestaurant && (
