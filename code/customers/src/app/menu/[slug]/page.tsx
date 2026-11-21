@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { serverApiClient } from '@/api/server-api-client';
+import { EditModeHost } from '@/editing/edit-mode-host';
 import { loadMenuPage } from '@/menu/load-menu-page';
 import { MenuView } from '@/menu/menu-view';
 import {
@@ -34,5 +35,9 @@ export default async function MenuPage({ params }: MenuPageProps) {
   const view = menuViewFromCookie(
     (await cookies()).get(menuViewCookieName)?.value,
   );
-  return <MenuView page={page} initialView={view} />;
+  return (
+    <EditModeHost page={{ kind: 'menu', slug: page.menu.menu.slug }}>
+      <MenuView page={page} initialView={view} />
+    </EditModeHost>
+  );
 }

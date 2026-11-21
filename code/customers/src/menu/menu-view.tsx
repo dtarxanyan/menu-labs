@@ -1,6 +1,5 @@
 'use client';
 
-import type { ImageProportion } from '@menu-labs/shared/api';
 import { BottomBar } from '@menu-labs/shared/ui/bottom-bar';
 import { MenusSheet } from '@menu-labs/shared/ui/menus-sheet';
 import { Dish } from '@menu-labs/shared/ui/sections/dish/dish';
@@ -9,6 +8,7 @@ import { Header } from '@menu-labs/shared/ui/sections/header/header';
 import { ViewSwitch } from '@menu-labs/shared/ui/view-switch';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { EditButton } from '@/editing/edit-button';
 import { LanguageSwitcher } from '@/language/language-switcher';
 import type { MenuPage } from '@/menu/load-menu-page';
 import { menuAddress } from '@/menu/menu-address';
@@ -17,18 +17,8 @@ import {
   menuViewCookieName,
   type MenuViewChoice,
 } from '@/menu/menu-view-cookie';
+import { cardWidth, sizeAt, thumbnailWidth } from '@/menu/image-size';
 import { formatPrice } from '@/menu/price';
-
-// The presets' widths (ADR-0024): the frame's height follows the kind's proportion.
-const cardWidth = 600;
-const thumbnailWidth = 160;
-
-function sizeAt(width: number, proportion: ImageProportion) {
-  return {
-    width,
-    height: Math.round((width * proportion.height) / proportion.width),
-  };
-}
 
 /**
  * A menu's page: the header, the categories with their dishes in the guest's view, and the
@@ -63,6 +53,7 @@ export function MenuView({
         restaurantHomeAddress="/"
         title={menu.menu.name}
         languageSwitcher={<LanguageSwitcher />}
+        actions={<EditButton />}
       />
       <DishList
         variant={variants.dishList}

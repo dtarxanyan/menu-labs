@@ -31,7 +31,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | The browser's API in `customers` | ✅ | ✅ |
 | 2 | Editing components in `shared` | ✅ | ✅ |
-| 3 | Edit mode on a published page | — | — |
+| 3 | Edit mode on a published page | ✅ | ✅ |
 | 4 | Show, hide and publish | — | — |
 | 5 | The dish sheet | — | — |
 | 6 | The category sheet | — | — |
@@ -86,6 +86,28 @@ Notes:
 
 ### Step 3 — Edit mode on a published page
 Notes:
+- `EditModeHost` wraps the home page and the menu page: `useEditAccess()` once; while
+  editing it draws `EditModeLoader` — `next/dynamic(() => import('./edit-mode'), { ssr:
+  false })` — in place of the guest's page; "Done" → `router.refresh()`. `EditButton` in the
+  header's `actions` (its look `StartEditButton` in `shared`, which holds the icons).
+- `EditMode` (the chunk): reads `api.staff.menus.list()` or `.find(slug)` through
+  `callOrSignIn`; "Loading…", or "could not be opened" with "Try again"; the edit bar
+  with "To admin" from `restaurant.adminUrl` and "Done"; `reload()` for the steps to come.
+- `StaffMenuView` / `StaffHomeView`: the guest's sections in the photos view, every
+  category and dish not deleted, `HiddenVeil` on the photo of what a guest does not see
+  (the first reason; the rest as `ReasonBadges`; a category's place window over its own),
+  "No photo" where a dish has none, "Not published" on an unpublished menu, restaurant and
+  menus; the publishing rows, tools and "+" buttons drawn where their edit is built and
+  allowed (`allowedEdits`, `actionOfEdit`). No edit is built yet: they come in steps 4–8.
+- Built `customers`: the edit mode code sits in chunks that are not among the menu page's
+  own scripts — fetched only when edit mode opens (AC1).
+- Tests (19 new: 105 in `customers`, 131 in `shared`): `allowedEdits` (the Owner's every
+  edit, a cook's show and hide only, an edit not built left out), the marks, the host (no
+  "Edit" and no chunk for 401, 403 or no action; "Edit" opens the chunk with the actions;
+  "Done" back and refreshed), `EditMode` (staff menu read, "To admin", "Done", veil and
+  marks, hidden dish listed and readable, "No photo", "Try again", 401 → sign in),
+  `StaffMenuView` (the Owner's tools, the cook's 👁 only, "Not published"), the button.
+- Docs: `react-dev.md` (Next.js Server Rendering — edit mode as a chunk).
 
 ### Step 4 — Show, hide and publish
 Notes:
@@ -113,6 +135,8 @@ Notes:
   beyond the one a veil draws), `ItemTools`' inline placement (a list row has no photo
   corner), and the dish's `badges` and `photoPlaceholder` slots (a hidden dish with no
   photo still carries its veil).
+- **Step 3 of 10 — edit mode always draws the photos view,** whatever the guest's
+  choice: the tools sit on the photos (the mock-up's way).
 <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues

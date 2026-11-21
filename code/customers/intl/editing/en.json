@@ -1,0 +1,40 @@
+{
+  "edit": "Edit",
+  "editBar": {
+    "title": "Editing",
+    "toAdmin": "To admin",
+    "done": "Done"
+  },
+  "loading": "Loading…",
+  "couldNotLoad": "Edit mode could not be opened. Try again.",
+  "tryAgain": "Try again",
+  "marks": {
+    "notPublished": "Not published",
+    "dishHidden": "Hidden from guests",
+    "categoryHidden": "Hidden from guests",
+    "hiddenInThisMenu": "Hidden in this menu",
+    "outsideTimeWindow": "Outside its time · {startsAt}–{endsAt}",
+    "empty": "Empty — guests do not see it"
+  },
+  "tools": {
+    "hideDish": "Hide the dish",
+    "showDish": "Show the dish",
+    "editDish": "Edit the dish",
+    "hideCategory": "Hide the category",
+    "showCategory": "Show the category",
+    "editCategory": "Edit the category",
+    "editMenu": "Edit the menu"
+  },
+  "add": {
+    "dish": "Dish",
+    "category": "Category",
+    "menu": "Menu"
+  },
+  "noPhoto": "No photo",
+  "publish": {
+    "menu": "Menu published",
+    "restaurant": "Restaurant published",
+    "guestsSeeIt": "Guests see it",
+    "guestsSee404": "Guests see the 404 page"
+  }
+}

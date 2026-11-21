@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { serverApiClient } from '@/api/server-api-client';
+import { EditModeHost } from '@/editing/edit-mode-host';
 import { HomeView } from '@/home/home-view';
 import { loadHomePage } from '@/home/load-home-page';
 
@@ -15,5 +16,9 @@ export default async function HomePage() {
   if (!home) {
     notFound();
   }
-  return <HomeView home={home} />;
+  return (
+    <EditModeHost page={{ kind: 'home' }}>
+      <HomeView home={home} />
+    </EditModeHost>
+  );
 }

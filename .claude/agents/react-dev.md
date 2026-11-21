@@ -415,6 +415,12 @@ framework and the hosting, not the idioms).
 - **Runtime values** are read on the server at request time; the server-only ones live
   in files that import `server-only`.
 - **No streaming or Suspense** — one rendered response.
+- **Edit mode is a chunk of its own** (decided 2026-11-21, ML-0019): every page is wrapped
+  in `EditModeHost`, which asks the allowed actions once in the browser; "Edit" shows only
+  with an editing action, and pressing it loads `editing/edit-mode.tsx` through
+  `next/dynamic` (`ssr: false`). A guest's browser fetches the probe and nothing more.
+  "Done" calls `router.refresh()`, so the guest's page is rendered again with what was
+  saved. Each tool needs its action allowed (`editing/edits.ts`, `actionOfEdit`).
 - **A page and its `generateMetadata` read the same data once** (decided 2026-11-19, ML-0018
   review): the page's load function wrapped in React's `cache` at the top of `page.tsx`
   (`loadMenuPageOnce`) — `cache` keeps an answer for one request only, so nothing is

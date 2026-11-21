@@ -1,0 +1,114 @@
+'use client';
+
+import type { StaffMenuData, StaffMenusData } from '@menu-labs/shared/api';
+import { EditBar } from '@menu-labs/shared/ui/editing/edit-bar';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useState } from 'react';
+import { useApiClient } from '@/api/api-client-context';
+import { callOrSignIn } from './call-or-sign-in';
+import type { EditedPage } from './edit-mode-host';
+import { allowedEdits, type HomeEdits, type MenuEdits } from './edits';
+import { StaffHomeView } from './staff-home-view';
+import { StaffMenuView } from './staff-menu-view';
+
+type StaffPage =
+  | { status: 'loading' }
+  | { status: 'failed' }
+  | { status: 'home'; home: StaffMenusData }
+  | { status: 'menu'; menu: StaffMenuData };
+
+/**
+ * Edit mode: the page as staff read it — everything not deleted, marked where a guest does
+ * not see it (SPEC-0002, FR20) — under the edit bar. Read again after every saved edit,
+ * so the page is what is stored (ML-0019 planning). The chunk edit mode lives in.
+ */
+export function EditMode({
+  page,
+  allowed,
+  onDone,
+}: {
+  page: EditedPage;
+  allowed: ReadonlySet<string>;
+  onDone: () => void;
+}) {
+  const translate = useTranslations('editing');
+  const getApiClient = useApiClient();
+  const [staffPage, setStaffPage] = useState<StaffPage>({ status: 'loading' });
+  const [adminAddress, setAdminAddress] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    const apiClient = getApiClient();
+    if (page.kind === 'home') {
+      const result = await callOrSignIn(apiClient, (api) =>
+        api.staff.menus.list(),
+      );
+      setStaffPage(
+        result.outcome === 'success'
+          ? { status: 'home', home: result.data }
+          : { status: 'failed' },
+      );
+      return;
+    }
+    const result = await callOrSignIn(apiClient, (api) =>
+      api.staff.menus.find(page.slug),
+    );
+    setStaffPage(
+      result.outcome === 'success'
+        ? { status: 'menu', menu: result.data }
+        : { status: 'failed' },
+    );
+  }, [getApiClient, page]);
+
+  useEffect(() => {
+    void reload();
+    void getApiClient()
+      .pages.getLinks()
+      .then((links) =>
+        setAdminAddress(
+          links.outcome === 'success'
+            ? (links.data.restaurant?.adminUrl ?? null)
+            : null,
+        ),
+      );
+  }, [getApiClient, reload]);
+
+  const menuEdits = allowedEdits<MenuEdits>({}, allowed);
+  const homeEdits = allowedEdits<HomeEdits>({}, allowed);
+
+  return (
+    <>
+      <EditBar
+        title={translate('editBar.title')}
+        toAdmin={
+          adminAddress
+            ? { label: translate('editBar.toAdmin'), address: adminAddress }
+            : null
+        }
+        done={{ label: translate('editBar.done'), onClick: onDone }}
+      />
+      {staffPage.status === 'loading' && (
+        <p className="mx-auto max-w-[640px] px-4 py-8 text-muted-foreground">
+          {translate('loading')}
+        </p>
+      )}
+      {staffPage.status === 'failed' && (
+        <div className="mx-auto grid max-w-[640px] justify-items-start gap-3 px-4 py-8">
+          <p>{translate('couldNotLoad')}</p>
+          <button
+            type="button"
+            onClick={() => void reload()}
+            className="rounded-full border px-4 py-2 text-sm font-medium"
+          >
+            {translate('tryAgain')}
+          </button>
+        </div>
+      )}
+      {staffPage.status === 'home' && (
+        <StaffHomeView home={staffPage.home} edits={homeEdits} />
+      )}
+      {staffPage.status === 'menu' && (
+        <StaffMenuView menu={staffPage.menu} edits={menuEdits} />
+      )}
+    </>
+  );
+}

@@ -2,6 +2,7 @@ import type { GuestMenusData } from '@menu-labs/shared/api';
 import { Header } from '@menu-labs/shared/ui/sections/header/header';
 import { MenuList } from '@menu-labs/shared/ui/sections/menu-list/menu-list';
 import { useTranslations } from 'next-intl';
+import { EditButton } from '@/editing/edit-button';
 import { LanguageSwitcher } from '@/language/language-switcher';
 import { menuAddress } from '@/menu/menu-address';
 
@@ -19,6 +20,7 @@ export function HomeView({ home }: { home: GuestMenusData }) {
         restaurantName={home.restaurant.name}
         title={home.restaurant.name}
         languageSwitcher={<LanguageSwitcher />}
+        actions={<EditButton />}
       />
       <MenuList
         variant={home.componentVariants.menuList}

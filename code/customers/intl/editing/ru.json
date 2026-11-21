@@ -1,0 +1,40 @@
+{
+  "edit": "Редактировать",
+  "editBar": {
+    "title": "Редактирование",
+    "toAdmin": "В админку",
+    "done": "Готово"
+  },
+  "loading": "Загрузка…",
+  "couldNotLoad": "Не удалось открыть редактирование. Попробуйте ещё раз.",
+  "tryAgain": "Попробовать снова",
+  "marks": {
+    "notPublished": "Не опубликовано",
+    "dishHidden": "Скрыто от гостей",
+    "categoryHidden": "Скрыта от гостей",
+    "hiddenInThisMenu": "Скрыта в этом меню",
+    "outsideTimeWindow": "Вне времени · {startsAt}–{endsAt}",
+    "empty": "Пусто — гости не видят"
+  },
+  "tools": {
+    "hideDish": "Скрыть блюдо",
+    "showDish": "Показать блюдо",
+    "editDish": "Изменить блюдо",
+    "hideCategory": "Скрыть категорию",
+    "showCategory": "Показать категорию",
+    "editCategory": "Изменить категорию",
+    "editMenu": "Изменить меню"
+  },
+  "add": {
+    "dish": "Блюдо",
+    "category": "Категория",
+    "menu": "Меню"
+  },
+  "noPhoto": "Нет фото",
+  "publish": {
+    "menu": "Меню опубликовано",
+    "restaurant": "Ресторан опубликован",
+    "guestsSeeIt": "Гости видят его",
+    "guestsSee404": "Гости видят страницу 404"
+  }
+}
