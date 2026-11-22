@@ -222,6 +222,14 @@ planning ML-0018):
   only open endpoints, which answer what any guest may see. A registered guest's pages
   will decide how a person's sign-in reaches the API — with their spec.
 
+**`code/partners/` reads the API on the server too, for what the page shows before any
+click** (decided 2026-11-22, planning ML-0021): the partner's name for the tab's title and
+the footer, from `GET /api/pages/links`. The same shape as `customers` — a load function
+of the feature, `api/server-api-client.ts` with `import 'server-only'`,
+`INTERNAL_API_ADDRESS`, the request's `host` as the request host, no cookies. Sign-up and
+sign-in still call the API from the browser (above): the browser must receive the
+`ssoToken` cookie from the API itself.
+
 ---
 
 ### Settings in the Next apps
@@ -250,6 +258,10 @@ address), for the server only, and `REQUEST_HOST_HEADER`, checked as the server 
 Edit mode calls the API from the browser (ML-0019), so the browser gets, as in
 `partners`, `API_ADDRESS_TEMPLATE` and `REQUEST_HOST_HEADER` through the settings
 context, and the SDK's client with cookies through the client context.
+
+**`code/partners/`** gains `INTERNAL_API_ADDRESS` the same way, for the server only
+(decided 2026-11-22, planning ML-0021), beside `API_ADDRESS_TEMPLATE` and
+`REQUEST_HOST_HEADER`.
 
 ---
 
@@ -618,6 +630,37 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
   `src/ui/<name>.tsx`, imported as `@menu-labs/shared/ui/<name>`
   (`@menu-labs/shared/ui/language-select`); they follow our rules, lint and Prettier
   (decided 2026-11-10, planning ML-0010).
+
+**The partner's landing page** ([ADR-0030](../../docs/architecture/adr/ADR-0030-partner-landing-variants.md);
+decided 2026-11-22, planning ML-0021). It is the one place with a look of its own; the
+rules above hold everywhere else.
+
+- **A variant is a folder in the app:** `code/partners/src/landings/<variant>/`, its texts
+  in `code/partners/intl/landing/`. `landings/landing-variants.ts` maps each name to its
+  root component; the root page draws `menulabs`, the only one, until storing a choice is
+  decided. Sections, demos and the dialog are the variant's own files.
+- **Its styles live in one CSS file of its own,** `landings/<variant>/<variant>.css`,
+  imported by its root component: the Fontsource imports of its fonts, its palette as CSS
+  variables on its root class (`.menulabs-landing`), the theme's variables set on the same
+  root (`--primary`, `--font-sans`, …) so the shared components on it wear its look, dark
+  sections' values, and its `@keyframes`. The markup stays Tailwind, reading those
+  variables (`bg-(--night)`) — no raw colour in a class.
+- **Fonts with no Armenian letters are followed by Noto Sans Armenian** in the same stack,
+  so Armenian falls back letter by letter.
+- **Animations: Motion** (`motion`, `motion/react`), only inside `landings/` — the
+  developer wants the landing's movement first-rate (2026-11-22): layout moves when items
+  come and go (`layout`, `AnimatePresence`), springs. A demo is a client component; its
+  scenario is a list of steps with delays, played in a loop by the variant's own hook,
+  which clears its timers when the demo leaves the page, pauses while the demo is off
+  screen (`IntersectionObserver`) and, with `prefers-reduced-motion`, shows the last
+  frame at once. Tests drive it with Vitest's fake timers.
+- **Images belong to the variant:** `landings/<variant>/photos/`, resized, WebP,
+  imported (`import tan from './photos/tan.webp'`) and drawn with `next/image`, so Next
+  knows their size and serves the right one.
+- **QR codes: `qrcode.react`** (`QRCodeSVG`), drawn as SVG, its colours from the
+  variant's palette.
+- **Its texts carry no dash** — no `—` or `–` as punctuation (developer, 2026-11-22: they
+  read as machine-written). A test checks the landing's texts in every language.
 
 ---
 
