@@ -21,7 +21,7 @@ last_updated: 2026-11-22
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -302,9 +302,21 @@ Notes:
     shadowed or said nothing;
   - `react-dev.md` — the `editing/` layout lists this story's new pieces.
   `customers` 227 and `shared` 168 passed; lint, typecheck and Prettier clean.
+- **Document phase, 2026-11-22 — two code changes:**
+  - `edit-access.tsx` — deleting and bringing back (`staff{Menu,Category,Dish}.delete` /
+    `.restore`) no longer open edit mode alone, as reading does not (SPEC-0002, FR37);
+    `actionsOutsideEditMode` replaces `readingActions` (+1 test in `edit-access.spec.tsx`);
+  - `tests/unit/editing/edits.spec.ts` — `everyMenuEdit` lists this story's edits, which
+    `Required<MenuEdits>` asks for; the file had a type error since step 2 that Vitest,
+    which does not check types, let pass.
+  - `customers` has no `typecheck` target, so "typecheck clean" in the step notes above
+    covered `shared` and `partners` only; `customers` was then checked with `tsc` on its
+    app and test configs (with the DOM types the test config leaves out): clean after the
+    fix above. `customers` 228 passed.
 
 ## Open issues
-_None._
+_None._ The document phase's code mismatch was fixed in this story and checked by the
+developer (2026-11-22).
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

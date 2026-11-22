@@ -11,6 +11,14 @@ const everyMenuEdit: Required<MenuEdits> = {
   addCategory: vi.fn(),
   editMenu: vi.fn(),
   publishMenu: vi.fn(),
+  moveDish: vi.fn(),
+  moveCategory: vi.fn(),
+  takeOutDish: vi.fn(),
+  takeOutCategory: vi.fn(),
+  putCategoryIntoMenu: vi.fn(),
+  putDishIntoCategory: vi.fn(),
+  pickDish: vi.fn(),
+  pickCategory: vi.fn(),
 };
 
 const ownersActions = new Set([
@@ -24,6 +32,12 @@ const ownersActions = new Set([
   'staffCategory.create',
   'staffMenu.saveTexts',
   'staffMenu.publish',
+  'staffCategoryDish.move',
+  'staffCategoryDish.remove',
+  'staffCategoryDish.add',
+  'staffMenuCategory.move',
+  'staffMenuCategory.remove',
+  'staffMenuCategory.add',
 ]);
 
 describe('allowedEdits', () => {

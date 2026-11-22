@@ -11,8 +11,12 @@ import { useApiClient } from '@/api/api-client-context';
  */
 export type EditAccess = ReadonlySet<string> | null | undefined;
 
-/** Actions that read the staff pages, not edits: alone, they open no edit mode. */
-const readingActions = new Set([
+/**
+ * Actions that alone open no edit mode: reading the staff pages, and deleting and
+ * bringing back, which edit mode does not offer — they belong to the admin (SPEC-0002,
+ * FR37).
+ */
+const actionsOutsideEditMode = new Set([
   'staffMenu.list',
   'staffMenu.listDeleted',
   'staffMenu.findTexts',
@@ -22,12 +26,19 @@ const readingActions = new Set([
   'staffDish.list',
   'staffDish.listDeleted',
   'staffDish.findTexts',
+  'staffMenu.delete',
+  'staffMenu.restore',
+  'staffCategory.delete',
+  'staffCategory.restore',
+  'staffDish.delete',
+  'staffDish.restore',
 ]);
 
 /** Whether the person may make at least one edit of the menu here. */
 export function canEditAnything(allowed: ReadonlySet<string>): boolean {
   return [...allowed].some(
-    (action) => action.startsWith('staff') && !readingActions.has(action),
+    (action) =>
+      action.startsWith('staff') && !actionsOutsideEditMode.has(action),
   );
 }
 

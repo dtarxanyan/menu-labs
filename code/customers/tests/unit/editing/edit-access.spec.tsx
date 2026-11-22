@@ -84,4 +84,13 @@ describe('canEditAnything', () => {
       canEditAnything(new Set(['staffMenu.list', 'staffDish.findTexts'])),
     ).toBe(false);
   });
+
+  // ML-0020 document phase — deleting is not in edit mode (SPEC-0002, FR37)
+  it('does not count deleting and bringing back, which edit mode does not offer', () => {
+    expect(
+      canEditAnything(
+        new Set(['staffMenu.list', 'staffDish.delete', 'staffDish.restore']),
+      ),
+    ).toBe(false);
+  });
 });

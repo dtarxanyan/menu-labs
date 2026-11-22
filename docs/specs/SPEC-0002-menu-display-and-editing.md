@@ -2,7 +2,7 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.11
+version: 1.12
 created: 2026-11-13
 updated: 2026-11-22
 ---
@@ -384,8 +384,8 @@ request and answer shapes are settled in the plan.
 - **Secrets out of git:** ADR-0025 — `.env` files leave the repository for a committed
   `.env.example` before the Cloudflare key is used. Its own story.
 - **The `pages` module** (FR30–FR33): ADR-0026 — every address across apps.
-- Patterns not yet decided: in `react-dev.md`, the `customers` patterns (Server and client
-  components, data loading), decided while planning their first story. Soft delete,
+- The `customers` patterns (Server and client components, data loading) were decided
+  planning ML-0018 and are in `react-dev.md`. Soft delete,
   texts per language, order among siblings and an edit's history were decided planning
   ML-0015 and are in `nest-dev.md`.
 - The gates' open questions (ADR-0022): where the config and the policies live, and the
@@ -431,3 +431,4 @@ its staff need them (ML-0018 planning, 2026-11-18).
 | 1.9 | 2026-11-21 | FR19, AC15, AC16: staff see "Edit" on the page, and "To admin" on edit mode's bar once it is on. FR36, AC31: a placeholder with an example in every field where text is typed; a time window's times and a photo carry their example or rule under them. No new requirements (developer's decisions, ML-0019 mock-up and document phase) |
 | 1.10 | 2026-11-21 | FR23, AC32: drag and drop on every screen, a phone too — menus and categories by drag and drop, a typed sort order or "up" and "down"; dishes dragged in the menu's list view only, and in the photo view given a typed sort order or "up" and "down" (developer's decision, ML-0020 mock-up) |
 | 1.11 | 2026-11-22 | FR37, AC16, AC33: edit mode offers no deleting and no bringing back — they belong to the restaurant's admin, an open question in §14; FR38, AC34: one-press actions in edit mode ask for a confirmation first, reordering and saving a form do not. FR24's soft delete and AC21–AC23 stand for the API (developer's decisions, ML-0020 implementation) |
+| 1.12 | 2026-11-22 | §13: the `customers` patterns are no longer listed as undecided — they were decided planning ML-0018 and are in `react-dev.md`. No requirement changes (documentation audit of ML-0020) |
