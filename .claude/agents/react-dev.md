@@ -557,8 +557,9 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
                           veil and reason badges, "+" buttons, the publish row, the edit
                           sheet, the switch, language-tabs, time-window and photo fields,
                           the "Saved" notice (ML-0019); the sortable list, its grip, the
-                          place field, the panel sheet, a sheet's action row and the
-                          confirmation (ML-0020)
+                          place field, the panel sheet, a sheet's action row, the
+                          confirmation, the "No menu" / "No category" section, the row
+                          with its "+" button and the whole-row choice (ML-0020)
       bottom-bar.tsx, menus-sheet.tsx, language-select.tsx   ours, beside them
   ```
 - **A section is a kind of component a restaurant picks a variant of** (SPEC-0002, FR29;

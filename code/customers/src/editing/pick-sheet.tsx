@@ -57,9 +57,9 @@ export function PickSheet({
 
   // Read when the sheet is first opened: picking changes nothing until it is done.
   useEffect(() => {
-    let current = true;
+    let stillOpen = true;
     const apiClient = getApiClient();
-    const read = async (): Promise<PickList> => {
+    const readPickList = async (): Promise<PickList> => {
       if (forDish) {
         const result = await callOrSignIn(apiClient, (api) =>
           api.staff.dishes.list(),
@@ -103,9 +103,9 @@ export function PickSheet({
           }
         : { status: 'failed' };
     };
-    void read().then((read) => current && setList(read));
+    void readPickList().then((pickList) => stillOpen && setList(pickList));
     return () => {
-      current = false;
+      stillOpen = false;
     };
   }, [forDish, getApiClient, menu.restaurant.currency, translate]);
 

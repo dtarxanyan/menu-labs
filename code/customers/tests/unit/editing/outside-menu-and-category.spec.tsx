@@ -1,4 +1,8 @@
-import type { StaffCategory, StaffDish } from '@menu-labs/shared/api';
+import type {
+  StaffCategory,
+  StaffDish,
+  StaffMenuData,
+} from '@menu-labs/shared/api';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditMode } from '@/editing/edit-mode';
@@ -41,13 +45,15 @@ function renderMenu({
   allowed = ownersActions,
   categoriesOutside = [salads],
   dishesOutside = [lahmajo],
+  menu = staffMenu(),
 }: {
+  menu?: StaffMenuData;
   allowed?: Set<string>;
   categoriesOutside?: StaffCategory[];
   dishesOutside?: StaffDish[];
 } = {}) {
   const fake = fakeApiClient();
-  fake.staff.menus.find.mockResolvedValue(succeeded(staffMenu()));
+  fake.staff.menus.find.mockResolvedValue(succeeded(menu));
   fake.pages.getLinks.mockResolvedValue(failed(404));
   fake.staff.categories.list.mockResolvedValue(
     succeeded({ categories: categoriesOutside }),
@@ -145,6 +151,10 @@ describe('"No menu" and "No category"', () => {
     expect(sheet).toHaveTextContent(
       '«Lahmajo» — the categories of «Main menu». It goes last.',
     );
+    // Drinks holds a hidden dish and a seen one: the guest sees one.
+    expect(
+      within(sheet).getByRole('button', { name: /Drinks/ }),
+    ).toHaveTextContent('1 dish');
     await user.click(within(sheet).getByRole('button', { name: /Drinks/ }));
 
     const question = await screen.findByRole('alertdialog', {
@@ -173,5 +183,39 @@ describe('"No menu" and "No category"', () => {
     );
 
     expect(fake.staff.menuCategories.add).not.toHaveBeenCalled();
+  });
+
+  it('says so when this menu has no category to put the dish into', async () => {
+    renderMenu({ menu: { ...staffMenu(), categories: [] } });
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Into a category: Lahmajo' }),
+    );
+
+    expect(
+      await screen.findByText('This menu has no categories yet.'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps showing what it last read when a list cannot be read again', async () => {
+    const fake = renderMenu();
+    const user = userEvent.setup();
+    await screen.findByRole('region', { name: /No category/ });
+    fake.staff.dishes.list.mockResolvedValue(failed(500));
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Into this menu: Salads' }),
+    );
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Put in',
+      }),
+    );
+
+    expect(fake.staff.dishes.list).toHaveBeenCalledTimes(2);
+    expect(
+      screen.getByRole('region', { name: /No category/ }),
+    ).toHaveTextContent('Lahmajo');
   });
 });

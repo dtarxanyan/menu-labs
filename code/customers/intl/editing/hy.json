@@ -173,7 +173,8 @@
     "intoCategory": "Կատեգորիայում",
     "intoCategoryTitle": "Ո՞ր կատեգորիան",
     "intoCategoryDescription": "«{dish}»՝ «{menu}» մենյուի կատեգորիաները։ Կդրվի վերջում։",
-    "cancel": "Չեղարկել"
+    "cancel": "Չեղարկել",
+    "noCategoriesHere": "Այս մենյուում դեռ կատեգորիաներ չկան։"
   },
   "pick": {
     "addDishTitle": "Ավելացնել ուտեստ",

@@ -19,8 +19,8 @@ last_updated: 2026-11-22
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -288,6 +288,20 @@ Notes:
 - **Step 7 — the pick sheet's rows need one more read and a shared row:** each "+ Dish"
   reads `GET /staff/dishes` when it opens (the plan said so); `AddRow` is a shared piece
   the plan did not list, taken out of `OutsideSection` so both draw the same row.
+
+- **Review, 2026-11-22 — 8 findings, all fixed (developer's call), in verified steps:**
+  - step 1 — `OrderField` shows its place again after a move that leaves the item where it
+    was (0 typed on the first, a failed move); before, it kept what was typed (+1 test);
+  - step 2 — `PanelSheet`'s comment no longer names the "Deleted" sheet;
+  - step 6 — a list of "No menu" / "No category" that cannot be read again keeps what was
+    shown (+1 test); "Into which category?" counts the dishes a guest sees, as "Order of
+    categories" does, and says "This menu has no categories yet." when empty (+1 test);
+  - steps 6–7 — the "Put … into …?" question built once (`putInOnceConfirmed`) for "No
+    menu", "Into a category" and the pick sheet;
+  - step 7 — `pick-sheet.tsx`: `readPickList`, `pickList`, `stillOpen` for names that
+    shadowed or said nothing;
+  - `react-dev.md` — the `editing/` layout lists this story's new pieces.
+  `customers` 227 and `shared` 168 passed; lint, typecheck and Prettier clean.
 
 ## Open issues
 _None._

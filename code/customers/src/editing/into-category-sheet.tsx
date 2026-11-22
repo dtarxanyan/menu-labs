@@ -38,11 +38,21 @@ export function IntoCategorySheet({
       closeLabel={translate('cancel')}
     >
       <div className="grid gap-2">
+        {categories.length === 0 && (
+          <p className="text-sm text-muted-foreground">
+            {translate('noCategoriesHere')}
+          </p>
+        )}
         {categories.map((category) => (
           <ChoiceRow
             key={category.id}
             title={category.name}
-            note={translateMenu('dishCount', { count: category.dishes.length })}
+            // The dishes a guest sees, as "Order of categories" counts them.
+            note={translateMenu('dishCount', {
+              count: category.dishes.filter(
+                (menuDish) => menuDish.hiddenFromGuestsBecause.length === 0,
+              ).length,
+            })}
             onClick={() => dish && onPick(dish, category)}
           />
         ))}

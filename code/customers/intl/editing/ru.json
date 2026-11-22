@@ -173,7 +173,8 @@
     "intoCategory": "В категорию",
     "intoCategoryTitle": "В какую категорию?",
     "intoCategoryDescription": "«{dish}» — категории меню «{menu}». Встанет последним.",
-    "cancel": "Отмена"
+    "cancel": "Отмена",
+    "noCategoriesHere": "В этом меню пока нет категорий."
   },
   "pick": {
     "addDishTitle": "Добавить блюдо",

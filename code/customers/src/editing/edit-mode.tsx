@@ -143,14 +143,19 @@ export function EditMode({
           ? { status: 'notFound' }
           : { status: 'failed' },
     );
-    setOutside({
-      categories:
-        categoriesOutside?.outcome === 'success'
+    // A list that could not be read keeps what was shown, rather than look empty.
+    setOutside((shown) => ({
+      categories: !readsCategoriesOutside
+        ? []
+        : categoriesOutside?.outcome === 'success'
           ? categoriesOutside.data.categories
-          : [],
-      dishes:
-        dishesOutside?.outcome === 'success' ? dishesOutside.data.dishes : [],
-    });
+          : shown.categories,
+      dishes: !readsDishesOutside
+        ? []
+        : dishesOutside?.outcome === 'success'
+          ? dishesOutside.data.dishes
+          : shown.dishes,
+    }));
   }, [getApiClient, page, readsCategoriesOutside, readsDishesOutside]);
 
   useEffect(() => {
@@ -227,6 +232,25 @@ export function EditMode({
       call: (api: ApiClient) => Promise<ApiResult<unknown>>,
     ) => setConfirmation({ ...question, run: () => void save(call) }),
     [save],
+  );
+
+  /** "Put «Lahmajo» into «Drinks»? It goes last." — then in, from any of the three ways. */
+  const putInOnceConfirmed = useCallback(
+    (
+      texts: { title: string },
+      call: (api: ApiClient) => Promise<ApiResult<unknown>>,
+      then?: () => void,
+    ) =>
+      setConfirmation({
+        title: texts.title,
+        description: translate('confirm.putInNote'),
+        confirmLabel: translate('confirm.putIn'),
+        run: () => {
+          then?.();
+          void save(call);
+        },
+      }),
+    [save, translate],
   );
 
   /**
@@ -395,14 +419,12 @@ export function EditMode({
       putCategoryIntoMenu: (category) =>
         menuId &&
         staffPage.status === 'menu' &&
-        saveOnceConfirmed(
+        putInOnceConfirmed(
           {
             title: translate('confirm.putCategoryIntoMenu', {
               category: category.name,
               menu: staffPage.menu.menu.name,
             }),
-            description: translate('confirm.putInNote'),
-            confirmLabel: translate('confirm.putIn'),
           },
           (api) => api.staff.menuCategories.add(menuId, category.id),
         ),
@@ -592,14 +614,12 @@ export function EditMode({
           onClose={() => setDishToPutIn(null)}
           onPick={(dish, category) => {
             setDishToPutIn(null);
-            saveOnceConfirmed(
+            putInOnceConfirmed(
               {
                 title: translate('confirm.putDishIntoCategory', {
                   dish: dish.name,
                   category: category.name,
                 }),
-                description: translate('confirm.putInNote'),
-                confirmLabel: translate('confirm.putIn'),
               },
               (api) => api.staff.categoryDishes.add(category.id, dish.id),
             );
@@ -629,28 +649,26 @@ export function EditMode({
           onClose={() => setPick(null)}
           onPick={(item) => {
             const menu = staffPage.menu.menu;
-            setConfirmation({
-              title:
-                pick.kind === 'dish'
-                  ? translate('confirm.putDishIntoCategory', {
-                      dish: item.name,
-                      category: pick.category.name,
-                    })
-                  : translate('confirm.putCategoryIntoMenu', {
-                      category: item.name,
-                      menu: menu.name,
-                    }),
-              description: translate('confirm.putInNote'),
-              confirmLabel: translate('confirm.putIn'),
-              run: () => {
-                setPick(null);
-                void save((api) =>
+            putInOnceConfirmed(
+              {
+                title:
                   pick.kind === 'dish'
-                    ? api.staff.categoryDishes.add(pick.category.id, item.id)
-                    : api.staff.menuCategories.add(menu.id, item.id),
-                );
+                    ? translate('confirm.putDishIntoCategory', {
+                        dish: item.name,
+                        category: pick.category.name,
+                      })
+                    : translate('confirm.putCategoryIntoMenu', {
+                        category: item.name,
+                        menu: menu.name,
+                      }),
               },
-            });
+              (api) =>
+                pick.kind === 'dish'
+                  ? api.staff.categoryDishes.add(pick.category.id, item.id)
+                  : api.staff.menuCategories.add(menu.id, item.id),
+              // The pick sheet stays under the question until it is answered.
+              () => setPick(null),
+            );
           }}
         />
       )}

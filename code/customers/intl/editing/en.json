@@ -173,7 +173,8 @@
     "intoCategory": "Into a category",
     "intoCategoryTitle": "Into which category?",
     "intoCategoryDescription": "«{dish}» — the categories of «{menu}». It goes last.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "noCategoriesHere": "This menu has no categories yet."
   },
   "pick": {
     "addDishTitle": "Add a dish",

@@ -61,6 +61,9 @@ export function OrderField({
       return;
     }
     onMove(Number(value));
+    // The place it lands on comes back as `sortOrder`; when that is the same place — 0
+    // typed on the first, a move that failed — the field would keep what was typed.
+    setTyped(String(sortOrder));
   };
   const leaveOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {

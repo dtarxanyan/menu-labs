@@ -155,4 +155,16 @@ describe('OrderField', () => {
 
     expect(screen.getByLabelText('Место')).toHaveValue('4');
   });
+
+  // Review of ML-0020: 0 typed on the first stays first, and the field said "0"
+  it('shows its place again when the move leaves it where it was', async () => {
+    const { onMove, field } = renderField(1);
+
+    const user = userEvent.setup();
+    await user.clear(field);
+    await user.type(field, '0{Enter}');
+
+    expect(onMove).toHaveBeenCalledWith(0);
+    expect(field).toHaveValue('1');
+  });
 });

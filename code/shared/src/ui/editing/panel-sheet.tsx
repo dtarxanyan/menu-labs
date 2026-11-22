@@ -10,7 +10,8 @@ import type { ReactNode } from 'react';
 
 /**
  * A sheet from the bottom where each action is saved as it is taken — the order of a
- * menu's categories, what was deleted — so it has nothing to save: its title, what it
+ * menu's categories, picking a dish or a category already made — so it has nothing to
+ * save: its title, what it
  * holds, and one button that closes it (ML-0020 planning, agreed on the mock-up).
  */
 export function PanelSheet({
