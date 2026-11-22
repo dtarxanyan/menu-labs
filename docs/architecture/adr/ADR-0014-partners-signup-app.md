@@ -11,7 +11,7 @@
 > **Note after [ADR-0020](ADR-0020-frontend-design-system.md)** (accepted). Shared UI
 > lives in `@menu-labs/shared/ui`, which answers part of the last open question below.
 
-> **Amended by [ADR-0030](ADR-0030-partner-landing-variants.md)** (proposed). `partners`
+> **Amended by [ADR-0030](ADR-0030-partner-landing-variants.md)** (accepted). `partners`
 > serves the partner's landing page at `/`; sign-up and sign-in are a dialog on it,
 > opened on `/#signup` and `/#signin`. The `/signup` and `/login` pages are removed.
 > The partner's look is a set of CSS-variable values written on the server; where a

@@ -21,7 +21,7 @@
 > menu — the list of dishes, a header, a dish, an image — one each for now, chosen on the
 > menu page itself.
 
-> **Amended by [ADR-0030](ADR-0030-partner-landing-variants.md)** (proposed). The
+> **Amended by [ADR-0030](ADR-0030-partner-landing-variants.md)** (accepted). The
 > partner's landing page is a variant in `code/partners/` with its own fonts (from
 > Fontsource) and palette; it sets the theme's variables on its own root so the shared
 > components on it wear its look. "One font" and "every app wears the default theme" do

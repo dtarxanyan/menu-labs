@@ -2,15 +2,15 @@
 id: SPEC-0001
 title: Restaurant sign-up and staff sign-in
 status: done
-version: 1.12
+version: 1.13
 created: 2026-11-01
-updated: 2026-11-15
+updated: 2026-11-22
 ---
 
 # SPEC-0001: Restaurant sign-up and staff sign-in
 
 ## 1. Overview
-A restaurant joins the platform on its own through the partner's sign-up page, inside a
+A restaurant joins the platform on its own through sign-up on the partner's page, inside a
 new company, and its Owner lands signed in on the restaurant's admin. Company staff sign
 in on the partner's domain into one SSO session and reach any restaurant of their company
 from it without signing in again. Built on the sign-in service of
@@ -68,8 +68,11 @@ person who signs up becoming the Owner — of a company that may run several res
 
 ## 6. Functional requirements
 
-**Sign-up** — on the partner's domain, at `/signup`, served by `code/partners/`
-([ADR-0014](../architecture/adr/ADR-0014-partners-signup-app.md)).
+**Sign-up** — on the partner's domain, in the dialog of the partner's page, opened on
+`/#signup` ([SPEC-0002](SPEC-0002-menu-display-and-editing.md), FR39), served by
+`code/partners/` ([ADR-0014](../architecture/adr/ADR-0014-partners-signup-app.md),
+[ADR-0030](../architecture/adr/ADR-0030-partner-landing-variants.md)). There is no
+`/signup` page.
 - FR1: The form has four fields, all required: restaurant name, email, password, password
   confirmation. Nothing else is asked.
 - FR2: The restaurant name 1 to 120 characters, spaces at either end removed, of
@@ -107,11 +110,13 @@ person who signs up becoming the Owner — of a company that may run several res
   applied to the new restaurant — carrying a one-time code. The page sends the person
   there.
 
-**Sign-in** — on the partner's domain, at `/login`, served by `code/partners/`.
+**Sign-in** — in the same dialog, opened on `/#signin`; the restaurant asking comes in the
+query, `/?restaurant=<address>#signin`. "The partner's sign-in page" below is this dialog at
+that address. There is no `/login` page.
 - FR7: Email, password and, when the page was opened with one, the address of the
   restaurant asking. When they match an identity that holds a **company-level** role
   assignment under this partner, sign-in starts an SSO session, sets its cookie (FR21),
-  and answers with the address worked out as the SSO endpoint does (FR22). The page always
+  and answers with the address worked out as the SSO endpoint does (FR22). The dialog always
   shows the form, even to a person who is already signed in.
 - FR8: Every failure — unknown email, wrong password, no company-level assignment under
   this partner — gets the same answer: "Wrong email or password".
@@ -173,7 +178,8 @@ person who signs up becoming the Owner — of a company that may run several res
   [ADR-0026](../architecture/adr/ADR-0026-pages-module.md)):
   - the restaurant's admin — `{restaurantAddress}/admin` with the environment's scheme
     and port (locally `http://{restaurantAddress}:4400/admin`);
-  - the partner's sign-in page — locally `http://{partnerAddress}:4200/login`;
+  - the partner's sign-in page — the partner's page opened on sign-in, locally
+    `http://{partnerAddress}:4200/#signin`;
   - the partner's SSO endpoint — locally `http://{partnerAddress}:3000/api/auth/sso`.
 
   A restaurant address given in a request is used only when it resolves to a restaurant
@@ -222,7 +228,8 @@ person who signs up becoming the Owner — of a company that may run several res
 ## 7. UX flow
 
 **Sign-up**
-1. The restaurateur opens `menulabs.com/signup` — in Armenian unless they switch.
+1. The restaurateur opens `menulabs.com/` and presses the sign-up button, or opens
+   `menulabs.com/#signup` — in Armenian unless they switch.
 2. They enter the restaurant's name, their email, a password twice, and submit.
 3. The company, the restaurant, the identity and the Owner's assignment are created, and
    the SSO session starts; the page sends them to `burger-house.menulabs.com/admin?code=…`.
@@ -230,7 +237,8 @@ person who signs up becoming the Owner — of a company that may run several res
 5. They see "Burger House", their email, the language switcher and "Sign out".
 
 **Sign-in**
-1. The Owner opens `menulabs.com/login` — or is sent there by the SSO endpoint, with the
+1. The Owner opens `menulabs.com/` and presses "Sign in", or opens `menulabs.com/#signin`
+   — or is sent to `menulabs.com/?restaurant=…#signin` by the SSO endpoint, with the
    restaurant they came from.
 2. They enter email and password.
 3. They are sent to that restaurant's `/admin` — or, with none, to their company's — with
@@ -245,8 +253,8 @@ person who signs up becoming the Owner — of a company that may run several res
 **Staying in and signing out**
 1. Days later the access token has expired; the next request refreshes it unseen.
 2. More than 30 days without use, the SSO session has ended; the admin sends them through
-   the SSO endpoint to `menulabs.com/login`.
-3. "Sign out" signs them out everywhere and shows `menulabs.com/login`.
+   the SSO endpoint to `menulabs.com/?restaurant=…#signin`.
+3. "Sign out" signs them out everywhere and shows `menulabs.com/#signin`.
 
 ## 8. Data
 Classes per [data-model](../architecture/data-model.md); columns are settled in the plan.
@@ -276,7 +284,7 @@ pages turn codes into text in the person's language ([api-contracts](../architec
 | `POST /api/auth/sign-in` | partner domain | `email`, `password`, `restaurant` (optional, a restaurant address) | 200 `{ data: { redirectUrl } }`, `ssoToken` cookie set | 400, 401, 429 |
 | `GET /api/auth/sso` | partner domain | query `restaurant` (optional, a restaurant address) | 302 to an address from FR22 | — |
 | `POST /api/auth/exchange` | restaurant address | `code` | 204, cookies set | 400, 401 |
-| `GET /api/pages/links` | partner domain, restaurant address | — | 200 `{ data: { partner: { homeUrl, signUpUrl, signInUrl }, restaurant?: { homeUrl, adminUrl, signInUrl } } }` — `restaurant.signInUrl` is the SSO endpoint carrying this restaurant's address (ADR-0026) | — |
+| `GET /api/pages/links` | partner domain, restaurant address | — | 200 `{ data: { partner: { name, homeUrl, signUpUrl, signInUrl }, restaurant?: { homeUrl, adminUrl, signInUrl } } }` — `partner.signUpUrl` and `partner.signInUrl` are the partner's page opened on `#signup` and `#signin`; `restaurant.signInUrl` is the SSO endpoint carrying this restaurant's address (ADR-0026, ADR-0030) | — |
 | `GET /api/auth/session` | — (closed) | — | 200 `{ data: { email, restaurant: { name } } }` | 401, 403 |
 | `POST /api/auth/sign-out` | — (closed) | — | 204, cookies cleared | 401, 403 |
 
@@ -297,12 +305,12 @@ Tokens are refreshed by the guard on any closed request; there is no refresh end
 - [ ] AC12 — GIVEN a signed-in Owner, WHEN the admin opens, THEN it shows the restaurant's name, the email, the language switcher and "Sign out" (FR14)
 - [ ] AC13 — GIVEN no valid sign-in at a restaurant, WHEN its admin opens, THEN it sends the person to the partner's SSO endpoint carrying its address; AND with a valid SSO session they are back in that admin without typing a password; AND without one they reach the partner's sign-in page, and after signing in there they are back in that restaurant's admin (FR15, FR22)
 - [ ] AC14 — GIVEN an Owner signed in on two devices, WHEN they sign out on one, THEN neither device's tokens nor SSO sessions work and the first is on the partner's sign-in page (FR16)
-- [ ] AC15 — GIVEN the sign-up, sign-in and admin pages, WHEN opened for the first time, THEN they are in Armenian; AND WHEN English or Russian is chosen, THEN the page switches and stays in that language on the next visit (FR17)
+- [ ] AC15 — GIVEN the partner's page with its sign-up and sign-in, and the admin, WHEN opened for the first time, THEN they are in Armenian; AND WHEN English or Russian is chosen, THEN the page switches and stays in that language on the next visit (FR17)
 - [ ] AC16 — GIVEN a sign-up, sign-in or SSO request that carries an address of its own (in the body or a query string), or a restaurant address of another partner or one that resolves to nothing, WHEN the answer is built, THEN every address in it is built from the templates and the addresses the API resolved, and the given address is ignored (FR19)
 - [ ] AC17 — GIVEN the SSO endpoint, WHEN it is called with no valid SSO session, THEN it sends the browser to the partner's sign-in page carrying the checked restaurant address; AND WHEN called with a valid session and a restaurant of the person's company, THEN to that restaurant's admin with a one-time code; AND WHEN called with a valid session and no restaurant, or one outside their company, THEN to their company's restaurant (FR22)
 - [ ] AC18 — GIVEN a company with two restaurants and a valid SSO session of its Owner, WHEN the SSO endpoint or sign-in is reached with no restaurant given, THEN the person goes to the older restaurant (FR22)
 - [ ] AC19 — GIVEN an SSO session last used 29 days ago, WHEN the SSO endpoint is visited, THEN it is valid and now ends 30 days from this visit; AND GIVEN one last used more than 30 days ago, THEN it is treated as no session (FR21)
-- [ ] AC20 — GIVEN the sign-up and sign-in pages, WHEN opened in Armenian, English or Russian, THEN every field shows its placeholder from FR23 in that language (FR23)
+- [ ] AC20 — GIVEN the sign-up and sign-in forms, WHEN opened in Armenian, English or Russian, THEN every field shows its placeholder from FR23 in that language (FR23)
 
 ## 11. Edge cases & error states
 - Two sign-ups with the same restaurant name at the same moment — the first gets the
@@ -315,7 +323,7 @@ Tokens are refreshed by the guard on any closed request; there is no refresh end
   refused; the admin sends them to the SSO endpoint again.
 - Sign-in on a domain that is not a partner domain (a restaurant's address) — the
   sign-in and SSO endpoints are not public there, so they get 401.
-- A signed-in person opens `/login` again — the form is shown; signing in again starts
+- A signed-in person opens `/#signin` again — the form is shown; signing in again starts
   another SSO session beside the first.
 - A sign-up in a browser that already holds an `ssoToken` — the new session's cookie
   replaces it.
@@ -362,7 +370,8 @@ Tokens are refreshed by the guard on any closed request; there is no refresh end
   [ADR-0019](../architecture/adr/ADR-0019-partner-sso-sign-in.md),
   [ADR-0020](../architecture/adr/ADR-0020-frontend-design-system.md),
   [ADR-0021](../architecture/adr/ADR-0021-frontend-api-sdk.md),
-  [ADR-0026](../architecture/adr/ADR-0026-pages-module.md).
+  [ADR-0026](../architecture/adr/ADR-0026-pages-module.md),
+  [ADR-0030](../architecture/adr/ADR-0030-partner-landing-variants.md).
 - Patterns: in `nest-dev.md`, permissions per role are still TBD. Request validation,
   controllers, serialization, errors and work across several statements were decided
   while planning ML-0006; redirects, and how the signed-in person reaches a handler,
@@ -381,7 +390,7 @@ while planning ML-0007 (FR21).
 ### Architecture
 - Data model: Accounts, Sign-in, `companies`, `restaurants` — [data-model](../architecture/data-model.md)
 - API contracts: the three constraints on every endpoint — [api-contracts](../architecture/api-contracts.md)
-- ADRs: ADR-0010, ADR-0011, ADR-0014, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0020, ADR-0021, ADR-0026
+- ADRs: ADR-0010, ADR-0011, ADR-0014, ADR-0016, ADR-0017, ADR-0018, ADR-0019, ADR-0020, ADR-0021, ADR-0026, ADR-0030
 
 ### Product
 - PRD goals: self-service onboarding through the partner's link; the Owner is whoever
@@ -405,3 +414,4 @@ while planning ML-0007 (FR21).
 | 1.10 | 2026-11-11 | §13: the admin's patterns are decided (planning ML-0010) — no router yet — and every app calls the API through the SDK of ADR-0021, added to §13 and §15; no requirement or acceptance criterion changed (documentation audit of ML-0010) |
 | 1.11 | 2026-11-14 | FR15, FR19, §9, §13, §15: addresses are built by the `pages` module from one base address per app; `GET /api/auth/sign-in-address` is replaced by `GET /api/pages/links`, whose `restaurant.signInUrl` the admin uses; the addresses themselves do not change (ADR-0026, `/architecture` 2026-11-14) |
 | 1.12 | 2026-11-15 | FR2: the restaurant name allows only Armenian, Russian and Latin letters (with accents too), digits, spaces and `& ' - . , ( ) « » “ ” " ’ –`, with at least one letter or digit, refused otherwise with `invalidCharacters`; FR4: no `restaurant` for an empty slug, which can no longer happen; AC4 changed; FR23 and AC20: every field of sign-up and sign-in shows a placeholder with an example (developer's decisions while implementing ML-0015) |
+| 1.13 | 2026-11-22 | Sign-up and sign-in leave `/signup` and `/login` for a dialog on the partner's page (SPEC-0002, FR39), opened on `/#signup` and `/#signin`, the restaurant asking as `/?restaurant=<address>#signin`; FR7, FR19, §7, §9 (`partner.name`), AC15, AC20, §11 follow. The forms, their checks and what happens after them do not change (ADR-0030; developer's decisions, ML-0021 planning) |

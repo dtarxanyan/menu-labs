@@ -10,7 +10,7 @@
 > target; `GET /api/auth/sign-in-address` gives way to `GET /api/pages/links`. The rule
 > that no address is taken from the request stands.
 
-> **Amended by [ADR-0030](ADR-0030-partner-landing-variants.md)** (proposed). "The
+> **Amended by [ADR-0030](ADR-0030-partner-landing-variants.md)** (accepted). "The
 > partner's sign-in page" is the landing page opened on `#signin`, the restaurant in the
 > query: `/?restaurant=<address>#signin`.
 

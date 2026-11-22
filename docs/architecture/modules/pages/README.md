@@ -25,14 +25,14 @@ has a slug is `restaurant`'s to say; who may open a page is `auth`'s and `rbac`'
 - `PageAddresses` (exported) — the address of each page from its app's base setting, its
   path, and an address the API resolved: the partner's home, sign-up and sign-in pages,
   the SSO endpoint, the restaurant's home page and admin. Sign-up and sign-in are the
-  landing page's `/#signup` and `/#signin` (ADR-0030, proposed). Carries the `code` and
+  landing page's `/#signup` and `/#signin` (ADR-0030, accepted). Carries the `code` and
   `restaurant` query parameters.
 - `GET /api/pages/links` (`PagesController`), public on a partner domain, a
   restaurant's address and an address under a partner's domain that names no restaurant
   (ML-0018 — the 404 page's link): the partner's page links, and the restaurant's when the
   address is one ([SPEC-0001](../../../specs/SPEC-0001-restaurant-sign-up-and-staff-sign-in.md)
   §9), with the partner's `name`, read from `partners`, which this module does not own and no
-  module owns yet ([ADR-0030](../../adr/ADR-0030-partner-landing-variants.md), proposed).
+  module owns yet ([ADR-0030](../../adr/ADR-0030-partner-landing-variants.md), accepted).
   Otherwise it needs nothing but this module's own table, so it stays here (ADR-0027).
 - Its settings, read by no other module: `PARTNER_SITE_ADDRESS_TEMPLATE`,
   `RESTAURANT_SITE_ADDRESS_TEMPLATE`, `RESTAURANT_ADMIN_ADDRESS_TEMPLATE`,

@@ -2,7 +2,7 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.12
+version: 1.13
 created: 2026-11-13
 updated: 2026-11-22
 ---
@@ -57,6 +57,12 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 - Guest accounts and guest sign-in.
 - Caching the pages.
 - A table number in the QR or NFC link.
+- Putting the partner's page online. It shows features not built yet, and goes online
+  only once they exist (developer, 2026-11-22).
+- The features the partner's page tells about — orders, AI, marketing, the kitchen
+  screen, NFC, the AI balance — each in its own spec.
+- Choosing another variant of the partner's page, or storing which one a partner has
+  ([ADR-0030](../architecture/adr/ADR-0030-partner-landing-variants.md)).
 
 ## 5. User stories
 - As a Guest, I open a restaurant's menu from a QR code or an NFC tag and see it in my
@@ -142,7 +148,7 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
   unknown address does. A menu that is not published, or is deleted, answers its address
   with that 404 and is not listed on the home page.
 - FR17: The pages are in Armenian on a first visit; choosing English or Russian switches
-  them and keeps it on the next visit, as on the sign-up and sign-in pages (SPEC-0001,
+  them and keeps it on the next visit, as on the partner's page (SPEC-0001,
   FR17). Each text shows in the page's language, or in the restaurant's language when it
   has none in that one.
 - FR18: Guests read the home page and the menus through endpoints open without a sign-in
@@ -227,10 +233,24 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 - FR33: An address under a partner's domain that names no restaurant gets HTTP 404 and a
   plain "404" page — not "restaurant not found" — in the three languages, with a link to
   the partner's page.
-- FR34: The root of a partner's domain shows the partner's page, in `code/partners/`: the
-  partner's name, a few lines about the service, "Register a restaurant" and "Sign in", in
-  the three languages. It is a marketing page and must be attractive; its design is
-  settled in its story.
+- FR34: The root of a partner's domain shows the partner's page, in `code/partners/`. For
+  MenuLabs it is the variant `menulabs`, with its own look
+  ([ADR-0030](../architecture/adr/ADR-0030-partner-landing-variants.md)), built as the
+  mock-up agreed on 2026-11-22 (https://claude.ai/artifact/6n2MJXS8C3YE1FA1GCbCN2), with
+  every section and live demo of it: the header with the language switch and "Sign in",
+  the first screen where a menu switches language, AI, marketing, staff, QR and NFC, the
+  comparison, how to start, prices, questions and the closing call.
+  - In Armenian, English and Russian, Armenian on a first visit, the choice kept (FR17).
+    The texts are the mock-up's, in the three languages, with no dashes in them.
+  - The partner's name, from `GET /api/pages/links`, is the browser tab's title and in the
+    footer ("© <name>"); the logo and the texts belong to the variant.
+  - It reads well on a phone, a tablet and a computer.
+- FR39: Sign-up and sign-in (SPEC-0001) are a dialog on the partner's page with two tabs,
+  sign-up and sign-in, holding SPEC-0001's forms. The page's buttons open it on the right
+  tab. Opened at `/#signup` or `/#signin`, the page shows it at once on that tab; at
+  `/?restaurant=<address>#signin` the sign-in form takes that restaurant (SPEC-0001, FR7).
+  There are no `/signup` and `/login` pages. `GET /api/pages/links` gives these two
+  addresses as `partner.signUpUrl` and `partner.signInUrl`.
 - FR35: Demo Restaurant gets menus in the seed that show everything this spec does,
   published. Their contents are settled in the story.
 
@@ -295,7 +315,7 @@ request and answer shapes are settled in the plan.
 | Guest menu | restaurant address | One published menu as a guest sees it now (FR14–FR16, FR18), with the chosen variants |
 | Staff home page and staff menu | — (closed) | Everything not deleted, with what a guest does not see marked (FR20), with the chosen variants |
 | `GET /api/rbac/allowed-actions` | — (closed) | The actions allowed to this person here (ADR-0022) |
-| `GET /api/pages/links` | partner domain, restaurant address | The addresses of the partner's and the restaurant's pages (ADR-0026) |
+| `GET /api/pages/links` | partner domain, restaurant address | The addresses of the partner's and the restaurant's pages, and the partner's name (ADR-0026, ADR-0030) |
 | Image upload | — (closed) | An address to upload one image to, before the file; the image is attached by a dish's or a category's operation (FR12, ADR-0024) |
 | Menu, category and dish operations | — (closed) | One per edit of FR22–FR25, each with its policy; errors 400 naming each failing field, 401, 403, 404 |
 
@@ -327,13 +347,17 @@ request and answer shapes are settled in the plan.
 - [ ] AC25 — GIVEN any restaurant, WHEN any page endpoint is read, THEN the answer carries a chosen variant for every kind of component (FR29)
 - [ ] AC26 — GIVEN the admin of a restaurant, WHEN "Menu" is chosen, THEN the restaurant's home page opens; AND "To admin" there leads back to the admin (FR30, FR31)
 - [ ] AC27 — GIVEN `nosuch.menulabs.com/`, WHEN it is opened, THEN the answer is HTTP 404 with the "404" page and a link to the partner's page (FR33)
-- [ ] AC28 — GIVEN `menulabs.com/`, WHEN it is opened, THEN the partner's page shows, with "Register a restaurant" leading to `/signup` and "Sign in" to `/login` (FR34)
+- [ ] AC28 — GIVEN `menulabs.com/`, WHEN it is opened for the first time, THEN the partner's page shows every section of the mock-up, in Armenian, with "MenuLabs" from the API as the tab's title and in the footer; AND WHEN English or Russian is chosen, THEN the page switches and stays in that language on the next visit (FR34)
 - [ ] AC29 — GIVEN a restaurant, WHEN a guest endpoint, a closed endpoint or an edit names a menu, a category or a dish of another restaurant, THEN it is not found (FR18, FR20, FR22)
 - [ ] AC30 — GIVEN the names menu "Бар!", dish "🍔", dish "Бургер 1/2", category "Сок 100%" and menu "Café", WHEN each is saved, THEN "Бар!" and "🍔" are refused with 400 and the code `invalidCharacters` on the name, the other three are saved, and "Café" gets the address `/menu/cafe` (FR4, FR7)
 - [ ] AC31 — GIVEN edit mode, WHEN any of its fields is shown, THEN a field where text is typed carries a placeholder with an example, and a time window's times or a photo their example or rule under them, in the page's language (FR36)
 - [ ] AC32 — GIVEN a phone and a menu's list view in edit mode, WHEN a dish is dragged to another place, THEN it moves there; AND GIVEN the photo view, THEN no drag and drop is offered, and the dish's sort order is typed or moved with "up" and "down" (FR23)
 - [ ] AC33 — GIVEN an Owner in edit mode, WHEN a menu's, a category's or a dish's sheet is open, or the edit bar is shown, THEN nothing offers to delete it or to bring back a deleted one (FR37)
 - [ ] AC34 — GIVEN edit mode, WHEN a dish's "hide" is pressed, THEN a confirmation naming the dish asks first; AND WHEN it is cancelled, THEN nothing is saved; AND WHEN it is confirmed, THEN the dish is hidden — the same for take out, put in, add one already made, show, publish and unpublish; AND WHEN a dish is dragged to another place, THEN no confirmation is asked (FR38)
+- [ ] AC35 — GIVEN the partner's page, WHEN its sign-up button is pressed, THEN the dialog opens on sign-up; AND WHEN "Sign in" is pressed, THEN it opens on sign-in (FR39)
+- [ ] AC36 — GIVEN `menulabs.com/#signup` or `menulabs.com/#signin`, WHEN it is opened, THEN the page shows with the dialog already open on that tab; AND GIVEN `menulabs.com/?restaurant=burger-house.menulabs.com#signin`, WHEN its Owner signs in, THEN they reach Burger House's admin (FR39)
+- [ ] AC37 — GIVEN `menulabs.com`, WHEN `GET /api/pages/links` is read, THEN `partner` carries the name "MenuLabs", `signUpUrl` is the partner's page with `#signup` and `signInUrl` with `#signin` (FR34, FR39)
+- [ ] AC38 — GIVEN the partner's page on a phone, a tablet and a computer, WHEN it is scrolled from top to bottom, THEN nothing runs past the screen's edge and every section reads (FR34)
 
 ## 11. Edge cases & error states
 - An edit of a menu, category or dish deleted meanwhile by someone else — 404.
@@ -366,7 +390,8 @@ request and answer shapes are settled in the plan.
 
 ## 13. Dependencies
 - Specs: [SPEC-0001](SPEC-0001-restaurant-sign-up-and-staff-sign-in.md) — sign-in, the
-  SSO endpoint, the admin; v1.11 for `GET /api/pages/links`.
+  SSO endpoint, the admin; v1.11 for `GET /api/pages/links`; v1.13 for sign-up and sign-in
+  in the partner's page's dialog.
 - ADRs: [ADR-0010](../architecture/adr/ADR-0010-partner-as-tenant.md),
   [ADR-0013](../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md),
   [ADR-0016](../architecture/adr/ADR-0016-restaurant-subdomains.md),
@@ -378,7 +403,8 @@ request and answer shapes are settled in the plan.
   [ADR-0024](../architecture/adr/ADR-0024-image-service.md),
   [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md),
   [ADR-0026](../architecture/adr/ADR-0026-pages-module.md),
-  [ADR-0029](../architecture/adr/ADR-0029-storage-disks.md).
+  [ADR-0029](../architecture/adr/ADR-0029-storage-disks.md),
+  [ADR-0030](../architecture/adr/ADR-0030-partner-landing-variants.md).
 - **Images** (FR12): ADR-0024, as amended by ADR-0029 — the `images` module on a disk of
   the `storage` module, Cloudflare Images first.
 - **Secrets out of git:** ADR-0025 — `.env` files leave the repository for a committed
@@ -397,6 +423,9 @@ request and answer shapes are settled in the plan.
 - Deleting a menu, a category or a dish, and bringing one back, in the restaurant's
   admin (FR37): which spec and when — decided later (developer, 2026-11-22). Until then
   the API does it (FR24) and no screen offers it.
+- What `/signup` and `/login`, now gone, answer when an old link or bookmark opens them.
+- The partner's page's Armenian texts are translated from the mock-up and must be read
+  by the developer before its story is finished (FR34).
 
 Closed: how the 404 page on an address naming no restaurant gets the partner's page
 — `GET /api/pages/links` answers there with the partner's links alone, and every other
@@ -408,7 +437,7 @@ its staff need them (ML-0018 planning, 2026-11-18).
 ### Architecture
 - Data model: Table classification, Menu, Permissions — [data-model](../architecture/data-model.md)
 - API contracts: the constraints on every endpoint, `GET /api/rbac/allowed-actions`, `GET /api/pages/links` — [api-contracts](../architecture/api-contracts.md)
-- ADRs: ADR-0010, ADR-0013, ADR-0016, ADR-0019, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0029
+- ADRs: ADR-0010, ADR-0013, ADR-0016, ADR-0019, ADR-0020, ADR-0021, ADR-0022, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0029, ADR-0030
 
 ### Product
 - PRD goals: guests open the menu by NFC or QR in their language; staff manage the menu
@@ -432,3 +461,4 @@ its staff need them (ML-0018 planning, 2026-11-18).
 | 1.10 | 2026-11-21 | FR23, AC32: drag and drop on every screen, a phone too — menus and categories by drag and drop, a typed sort order or "up" and "down"; dishes dragged in the menu's list view only, and in the photo view given a typed sort order or "up" and "down" (developer's decision, ML-0020 mock-up) |
 | 1.11 | 2026-11-22 | FR37, AC16, AC33: edit mode offers no deleting and no bringing back — they belong to the restaurant's admin, an open question in §14; FR38, AC34: one-press actions in edit mode ask for a confirmation first, reordering and saving a form do not. FR24's soft delete and AC21–AC23 stand for the API (developer's decisions, ML-0020 implementation) |
 | 1.12 | 2026-11-22 | §13: the `customers` patterns are no longer listed as undecided — they were decided planning ML-0018 and are in `react-dev.md`. No requirement changes (documentation audit of ML-0020) |
+| 1.13 | 2026-11-22 | FR34, AC28: the partner's page is the landing page of the agreed mock-up, the variant `menulabs` with its own look (ADR-0030), every section and demo, in three languages with no dashes in its texts, the partner's name in the tab's title and the footer; FR39, AC35–AC37: sign-up and sign-in in a dialog on it, opened on `/#signup` and `/#signin`, no `/signup` and `/login` pages, `pages/links` gives the partner's name; AC38: phone, tablet and computer; §4: putting it online, the features it tells about and choosing a variant are out; §14: two open questions (developer's decisions, ML-0021 planning) |

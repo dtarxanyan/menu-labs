@@ -1,6 +1,6 @@
 # ADR-0030: The partner's landing page is a variant with its own look, kept in `code/partners/`
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-22
 - **Deciders:** <owner>
 

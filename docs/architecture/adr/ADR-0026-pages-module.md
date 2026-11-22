@@ -4,7 +4,7 @@
 - **Date:** 2026-11-14
 - **Deciders:** <owner>
 
-> **Amended by [ADR-0030](ADR-0030-partner-landing-variants.md)** (proposed). `signUp`
+> **Amended by [ADR-0030](ADR-0030-partner-landing-variants.md)** (accepted). `signUp`
 > is the partner site's `/#signup` and `signIn` its `/#signin`; the `partner` block of
 > `GET /api/pages/links` also carries the partner's `name`.
 
