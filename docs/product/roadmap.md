@@ -8,24 +8,35 @@ its spec, story or ADR — this page only says what comes next and where it stan
 ## Current goal: start selling
 
 Restaurants can join through the MenuLabs partner, manage their menu, and guests can open
-that menu by QR code or NFC tap ([PRD](PRD.md)).
+that menu by QR code or NFC tap ([PRD](PRD.md)) — every feature free, paying only for the AI
+they use.
 
 ## Order of work
 
 Agreed with the developer on 2026-10-25; reordered by the developer on 2026-11-01 —
 sign-in and restaurant sign-up before the guest menu; on 2026-11-11 the guest menu and menu editing
-became items 4–9, one spec each.
+became items 4–9, one spec each; on 2026-11-22 the partner's landing page set what is sold and
+the order below (items 13–21 added, 6 and 9 widened).
 
 | # | Item | What it delivers | Starts with | Status | Links |
 |---|------|------------------|-------------|--------|-------|
-| 4 | Menu: display and editing | One menu for guests and the admin, the admin's with editing tools: categories, dishes in several categories each with its own order there, reordering by drag and drop or by sort order, hiding a dish; the 404 page and the partner domain's root; Demo Restaurant's menu. Leaves room for branding, section variants and voice later | `/architecture` — where editing lives — then `/spec` | In progress | [ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md), [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md), [SPEC-0002](../specs/SPEC-0002-menu-display-and-editing.md), [ADR-0024](../architecture/adr/ADR-0024-image-service.md), [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md), [ADR-0026](../architecture/adr/ADR-0026-pages-module.md), [ML-0012](../stories/done/ML-0012-secrets-out-of-git/0-story.md), [ML-0013](../stories/done/ML-0013-pages-module/0-story.md), [ML-0014](../stories/done/ML-0014-permissions-gates-and-policies/0-story.md), [ML-0015](../stories/done/ML-0015-restaurant-and-menus-api/0-story.md), [ML-0016](../stories/done/ML-0016-categories-and-dishes-api/0-story.md), [ML-0017](../stories/done/ML-0017-images-api/0-story.md), [ML-0025](../stories/ML-0025-image-upload-clean-up/0-story.md), [ML-0018](../stories/done/ML-0018-guest-pages/0-story.md), [ML-0019](../stories/done/ML-0019-edit-mode-content/0-story.md), [ML-0020](../stories/done/ML-0020-edit-mode-order-and-delete/0-story.md), [ML-0021](../stories/ML-0021-partner-page/0-story.md), [ML-0022](../stories/done/ML-0022-menu-order-named-sort-order/0-story.md), [ADR-0027](../architecture/adr/ADR-0027-management-and-plain-modules.md), [ML-0023](../stories/done/ML-0023-plain-and-management-modules/0-story.md) |
-| 5 | Ingredients and their attributes | Optional ingredients per dish; attributes such as allergens and diet, suggested by AI when an ingredient is added; guests see them on the dish | `/architecture` — the AI layer — then `/spec` | Not started | — |
-| 6 | Menu translation by AI | The menu's texts in Armenian, English and Russian | `/spec` | Not started | — |
-| 7 | Prices in other currencies | Rates from an outside service, refreshed as often as a setting says | `/architecture` — the rates service — then `/spec` | Not started | — |
-| 8 | Orders | A guest places an order; the kitchen sees it per position on its own displays | `/spec` | Not started | — |
-| 9 | Order printing | Orders printed on small kitchen printers | `/architecture` — how a web app prints — then `/spec` | Not started | — |
+| 4 | Menu: display and editing | One menu for guests and the admin, the admin's with editing tools: categories, dishes in several categories each with its own order there, reordering by drag and drop or by sort order, hiding a dish; the 404 page and the partner domain's root; Demo Restaurant's menu. Leaves room for branding, section variants and voice later; the partner's page (ML-0021), built to the agreed landing mock-up | `/architecture` — where editing lives — then `/spec` | In progress | [ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md), [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md), [SPEC-0002](../specs/SPEC-0002-menu-display-and-editing.md), [ADR-0024](../architecture/adr/ADR-0024-image-service.md), [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md), [ADR-0026](../architecture/adr/ADR-0026-pages-module.md), [ML-0012](../stories/done/ML-0012-secrets-out-of-git/0-story.md), [ML-0013](../stories/done/ML-0013-pages-module/0-story.md), [ML-0014](../stories/done/ML-0014-permissions-gates-and-policies/0-story.md), [ML-0015](../stories/done/ML-0015-restaurant-and-menus-api/0-story.md), [ML-0016](../stories/done/ML-0016-categories-and-dishes-api/0-story.md), [ML-0017](../stories/done/ML-0017-images-api/0-story.md), [ML-0025](../stories/ML-0025-image-upload-clean-up/0-story.md), [ML-0018](../stories/done/ML-0018-guest-pages/0-story.md), [ML-0019](../stories/done/ML-0019-edit-mode-content/0-story.md), [ML-0020](../stories/done/ML-0020-edit-mode-order-and-delete/0-story.md), [ML-0021](../stories/ML-0021-partner-page/0-story.md), [ML-0022](../stories/done/ML-0022-menu-order-named-sort-order/0-story.md), [ADR-0027](../architecture/adr/ADR-0027-management-and-plain-modules.md), [ML-0023](../stories/done/ML-0023-plain-and-management-modules/0-story.md) |
+| 8 | Orders | A guest orders from the table, calls the waiter and asks for the bill; the order is split by position (station) for the kitchen | `/spec` | Not started | — |
+| 13 | AI foundation | The AI layer with a replaceable provider (CLAUDE.md: kept behind an abstraction), and metering of each restaurant's AI use | `/architecture` | Not started | — |
+| 14 | Menu from a photo | A photo of the paper menu becomes the menu: categories, dishes, prices, descriptions and the dishes' photos | `/spec` | Not started | — |
+| 6 | Menu translation by AI — 100+ languages | Dish and category texts translated into any language; the guest picks one from a searchable list. Was Armenian, English and Russian: the PRD and SPEC-0002 (FR8, FR17) change with it | `/spec` | Not started | — |
+| 15 | QR codes for tables | A code per table, a printable table card; the order knows its table | `/spec` | Not started | — |
+| 9 | Kitchen screen and printing | A screen per station with timers, "ready" and the stop-list; orders printed on small kitchen printers. Was printing alone | `/architecture` — how a web app prints — then `/spec` | Not started | — |
+| 16 | Notifications | To staff: a new order, a waiter call, the bill, "ready", the stop-list; to the owner: the AI balance at 80% | `/architecture` | Not started | — |
+| 17 | AI balance and payment | Every feature free; AI paid from a balance topped up from 999 AMD, charged only as used, a notice at 80%, the unused rest refundable. Replaces a subscription | `/architecture` — the payment provider | Not started | — |
+| 18 | AI waiter | Answers guests in their language, tells each dish's story, offers first what the restaurant wants to sell | `/spec` | Not started | — |
+| 19 | Voice management | The owner and the cook by voice: add a dish, change a price, hide one, "tan is finished" | `/architecture` — voice — then `/spec` | Not started | — |
+| 5 | Ingredients and their attributes | Optional ingredients per dish; attributes such as allergens and diet, suggested by AI when an ingredient is added; guests see them on the dish | `/spec`, after item 13 | Not started | — |
+| 20 | Guests and marketing | Guest sign-up with a bonus (the restaurant's own guest base), a personal link with bonuses for friends' orders, promotions the AI proposes, newsletters | `/spec` | Not started | — |
+| 21 | NFC tags | The menu opened by touching a tag on the table; the tag carries a QR code too | `/spec` | Not started | — |
 | 10 | Email sending | Password reset and email confirmation, which sign-in leaves out until emails can be sent ([ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md)). Before a second partner joins | `/architecture` | Not started | — |
 | 12 | Deleting and bringing back in the admin | Deleting a menu, a category or a dish, and bringing a deleted one back, in the restaurant's admin — edit mode on the menu offers neither (SPEC-0002, FR37). The API already does both | `/spec` | Not started | [SPEC-0002 §14](../specs/SPEC-0002-menu-display-and-editing.md) |
+| 7 | Prices in other currencies | Rates from an outside service, refreshed as often as a setting says | `/architecture` — the rates service — then `/spec` | Not started | — |
 
 _Status: Not started · In progress · Done. When a spec, story or ADR is created for an
 item, its link goes in the last column; the item is Done when all of them are finished._
@@ -35,6 +46,14 @@ item, its link goes in the last column; the item is Done when all of them are fi
 _None._
 
 ## Decided along the way
+
+- **The landing page sets the order of work** (2026-11-22): the partner's page agreed on a
+  mock-up while planning ML-0021 —
+  [mock-up](https://claude.ai/artifact/6n2MJXS8C3YE1FA1GCbCN2) — sells AI (menu from a photo,
+  voice management, an AI waiter in 100+ languages), marketing (guest base, referral
+  bonuses, AI promotions, newsletters), the kitchen screen and notifications, QR and NFC,
+  and pricing with every feature free and AI paid from a balance. The items above follow
+  it. The PRD still names three languages and no AI billing or marketing — to be updated.
 
 - **Module boundaries and API paths before categories and dishes** (2026-11-15):
   planning ML-0016 paused for plain and management modules

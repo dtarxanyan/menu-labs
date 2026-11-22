@@ -4,6 +4,10 @@
 - **Date:** 2026-11-14
 - **Deciders:** <owner>
 
+> **Amended by [ADR-0030](ADR-0030-partner-landing-variants.md)** (proposed). `signUp`
+> is the partner site's `/#signup` and `signIn` its `/#signin`; the `partner` block of
+> `GET /api/pages/links` also carries the partner's `name`.
+
 > **Note, 2026-11-15 ([ADR-0027](ADR-0027-management-and-plain-modules.md), ML-0023).**
 > `pages` also owns the `domains` table, from the merged `domain` module: it answers the
 > partner and the restaurant's slug an address names; the restaurant itself is found by
