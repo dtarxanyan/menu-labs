@@ -13,3 +13,20 @@ export function menuViewFromCookie(
 ): MenuViewChoice {
   return cookieValue === 'list' ? 'list' : 'photos';
 }
+
+/**
+ * The choice as the browser has it now — for edit mode, which starts in the view the guest
+ * page was in (ML-0020 planning).
+ */
+export function menuViewInBrowser(): MenuViewChoice {
+  const cookie = document.cookie
+    .split('; ')
+    .find((part) => part.startsWith(`${menuViewCookieName}=`));
+  return menuViewFromCookie(cookie?.slice(menuViewCookieName.length + 1));
+}
+
+/** Keeps a choice for the next visit — the guest page's and edit mode's alike. */
+export function rememberMenuView(view: MenuViewChoice): void {
+  // Written by the page, so not HttpOnly; it holds nothing secret.
+  document.cookie = `${menuViewCookieName}=${view}; Path=/; Max-Age=${menuViewCookieLifetimeSeconds}; SameSite=Lax`;
+}

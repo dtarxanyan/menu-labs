@@ -1,13 +1,14 @@
-# Plan: ML-0020 Edit mode — order, delete and bring back
+# Plan: ML-0020 Edit mode — order, take out and put in
 
 ## Acceptance criteria
 
 - [ ] AC1 — GIVEN a category in two menus, WHEN it is dragged to another place in one, THEN its place in the other does not change (spec AC5)
 - [ ] AC2 — GIVEN a phone and a menu's list view in edit mode, WHEN a dish is dragged to another place, THEN it moves there; AND GIVEN the photo view, THEN no drag and drop is offered, and the dish moves when its sort order is typed or "up" is pressed (spec AC32)
 - [ ] AC3 — GIVEN five dishes, WHEN 9 is typed for one and 0 for another, THEN the first goes last and the second first (spec AC19)
-- [ ] AC4 — GIVEN a dish, a category and a menu, WHEN each is deleted and brought back, THEN each ends where spec AC21–AC23 say, on the page
-- [ ] AC5 — GIVEN a category's only menu deleted, WHEN edit mode shows "No menu", THEN the category is there and can be put into a menu (spec AC23)
+- [ ] AC4 — GIVEN edit mode, WHEN a dish is taken out of a category, or hidden, THEN a confirmation naming the dish asks first; AND WHEN it is cancelled, THEN nothing changes; AND WHEN a dish is dragged, THEN nothing asks (spec AC34)
+- [ ] AC5 — GIVEN a category taken out of its only menu, WHEN edit mode shows "No menu", THEN the category is there and can be put into a menu (spec FR25)
 - [ ] AC6 — GIVEN edit mode, WHEN the sort order field is shown, THEN it carries a placeholder with an example in the page's language (spec AC31)
+- [ ] AC7 — GIVEN an Owner in edit mode, WHEN any sheet or the edit bar is shown, THEN nothing offers to delete or to bring back a deleted one (spec AC33)
 
 ## Decisions taken while planning (developer, 2026-11-21)
 
@@ -43,106 +44,119 @@
    failed move: the read puts the item back, and "Not saved" shows. Every other edit
    stays: save, then read.
 
+## Re-plan (developer, 2026-11-22, while step 4 of 7 awaited its check)
+
+Steps 1–3 are built and verified and stay as they were. What changed:
+
+1. **No deleting in edit mode.** Deleting a menu, a category or a dish, and bringing one
+   back, belong to the restaurant's admin — edit mode is for quick work on the menu
+   (SPEC-0002 1.11, FR37, AC33; §14 holds when the admin gets it). Out: "Delete" in the
+   three sheets, the "Deleted" sheet and its 🗑 (the old step 5), "Bring back" from
+   restore. Step 4's delete code is taken out again.
+2. **A confirmation before every one-press action** (FR38, AC34; `react-dev.md`,
+   Styling): take out, put in, add one already made, hide, show, publish, unpublish — the
+   ML-0019 eye and publish switches too. Not reordering, not saving a sheet's form.
+   shadcn's `alert-dialog`, centred: a title naming the item, one line on what happens,
+   "Cancel" and the action; the action red when it takes something away. Outside click or
+   Esc cancels.
+3. **No "Bring back" in the notice after take out** — the confirmation came first; the
+   notice says "Taken out".
+4. **"+ Dish" / "+ Category":** "New …" opened from the pick sheet gets "← Back" in the
+   sheet's head, back to the pick list with the typed search kept. The search finds every
+   dish of the restaurant not deleted — in any category, several or none — except those
+   already in this category; the same for categories and this menu. Deleted ones are not
+   found (they are not in edit mode at all).
+
+The mock-up's parts on deleting and "Deleted" no longer apply; the rest of it stands.
+
 ## Needs your OK — taken in this plan, not yet asked
 
-- **@dnd-kit lives in `shared`**, inside two presenting components of
-  `shared/ui/editing/` — `SortableList` (the drag, the grip, the room made while dragging,
-  pointer, touch and keyboard) and `OrderField` (the strip "Place [n] of m ↑ ↓"). They
-  hold interface state only and tell the app `onMove(id, sortOrder)`; the app calls the
-  API. `customers` gets the library only through them. Added to `code/shared/package.json`
-  at the newest version at least two weeks old.
-- **Sections gain edit-mode slots** (react-dev.md, Styling): `Dish` in the list view a
-  `handle` slot before the photo, and its `veil` laid over the small photo (edit mode
-  gives it a plain grey veil there and the reason as a badge, as on the mock-up);
-  `MenuList`'s items a `handle` and an `after` (the strip). Empty for a guest.
-- **The view switch in edit mode** sits in a tools row under the menu's publish row,
-  beside "Order of categories", as on the mock-up. It starts from the guest's `menuView`
-  cookie and writes it, so after "Done" the guest's page is in the same view. Today edit
-  mode always draws the photo view (ML-0019).
-- **The 🗑 button shows no count.** A count needs the three deleted lists read on every
-  reload; the lists are read when the sheet opens.
-- **Deleting the menu one is on** sends the page to the restaurant's home page (`/`), where
-  edit mode opens again; that menu's "Bring back" is then in "Deleted".
-- **"Bring back" in the notice** stays for 5 s and calls the item's `restore`; the notice
-  then says "Brought back".
-- **"No menu" and "No category"** are read with the menu page on every reload —
-  `GET /staff/categories?inMenu=false` and `GET /staff/dishes?inCategory=false` — two more
-  reads beside the staff menu.
-- **"+ Category" / "+ Dish" with one already made** read `GET /staff/categories` /
-  `GET /staff/dishes` when the sheet opens and leave out those already here; the search
-  matches the name in the page's language, in the browser.
-- **The place field checks in the browser** that a whole number was typed; anything else
-  shows its error under the strip ("Type a whole number, e.g. 3") and nothing is sent.
-  Below 1 and past the end are sent as typed — the API puts them first and last (FR23).
-- **Each tool needs its action** (`editing/edits.ts`, ADR-0022): move —
-  `staffMenu.move`, `staffMenuCategory.move`, `staffCategoryDish.move`; take out / put in —
-  `staffMenuCategory.remove` / `.add`, `staffCategoryDish.remove` / `.add`; delete /
-  bring back — `staff{Menu,Category,Dish}.delete` / `.restore`; "Deleted" needs the three
-  `listDeleted`; "No menu", "No category" and the pickers need `staffCategory.list`,
-  `staffDish.list`.
-- **Tests of dragging:** `SortableList` is dragged with the keyboard (Space, arrows,
-  Space) in jsdom, with each row's size stubbed, since jsdom measures nothing; a real drag
-  by finger and by mouse is walked by hand in the test phase.
-- **Patterns recorded in `react-dev.md`** in the step that first needs them: drag and drop
-  (@dnd-kit in `SortableList`, dishes dragged only in the list view), and the order
-  exception under API Integration.
+Kept from the first plan, already built in steps 1–3: @dnd-kit in `shared`
+(`SortableList`, `OrderField`); the sections' edit slots; the view switch from the
+`menuView` cookie; the place field checks whole numbers in the browser; each tool needs
+its action; dragging tested with the keyboard.
+
+New:
+- **`ConfirmDialog` in `shared/ui/editing/`** — ours, on top of shadcn's `alert-dialog`
+  (added by the CLI to `ui/components/`). Presenting only: `open`, `title`, `description`,
+  `confirmLabel`, `cancelLabel`, `danger?`, `onConfirm`, `onCancel`.
+- **One confirmation at a time, held by `EditMode`:** a tool does not call the API; it
+  asks `EditMode` with `{ title, description, confirmLabel, danger?, run }`. "Cancel"
+  drops it; the action closes the dialog, then runs as edits run today (call → read
+  again → notice). The sheet a take out was pressed in closes with the confirmation.
+- **The texts name the item in the page's language** — the name the staff page already
+  carries:
+  - take out: "Take «Tan» out of «Drinks»?" — "It stays in its other categories; in
+    none, it goes to «No category»." — "Take out" (red);
+  - hide / show a dish: "Hide «Tan» from guests?" — "Guests stop seeing it in every
+    category." — "Hide"; "Show «Tan» to guests?" — "Show";
+  - hide / show a category: the same, "…in every menu";
+  - publish / unpublish a menu: "Publish «Main menu»?" — "Guests see it at /menu/main."
+    — "Publish"; "Unpublish «Main menu»?" — "Guests get «not found» at /menu/main." —
+    "Unpublish"; the restaurant the same, at its home page;
+  - put in / add one already made: "Put «Breakfast» into «Main menu»?" — "It goes last."
+    — "Put in".
+  Final wording in three languages is written with the step; you check it then.
+- **A cook gets the confirmation too** on hiding and showing a dish.
+- **A switch (publish) does not move until confirmed** — it shows the stored value; the
+  read after the call turns it.
+- **What step 4 built and is no longer needed is removed, not left unused:** `deleteDish`,
+  `deleteCategory`, `deleteMenu`, `restore…` and `BringBackEdits`' restore calls,
+  `EditNotice`'s `action`, `SheetActionRow`'s `danger` (the sheet's "Take out" is a plain
+  button — the red is in the confirmation), the router push to `/`, the delete texts and
+  their tests. `putDishInto` / `putCategoryInto` stay for steps 6 and 7.
+- **The report's step 4 deviations** ("Bring back" on take out, the home page after
+  deleting the menu) no longer apply; the generic note under "Take out" stays.
 
 ## Design (LLD)
 
 ### `shared`
 
 ```
+src/ui/components/
+  alert-dialog.tsx      shadcn's, by its CLI
 src/ui/editing/
-  sortable-list.tsx   SortableList — DndContext + SortableContext (vertical); each item with
-                      its grip; onMove(id, sortOrder)
-  order-field.tsx     OrderField — "Place [n] of m", the field, ↑ ↓; whole numbers; error
-                      under it; compact form for the sheet's rows
-  edit-bar.tsx        + `deleted?: { label; onClick }` — the 🗑 button
-  edit-notice.tsx     + `action?: { label; onClick }` — "Bring back"; stays 5 s with one
+  sortable-list.tsx, sortable-grip.tsx, order-field.tsx   steps 1–3, as built
+  panel-sheet.tsx, pill-button.tsx                        step 2, as built
+  confirm-dialog.tsx    ConfirmDialog — the confirmation (step 4)
   sheet-action-row.tsx  one row at a sheet's bottom: title, what happens, its button
-                      (plain or danger)
+  edit-notice.tsx       back to "Saved" / "could not" only — no action
 src/ui/sections/
-  dish/               DishProps + `handle?` (list view); `veil` over the list's photo
-  menu-list/          an item + `handle?`, `after?`
+  dish/, menu-list/     the slots of step 1, as built
 ```
 
-- `SortableList({ items: { id: string; content: ReactNode }[]; gripLabel: string;
-  onMove: (id: string, sortOrder: number) => void })` — `sortOrder` is the dropped place,
-  from 1.
-- `OrderField({ sortOrder, count, labels: { place, of, up, down, placeholder,
-  wholeNumber }, onMove, compact? })` — up disabled at 1, down at `count`.
+- `ConfirmDialog({ open, title, description, confirmLabel, cancelLabel, danger?,
+  onConfirm, onCancel })` — `AlertDialog` controlled by `open`; outside click and Esc call
+  `onCancel`.
 
 ### `customers`
 
 ```
 src/editing/
-  sort-order.ts        movedInList(ids, id, sortOrder) — the API's rule, for the order
-                       drawn at once (below 1 first, past the end last)
-  edits.ts             + moveMenu, moveCategory, moveDish, takeOut…, putInto…, delete…,
-                       restore…, the lists — each with its action
-  edit-mode.tsx        + move(): draw at once → call → read again; "Not saved" on failure;
-                       + the view; + "No menu" / "No category" read with the menu page
-  staff-home-view.tsx  menus in a SortableList, each with its OrderField
-  staff-menu-view.tsx  the view switch; photo view: OrderField on each card; list view:
-                       rows in a SortableList; "No menu" and "No category" at the end
-  category-order-sheet.tsx  "Order of categories"
-  deleted-sheet.tsx    "Deleted": three lists, last deleted first, "Bring back"
-  pick-sheet.tsx       "+ Category" / "+ Dish": new, or one already made, with search;
-                       also "Into a category" for a dish in no category
-  dish-sheet.tsx, category-sheet.tsx, menu-sheet.tsx
-                       + take out / delete at the bottom; the dish's target carries the
-                       category it was opened in
-intl/editing/<lang>.json  every new text, the place field's placeholder (AC6)
+  edits.ts             MenuEdits: − delete…; HomeEdits as is; BringBackEdits → PutInEdits
+                       (putDishInto, putCategoryInto)
+  edit-mode.tsx        + confirmation state and `confirm(request)`; every one-press edit
+                       goes through it; − delete, restore, the notice's action
+  confirm-texts.ts     the confirmation's texts for each edit, from the item's name
+  staff-menu-view.tsx  "No menu" / "No category" at the end (step 6)
+  into-category-sheet.tsx  "Into a category": this menu's categories (step 6)
+  pick-sheet.tsx       "+ Category" / "+ Dish": "New …", or one already made, searched
+                       (step 7)
+  dish-sheet.tsx, category-sheet.tsx
+                       take out at the bottom; "← Back" when opened from the pick sheet
+  menu-sheet.tsx       − its delete row
+intl/editing/<lang>.json  confirmation texts; the delete texts removed
 ```
 
-### Flow — the Owner drags a dish in the list view
+### Flow — the Owner takes a dish out of a category
 
-1. "List" in the tools row → the cookie `menuView=list` → rows with grips.
-2. The grip is dragged; the rows slide apart; dropped at place 1 →
-   `SortableList.onMove(dishId, 1)`.
-3. `EditMode.move` → the staff menu drawn at once with `movedInList` →
-   `PUT /api/staff/categories/:categoryId/dishes/:dishId/sort-order { sortOrder: 1 }` →
-   `GET /api/staff/menus?slug=…` (+ the two "No …" lists) → drawn as stored → "Saved".
+1. The dish's sheet, opened from "Drinks" → "Take out of «Drinks»" → "Take out".
+2. `EditMode.confirm({ title: "Take «Tan» out of «Drinks»?", …, danger: true, run })` →
+   the dialog opens over the sheet.
+3. "Cancel" → the dialog closes, nothing is called; the sheet stays.
+4. "Take out" → dialog and sheet close →
+   `DELETE /api/staff/categories/drinks/dishes/tan` → `GET /api/staff/menus?slug=…` →
+   "Taken out".
 
 ### Data
 
@@ -159,6 +173,7 @@ No migration, no table, no endpoint — every call exists (ML-0015, ML-0016).
   field: 9 → `onMove(9)`, 0 → `onMove(0)`, "abc" → its error and no call, ↑ off at 1 and
   ↓ off at the end, the placeholder given; the empty slots draw nothing.
 - AC: AC2, AC3, AC6
+- Done and verified.
 
 ### Step 2 — Order of menus and categories
 - Scope: frontend
@@ -171,6 +186,7 @@ No migration, no table, no endpoint — every call exists (ML-0015, ML-0016).
   no order tools; the placeholder in the page's language. By hand: Demo, "Breakfast" in
   "Main menu" and "Hotel".
 - AC: AC1, AC3, AC6
+- Done and verified.
 
 ### Step 3 — Order of dishes: the two views
 - Scope: frontend
@@ -181,41 +197,49 @@ No migration, no table, no endpoint — every call exists (ML-0015, ML-0016).
   `categoryDishes.move`; list view: grips, a keyboard drag calls it with the dropped place;
   the switch writes the cookie. By hand: on a phone, a dish dragged in the list view.
 - AC: AC2, AC3, AC6
+- Done and verified.
 
-### Step 4 — Take out and delete
-- Scope: frontend
-- What: at the bottom of the dish, category and menu sheets — take out of this category /
-  this menu, delete; "Deleted" with "Bring back" in the notice; the menu one is on →
-  the home page.
-- Verify: unit tests — each button's call, then the read; "Bring back" calls `restore`;
-  the note says where the item stays, or "No category" / "No menu"; a deleted menu's own
-  page goes to `/`.
-- AC: AC4
+### Step 4 — The confirmation, and take out
+- Scope: frontend (shared + customers)
+- What: shadcn's `alert-dialog` by its CLI; `ConfirmDialog`; `EditMode.confirm`; take
+  out of a category (dish sheet) and of this menu (category sheet) through it, the
+  notice "Taken out" with no action; everything about deleting from step 4's first build
+  removed (see "Needs your OK").
+- Verify: unit tests — `ConfirmDialog`: title, text, both buttons, Esc and "Cancel" call
+  `onCancel`; take out: the press calls nothing and shows the dialog naming the dish and
+  the category; "Cancel" — no call, the sheet still open; "Take out" — the call, the
+  read, "Taken out", no "Bring back"; no "Delete" in any sheet; a person without
+  `remove` sees no take out.
+- AC: AC4, AC7
 
-### Step 5 — The "Deleted" sheet
+### Step 5 — The confirmation on hide, show and publish
 - Scope: frontend
-- What: 🗑 on the edit bar; the sheet reads the three deleted lists; "Bring back" →
-  `restore` → the page read again.
-- Verify: unit tests — the three groups, last deleted first; "Bring back" calls the right
-  `restore` and reloads; no 🗑 without `listDeleted`. By hand: a dish, a category and a
-  menu deleted and brought back on Demo end where spec AC21–AC23 say.
+- What: the ML-0019 tools through `EditMode.confirm` — the dish's and the category's eye
+  (both views), the menu's and the restaurant's publish switch; their texts.
+- Verify: unit tests — the eye on a dish asks, "Cancel" calls nothing, "Hide" calls
+  `dishes.hide`; the same for show, a category, a menu, the restaurant; a cook's eye asks
+  too; a drag and a typed place call `move` with no question; ML-0019's tests changed to
+  confirm first.
 - AC: AC4
 
 ### Step 6 — "No menu" and "No category"
 - Scope: frontend
-- What: read with the menu page; shown at its end; "+ Into this menu" →
-  `menuCategories.add`; "+ Into a category" → the sheet of this menu's categories →
-  `categoryDishes.add`.
-- Verify: unit tests — the sections only when not empty; each call, then the read. By
-  hand: Demo's "Bar" deleted → a category only in it is under "No menu" and is put into
-  "Main menu".
+- What: read with the menu page (`GET /staff/categories?inMenu=false`,
+  `GET /staff/dishes?inCategory=false`); shown at its end, only when not empty; "+ Into
+  this menu" → confirmation → `menuCategories.add`; "+ Into a category" → the sheet of
+  this menu's categories → confirmation → `categoryDishes.add`.
+- Verify: unit tests — the sections only when not empty; each asks, then calls, then the
+  read; "Cancel" calls nothing. By hand: Demo, a category taken out of its only menu is
+  under "No menu" and is put into "Main menu".
 - AC: AC5
 
 ### Step 7 — "+ Category" and "+ Dish": new or one already made
 - Scope: frontend
-- What: the pick sheet — "New …" opens the sheet of ML-0019; one already made, found by
-  search, is put in last (`menuCategories.add` / `categoryDishes.add`); those already
-  here are left out.
-- Verify: unit tests — the list leaves out what is here; the search; the call, then the
-  read; "New …" opens the edit sheet as before.
-- AC: — (story, "Places": a category into a menu, a dish into a category)
+- What: the pick sheet — "New …" opens the sheet of ML-0019 with "← Back" to the pick
+  list, the search kept; one already made, found by search among every category / dish
+  not deleted (in any menu / category, or none) except those already here, is put in last
+  after its confirmation (`menuCategories.add` / `categoryDishes.add`).
+- Verify: unit tests — the list leaves out what is here and shows one of another
+  category and one of none; the search; picking asks, then calls, then the read; "New …"
+  opens the edit sheet, "← Back" returns with the search kept.
+- AC: — (story, "Places" and "Add one already made")

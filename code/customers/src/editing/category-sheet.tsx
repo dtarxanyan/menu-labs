@@ -80,6 +80,8 @@ export function CategorySheet({
   allowed,
   onClose,
   onSaved,
+  actions,
+  back,
 }: {
   target: CategorySheetTarget;
   menuId: string;
@@ -89,6 +91,10 @@ export function CategorySheet({
   allowed: ReadonlySet<string>;
   onClose: () => void;
   onSaved: () => void;
+  /** At the sheet's bottom: taking the item out of here (ML-0020). */
+  actions?: ReactNode;
+  /** "← Back" to the pick sheet a new one was chosen in (ML-0020). */
+  back?: { label: string; onClick: () => void };
 }) {
   const translate = useTranslations('editing');
   const schema = useMemo(() => {
@@ -321,6 +327,7 @@ export function CategorySheet({
       onSave={() => void save()}
       saving={saving || !textsRead || photo.uploading}
       error={commonError}
+      back={back}
     >
       <SheetPhotoField
         photo={photo}
@@ -350,6 +357,7 @@ export function CategorySheet({
       <SettingsGroup title={translate('categorySheet.thisMenu')}>
         {inThisMenu}
       </SettingsGroup>
+      {actions}
     </EditSheet>
   );
 }

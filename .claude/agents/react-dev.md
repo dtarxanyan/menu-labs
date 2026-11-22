@@ -556,7 +556,9 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
       editing/            edit mode's pieces: the edit bar, "Edit", item tools, the hidden
                           veil and reason badges, "+" buttons, the publish row, the edit
                           sheet, the switch, language-tabs, time-window and photo fields,
-                          the "Saved" notice (ML-0019)
+                          the "Saved" notice (ML-0019); the sortable list, its grip, the
+                          place field, the panel sheet, a sheet's action row and the
+                          confirmation (ML-0020)
       bottom-bar.tsx, menus-sheet.tsx, language-select.tsx   ours, beside them
   ```
 - **A section is a kind of component a restaurant picks a variant of** (SPEC-0002, FR29;
@@ -590,7 +592,9 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
   browser's `window.confirm`, which cannot be styled or translated. Centred: a title
   naming the item ("Hide «Tan» from guests?"), one line on what will happen, "Cancel" and
   the action named as a verb ("Hide"); the action in the destructive colour when it takes
-  something away (take out, delete). A click outside or Esc cancels. Its texts come from
+  something away (take out, delete). Esc cancels; a click outside does nothing, as Radix's
+  alert dialog has it, so a stray tap on a phone decides nothing (developer, 2026-11-22,
+  implementing ML-0020). Its texts come from
   the app, through props. With a confirmation before it, the notice after the action
   offers no "Bring back".
 - **The package exports `.tsx` files only** (`./ui/*`): a hook or helper a component alone

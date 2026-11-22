@@ -5,6 +5,7 @@ import {
   SheetContent,
   SheetTitle,
 } from '@menu-labs/shared/ui/components/sheet';
+import { ChevronLeft } from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 
 /**
@@ -22,6 +23,7 @@ export function EditSheet({
   onSave,
   saving,
   error,
+  back,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -34,6 +36,11 @@ export function EditSheet({
   saving: boolean;
   /** The common error above the buttons: one no field can show. */
   error?: string;
+  /**
+   * "← Back" in the head, to the sheet this one was chosen in — "New dish" from the pick
+   * sheet (ML-0020).
+   */
+  back?: { label: string; onClick: () => void };
 }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -54,7 +61,19 @@ export function EditSheet({
               aria-hidden="true"
               className="mx-auto mt-0.5 mb-2.5 h-1 w-9 rounded-full bg-border"
             />
-            <SheetTitle className="text-lg">{title}</SheetTitle>
+            <div className="flex items-center gap-1">
+              {back && (
+                <button
+                  type="button"
+                  onClick={back.onClick}
+                  className="-ml-2 inline-flex h-9 items-center gap-0.5 rounded-full pr-2 pl-1 text-sm font-semibold text-muted-foreground"
+                >
+                  <ChevronLeft aria-hidden="true" className="size-5" />
+                  {back.label}
+                </button>
+              )}
+              <SheetTitle className="text-lg">{title}</SheetTitle>
+            </div>
           </div>
           <div className="grid min-h-0 gap-[18px] overflow-y-auto px-4 py-3.5">
             {children}

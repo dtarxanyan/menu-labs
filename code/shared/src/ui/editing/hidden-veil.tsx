@@ -18,12 +18,26 @@ export function HiddenVeil({
   reason,
   text,
   compact = false,
+  bare = false,
 }: {
   reason: HiddenReason;
   text: string;
   /** On a cover: smaller, at the top, leaving the name below it clear. */
   compact?: boolean;
+  /**
+   * On a list's small photo: the grey alone, too small for a drawing — the reason goes in
+   * the row's badges (ML-0020 planning, agreed on the mock-up).
+   */
+  bare?: boolean;
 }) {
+  if (bare) {
+    return (
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-10 bg-foreground/40 backdrop-grayscale"
+      />
+    );
+  }
   const Icon = reasonIcons[reason];
   return (
     <div

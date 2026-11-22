@@ -21,6 +21,10 @@ export type DishProps = {
   badges?: ReactNode;
   /** Edit mode's: what stands where a dish with no photo has none, to carry its veil. */
   photoPlaceholder?: ReactNode;
+  /** Edit mode's, in the list view: the grip a row is dragged by, in front (ML-0020). */
+  handle?: ReactNode;
+  /** Edit mode's, in the photo view: what closes the card — its place in order (ML-0020). */
+  after?: ReactNode;
 };
 
 const dishVariants: Record<ComponentVariantName, ComponentType<DishProps>> = {

@@ -164,6 +164,89 @@ describe('the sections in edit mode', () => {
     ).toContainElement(screen.getByRole('button', { name: 'Изменить меню' }));
   });
 
+  // ML-0020, AC2 — in the list view a row is dragged by its grip, in front
+  it('puts a list row’s grip in front, and its veil over the small photo', () => {
+    const { container } = render(
+      <Dish
+        variant="standard"
+        view="list"
+        name="Минеральная вода"
+        description={null}
+        price="700 ֏"
+        image={{ ...card, width: 160, height: 100 }}
+        imageVariant="standard"
+        handle={<button type="button">Перетащить</button>}
+        veil={<span>серая вуаль</span>}
+      />,
+    );
+
+    const row = container.querySelector('article') as HTMLElement;
+    expect(row.firstElementChild).toBe(
+      screen.getByRole('button', { name: 'Перетащить' }),
+    );
+    const photo = container
+      .querySelector('img')
+      ?.closest('div[style]') as HTMLElement;
+    expect(within(photo).getByText('серая вуаль')).toBeInTheDocument();
+  });
+
+  // ML-0020, AC2 — in the photo view a card closes with its place in order
+  it('closes a photo card with what it is given', () => {
+    const { container } = render(
+      <Dish
+        variant="standard"
+        view="photos"
+        name="Омлет"
+        description={null}
+        price="1 800 ֏"
+        image={card}
+        imageVariant="standard"
+        after={<div>Место 2 из 4</div>}
+      />,
+    );
+
+    expect(container.querySelector('article')?.lastElementChild).toBe(
+      screen.getByText('Место 2 из 4'),
+    );
+  });
+
+  it('closes a menu’s card with what it is given, and lets the cards be laid out', () => {
+    const arrange = vi.fn(
+      (cards: { address: string; card: React.ReactNode }[]) => (
+        <ol>
+          {cards.map(({ address, card: menuCard }) => (
+            <li key={address} data-address={address}>
+              {menuCard}
+            </li>
+          ))}
+        </ol>
+      ),
+    );
+    render(
+      <MenuList
+        variant="standard"
+        menus={[
+          {
+            name: 'Основное меню',
+            address: '/menu/main',
+            after: <p>Место 1 из 2</p>,
+          },
+          { name: 'Бар', address: '/menu/bar', after: <p>Место 2 из 2</p> },
+        ]}
+        emptyText="Меню скоро появится"
+        arrange={arrange}
+      />,
+    );
+
+    const [main, bar] = screen.getAllByRole('listitem');
+    expect(main).toHaveAttribute('data-address', '/menu/main');
+    expect(
+      within(main).getByRole('link', { name: 'Основное меню' }),
+    ).toHaveAttribute('href', '/menu/main');
+    expect(within(main).getByText('Место 1 из 2')).toBeInTheDocument();
+    expect(within(bar).getByText('Место 2 из 2')).toBeInTheDocument();
+  });
+
   // AC1 — a guest's page has none of it
   it('draws none of it for a guest', () => {
     const { container } = render(

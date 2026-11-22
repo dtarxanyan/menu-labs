@@ -12,11 +12,7 @@ import { EditButton } from '@/editing/edit-button';
 import { LanguageSwitcher } from '@/language/language-switcher';
 import type { MenuPage } from '@/menu/load-menu-page';
 import { menuAddress } from '@/menu/menu-address';
-import {
-  menuViewCookieLifetimeSeconds,
-  menuViewCookieName,
-  type MenuViewChoice,
-} from '@/menu/menu-view-cookie';
+import { rememberMenuView, type MenuViewChoice } from '@/menu/menu-view-cookie';
 import { cardWidth, sizeAt, thumbnailWidth } from '@/menu/image-size';
 import { formatPrice } from '@/menu/price';
 
@@ -41,8 +37,7 @@ export function MenuView({
 
   const chooseView = (chosen: MenuViewChoice) => {
     setView(chosen);
-    // Written by the page, so not HttpOnly; it holds nothing secret.
-    document.cookie = `${menuViewCookieName}=${chosen}; Path=/; Max-Age=${menuViewCookieLifetimeSeconds}; SameSite=Lax`;
+    rememberMenuView(chosen);
   };
 
   return (

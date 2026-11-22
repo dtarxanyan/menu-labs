@@ -17,6 +17,8 @@ export function StandardDish({
   veil,
   badges,
   photoPlaceholder,
+  handle,
+  after,
 }: DishProps) {
   const texts = (
     <div className="min-w-0 flex-1">
@@ -35,11 +37,12 @@ export function StandardDish({
 
   if (view === 'list') {
     return (
-      <article className="flex items-center gap-3.5 border-b py-3">
+      <article className="flex items-center gap-3.5 border-b bg-background py-3">
+        {handle}
         {image && (
           // 80 px: the 160-px thumbnail stays sharp on a screen of double density.
           <div
-            className="w-20 shrink-0 overflow-hidden rounded-md"
+            className="relative w-20 shrink-0 overflow-hidden rounded-md"
             style={{ aspectRatio: `${image.width} / ${image.height}` }}
           >
             <MenuImage
@@ -48,6 +51,7 @@ export function StandardDish({
               alt=""
               moving={false}
             />
+            {veil}
           </div>
         )}
         {texts}
@@ -71,6 +75,7 @@ export function StandardDish({
       )}
       {tools}
       <div className="px-3.5 pt-3 pb-3.5">{texts}</div>
+      {after}
     </article>
   );
 }

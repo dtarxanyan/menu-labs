@@ -5,7 +5,7 @@ started: 2026-11-21
 last_updated: 2026-11-22
 ---
 
-# Report: ML-0020 Edit mode — order, delete and bring back
+# Report: ML-0020 Edit mode — order, take out and put in
 
 <!-- Who writes what:
      Frontmatter, Workflow phase, the Plan steps rows, and the "Blocked on:" line
@@ -18,8 +18,8 @@ last_updated: 2026-11-22
 
 | Phase | Status |
 |-------|--------|
-| Implement | 🚫 |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -32,10 +32,10 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 1 | Ordering pieces in `shared` | ✅ | ✅ |
 | 2 | Order of menus and categories | ✅ | ✅ |
 | 3 | Order of dishes: the two views | ✅ | ✅ |
-| 4 | Take out and delete | ✅ | — |
-| 5 | The "Deleted" sheet | — | — |
-| 6 | "No menu" and "No category" | — | — |
-| 7 | "+ Category" and "+ Dish": new or one already made | — | — |
+| 4 | The confirmation, and take out | ✅ | ✅ |
+| 5 | The confirmation on hide, show and publish | ✅ | ✅ |
+| 6 | "No menu" and "No category" | ✅ | ✅ |
+| 7 | "+ Category" and "+ Dish": new or one already made | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -126,44 +126,116 @@ Notes:
 - Run together with lint and typecheck, six sheet tests of ML-0019 (each near 4–5 s alone)
   passed Vitest's 5 s limit; alone they pass. Not changed here.
 
-### Step 4 — Take out and delete
+### Step 4 — The confirmation, and take out
 Notes:
-- The dish, category and menu sheets take an `actions` slot, drawn at their bottom; edit
-  mode fills it with `SheetActionRow`s (new in `shared/ui/editing/`): "Take out of
-  «Drinks»" (the category the dish's sheet was opened in — `editDish` now passes it),
-  "Take out of this menu", and "Delete" for a dish, a category, the menu; each with what
-  happens, and only with its action allowed.
-- `edits.ts` — `takeOutDish`, `deleteDish`, `takeOutCategory`, `deleteCategory`,
-  `deleteMenu`; and `BringBackEdits` — `restoreDish`, `restoreCategory`, `restoreMenu`,
-  `putDishInto`, `putCategoryInto` — call builders, each kept only with its action
-  (`staffDish.restore`, `staffCategoryDish.add`, …), for the notice now and for
-  "Deleted", "No menu" and "No category" next.
-- `edit-mode.tsx` — `takeAway(call, { text, undo, then })`: the sheet closes, the call,
-  then the page read again and the notice "Deleted" / "Taken out" with "Bring back" for
-  5 s; `bringBack(calls)` sends them in turn, reads the page, "Brought back". Taking out is
-  brought back with "in" then "move" to its old place, since "in" alone puts it last. A
-  refused call: "Could not save. Try again.", nothing to bring back. Deleting the menu one
-  is on goes to `/` (`router.push`).
-- `EditNotice` takes an `action` — its button, "Bring back".
-- Texts: `editing.removal` in three languages.
-- Tests: `take-out-and-delete.spec.tsx` (9) — the notes; a dish taken out of Drinks and
-  brought back (`add`, then `move` to 2); a dish deleted, the sheet closed, "Deleted",
-  brought back with `restore` (AC4); a refused delete; no "Bring back" without
-  `staffDish.restore`; no actions without their actions; a category taken out of this menu
-  and put back at 2; a category deleted and restored (AC4); the menu deleted → `/` (AC4).
-  Shared: `sheet-action-row.spec.tsx`, `edit-notice.spec.tsx` (+1). `customers` 210 and
-  `shared` 160 passed; lint and typecheck clean.
-- Where a deleted dish, category or menu lands when brought back (spec AC21–AC23) is the
-  API's, built in ML-0015 and ML-0016; it is walked by hand on Demo in step 5's check.
+- First built 2026-11-22 as "Take out and delete" (delete for a dish, a category, the
+  menu; "Deleted" / "Taken out" with "Bring back"; the menu one is on → `/`); after the
+  re-plan the same day all of that was taken out again, as below.
+- `shared/ui/components/alert-dialog.tsx` — shadcn's, `yarn dlx shadcn@3.5.0 add
+  alert-dialog` (its offer to overwrite `button.tsx` declined; no new package).
+- `shared/ui/editing/confirm-dialog.tsx` — `ConfirmDialog`: title, one line, "Cancel" and
+  the action (red with `danger`); "Cancel" and Esc call `onCancel`, a tap outside does
+  nothing (Radix's alert dialog — developer's OK, `react-dev.md` updated).
+- `shared/ui/editing/sheet-action-row.tsx` — `SheetActionRow`, one row at a sheet's
+  bottom: title, note, a plain button. `EditNotice` is back as it was before this story.
+- `edits.ts` — `takeOutDish(category, dish)` (`staffCategoryDish.remove`),
+  `takeOutCategory(category)` (`staffMenuCategory.remove`); they carry the items so the
+  question can name them.
+- `edit-mode.tsx` — one `confirmation` at a time (`{ title, description, confirmLabel,
+  danger, run }`), drawn by `ConfirmDialog`; a take out sets it and calls nothing; once
+  confirmed, `takeOut(call)` closes the sheet, calls, reads the page again, "Taken out".
+- The dish's and the category's sheets take an `actions` slot at their bottom: "Take out
+  of «Drinks»" (the category the dish's sheet was opened in) / "Take out of this menu",
+  each with where the item stays.
+- Texts: `editing.confirm` (`cancel`, `takeOutDish`, `takeOutCategory`) and
+  `editing.removal` (take out only) in three languages; the Armenian question as
+  «Հանե՞լ «…»-ը «…»-ից».
+- Tests: `take-out.spec.tsx` (9) — the note; the press asks, naming «Tan» and «Drinks»,
+  and calls nothing (AC4); "Cancel" — no call, the sheet still open (AC4); confirmed — the
+  call, the read, "Taken out", no "Bring back"; a refusal; not offered without its
+  action; a category taken out of «Main menu» after its question; no "Delete" in any of
+  the three sheets and no "Deleted" on the bar, with every delete and restore action
+  allowed (AC7). Shared: `confirm-dialog.spec.tsx` (4), `sheet-action-row.spec.tsx`.
+  `customers` 210 and `shared` 163 passed; lint and typecheck of `shared`, `customers`,
+  `partners` clean; Prettier clean.
 
-### Step 5 — The "Deleted" sheet
+### Step 5 — The confirmation on hide, show and publish
 Notes:
+- `edit-mode.tsx` — `saveOnceConfirmed(question, call)`: sets the confirmation, and once
+  confirmed saves as every edit does (the call, the read, "Saved"). Through it: a dish's
+  and a category's eye (both views — the tool is one), the menu's publish switch and the
+  restaurant's. The switch is drawn from what is stored, so it does not move until the
+  edit is confirmed and the page read again.
+- Not through it: the switches inside a category's sheet (saved with the form), and every
+  move.
+- Texts: `editing.confirm` — `hide`, `show`, `publish`, `unpublish`, and a question with its
+  line for each: hide/show a dish ("…in every category"), a category ("…in every menu"),
+  publish/unpublish a menu (its `/menu/<slug>`), the restaurant; three languages.
+- Tests: `show-hide-publish.spec.tsx` — ML-0019's tests now confirm first; new: the eye
+  asks, naming «Omelette», and "Cancel" calls nothing and reads nothing (AC4); the menu's
+  switch stays on while asked, the question names «Main menu» and `/menu/main`; each
+  question's title for show, a category, the restaurant; a cook is asked too (AC4).
+  `order-of-dishes.spec.tsx` — a drag and a typed place ask nothing (AC4). `customers` 212
+  passed; lint, typecheck and Prettier clean.
+
 
 ### Step 6 — "No menu" and "No category"
 Notes:
+- `edit-mode.tsx` — a menu page's every reload reads, beside the menu,
+  `staff.categories.list({ inMenu: false })` and `staff.dishes.list({ inCategory: false })`,
+  in parallel, each only in edit mode and with `staffCategory.list` / `staffDish.list`.
+- `edits.ts` — `putCategoryIntoMenu(category)` (`staffMenuCategory.add`): asks
+  "Put «Salads» into «Main menu»? It goes last.", then `menuCategories.add`;
+  `putDishIntoCategory(dish)` (`staffCategoryDish.add`): opens "Into which category?".
+- `into-category-sheet.tsx` — `IntoCategorySheet`: this menu's categories, one row each
+  with its dish count; a press asks "Put «Lahmajo» into «Drinks»?", then
+  `categoryDishes.add`. Each put-in then reads the page, the two lists with it.
+- `staff-menu-view.tsx` — an `outside` slot after the categories: "No menu" and "No
+  category", each only when it holds something and its put-in is allowed.
+- `shared/ui/editing/outside-section.tsx` — `OutsideSection`: the dashed box, its count,
+  one line, a row per item with "+ Into this menu" (its accessible name carries the item's
+  name); `choice-row.tsx` — `ChoiceRow`, a whole-row button with a chevron (step 7's
+  "New …" uses it too).
+- Texts: `editing.outside` and `editing.confirm.putIn…` in three languages.
+- Tests: `outside-menu-and-category.spec.tsx` (6) — both lists read with the menu and shown
+  at its end, the dish with its price; none when empty; neither read nor shown without
+  the actions; a category put into this menu after its question, then the page and the
+  lists read again (AC5); a dish's category chosen, asked, put in; cancelled — nothing.
+  Shared: `outside-section.spec.tsx` (2). `customers` 218 and `shared` 165 passed; lint,
+  typecheck and Prettier clean.
+- Testing Library reads a page's no-break space as a plain one but compares the expected
+  text as written, so a price is expected as `'900 ֏'`.
+
 
 ### Step 7 — "+ Category" and "+ Dish": new or one already made
 Notes:
+- `pick-sheet.tsx` — `PickSheet`: "Add a dish" / "Add a category", "Into «Drinks»";
+  "New dish — Create from scratch" (only with `staffDish.create` / `staffCategory.create`);
+  a search field with its hint; the list read once when it opens — `staff.dishes.list()` /
+  `staff.categories.list()`, every one not deleted — less those already in this category
+  or menu, each with a line: a dish's price and its categories or "No category", a
+  category's "In menus: …" or "No menu". The search matches the name, any case.
+- `edits.ts` — `pickDish(category)` (`staffCategoryDish.add`), `pickCategory()`
+  (`staffMenuCategory.add`); `edit-mode.tsx` defines them only with `staffDish.list` /
+  `staffCategory.list`. "+ Dish" / "+ Category" open the pick sheet where it is allowed,
+  else the new one's sheet at once, as before.
+- `edit-mode.tsx` — `pick` holds the sheet's target; while "New …" is open the pick sheet
+  stays mounted but closed, so "Back" finds the search as it was. Picking asks "Put
+  «Lahmajo» into «Drinks»?"; once confirmed the pick sheet closes, `categoryDishes.add` /
+  `menuCategories.add`, the page read again. Cancelling or saving "New …" closes both.
+- `shared/ui/editing/edit-sheet.tsx` — `back?: { label, onClick }`: "‹ Back" before the
+  title; `DishSheet` and `CategorySheet` pass it through. `shared/ui/editing/add-row.tsx`
+  — `AddRow`, the row with its "+" button, now used by `OutsideSection` too.
+- Texts: `editing.pick` in three languages.
+- Tests: `pick-sheet.spec.tsx` (7) — the dish list leaves out Tan (here), shows Khachapuri
+  (another category) and Lahmajo (none) with their lines; the search, any case, and
+  "Nothing found."; picking asks, then `categoryDishes.add('drinks', 'lahmajo')` and the
+  read; "New dish" → "Back" with the search kept; no "New dish" without create; with
+  create alone "+ Dish" opens "New dish" with no "Back"; categories: Salads "In menus:
+  Bar", Soups "No menu", Drinks left out, Soups put into Main menu.
+  `edit-sheet.spec.tsx` (+2). `customers` 225 and `shared` 167 passed; lint, typecheck of
+  `shared`, `customers`, `partners` and Prettier clean.
+
 
 ## Deviations
 <!-- deviations from the plan, story, or (if any) parent spec -->
@@ -190,14 +262,35 @@ Notes:
     "Edit" to press — the plan said edit mode opens again there, but the home page and the
     menu are two pages, and carrying edit mode across needs something to carry it (a
     query or browser storage) that no pattern has.
+- **Re-plan, 2026-11-22 (developer's decision, while step 4 of 7 awaited its check).**
+  Deleting and bringing back left edit mode — they belong to the restaurant's admin
+  (SPEC-0002 1.11, FR37, AC33) — and every one-press action now asks for a confirmation
+  first (FR38, AC34; `react-dev.md`). The story became "Edit mode — order, take out and
+  put in" (AC4 → the confirmation, AC5 → a category taken out of its only menu, AC7 new).
+  Step 4 became "The confirmation, and take out" (reset to not implemented); step 5, "The
+  'Deleted' sheet", became "The confirmation on hide, show and publish"; steps 6 and 7
+  gain the confirmation, and step 7 "← Back" and a search over every dish or category not
+  deleted. Step 4's second and third departures above no longer apply. Steps 1–3 stand.
+
+- **Step 4 (rebuilt) — small departures from the re-plan:**
+  - no `confirm-texts.ts`: each edit takes its question's words from `editing.confirm`
+    where it is defined in `edit-mode.tsx`, as every other text there;
+  - `putDishInto` / `putCategoryInto` are removed with the rest of "Bring back" rather
+    than kept unused — steps 6 and 7 add what they call;
+  - the menu's sheet loses its `actions` slot: it held only "Delete";
+  - a tap outside the question does nothing, not "cancel" — Radix's alert dialog
+    (developer's OK, 2026-11-22; `react-dev.md` changed).
+
+- **Step 6 — two shared pieces the plan did not list:** `OutsideSection` and
+  `ChoiceRow`; and a category under "No menu" shows its name alone — the mock-up showed its
+  dish count, which `GET /staff/categories` does not answer.
+
+- **Step 7 — the pick sheet's rows need one more read and a shared row:** each "+ Dish"
+  reads `GET /staff/dishes` when it opens (the plan said so); `AddRow` is a shared piece
+  the plan did not list, taken out of `OutsideSection` so both draw the same row.
 
 ## Open issues
-- Blocked on: needs spec, story and plan revision — the developer decided on 2026-11-22
-  that deleting (and so bringing back) menus, categories and dishes is not part of edit
-  mode: it belongs to the restaurant's admin; edit mode keeps what is about the menu
-  (order, take out, put in). Also: actions like take out, hide, show, publish ask for a
-  confirmation first (not ordering). Open questions with the developer before SPEC-0002,
-  this story and `1-plan.md` change; re-planning is the developer's call (`/plan ML-0020`).
+_None._
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

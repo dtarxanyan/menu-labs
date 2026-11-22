@@ -53,6 +53,17 @@ function renderMenu(answer: unknown = succeeded(undefined)) {
   return fake;
 }
 
+/** Answers the question with its action, and gives back what it asked. */
+async function confirmWith(actionLabel: string) {
+  const question = await screen.findByRole('alertdialog');
+  const asked = question.getAttribute('aria-labelledby');
+  const title = asked ? document.getElementById(asked)?.textContent : null;
+  await userEvent
+    .setup()
+    .click(within(question).getByRole('button', { name: actionLabel }));
+  return title;
+}
+
 const cardOf = async (dishName: string) =>
   (await screen.findByRole('heading', { level: 3, name: dishName })).closest(
     'article',
@@ -63,14 +74,39 @@ describe('showing, hiding and publishing', () => {
     vi.mocked(goToAddress).mockReset();
   });
 
-  // AC2, AC6 — hide a dish: saved at once, the menu read again, "Saved"
-  it('hides a dish and reads the menu again', async () => {
+  // ML-0020 AC4 — the eye asks first, naming the dish, and calls nothing yet
+  it('asks before hiding a dish, and hides nothing when cancelled', async () => {
+    const fake = renderMenu();
+    const omelette = await cardOf('Omelette');
+    const user = userEvent.setup();
+
+    await user.click(
+      within(omelette).getByRole('button', { name: 'Hide the dish' }),
+    );
+    const question = await screen.findByRole('alertdialog', {
+      name: 'Hide «Omelette» from guests?',
+    });
+    expect(question).toHaveAccessibleDescription(
+      'Guests stop seeing it in every category.',
+    );
+    expect(fake.staff.dishes.hide).not.toHaveBeenCalled();
+
+    await user.click(within(question).getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(fake.staff.dishes.hide).not.toHaveBeenCalled();
+    expect(fake.staff.menus.find).toHaveBeenCalledTimes(1);
+  });
+
+  // AC2, AC6 — hide a dish: saved once confirmed, the menu read again, "Saved"
+  it('hides a dish once confirmed, and reads the menu again', async () => {
     const fake = renderMenu();
     const omelette = await cardOf('Omelette');
 
     await userEvent
       .setup()
       .click(within(omelette).getByRole('button', { name: 'Hide the dish' }));
+    await confirmWith('Hide');
 
     expect(fake.staff.dishes.hide).toHaveBeenCalledWith('omelette');
     expect(fake.staff.menus.find).toHaveBeenCalledTimes(2);
@@ -84,6 +120,7 @@ describe('showing, hiding and publishing', () => {
     await userEvent
       .setup()
       .click(within(water).getByRole('button', { name: 'Show the dish' }));
+    expect(await confirmWith('Show')).toBe('Show «Mineral water» to guests?');
 
     expect(fake.staff.dishes.show).toHaveBeenCalledWith('water');
   });
@@ -95,17 +132,26 @@ describe('showing, hiding and publishing', () => {
     await userEvent
       .setup()
       .click(screen.getAllByRole('button', { name: 'Hide the category' })[0]);
+    expect(await confirmWith('Hide')).toBe('Hide «Breakfast» from guests?');
 
     expect(fake.staff.categories.hide).toHaveBeenCalledWith('breakfast');
   });
 
   // AC2 — publish and unpublish a menu
-  it('unpublishes the menu from its switch', async () => {
+  it('unpublishes the menu from its switch once confirmed; the switch waits for it', async () => {
     const fake = renderMenu();
+    const menuSwitch = await screen.findByRole('switch', {
+      name: /Menu published/,
+    });
 
-    await userEvent
-      .setup()
-      .click(await screen.findByRole('switch', { name: /Menu published/ }));
+    await userEvent.setup().click(menuSwitch);
+    expect(menuSwitch).toBeChecked();
+    expect(
+      await screen.findByRole('alertdialog', {
+        name: 'Unpublish «Main menu»?',
+      }),
+    ).toHaveAccessibleDescription('Guests get «not found» at /menu/main.');
+    await confirmWith('Unpublish');
 
     expect(fake.staff.menus.unpublish).toHaveBeenCalledWith('main');
   });
@@ -117,6 +163,7 @@ describe('showing, hiding and publishing', () => {
     await userEvent
       .setup()
       .click(within(omelette).getByRole('button', { name: 'Hide the dish' }));
+    await confirmWith('Hide');
 
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Could not save. Try again.',
@@ -132,6 +179,7 @@ describe('showing, hiding and publishing', () => {
     await userEvent
       .setup()
       .click(within(omelette).getByRole('button', { name: 'Hide the dish' }));
+    await confirmWith('Hide');
 
     expect(goToAddress).toHaveBeenCalledWith('http://sso.example');
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -172,8 +220,36 @@ describe('showing, hiding and publishing', () => {
     await userEvent
       .setup()
       .click(screen.getByRole('switch', { name: /Restaurant published/ }));
+    expect(await confirmWith('Publish')).toBe('Publish «Demo Restaurant»?');
 
     expect(fake.staff.restaurant.publish).toHaveBeenCalledTimes(1);
     expect(fake.staff.menus.list).toHaveBeenCalledTimes(2);
+  });
+
+  // ML-0020 AC4 — a cook's eye asks too
+  it('asks a cook too before hiding a dish', async () => {
+    const fake = fakeApiClient();
+    fake.staff.menus.find.mockResolvedValue(succeeded(staffMenu()));
+    fake.pages.getLinks.mockResolvedValue(links);
+    fake.staff.dishes.hide.mockResolvedValue(succeeded(undefined));
+    renderWithTexts(
+      <WithApiClient apiClient={fake.apiClient}>
+        <EditMode
+          page={{ kind: 'menu', slug: 'main' }}
+          allowed={new Set(['staffDish.hide', 'staffDish.show'])}
+          onDone={vi.fn()}
+        />
+      </WithApiClient>,
+      'en',
+    );
+    const omelette = await cardOf('Omelette');
+
+    await userEvent
+      .setup()
+      .click(within(omelette).getByRole('button', { name: 'Hide the dish' }));
+    expect(fake.staff.dishes.hide).not.toHaveBeenCalled();
+    await confirmWith('Hide');
+
+    expect(fake.staff.dishes.hide).toHaveBeenCalledWith('omelette');
   });
 });

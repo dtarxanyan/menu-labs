@@ -9,7 +9,7 @@ import type {
 import { Input } from '@menu-labs/shared/ui/components/input';
 import { EditSheet } from '@menu-labs/shared/ui/editing/edit-sheet';
 import { useTranslations } from 'next-intl';
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { maximumPrice, type FieldErrorCode } from '@/forms/field-rules';
@@ -44,6 +44,8 @@ export function DishSheet({
   currencySign,
   onClose,
   onSaved,
+  actions,
+  back,
 }: {
   target: DishSheetTarget;
   restaurantLanguage: Language;
@@ -52,6 +54,10 @@ export function DishSheet({
   currencySign: string;
   onClose: () => void;
   onSaved: () => void;
+  /** At the sheet's bottom: taking the item out of here (ML-0020). */
+  actions?: ReactNode;
+  /** "← Back" to the pick sheet a new one was chosen in (ML-0020). */
+  back?: { label: string; onClick: () => void };
 }) {
   const translate = useTranslations('editing');
   const schema = useMemo(() => {
@@ -168,6 +174,7 @@ export function DishSheet({
       onSave={() => void save()}
       saving={saving || !textsRead || photo.uploading}
       error={commonError}
+      back={back}
     >
       <SheetPhotoField
         photo={photo}
@@ -217,6 +224,7 @@ export function DishSheet({
           </span>
         )}
       </div>
+      {actions}
     </EditSheet>
   );
 }

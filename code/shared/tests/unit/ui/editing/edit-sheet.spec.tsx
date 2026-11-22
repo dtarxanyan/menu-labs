@@ -56,4 +56,25 @@ describe('EditSheet', () => {
       'Не удалось сохранить. Попробуйте ещё раз.',
     );
   });
+
+  // ML-0020 — "New dish" opened from the pick sheet goes back to it
+  it('offers "Back" only when given, and goes back without closing', async () => {
+    const onBack = vi.fn();
+    const props = renderSheet({ back: { label: 'Назад', onClick: onBack } });
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole('button', { name: 'Назад' }));
+
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(props.onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('has no "Back" otherwise', () => {
+    renderSheet();
+
+    expect(
+      screen.queryByRole('button', { name: 'Назад' }),
+    ).not.toBeInTheDocument();
+  });
 });

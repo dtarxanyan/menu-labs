@@ -19,8 +19,10 @@ export function fakeApiClient() {
         create: vi.fn(),
         saveTexts: vi.fn(),
         removeTexts: vi.fn(),
+        move: vi.fn(),
       },
       dishes: {
+        list: vi.fn(),
         show: vi.fn(),
         hide: vi.fn(),
         getTexts: vi.fn(),
@@ -32,6 +34,7 @@ export function fakeApiClient() {
       },
       images: { create: vi.fn() },
       categories: {
+        list: vi.fn(),
         show: vi.fn(),
         hide: vi.fn(),
         getTexts: vi.fn(),
@@ -43,11 +46,15 @@ export function fakeApiClient() {
         setImage: vi.fn(),
       },
       menuCategories: {
+        add: vi.fn(),
+        remove: vi.fn(),
+        move: vi.fn(),
         show: vi.fn(),
         hide: vi.fn(),
         setTimeWindow: vi.fn(),
         clearTimeWindow: vi.fn(),
       },
+      categoryDishes: { add: vi.fn(), remove: vi.fn(), move: vi.fn() },
       restaurant: { publish: vi.fn(), unpublish: vi.fn() },
     },
   };
