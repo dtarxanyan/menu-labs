@@ -2,13 +2,13 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN a category in two menus, WHEN it is dragged to another place in one, THEN its place in the other does not change (spec AC5)
-- [ ] AC2 — GIVEN a phone and a menu's list view in edit mode, WHEN a dish is dragged to another place, THEN it moves there; AND GIVEN the photo view, THEN no drag and drop is offered, and the dish moves when its sort order is typed or "up" is pressed (spec AC32)
-- [ ] AC3 — GIVEN five dishes, WHEN 9 is typed for one and 0 for another, THEN the first goes last and the second first (spec AC19)
-- [ ] AC4 — GIVEN edit mode, WHEN a dish is taken out of a category, or hidden, THEN a confirmation naming the dish asks first; AND WHEN it is cancelled, THEN nothing changes; AND WHEN a dish is dragged, THEN nothing asks (spec AC34)
-- [ ] AC5 — GIVEN a category taken out of its only menu, WHEN edit mode shows "No menu", THEN the category is there and can be put into a menu (spec FR25)
-- [ ] AC6 — GIVEN edit mode, WHEN the sort order field is shown, THEN it carries a placeholder with an example in the page's language (spec AC31)
-- [ ] AC7 — GIVEN an Owner in edit mode, WHEN any sheet or the edit bar is shown, THEN nothing offers to delete or to bring back a deleted one (spec AC33)
+- [x] AC1 — GIVEN a category in two menus, WHEN it is dragged to another place in one, THEN its place in the other does not change (spec AC5)
+- [x] AC2 — GIVEN a phone and a menu's list view in edit mode, WHEN a dish is dragged to another place, THEN it moves there; AND GIVEN the photo view, THEN no drag and drop is offered, and the dish moves when its sort order is typed or "up" is pressed (spec AC32)
+- [x] AC3 — GIVEN five dishes, WHEN 9 is typed for one and 0 for another, THEN the first goes last and the second first (spec AC19)
+- [x] AC4 — GIVEN edit mode, WHEN a dish is taken out of a category, or hidden, THEN a confirmation naming the dish asks first; AND WHEN it is cancelled, THEN nothing changes; AND WHEN a dish is dragged, THEN nothing asks (spec AC34)
+- [x] AC5 — GIVEN a category taken out of its only menu, WHEN edit mode shows "No menu", THEN the category is there and can be put into a menu (spec FR25)
+- [x] AC6 — GIVEN edit mode, WHEN the sort order field is shown, THEN it carries a placeholder with an example in the page's language (spec AC31)
+- [x] AC7 — GIVEN an Owner in edit mode, WHEN any sheet or the edit bar is shown, THEN nothing offers to delete or to bring back a deleted one (spec AC33)
 
 ## Decisions taken while planning (developer, 2026-11-21)
 
