@@ -2,9 +2,9 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.10
+version: 1.11
 created: 2026-11-13
-updated: 2026-11-21
+updated: 2026-11-22
 ---
 
 # SPEC-0002: Menu display and editing
@@ -195,6 +195,14 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
   when, and the changed records before and after.
 - FR27: When the sign-in ends during editing, the page sends the person to the partner's
   SSO endpoint carrying the restaurant's address, as the admin does (SPEC-0001, FR15).
+- FR37: Edit mode is for quick work on the menu: it offers no deleting of a menu, a
+  category or a dish, and no bringing one back — those belong to the restaurant's admin
+  (§14). It keeps reordering, taking a category out of a menu or a dish out of a
+  category, putting one in, and adding one already made.
+- FR38: In edit mode, an action done with one press — take out, put in, add one already
+  made, hide, show, publish, unpublish — asks for a confirmation first, naming the item
+  and what will happen; cancelling changes nothing. Reordering and saving a sheet's form
+  do not ask.
 
 **Who may do what** (ADR-0022)
 - FR28: `has_full_owner_access` and `has_full_admin_access` allow every edit of
@@ -307,7 +315,7 @@ request and answer shapes are settled in the plan.
 - [ ] AC13 — GIVEN a published restaurant with no published menu, and a published menu with no category a guest sees, WHEN a guest opens them, THEN they answer 200 with "Menu coming soon" and "Nothing in this menu right now" (FR13, FR14)
 - [ ] AC14 — GIVEN a dish named only in Armenian and the page in English, WHEN a guest opens the menu, THEN the dish shows its Armenian name (FR17)
 - [ ] AC15 — GIVEN a guest with no sign-in, a 403 or a 401 from the allowed actions, WHEN a page opens, THEN there is no "Edit" and no "To admin", and the editing tools are not downloaded (FR19)
-- [ ] AC16 — GIVEN an Owner signed in at the restaurant, WHEN a page opens, THEN "Edit" is shown, and in edit mode "To admin"; AND in edit mode the Owner can create, change, reorder, publish, hide and delete menus, categories and dishes (FR19, FR22, FR23, FR28)
+- [ ] AC16 — GIVEN an Owner signed in at the restaurant, WHEN a page opens, THEN "Edit" is shown, and in edit mode "To admin"; AND in edit mode the Owner can create, change, reorder, publish, hide, take out and put in menus, categories and dishes (FR19, FR22, FR23, FR28, FR37)
 - [ ] AC17 — GIVEN a person with only `has_full_cook_access`, WHEN they hide or show a dish, THEN it succeeds; AND WHEN they try any other edit, THEN it is refused with 403 (FR28)
 - [ ] AC18 — GIVEN a person with only `has_full_accountant_access`, WHEN they read a staff endpoint or try any edit, THEN it is refused with 403 (FR28)
 - [ ] AC19 — GIVEN five dishes in a category, WHEN one is moved to sort order 9 and another to sort order 0, THEN the first is last and the second is first (FR23)
@@ -324,6 +332,8 @@ request and answer shapes are settled in the plan.
 - [ ] AC30 — GIVEN the names menu "Бар!", dish "🍔", dish "Бургер 1/2", category "Сок 100%" and menu "Café", WHEN each is saved, THEN "Бар!" and "🍔" are refused with 400 and the code `invalidCharacters` on the name, the other three are saved, and "Café" gets the address `/menu/cafe` (FR4, FR7)
 - [ ] AC31 — GIVEN edit mode, WHEN any of its fields is shown, THEN a field where text is typed carries a placeholder with an example, and a time window's times or a photo their example or rule under them, in the page's language (FR36)
 - [ ] AC32 — GIVEN a phone and a menu's list view in edit mode, WHEN a dish is dragged to another place, THEN it moves there; AND GIVEN the photo view, THEN no drag and drop is offered, and the dish's sort order is typed or moved with "up" and "down" (FR23)
+- [ ] AC33 — GIVEN an Owner in edit mode, WHEN a menu's, a category's or a dish's sheet is open, or the edit bar is shown, THEN nothing offers to delete it or to bring back a deleted one (FR37)
+- [ ] AC34 — GIVEN edit mode, WHEN a dish's "hide" is pressed, THEN a confirmation naming the dish asks first; AND WHEN it is cancelled, THEN nothing is saved; AND WHEN it is confirmed, THEN the dish is hidden — the same for take out, put in, add one already made, show, publish and unpublish; AND WHEN a dish is dragged to another place, THEN no confirmation is asked (FR38)
 
 ## 11. Edge cases & error states
 - An edit of a menu, category or dish deleted meanwhile by someone else — 404.
@@ -384,7 +394,11 @@ request and answer shapes are settled in the plan.
   open, decided at the first case that needs it.
 
 ## 14. Open questions
-None. Closed: how the 404 page on an address naming no restaurant gets the partner's page
+- Deleting a menu, a category or a dish, and bringing one back, in the restaurant's
+  admin (FR37): which spec and when — decided later (developer, 2026-11-22). Until then
+  the API does it (FR24) and no screen offers it.
+
+Closed: how the 404 page on an address naming no restaurant gets the partner's page
 — `GET /api/pages/links` answers there with the partner's links alone, and every other
 endpoint there answers 404; an unpublished restaurant's links stay as they were, since
 its staff need them (ML-0018 planning, 2026-11-18).
@@ -416,3 +430,4 @@ its staff need them (ML-0018 planning, 2026-11-18).
 | 1.8 | 2026-11-19 | §14: the 404 page's link to the partner decided — `pages/links` answers on an address naming no restaurant with the partner's links alone. No requirement changes (developer's decision, ML-0018) |
 | 1.9 | 2026-11-21 | FR19, AC15, AC16: staff see "Edit" on the page, and "To admin" on edit mode's bar once it is on. FR36, AC31: a placeholder with an example in every field where text is typed; a time window's times and a photo carry their example or rule under them. No new requirements (developer's decisions, ML-0019 mock-up and document phase) |
 | 1.10 | 2026-11-21 | FR23, AC32: drag and drop on every screen, a phone too — menus and categories by drag and drop, a typed sort order or "up" and "down"; dishes dragged in the menu's list view only, and in the photo view given a typed sort order or "up" and "down" (developer's decision, ML-0020 mock-up) |
+| 1.11 | 2026-11-22 | FR37, AC16, AC33: edit mode offers no deleting and no bringing back — they belong to the restaurant's admin, an open question in §14; FR38, AC34: one-press actions in edit mode ask for a confirmation first, reordering and saving a form do not. FR24's soft delete and AC21–AC23 stand for the API (developer's decisions, ML-0020 implementation) |

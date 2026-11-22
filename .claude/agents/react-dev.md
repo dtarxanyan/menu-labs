@@ -200,6 +200,13 @@ upload: `editing/upload-file.ts` posts the file as the form's `file` to the one-
 address the API gave, straight to the image service (ADR-0024), with an `XMLHttpRequest` —
 the SDK speaks only to the API, and `fetch` tells no upload progress.
 
+**After a save edit mode reads the page again** (ML-0019) — **except a move** (decided
+2026-11-21, planning ML-0020): after a drop, a typed place or ↑ ↓, `EditMode.move` draws
+the new order at once (`editing/sort-order.ts`, `movedInList` — the API's rule), then
+sends the move and reads the page again, which replaces it with what is stored. A failed
+move: the read puts the item back, and "Could not save" shows. So a dropped item does not
+jump back while the API answers.
+
 **`code/customers/` reads the API on the server, while it renders** (decided 2026-11-18,
 planning ML-0018):
 - **The page loads its data:** `page.tsx` calls a load function of its feature
@@ -561,6 +568,31 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
 - **Edit mode lays its pieces into the sections through slots** — `tools`, `veil`,
   `badges`, `after`, `actions`, `titleTools`, `photoPlaceholder` — empty on a guest's page, so a section
   draws the guest's look and the staff's from one component (ML-0019).
+- **Drag and drop** (decided 2026-11-21, planning ML-0020): **@dnd-kit** (`@dnd-kit/core`,
+  `@dnd-kit/sortable`), only inside `shared/ui/editing/sortable-list.tsx` — the apps never
+  import it. `SortableList({ items: { id, content }[], labels, onMove(id, sortOrder) })`
+  moves the items on screen — the others slide apart while one is dragged — and tells the
+  app the place it was dropped at, from 1; the app calls the API. An item is dragged only
+  by its `SortableGrip`, put anywhere inside it (a row's front, a card's order strip); the
+  grip takes the touch, so it works by finger with no long press. Pointer, touch and
+  keyboard; what a screen reader hears comes in `labels`. Beside it, `OrderField` — "Place
+  [n] of m ↑ ↓", whole numbers only, the rest left to the API (SPEC-0002, FR23).
+  **Dishes are dragged only in the list view**; in the photo view they get the
+  `OrderField` alone (SPEC-0002, AC32). A section whose items it draws itself takes an
+  `arrange` slot to lay them out in a `SortableList` (`MenuList`).
+- **A one-press action asks first** (developer, 2026-11-22, implementing ML-0020), in
+  every frontend: a button that changes something at once — delete, restore, take out,
+  put in, add one already made, show, hide, publish, unpublish and the like — opens a
+  confirmation, and the change is made only when it is confirmed, so nothing happens by
+  accident. Not asked: reordering (drag, a typed place, ↑ ↓) and saving a form, which the
+  person already chose to fill in. The confirmation is shadcn's **`alert-dialog`**, added
+  with its CLI to `ui/components/` (Radix is already there through `radix-ui`) — never the
+  browser's `window.confirm`, which cannot be styled or translated. Centred: a title
+  naming the item ("Hide «Tan» from guests?"), one line on what will happen, "Cancel" and
+  the action named as a verb ("Hide"); the action in the destructive colour when it takes
+  something away (take out, delete). A click outside or Esc cancels. Its texts come from
+  the app, through props. With a confirmation before it, the notice after the action
+  offers no "Bring back".
 - **The package exports `.tsx` files only** (`./ui/*`): a hook or helper a component alone
   uses sits in that component's file, not exported (ML-0018).
 - **Theme's `@source "."`** scans all of `src/ui/`, so every app builds the classes of
@@ -612,6 +644,15 @@ Testing Library, user-event and jest-dom; the Nx starter test goes with the star
 - **No automated end-to-end tests yet.** A path that crosses the browser, the API and
   its cookies is covered in parts by each side's unit tests and walked whole by hand in
   the test phase. How end-to-end runs is decided separately.
+
+**Dragging is tested with the keyboard** (decided 2026-11-21, planning ML-0020): jsdom
+measures nothing, so a `SortableList` test stubs `getBoundingClientRect` — each row 50 px
+under the one before — and drags with Space, the arrows and Space. A real drag by finger
+and by mouse is walked by hand in the test phase.
+
+**A confirmation is tested both ways** (2026-11-22, ML-0020): pressing the button calls
+nothing and shows the dialog naming the item; "Cancel" closes it with no call; the
+action calls the API once.
 
 **A server-rendered page in `code/customers/`** (decided 2026-11-18, planning ML-0018) is
 tested in its parts: its load functions with a fake SDK client (the request's address,
