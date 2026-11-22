@@ -2,6 +2,7 @@ import { stopWithoutSettings } from '@/settings/stop-without-settings';
 
 describe('stopWithoutSettings', () => {
   const completeEnvironment = {
+    INTERNAL_API_ADDRESS: 'http://localhost:3000/api',
     API_ADDRESS_TEMPLATE: 'http://{pageHost}:3000/api',
     REQUEST_HOST_HEADER: 'x-request-host',
   };
@@ -17,6 +18,10 @@ describe('stopWithoutSettings', () => {
   });
 
   it('stops the server, naming what is missing, when a setting is missing', () => {
+    vi.stubEnv(
+      'INTERNAL_API_ADDRESS',
+      completeEnvironment.INTERNAL_API_ADDRESS,
+    );
     vi.stubEnv('API_ADDRESS_TEMPLATE', '');
     vi.stubEnv('REQUEST_HOST_HEADER', completeEnvironment.REQUEST_HOST_HEADER);
 
@@ -29,6 +34,10 @@ describe('stopWithoutSettings', () => {
   });
 
   it('lets the server run when every setting is there', () => {
+    vi.stubEnv(
+      'INTERNAL_API_ADDRESS',
+      completeEnvironment.INTERNAL_API_ADDRESS,
+    );
     vi.stubEnv(
       'API_ADDRESS_TEMPLATE',
       completeEnvironment.API_ADDRESS_TEMPLATE,

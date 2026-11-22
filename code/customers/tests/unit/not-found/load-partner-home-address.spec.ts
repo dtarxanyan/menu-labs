@@ -6,9 +6,10 @@ import {
 } from '../../support/fake-api-client';
 
 const partner = {
+  name: 'MenuLabs',
   homeUrl: 'http://menulabs.localhost:4200/',
-  signUpUrl: 'http://menulabs.localhost:4200/signup',
-  signInUrl: 'http://menulabs.localhost:4200/login',
+  signUpUrl: 'http://menulabs.localhost:4200/#signup',
+  signInUrl: 'http://menulabs.localhost:4200/#signin',
 };
 
 describe('loadPartnerHomeAddress', () => {

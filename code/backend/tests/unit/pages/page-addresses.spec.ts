@@ -33,23 +33,20 @@ describe('PageAddresses', () => {
     );
   });
 
-  // AC5
-  it("builds the partner's sign-in page, carrying the restaurant only when there is one", () => {
+  // ML-0021 AC4, AC6 — sign-in is the partner's page opened on its dialog (ADR-0030)
+  it("builds the partner's page opened on sign-in, carrying the restaurant only when there is one", () => {
     expect(pageAddresses.partnerSignIn('menulabs.localhost')).toBe(
-      'http://menulabs.localhost:4200/login',
+      'http://menulabs.localhost:4200/#signin',
     );
-    const withRestaurant = new URL(
+    // The query before the fragment, or the browser would read the restaurant as part of it.
+    expect(
       pageAddresses.partnerSignIn(
         'menulabs.localhost',
         'demo.menulabs.localhost',
       ),
+    ).toBe(
+      `http://menulabs.localhost:4200/?${restaurantParameter}=demo.menulabs.localhost#signin`,
     );
-    expect(withRestaurant.origin + withRestaurant.pathname).toBe(
-      'http://menulabs.localhost:4200/login',
-    );
-    expect([...withRestaurant.searchParams]).toEqual([
-      [restaurantParameter, 'demo.menulabs.localhost'],
-    ]);
   });
 
   // AC5
@@ -66,12 +63,13 @@ describe('PageAddresses', () => {
     ]);
   });
 
-  it("builds the partner's home and sign-up pages, and the restaurant's home page", () => {
+  // ML-0021 AC4 — sign-up is the partner's page opened on its dialog (ADR-0030)
+  it("builds the partner's home page, that page opened on sign-up, and the restaurant's home page", () => {
     expect(pageAddresses.partnerHome('menulabs.localhost')).toBe(
       'http://menulabs.localhost:4200/',
     );
     expect(pageAddresses.signUp('menulabs.localhost')).toBe(
-      'http://menulabs.localhost:4200/signup',
+      'http://menulabs.localhost:4200/#signup',
     );
     expect(pageAddresses.restaurantHome('demo.menulabs.localhost')).toBe(
       'http://demo.menulabs.localhost:4300/',
@@ -91,6 +89,8 @@ describe('PageAddresses', () => {
     expect(address.searchParams.get(restaurantParameter)).toBe(
       'evil.example/steal?x=1#',
     );
+    // ML-0021 — a `#` in the value does not replace the dialog's fragment.
+    expect(address.hash).toBe('#signin');
   });
 
   it('builds AWS-shaped addresses — https, no port, a base given with a trailing slash', () => {
@@ -104,7 +104,7 @@ describe('PageAddresses', () => {
     );
 
     expect(onAws.partnerSignIn('menulabs.com')).toBe(
-      'https://menulabs.com/login',
+      'https://menulabs.com/#signin',
     );
     expect(onAws.restaurantAdmin('demo.menulabs.com')).toBe(
       'https://demo.menulabs.com/admin',

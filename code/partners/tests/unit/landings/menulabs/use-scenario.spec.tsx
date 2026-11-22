@@ -1,0 +1,101 @@
+import { act, renderHook } from '@testing-library/react';
+import { useScenario } from '@/landings/menulabs/use-scenario';
+
+const steps = [
+  { name: 'first', at: 0 },
+  { name: 'second', at: 1000 },
+  { name: 'third', at: 2500 },
+] as const;
+
+type Step = (typeof steps)[number]['name'];
+
+/** The demo's element, as the page would give it to the scenario's `ref`. */
+function onPage(scenario: { ref: (element: HTMLElement | null) => void }) {
+  act(() => scenario.ref(document.createElement('div')));
+}
+
+describe('useScenario', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  // AC1 — a demo plays its steps in order, each at its time
+  it('plays the steps in order and goes round again', () => {
+    const { result } = renderHook(() => useScenario<Step>(steps, 4000));
+    onPage(result.current);
+    expect(result.current.step).toBe('first');
+
+    act(() => vi.advanceTimersByTime(999));
+    expect(result.current.step).toBe('first');
+    act(() => vi.advanceTimersByTime(1));
+    expect(result.current.step).toBe('second');
+    expect(result.current.reached('first')).toBe(true);
+    expect(result.current.reached('third')).toBe(false);
+
+    act(() => vi.advanceTimersByTime(1500));
+    expect(result.current.step).toBe('third');
+
+    act(() => vi.advanceTimersByTime(1500));
+    expect(result.current.step).toBe('first');
+    expect(result.current.round).toBe(1);
+  });
+
+  it('waits while the demo is off screen, and goes on from there', () => {
+    let reportOnScreen: (onScreen: boolean) => void = () => undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(onChange: IntersectionObserverCallback) {
+          reportOnScreen = (isIntersecting) =>
+            onChange(
+              [{ isIntersecting } as IntersectionObserverEntry],
+              this as unknown as IntersectionObserver,
+            );
+        }
+        observe = () => undefined;
+        disconnect = () => undefined;
+      },
+    );
+    const { result } = renderHook(() => useScenario<Step>(steps, 4000));
+    onPage(result.current);
+
+    act(() => reportOnScreen(false));
+    act(() => vi.advanceTimersByTime(10000));
+    expect(result.current.step).toBe('first');
+
+    act(() => reportOnScreen(true));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(result.current.step).toBe('second');
+  });
+
+  it('shows the last step at once, still, to a person who asked for less movement', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const { result } = renderHook(() => useScenario<Step>(steps, 4000));
+    onPage(result.current);
+
+    expect(result.current.step).toBe('third');
+    act(() => vi.advanceTimersByTime(10000));
+    expect(result.current.step).toBe('third');
+    expect(result.current.round).toBe(0);
+  });
+
+  it('leaves no timer behind when the demo leaves the page', () => {
+    const { result, unmount } = renderHook(() =>
+      useScenario<Step>(steps, 4000),
+    );
+    onPage(result.current);
+
+    unmount();
+
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

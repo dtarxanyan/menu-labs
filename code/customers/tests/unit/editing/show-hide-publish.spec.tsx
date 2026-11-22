@@ -24,7 +24,7 @@ const ownersActions = new Set([
   'staffRestaurant.publish',
 ]);
 const links = succeeded({
-  partner: { homeUrl: '', signUpUrl: '', signInUrl: '' },
+  partner: { name: '', homeUrl: '', signUpUrl: '', signInUrl: '' },
   restaurant: { homeUrl: '', adminUrl: '', signInUrl: 'http://sso.example' },
 });
 

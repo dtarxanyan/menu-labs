@@ -1,0 +1,120 @@
+/*
+ * The MenuLabs landing page's own look (ADR-0030; react-dev.md, "The partner's landing
+ * page"): its fonts, its palette, the theme's variables set to match, its dark sections
+ * and its animations. Nothing here reaches another page.
+ */
+
+/* Unbounded for headings, Manrope for text: Latin and Cyrillic. Neither has Armenian
+   letters, so Noto Sans Armenian follows each, and the browser takes it letter by letter. */
+@import '@fontsource/unbounded/500.css';
+@import '@fontsource/unbounded/700.css';
+@import '@fontsource/unbounded/800.css';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/manrope/800.css';
+@import '@fontsource/noto-sans-armenian/400.css';
+@import '@fontsource/noto-sans-armenian/600.css';
+@import '@fontsource/noto-sans-armenian/700.css';
+@import '@fontsource/noto-sans-armenian/800.css';
+
+/*
+ * On the document's root while the landing page is on it, not on the page's own element:
+ * the dialog and the language list open in portals at the end of <body>, outside it, and
+ * must wear the same look.
+ */
+:root:has(.menulabs-landing) {
+  /* The palette: a white page, one deep aubergine for the kitchen, pomegranate for
+     action, apricot for warmth, mint for "yes". */
+  --paper: #ffffff;
+  --paper-tint: #f6f3fb;
+  --ink: #1d1433;
+  --ink-soft: #5d5472;
+  --line: #e6e0f0;
+  --pomegranate: #d7263d;
+  --pomegranate-deep: #b01a2f;
+  --pomegranate-soft: #fde3e7;
+  --apricot: #f6a13a;
+  --apricot-soft: #fff1de;
+  --mint: #138a66;
+  --mint-soft: #e2f5ee;
+  --night: #1d1433;
+  --night-raised: #2a2045;
+  --night-line: #3b305a;
+  --on-night: #f4f0fb;
+  --on-night-soft: #b7add0;
+  --on-pomegranate: #ffffff;
+  --shadow-soft:
+    0 1px 2px rgb(29 20 51 / 6%), 0 12px 32px -12px rgb(29 20 51 / 22%);
+  --shadow-phone: 0 30px 60px -20px rgb(29 20 51 / 45%);
+  --shadow-sheet: 0 -20px 40px -10px rgb(29 20 51 / 35%);
+  --shadow-cta: 0 10px 24px -10px rgb(215 38 61 / 70%);
+
+  --font-display:
+    'Unbounded', 'Noto Sans Armenian', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope', 'Noto Sans Armenian', system-ui, sans-serif;
+
+  /* The theme's variables, so the shared components wear the landing page's look. */
+  --font-sans: var(--font-body);
+  --radius: 1.125rem;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--pomegranate);
+  --primary-foreground: var(--on-pomegranate);
+  --secondary: var(--paper-tint);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-tint);
+  --muted-foreground: var(--ink-soft);
+  --accent: var(--paper-tint);
+  --accent-foreground: var(--ink);
+  --destructive: var(--pomegranate-deep);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--apricot);
+
+  scroll-behavior: smooth;
+  /* The sticky header must not cover a section a link scrolls to. */
+  scroll-padding-top: 76px;
+}
+
+.menulabs-landing {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.menulabs-landing :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+/* A dark section sets the dark values of the same variables for itself. */
+.menulabs-dark {
+  --background: var(--night);
+  --foreground: var(--on-night);
+  --card: var(--night-raised);
+  --card-foreground: var(--on-night);
+  --muted: var(--night-raised);
+  --muted-foreground: var(--on-night-soft);
+  --border: var(--night-line);
+  background: var(--night);
+  color: var(--on-night);
+}
+
+/* A text field's cursor, in the demos. */
+@keyframes menulabs-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.menulabs-landing) {
+    scroll-behavior: auto;
+  }
+}

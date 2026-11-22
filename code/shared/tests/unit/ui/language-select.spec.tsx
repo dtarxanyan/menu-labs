@@ -70,4 +70,30 @@ describe('LanguageSelect', () => {
 
     expect(onValueChange).toHaveBeenCalledWith('en');
   });
+
+  // ML-0021 — the partner's landing page header has room for the flag alone
+  it('shows the flag alone when asked, naming the language in the label', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <LanguageSelect
+        value="ru"
+        onValueChange={onValueChange}
+        label="Language"
+        options={options}
+        display="flag"
+      />,
+    );
+
+    const switcher = screen.getByRole('combobox', {
+      name: 'Language: Русский',
+    });
+    expect(switcher).not.toHaveTextContent('Русский');
+    expect(flagIn(switcher)).toHaveAttribute('aria-hidden', 'true');
+
+    await userEvent.setup().click(switcher);
+    await userEvent
+      .setup()
+      .click(screen.getByRole('option', { name: 'English' }));
+    expect(onValueChange).toHaveBeenCalledWith('en');
+  });
 });

@@ -5,6 +5,7 @@ import {
 import { AddressScopeService } from '../../../src/auth/address-scope.service';
 import type { DomainRepository } from '../../../src/pages/domain.repository';
 import type { PageAddresses } from '../../../src/pages/page-addresses';
+import type { PartnerRepository } from '../../../src/pages/partner.repository';
 import { PagesService } from '../../../src/pages/pages.service';
 import type { RestaurantService } from '../../../src/restaurant/restaurant.service';
 
@@ -54,7 +55,12 @@ describe('AddressScopeService', () => {
       },
     } as unknown as RestaurantService;
     addressScope = new AddressScopeService(
-      new PagesService(scopeContext, domains, {} as PageAddresses),
+      new PagesService(
+        scopeContext,
+        domains,
+        {} as PartnerRepository,
+        {} as PageAddresses,
+      ),
       restaurants,
       scopeContext,
     );

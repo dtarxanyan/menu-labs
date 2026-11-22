@@ -21,7 +21,7 @@ describe('callOrSignIn', () => {
     const fake = fakeApiClient();
     fake.pages.getLinks.mockResolvedValue(
       succeeded({
-        partner: { homeUrl: '', signUpUrl: '', signInUrl: '' },
+        partner: { name: '', homeUrl: '', signUpUrl: '', signInUrl: '' },
         restaurant: { homeUrl: '', adminUrl: '', signInUrl },
       }),
     );

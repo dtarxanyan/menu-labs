@@ -51,8 +51,10 @@ describe('SignInForm', () => {
   it('is in Armenian when the page is', () => {
     renderSignInForm({ language: 'hy' });
 
-    expect(screen.getByRole('heading', { name: 'Մուտք' })).toBeInTheDocument();
     expect(screen.getByLabelText('Գաղտնաբառ')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Մուտք գործել' }),
+    ).toBeInTheDocument();
   });
 
   // ML-0015 AC12

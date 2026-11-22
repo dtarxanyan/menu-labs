@@ -21,9 +21,10 @@ const signInUrl =
 // The links on Demo Restaurant's address; the admin needs only the sign-in one.
 const demoLinks = {
   partner: {
+    name: 'MenuLabs',
     homeUrl: 'http://menulabs.localhost:4200/',
-    signUpUrl: 'http://menulabs.localhost:4200/signup',
-    signInUrl: 'http://menulabs.localhost:4200/login',
+    signUpUrl: 'http://menulabs.localhost:4200/#signup',
+    signInUrl: 'http://menulabs.localhost:4200/#signin',
   },
   restaurant: {
     homeUrl: 'http://demo.menulabs.localhost:4300/',

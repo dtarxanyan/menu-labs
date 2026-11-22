@@ -1,6 +1,7 @@
 import { ScopeContextService } from '../../../src/database/scope-context.service';
 import type { DomainRepository } from '../../../src/pages/domain.repository';
 import type { PageAddresses } from '../../../src/pages/page-addresses';
+import type { PartnerRepository } from '../../../src/pages/partner.repository';
 import { PagesService } from '../../../src/pages/pages.service';
 
 const partnerIdsByHostname: Record<string, string> = {
@@ -16,6 +17,7 @@ describe('PagesService.resolveAddress', () => {
   const pagesService = new PagesService(
     new ScopeContextService(),
     domains,
+    {} as PartnerRepository,
     {} as PageAddresses,
   );
 

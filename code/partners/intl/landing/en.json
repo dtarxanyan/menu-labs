@@ -1,0 +1,45 @@
+{
+  "header": {
+    "toTop": "MenuLabs, to the top of the page",
+    "sections": "Sections",
+    "links": {
+      "ai": "AI",
+      "marketing": "Marketing",
+      "staff": "Staff",
+      "qr": "QR and NFC",
+      "prices": "Prices"
+    },
+    "signIn": "Sign in"
+  },
+  "footer": {
+    "copyright": "© {name}"
+  },
+  "join": {
+    "close": "Close",
+    "signUpTitle": "Sign up your restaurant",
+    "signInTitle": "Welcome back",
+    "tabsLabel": "Sign up or sign in",
+    "signInTab": "Sign in",
+    "signUpTab": "Sign up",
+    "noAccount": "No account?",
+    "toSignUp": "Sign up",
+    "haveAccount": "Already have an account?",
+    "toSignIn": "Sign in"
+  },
+  "hero": {
+    "eyebrow": "For restaurants, cafés and bars",
+    "title": "A menu that <accent>speaks 100+ languages</accent>, takes orders and sells by itself",
+    "lede": "The best waiter now lives in every guest's phone. It knows the menu by heart, speaks the guest's own language and never tires of answering: what is spicy, what is gluten free, what goes with khorovats. The guest asks, chooses and orders on their own, and the kitchen gets the order that same second.",
+    "startFree": "Start free",
+    "seeHow": "See how it works",
+    "promises": {
+      "noCommission": "0% commission on orders",
+      "noApp": "No app for the guest",
+      "languages": "A menu <accent>in 100+ languages</accent>"
+    },
+    "stageLabel": "Example: a menu in Armenian switches to French, and the kitchen gets the order in Russian",
+    "noticeTitle": "New order · table 7",
+    "noticeText": "The guest read the menu in French, the kitchen sees it in Russian",
+    "moreLanguages": "+ 100+ more languages"
+  }
+}

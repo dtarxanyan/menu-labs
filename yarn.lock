@@ -2203,6 +2203,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource/manrope@npm:^5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource/manrope@npm:5.3.0"
+  checksum: 10c0/e0e16f37b953ae5cb164d7dbea3c8a3ae30d0ede291c9f774ad5b3266abeb4b9b5efec11148afe90b6a9cd8e3d141f2e02d70a813dfb524f1d7577ab393f3528
+  languageName: node
+  linkType: hard
+
 "@fontsource/noto-sans-armenian@npm:^5.3.0":
   version: 5.3.0
   resolution: "@fontsource/noto-sans-armenian@npm:5.3.0"
@@ -2214,6 +2221,13 @@ __metadata:
   version: 5.3.0
   resolution: "@fontsource/noto-sans@npm:5.3.0"
   checksum: 10c0/f99578be5946a643235a3fc7bbf028226951267ec429fe428c8402ba2831a0b9dbba25c208adafbe7852dedf9710cf53d31a82de2af6aa63c16a51fce8aef4b1
+  languageName: node
+  linkType: hard
+
+"@fontsource/unbounded@npm:^5.3.0":
+  version: 5.3.0
+  resolution: "@fontsource/unbounded@npm:5.3.0"
+  checksum: 10c0/c0e45a5ad7309e16889f3057be7b1aa9c2325f1178917f7a52954f0e3219d3bb4aaade922e2b8ab7b27b90012c8be4e2494aee27c60ee187ada6c9a0a8876d74
   languageName: node
   linkType: hard
 
@@ -13476,6 +13490,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"framer-motion@npm:14.14.0":
+  version: 14.14.0
+  resolution: "framer-motion@npm:14.14.0"
+  dependencies:
+    motion-dom: "npm:14.14.0"
+    motion-utils: "npm:14.7.0"
+    tslib: "npm:^2.4.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+    remix: ^3.1.0
+  peerDependenciesMeta:
+    react:
+      optional: true
+    react-dom:
+      optional: true
+    remix:
+      optional: true
+  checksum: 10c0/405c7ac033bcc308a2444f54526cfc100b2a4373db66ec6d0da5b97c799802490c72a4623d1929a52642470ce6b5c451a1f15806d8bb8c9498a2e5b3d88825e3
+  languageName: node
+  linkType: hard
+
 "fresh@npm:^2.0.0":
   version: 2.0.0
   resolution: "fresh@npm:2.0.0"
@@ -16955,6 +16991,43 @@ __metadata:
   languageName: node
   linkType: hard
 
+"motion-dom@npm:14.14.0":
+  version: 14.14.0
+  resolution: "motion-dom@npm:14.14.0"
+  dependencies:
+    motion-utils: "npm:14.7.0"
+  checksum: 10c0/8a320425f280d2b413bc4da3b161da30d192180e5b367c4379e17eccdb6070089c71ab794267f073ff4dbeea31b75dfdbfd45d44d9888865fc0b0d22d3ec13c5
+  languageName: node
+  linkType: hard
+
+"motion-utils@npm:14.7.0":
+  version: 14.7.0
+  resolution: "motion-utils@npm:14.7.0"
+  checksum: 10c0/99f4fff3c164998a053ae698f171858735631d4da980d27de67817899a708b2d6ba7246a8fb007b1d883dfd90ee06cfaa1dcfb55abb00511c8e169eb0bd14769
+  languageName: node
+  linkType: hard
+
+"motion@npm:^14.14.0":
+  version: 14.14.0
+  resolution: "motion@npm:14.14.0"
+  dependencies:
+    framer-motion: "npm:14.14.0"
+    tslib: "npm:^2.4.0"
+  peerDependencies:
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+    remix: ^3.1.0
+  peerDependenciesMeta:
+    react:
+      optional: true
+    react-dom:
+      optional: true
+    remix:
+      optional: true
+  checksum: 10c0/1edade40f79b69a1ad187e2023b869a49575c92f25a30cd3781d574e484aea077e0d239cb2243b4b2b72421b13f430f7491ce8d2782a30158b8378308d090322
+  languageName: node
+  linkType: hard
+
 "mrmime@npm:^2.0.0":
   version: 2.0.1
   resolution: "mrmime@npm:2.0.1"
@@ -17973,17 +18046,23 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "partners@workspace:code/partners"
   dependencies:
+    "@fontsource/manrope": "npm:^5.3.0"
+    "@fontsource/noto-sans-armenian": "npm:^5.3.0"
+    "@fontsource/unbounded": "npm:^5.3.0"
     "@hookform/resolvers": "npm:^7.0.5"
     "@menu-labs/shared": "workspace:*"
     "@tailwindcss/postcss": "npm:^4.3.5"
     "@testing-library/jest-dom": "npm:^7.0.1"
     "@testing-library/user-event": "npm:^14.6.8"
     country-flag-icons: "npm:^1.6.20"
+    motion: "npm:^14.14.0"
     next: "npm:~16.1.6"
     next-intl: "npm:~4.14.9"
+    qrcode.react: "npm:^4.2.0"
     react: "npm:^19.0.0"
     react-dom: "npm:^19.0.0"
     react-hook-form: "npm:^7.91.0"
+    server-only: "npm:^0.0.1"
     tailwindcss: "npm:^4.3.5"
     zod: "npm:^4.6.4"
   languageName: unknown
@@ -19009,6 +19088,15 @@ __metadata:
   version: 1.2.0
   resolution: "pvutils@npm:1.2.0"
   checksum: 10c0/1206766f0b9947fd44a629e2ed7945fb5d1d8ee0f31f032ec58d60cec2165b0b3afb11bf3727215348bf19132ca34986302680b5930d45b0a0d23745fd54224b
+  languageName: node
+  linkType: hard
+
+"qrcode.react@npm:^4.2.0":
+  version: 4.2.0
+  resolution: "qrcode.react@npm:4.2.0"
+  peerDependencies:
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/68c691d130e5fda2f57cee505ed7aea840e7d02033100687b764601f9595e1116e34c13876628a93e1a5c2b85e4efc27d30b2fda72e2050c02f3e1c4e998d248
   languageName: node
   linkType: hard
 

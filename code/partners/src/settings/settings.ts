@@ -1,10 +1,20 @@
 export const requiredSettings = [
+  'INTERNAL_API_ADDRESS',
   'API_ADDRESS_TEMPLATE',
   'REQUEST_HOST_HEADER',
 ] as const;
 
 /** The place in API_ADDRESS_TEMPLATE that the host the page is open on fills. */
 export const pageHostPlaceholder = '{pageHost}';
+
+/**
+ * What the server needs to read the API while it renders the partner's page — its name
+ * for the title and footer (ML-0021); never handed to the browser.
+ */
+export type ServerSettings = {
+  internalApiAddress: string;
+  requestHostHeader: string;
+};
 
 /** The only settings the browser receives — never the whole environment. */
 export type BrowserSettings = {
@@ -32,6 +42,17 @@ export function checkSettings(environment: Environment): void {
 }
 
 /** Read on the server for every request, so one build runs in every environment. */
+export function readServerSettings(
+  environment: Environment = process.env,
+): ServerSettings {
+  checkSettings(environment);
+  return {
+    internalApiAddress: environment.INTERNAL_API_ADDRESS as string,
+    requestHostHeader: environment.REQUEST_HOST_HEADER as string,
+  };
+}
+
+/** The browser's two, read on the server for every request and handed on by the layout. */
 export function readBrowserSettings(
   environment: Environment = process.env,
 ): BrowserSettings {

@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock('@/editing/go-to-address', () => ({ goToAddress: vi.fn() }));
 
 const links = {
-  partner: { homeUrl: '', signUpUrl: '', signInUrl: '' },
+  partner: { name: '', homeUrl: '', signUpUrl: '', signInUrl: '' },
   restaurant: {
     homeUrl: 'http://demo.menulabs.localhost:4300/',
     adminUrl: 'http://demo.menulabs.localhost:4400/admin',

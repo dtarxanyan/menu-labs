@@ -147,8 +147,8 @@ describe('GET /api/auth/sso, on the real application', () => {
 
   const signInPage = (restaurantAddress?: string) =>
     restaurantAddress
-      ? `http://${partnerP.hostname}:4200/login?${restaurantParameter}=${restaurantAddress}`
-      : `http://${partnerP.hostname}:4200/login`;
+      ? `http://${partnerP.hostname}:4200/?${restaurantParameter}=${restaurantAddress}#signin`
+      : `http://${partnerP.hostname}:4200/#signin`;
 
   const adminOf = (response: request.Response) => {
     const location = new URL(response.headers.location as string);

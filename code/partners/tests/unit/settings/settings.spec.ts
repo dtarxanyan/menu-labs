@@ -1,11 +1,13 @@
 import {
   checkSettings,
   readBrowserSettings,
+  readServerSettings,
   requiredSettings,
 } from '@/settings/settings';
 
 describe('settings', () => {
   const completeEnvironment = {
+    INTERNAL_API_ADDRESS: 'http://localhost:3000/api',
     API_ADDRESS_TEMPLATE: 'http://{pageHost}:3000/api',
     REQUEST_HOST_HEADER: 'x-request-host',
   };
@@ -39,6 +41,14 @@ describe('settings', () => {
         API_ADDRESS_TEMPLATE: 'http://menulabs.localhost:3000/api',
       }),
     ).toThrow('Invalid settings: API_ADDRESS_TEMPLATE must contain {pageHost}');
+  });
+
+  // ML-0021 — the server reads the partner's links at the API's own address
+  it('gives the server the internal API address and the header name', () => {
+    expect(readServerSettings(completeEnvironment)).toEqual({
+      internalApiAddress: 'http://localhost:3000/api',
+      requestHostHeader: 'x-request-host',
+    });
   });
 
   // AC5 — the API's address comes from a setting

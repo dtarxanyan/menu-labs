@@ -11,6 +11,10 @@ import {
   type DomainRepository,
 } from './domain.repository';
 import { PageAddresses } from './page-addresses';
+import {
+  partnerRepositoryToken,
+  type PartnerRepository,
+} from './partner.repository';
 
 /** What an address names: a partner, and a restaurant's slug when it names one. */
 export type ResolvedAddress = { partnerId: string; restaurantSlug?: string };
@@ -21,6 +25,8 @@ export class PagesService {
     private readonly scopeContext: ScopeContextService,
     @Inject(domainRepositoryToken)
     private readonly domains: DomainRepository,
+    @Inject(partnerRepositoryToken)
+    private readonly partners: PartnerRepository,
     private readonly pageAddresses: PageAddresses,
   ) {}
 
@@ -70,7 +76,8 @@ export class PagesService {
 
   /**
    * The addresses of the pages around the address asked from (ADR-0026): the partner's
-   * always, the restaurant's too when the address is a restaurant's. `requestHost` has
+   * always, with its name for its page (ADR-0030), the restaurant's too when the address
+   * is a restaurant's. `requestHost` has
    * already resolved to this scope, so it is the restaurant's checked address.
    */
   async findLinks(requestHost: string): Promise<PageLinksData> {
@@ -81,6 +88,7 @@ export class PagesService {
     }
     const partnerAddress = await this.findPartnerAddress(scope.partnerId);
     const partner = {
+      name: await this.partners.findName(scope.partnerId),
       homeUrl: this.pageAddresses.partnerHome(partnerAddress),
       signUpUrl: this.pageAddresses.signUp(partnerAddress),
       signInUrl: this.pageAddresses.partnerSignIn(partnerAddress),

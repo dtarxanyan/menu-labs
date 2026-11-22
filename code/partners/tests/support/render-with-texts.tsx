@@ -10,6 +10,9 @@ import signUpInRussian from '../../intl/signup/ru.json';
 import signInInArmenian from '../../intl/login/hy.json';
 import signInInEnglish from '../../intl/login/en.json';
 import signInInRussian from '../../intl/login/ru.json';
+import landingInArmenian from '../../intl/landing/hy.json';
+import landingInEnglish from '../../intl/landing/en.json';
+import landingInRussian from '../../intl/landing/ru.json';
 import type { Language } from '@/language/languages';
 
 /** The real texts of every page, by language, as the request config loads them. */
@@ -18,16 +21,19 @@ export const textsByLanguage = {
     common: commonInArmenian,
     signup: signUpInArmenian,
     login: signInInArmenian,
+    landing: landingInArmenian,
   },
   en: {
     common: commonInEnglish,
     signup: signUpInEnglish,
     login: signInInEnglish,
+    landing: landingInEnglish,
   },
   ru: {
     common: commonInRussian,
     signup: signUpInRussian,
     login: signInInRussian,
+    landing: landingInRussian,
   },
 };
 

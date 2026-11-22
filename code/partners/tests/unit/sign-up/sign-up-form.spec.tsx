@@ -62,10 +62,10 @@ describe('SignUpForm', () => {
   it('is in Armenian when the page is', () => {
     renderSignUpForm('hy');
 
-    expect(
-      screen.getByRole('heading', { name: 'Գրանցեք ձեր ռեստորանը' }),
-    ).toBeInTheDocument();
     expect(screen.getByLabelText('Ռեստորանի անունը')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Գրանցվել' }),
+    ).toBeInTheDocument();
   });
 
   // ML-0015 AC12

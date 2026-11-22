@@ -21,7 +21,12 @@ const languageFlags: Record<Language, LanguageOption['flag']> = {
   ru: RU,
 };
 
-export function LanguageSwitcher() {
+/** `display`: the current language's flag and name, or its flag alone (ML-0021). */
+export function LanguageSwitcher({
+  display = 'name',
+}: {
+  display?: 'name' | 'flag';
+}) {
   const translate = useTranslations('common');
   const currentLanguage = useLocale();
   const router = useRouter();
@@ -38,6 +43,7 @@ export function LanguageSwitcher() {
       value={currentLanguage}
       onValueChange={chooseLanguage}
       label={translate('languageSwitcher.label')}
+      display={display}
       options={languages.map((language) => ({
         value: language,
         name: translate(`languageNames.${language}`),

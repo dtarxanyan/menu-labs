@@ -56,7 +56,6 @@ export function SignInForm({
         onSubmit={form.handleSubmit(submit)}
         className="flex flex-col gap-4"
       >
-        <h1 className="text-2xl font-semibold">{translate('heading')}</h1>
         <FormField
           control={form.control}
           name="email"

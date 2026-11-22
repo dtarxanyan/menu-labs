@@ -300,7 +300,7 @@ describe('Refreshing tokens in the guard, on the real application', () => {
       .set('Cookie', `${ssoTokenCookieName}=${signedIn.ssoToken}`)
       .expect(302);
     expect(ssoAfter.headers.location).toBe(
-      `http://${partnerP.hostname}:4200/login`,
+      `http://${partnerP.hostname}:4200/#signin`,
     );
   });
 

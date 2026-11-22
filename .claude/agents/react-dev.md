@@ -641,9 +641,10 @@ rules above hold everywhere else.
   decided. Sections, demos and the dialog are the variant's own files.
 - **Its styles live in one CSS file of its own,** `landings/<variant>/<variant>.css`,
   imported by its root component: the Fontsource imports of its fonts, its palette as CSS
-  variables on its root class (`.menulabs-landing`), the theme's variables set on the same
-  root (`--primary`, `--font-sans`, …) so the shared components on it wear its look, dark
-  sections' values, and its `@keyframes`. The markup stays Tailwind, reading those
+  variables and the theme's variables (`--primary`, `--font-sans`, …) on
+  `:root:has(.<variant>-landing)` — the document's root while the page is on it, so the
+  dialogs and lists Radix opens in portals outside the page wear its look too (ML-0021,
+  step 2) — dark sections' values, and its `@keyframes`. The markup stays Tailwind, reading those
   variables (`bg-(--night)`) — no raw colour in a class.
 - **Fonts with no Armenian letters are followed by Noto Sans Armenian** in the same stack,
   so Armenian falls back letter by letter.

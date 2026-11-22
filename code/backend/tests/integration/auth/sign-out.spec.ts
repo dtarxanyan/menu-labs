@@ -162,7 +162,7 @@ describe('POST /api/auth/sign-out, on the real application', () => {
           .set('Cookie', `${ssoTokenCookieName}=${device.ssoToken}`)
           .expect(302);
         expect(sso.headers.location).toBe(
-          `http://${partnerP.hostname}:4200/login`,
+          `http://${partnerP.hostname}:4200/#signin`,
         );
       }
       await sessionAt({ accessToken: someoneElse.accessToken }).expect(200);

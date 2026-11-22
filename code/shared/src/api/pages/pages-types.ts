@@ -1,8 +1,12 @@
 // The `pages` module's endpoints (ADR-0026). The API's DTOs implement these and its
 // answers carry them, so a field that drifts fails a build on either side (ADR-0021).
 
-/** The partner's pages: its own page, sign-up and sign-in. */
+/**
+ * The partner's name, for its page's title and footer, and its pages: its own page, and
+ * that page opened on sign-up and on sign-in (ADR-0030).
+ */
 export type PartnerPageLinks = {
+  name: string;
   homeUrl: string;
   signUpUrl: string;
   signInUrl: string;

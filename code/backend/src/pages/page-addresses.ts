@@ -36,19 +36,23 @@ const sites = {
 
 type Site = keyof typeof sites;
 
+/** Where a page is: its app, its path there, and the fragment that opens it, if any. */
+type PageTarget = { site: Site; path: string; fragment?: string };
+
 /**
  * Every page that has an address, with the app serving it and its path there. A path is
  * code, not a setting: it changes only with the app's own route (ADR-0026), and must be
- * changed here in the same commit.
+ * changed here in the same commit. Sign-up and sign-in are a dialog on the partner's
+ * page, which opens it on its fragment (ADR-0030).
  */
 const pages = {
   partnerHome: { site: 'partnerSite', path: '/' },
-  signUp: { site: 'partnerSite', path: '/signup' },
-  signIn: { site: 'partnerSite', path: '/login' },
+  signUp: { site: 'partnerSite', path: '/', fragment: 'signup' },
+  signIn: { site: 'partnerSite', path: '/', fragment: 'signin' },
   partnerSso: { site: 'api', path: '/auth/sso' },
   restaurantHome: { site: 'restaurantSite', path: '/' },
   restaurantAdmin: { site: 'restaurantAdmin', path: '' },
-} as const satisfies Record<string, { site: Site; path: string }>;
+} as const satisfies Record<string, PageTarget>;
 
 type Page = keyof typeof pages;
 
@@ -79,12 +83,12 @@ export class PageAddresses {
     return this.addressOf('partnerHome', partnerAddress);
   }
 
-  /** The partner's sign-up page, where a restaurant joins. */
+  /** The partner's page opened on sign-up, where a restaurant joins. */
   signUp(partnerAddress: string): string {
     return this.addressOf('signUp', partnerAddress);
   }
 
-  /** The partner's sign-in page, carrying the restaurant asking when there is one. */
+  /** The partner's page opened on sign-in, carrying the restaurant asking when there is one. */
   partnerSignIn(partnerAddress: string, restaurantAddress?: string): string {
     return this.addressOf(
       'signIn',
@@ -119,7 +123,7 @@ export class PageAddresses {
     resolvedAddress: string,
     parameters: Record<string, string> = {},
   ): string {
-    const { site, path } = pages[page];
+    const { site, path, fragment }: PageTarget = pages[page];
     const base = this.siteTemplates[site]
       .replaceAll(sites[site].placeholder, resolvedAddress)
       // A base given with a trailing slash would double the path's own.
@@ -127,6 +131,10 @@ export class PageAddresses {
     const address = new URL(`${base}${path}`);
     for (const [name, value] of Object.entries(parameters)) {
       address.searchParams.set(name, value);
+    }
+    // Set after the query, so the query stays before the fragment: `/?restaurant=…#signin`.
+    if (fragment) {
+      address.hash = fragment;
     }
     return address.toString();
   }
