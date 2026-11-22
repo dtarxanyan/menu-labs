@@ -1,18 +1,7 @@
-import { act, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { MenuLanguageDemo } from '@/landings/menulabs/menu-language-demo';
+import { advanceDemo as wait } from '../../../support/advance-demo';
 import { renderWithTexts } from '../../../support/render-with-texts';
-
-/**
- * Moves the demo's clock on, a tenth of a second at a time: React draws a step only when
- * `act` ends, and only then does the demo set the timer for the next one.
- */
-async function wait(milliseconds: number) {
-  for (let passed = 0; passed < milliseconds; passed += 100) {
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(Math.min(100, milliseconds - passed));
-    });
-  }
-}
 
 describe('MenuLanguageDemo', () => {
   beforeEach(() => {
@@ -27,10 +16,10 @@ describe('MenuLanguageDemo', () => {
   it('turns an Armenian menu French through a searched language sheet, then orders', async () => {
     renderWithTexts(<MenuLanguageDemo />, 'en');
     const demo = screen.getByRole('img', {
-      name: 'Example: a menu in Armenian switches to French, and the kitchen gets the order in Russian',
+      name: 'Example: a menu in Armenian switches to French, and the kitchen gets the order in English',
     });
     expect(demo).toHaveTextContent('Խորոված');
-    expect(demo).toHaveTextContent('Заказ №214');
+    expect(demo).toHaveTextContent('Order No. 214');
     expect(screen.queryByTestId('language-sheet')).not.toBeInTheDocument();
 
     await wait(3300);
@@ -53,10 +42,10 @@ describe('MenuLanguageDemo', () => {
 
     await wait(3100);
     expect(screen.getByTestId('kitchen-ticket')).toHaveTextContent(
-      'Заказ №215',
+      'Order No. 215',
     );
     expect(demo).toHaveTextContent(
-      'The guest read the menu in French, the kitchen sees it in Russian',
+      'The guest read the menu in French, the kitchen sees it in English',
     );
   });
 
@@ -67,18 +56,21 @@ describe('MenuLanguageDemo', () => {
     expect(screen.getByRole('img')).toHaveTextContent('Խորոված');
     await wait(10500);
     expect(screen.getByTestId('kitchen-ticket')).toHaveTextContent(
-      'Заказ №216',
+      'Order No. 216',
     );
   });
 
   it.each([
-    ['hy', '+ ևս 100+ լեզու'],
-    ['ru', '+ ещё 100+ языков'],
+    ['hy', '+ ևս 100+ լեզու', 'ԽՈՀԱՆՈՑ', '1× Խորոված'],
+    ['ru', '+ ещё 100+ языков', 'КУХНЯ', '1× Хоровац'],
   ] as const)(
-    'speaks the page’s language around the demo (%s)',
-    async (language, moreLanguages) => {
+    'speaks the page’s language around the demo, the kitchen’s ticket too (%s)',
+    async (language, moreLanguages, station, firstLine) => {
       renderWithTexts(<MenuLanguageDemo />, language);
 
+      // The kitchen reads its own language (developer, 2026-11-22).
+      expect(screen.getByTestId('kitchen-ticket')).toHaveTextContent(station);
+      expect(screen.getByTestId('kitchen-ticket')).toHaveTextContent(firstLine);
       await wait(3300);
       expect(screen.getByTestId('language-sheet')).toHaveTextContent(
         moreLanguages,

@@ -655,6 +655,11 @@ rules above hold everywhere else.
   which clears its timers when the demo leaves the page, pauses while the demo is off
   screen (`IntersectionObserver`) and, with `prefers-reduced-motion`, shows the last
   frame at once. Tests drive it with Vitest's fake timers.
+- **An animation never changes the size of what holds it** (developer, 2026-11-23: the
+  page moving under the reader is an anti-pattern). Every demo has a fixed size — a phone
+  its height, a screen its height, a line of text one line (`truncate`) — and what comes
+  and goes moves only inside it (`overflow-hidden`, absolute layers). Checked by
+  measuring the page's height at several moments of each demo.
 - **Images belong to the variant:** `landings/<variant>/photos/`, resized, WebP,
   imported (`import tan from './photos/tan.webp'`) and drawn with `next/image`, so Next
   knows their size and serves the right one.

@@ -37,9 +37,380 @@
       "noApp": "No app for the guest",
       "languages": "A menu <accent>in 100+ languages</accent>"
     },
-    "stageLabel": "Example: a menu in Armenian switches to French, and the kitchen gets the order in Russian",
+    "stageLabel": "Example: a menu in Armenian switches to French, and the kitchen gets the order in English",
     "noticeTitle": "New order · table 7",
-    "noticeText": "The guest read the menu in French, the kitchen sees it in Russian",
-    "moreLanguages": "+ 100+ more languages"
+    "noticeText": "The guest read the menu in French, the kitchen sees it in English",
+    "moreLanguages": "+ 100+ more languages",
+    "ticketOrder": "Order No. {number}",
+    "ticketTable": "Table 7",
+    "ticketStation": "KITCHEN",
+    "ticketLines": ["1× Khorovats", "1× Gata"]
+  },
+  "ai": {
+    "eyebrow": "Artificial intelligence",
+    "title": "AI works for you",
+    "lede": "The menu builds itself, listens to your voice and talks to every guest in their own language.",
+    "tabsLabel": "What AI does",
+    "demos": {
+      "upload": {
+        "title": "AI builds your menu for you",
+        "text": "Take a photo of your paper menu, and AI makes the digital one by itself: categories, dishes, prices, descriptions. All that is left is to press Publish.",
+        "short": "menu from a photo"
+      },
+      "voice": {
+        "title": "The menu listens to your voice",
+        "text": "Out of tan? Just say so. A new price, a new dish, coriander in the tolma: the menu changes in seconds, and AI marks the allergens itself. Not a single button.",
+        "short": "voice control"
+      },
+      "waiter": {
+        "title": "An AI waiter in 100+ languages",
+        "text": "Translates the menu and answers the guest in their own language: what is spicy, what is gluten free, what goes with khorovats.",
+        "short": "AI waiter"
+      }
+    },
+    "cueNow": "● On screen now",
+    "cueWatch": "Watch the demo →",
+    "dotsLabel": "Demos",
+    "dot": "Demo {number} of 3: {name}",
+    "next": "Next demo →",
+    "scan": {
+      "stepOne": "Step 1 · Photo of the menu",
+      "reading": "● AI is reading",
+      "steps": [
+        "Reading names and prices",
+        "Taking the dish photos",
+        "Sorting into categories",
+        "Translating descriptions"
+      ],
+      "stepTwo": "Step 2 · Menu ready",
+      "created": "✦ Made by AI",
+      "menuName": "Main menu",
+      "categoriesLabel": "Categories",
+      "hot": "Hot dishes",
+      "bakery": "Bakery and desserts",
+      "dishCount": "{count, plural, one {# dish} other {# dishes}}",
+      "publish": "Publish",
+      "toast": "✨ Menu ready in 4 seconds"
+    },
+    "dishes": {
+      "khorovats": {
+        "name": "Khorovats",
+        "description": "Pork grilled on coals, onion, lavash"
+      },
+      "tolma": {
+        "name": "Tolma",
+        "description": "Vine leaves, matsun"
+      },
+      "khachapuri": {
+        "name": "Khachapuri",
+        "description": "Adjarian style, egg, butter"
+      },
+      "gata": {
+        "name": "Gata",
+        "description": "Homemade sweet pastry with khoriz"
+      },
+      "lulaKebab": {
+        "name": "Lula kebab",
+        "description": "Beef, lamb, onion, lavash"
+      }
+    },
+    "voice": {
+      "title": "Voice assistant",
+      "listening": "● Listening",
+      "you": "You",
+      "ai": "✦ AI",
+      "ownerAsks": "Add lula kebab to Hot dishes for 2800. Ingredients: beef, lamb, onion, lavash.",
+      "categoryLine": "Category: Hot dishes",
+      "ingredients": ["beef", "lamb", "onion", "lavash"],
+      "question": "Lavash contains <b>gluten</b>. Mark the dish “Contains gluten”?",
+      "yes": "Yes, mark it",
+      "no": "No",
+      "ownerAnswers": "Yes, mark it.",
+      "menuTitle": "Main menu",
+      "added": "✓ Added by voice",
+      "glutenLabel": "🌾 Contains gluten",
+      "newLabel": "New",
+      "note": "🎤 “Add lula kebab to Hot dishes for 2800…” Ten seconds, not a single button",
+      "voiceMessage": "Voice message"
+    }
+  },
+  "marketing": {
+    "eyebrow": "Marketing",
+    "title": "Marketing that runs itself",
+    "lede": "Five tools that bring new guests, raise the average bill and bring back the ones who have already been.",
+    "featured": {
+      "title": "An AI waiter that sells better",
+      "text": "Tells the story of every dish and is the first to offer what you want to sell today.",
+      "outcome": "↑ Average bill",
+      "guest": "What goes well with khorovats?",
+      "waiter": "Tan and vegetables from the grill. And for dessert, gata from the chef's grandmother's recipe 🍰",
+      "pick": "+ Gata · 900 ֏"
+    },
+    "tools": {
+      "referral": {
+        "title": "Guests advertise your restaurant themselves",
+        "text": "A personal link to share on social media, and a bonus for the guest on every order made through it.",
+        "outcome": "↑ New guests"
+      },
+      "bonuses": {
+        "title": "Bonuses and discounts that AI comes up with",
+        "text": "Say what you want, and AI suggests the offer, its rules and its dates.",
+        "outcome": "↑ A full house"
+      },
+      "guestBase": {
+        "title": "Your own guest base",
+        "text": "The platform gives guests a reason to sign up: a bonus on their first visit. You get your own guest base and direct feedback from each one.",
+        "outcome": "↑ Your own guests"
+      },
+      "inTouch": {
+        "title": "Guests always in touch",
+        "text": "Offers, new dishes and greetings by message, email or notification.",
+        "outcome": "↑ Return visits"
+      }
+    }
+  },
+  "staff": {
+    "eyebrow": "Staff",
+    "title": "Kitchen and floor run like clockwork",
+    "lede": "Orders, calls and the stop list: everyone on the team knows what to do, with no running around and no mix-ups.",
+    "screenLabel": "Example: the kitchen screen",
+    "phoneLabel": "Example: a waiter's phone",
+    "screen": {
+      "title": "Kitchen · Bistro Verde",
+      "role": "Cook · Grill",
+      "live": "live",
+      "grill": "Grill",
+      "bar": "Bar",
+      "cold": "Cold kitchen",
+      "table": "Table {number}",
+      "ready": "Ready",
+      "items": {
+        "khorovats3": "Khorovats ×3",
+        "khorovats2": "Khorovats ×2",
+        "lulaKebab": "Lula kebab",
+        "pomegranateJuice": "Pomegranate juice ×2",
+        "coffee": "Armenian coffee",
+        "tolma": "Tolma with matsun"
+      },
+      "stoplist": "Stop list",
+      "gata": "Gata",
+      "until": "until 18:00",
+      "tan": "Tan",
+      "tanOut": "out · hidden from the menu",
+      "prompt": "Say: “Khorovats for table 4 is ready”",
+      "saidReady": "“Khorovats for table 4 is ready”",
+      "saidOut": "“We're out of tan”"
+    },
+    "waiter": {
+      "name": "Anna",
+      "initial": "A",
+      "role": "Waiter · hall 1"
+    },
+    "notes": {
+      "call": {
+        "title": "Table 3 is calling a waiter",
+        "detail": "just now"
+      },
+      "order": {
+        "title": "New order · table 7",
+        "detail": "Lula kebab, khorovats · 2 min"
+      },
+      "ready": {
+        "title": "Ready: Khorovats ×2 · table 4",
+        "detail": "Pick up at the grill"
+      },
+      "out": {
+        "title": "Out of tan",
+        "detail": "Hidden from the guests' menu"
+      },
+      "bill": {
+        "title": "Table 5 asks for the bill",
+        "detail": "just now"
+      }
+    },
+    "features": {
+      "screen": {
+        "title": "The kitchen sees everything at once",
+        "text": "An order appears at once on the right station's screen and prints on the kitchen printer.",
+        "outcome": "↑ Faster service"
+      },
+      "calls": {
+        "title": "No table forgotten",
+        "text": "A call for the waiter, a request for the bill, \"ready\": the right person knows that same second.",
+        "outcome": "↑ Happy guests"
+      },
+      "stoplist": {
+        "title": "Run out? Guests no longer see it",
+        "text": "The cook just says \"We're out of tan\", the dish is hidden from the menu, and the waiters already know.",
+        "outcome": "↓ Fewer mistakes"
+      },
+      "roles": {
+        "title": "Each to their own",
+        "text": "The owner, the admin, the cook and the accountant each see and change only their own part.",
+        "outcome": "↑ Order and control"
+      }
+    }
+  },
+  "qr": {
+    "eyebrow": "QR and NFC",
+    "title": "The menu opens in a second",
+    "lede": "Point the camera at the QR code or just tap the table with the phone, and the menu is open in the guest's language. No apps, no sign-up.",
+    "points": {
+      "table": {
+        "title": "A code for every table",
+        "text": "The order knows where to go."
+      },
+      "code": {
+        "title": "The menu changes, the code stays",
+        "text": "No table cards to print again."
+      },
+      "nfc": {
+        "title": "An NFC tag with no battery",
+        "text": "Not afraid of water, coffee or a fall, with a QR code on it for older phones."
+      }
+    },
+    "tentTitle": "Table {number}",
+    "tentHint": "Point your camera and the menu opens in your language",
+    "codeLabel": "The menu's QR code for table {number}",
+    "nfcFirst": "Tap your",
+    "nfcSecond": "phone here",
+    "tableNumber": "Table number"
+  },
+  "compare": {
+    "eyebrow": "Why MenuLabs",
+    "title": "Not just a QR menu, but AI that works for the whole restaurant",
+    "lede": "A usual menu shows dishes. MenuLabs builds the menu, talks to guests, sells and keeps the kitchen informed.",
+    "criterion": "What matters",
+    "them": "Usual solutions",
+    "rows": {
+      "create": {
+        "label": "Making the menu",
+        "us": "AI makes it from a photo of the paper menu",
+        "them": "Typing every dish by hand"
+      },
+      "languages": {
+        "label": "Languages",
+        "us": "100+ languages, translated by AI",
+        "them": "1 to 3 languages, by hand"
+      },
+      "edit": {
+        "label": "Editing the menu",
+        "us": "By voice or right in the menu",
+        "them": "A separate, complicated admin"
+      },
+      "questions": {
+        "label": "Guests' questions",
+        "us": "The AI waiter answers and suggests",
+        "them": "The guest waits for a waiter"
+      },
+      "sales": {
+        "label": "Sales",
+        "us": "AI upsells and comes up with offers",
+        "them": "Just a list of dishes"
+      },
+      "guests": {
+        "label": "Guests",
+        "us": "Your own guest base and bonuses",
+        "them": "Gone and lost"
+      },
+      "kitchen": {
+        "label": "Kitchen and floor",
+        "us": "Kitchen screen, printing, notifications",
+        "them": "Only viewing the menu"
+      },
+      "commission": {
+        "label": "Commission",
+        "us": "0% on every order",
+        "them": "Aggregators take up to 30%"
+      }
+    }
+  },
+  "start": {
+    "eyebrow": "How to start",
+    "title": "The menu tonight, the first orders tomorrow.",
+    "steps": {
+      "signUp": {
+        "title": "Sign up your restaurant",
+        "text": "Name, address, language. A couple of minutes. The restaurant gets its own address, such as bistro-verde.menulabs.com."
+      },
+      "upload": {
+        "title": "Upload a photo of the menu",
+        "text": "AI sorts the dishes into categories and translates them into the languages you need. Check and publish."
+      },
+      "codes": {
+        "title": "Put codes on the tables",
+        "text": "Print QR table cards or order NFC tags, and guests order by themselves."
+      }
+    }
+  },
+  "prices": {
+    "eyebrow": "Prices",
+    "title": "3 months free. Then one simple plan.",
+    "lede": "Menu, orders, kitchen and marketing from day one. 0% commission on orders.",
+    "free": {
+      "label": "3 months",
+      "title": "Platform",
+      "price": "0 ֏",
+      "after": "then 9 999 ֏ a month",
+      "note": "No commission on orders: not in the free months, not after.",
+      "features": {
+        "menu": "Menu, QR and NFC",
+        "orders": "Orders from the table",
+        "kitchen": "Kitchen screen and printing",
+        "notifications": "Staff notifications",
+        "marketing": "Marketing and bonuses",
+        "guestBase": "Guest base",
+        "roles": "Staff roles",
+        "commission": "0% commission on orders"
+      }
+    },
+    "ai": {
+      "label": "✦ AI",
+      "title": "AI on your own limit",
+      "from": "from",
+      "price": "999 ֏",
+      "note": "You set the limit yourself. Pay only for what AI used, and never more than your limit.",
+      "flow": {
+        "topUp": "<b>Set a limit</b> from 999 ֏, whatever suits you",
+        "works": "<b>AI works</b>: menu from a photo, voice, the AI waiter. Only what is used is charged",
+        "notice": "<b>Never over your limit:</b> once it is reached, the AI waiter simply hides from guests until you set a new one, and the menu and orders work as usual"
+      },
+      "cta": "Try MenuLabs"
+    },
+    "startFree": "Start free"
+  },
+  "faq": {
+    "title": "Questions",
+    "items": {
+      "install": {
+        "question": "Does a guest need to install anything?",
+        "answer": "No. The menu opens in the phone's browser from the QR code or with a tap on the NFC tag."
+      },
+      "price": {
+        "question": "How much does MenuLabs cost?",
+        "answer": "For the first 3 months the platform is free: menu, orders, kitchen, marketing. Then 9 999 ֏ a month. AI is paid separately: you set a limit from 999 ֏ and pay only for what is used, never more than the limit. No commission on orders."
+      },
+      "runsOut": {
+        "question": "What happens when AI reaches the limit?",
+        "answer": "The AI waiter simply hides from guests until you set a new limit. The menu, orders and kitchen keep working as usual, and the bill is never more than your limit."
+      },
+      "languages": {
+        "question": "Which languages does the AI waiter speak?",
+        "answer": "100+ languages. The guest writes or speaks in their own, and the kitchen sees the order in yours."
+      },
+      "launch": {
+        "question": "How fast can I launch the menu?",
+        "answer": "Take a photo of the paper menu, and AI builds the digital one in minutes: categories, dishes, prices and descriptions. All that is left is to check and publish."
+      },
+      "kitchenScreen": {
+        "question": "Do I need a separate screen in the kitchen?",
+        "answer": "Any tablet or TV with a browser will do. Orders can also be printed on the kitchen printer."
+      }
+    }
+  },
+  "closing": {
+    "title": "Let your menu work for you today",
+    "text": "Sign in or sign up, upload a photo of the menu, and guests start ordering from the table.",
+    "startFree": "Start free"
   }
 }

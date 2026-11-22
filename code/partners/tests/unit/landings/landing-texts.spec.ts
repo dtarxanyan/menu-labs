@@ -1,3 +1,5 @@
+import * as aiDemoContent from '@/landings/menulabs/ai-demo-content';
+import * as menuLanguageDemoContent from '@/landings/menulabs/menu-language-demo-content';
 import { textsByLanguage } from '../../support/render-with-texts';
 
 /** Every text of a nested texts file, with the path of keys that leads to it. */
@@ -33,5 +35,21 @@ describe("the landing page's texts", () => {
 
     expect(keysIn('en')).toEqual(keysIn('hy'));
     expect(keysIn('ru')).toEqual(keysIn('hy'));
+  });
+
+  // AC8 — the demos' own texts, kept beside them rather than in the texts files
+  it('hold no dash in the demos’ own content', () => {
+    const contentTexts = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? [value]
+        : value && typeof value === 'object'
+          ? Object.values(value).flatMap(contentTexts)
+          : [];
+
+    expect(
+      contentTexts({ aiDemoContent, menuLanguageDemoContent }).filter((text) =>
+        /[—–]/.test(text),
+      ),
+    ).toEqual([]);
   });
 });

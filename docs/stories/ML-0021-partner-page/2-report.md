@@ -33,10 +33,10 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 2 | The page's frame: server read, variant, look, header and footer | ✅ | ✅ |
 | 3 | Sign-up and sign-in in the dialog; `/signup` and `/login` removed | ✅ | ✅ |
 | 4 | The first screen and its demo: a menu that switches language | ✅ | ✅ |
-| 5 | AI: menu from a photo, the voice, the AI waiter | — | — |
-| 6 | Marketing and staff | — | — |
-| 7 | QR and NFC, comparison, how to start, prices, questions, closing | — | — |
-| 8 | The whole page on three screens and in three languages | — | — |
+| 5 | AI: menu from a photo, the voice, the AI waiter | ✅ | ✅ |
+| 6 | Marketing and staff | ✅ | ✅ |
+| 7 | QR and NFC, comparison, how to start, prices, questions, closing | ✅ | ✅ |
+| 8 | The whole page on three screens and in three languages | ✅ | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -156,15 +156,153 @@ Notes:
 
 ### Step 5 — AI: menu from a photo, the voice, the AI waiter
 Notes:
+- `ai-section.tsx` (dark, `#ai`), `ai-showcase.tsx`: three tabs (`role="tab"`, arrows move,
+  each with its description always shown, "● On screen now" / "Watch the demo →", a bar
+  filling under the shown one while they rotate), the phone (`role="tabpanel"`), dots and
+  "Next demo →". Rotation upload 9 s → voice 19 s → waiter 9 s, by `useScenario` paused
+  once a tab, a dot or "Next" is picked; a picked demo plays from its start and loops. On
+  phones (< 640 px) the phone and the cues are left out and the tabs read as a list.
+- `menu-scan-demo.tsx`: viewfinder corners, the printed Armenian menu (warm paper, serif,
+  dotted leaders, round photos) lit row by row, the beam sweeping twice, four steps
+  (spinner → ✓), the meter; at 4 s the finished menu rises piece by piece (head, category
+  bar, categories, dishes), a shine crosses it, the toast "✨ Menu ready in 4 seconds";
+  at 6.3 s it scrolls to its second category; the category bar follows the scroll and
+  scrolls when pressed.
+- `voice-edit-demo.tsx`: the owner's request appears word by word (260 ms a word), the
+  AI's dish card with its ingredients, the gluten question with "Yes / No", the "yes"
+  (380 ms a word), a 2 s pause, then the menu with lula kebab arriving (spring) and its
+  labels popping; the microphone's halo and level bars while listening. Its steps are
+  built from the word counts of the page's language.
+- `ai-waiter-demo.tsx`: the French chat, its pieces coming in one after another.
+- `ai-phone-parts.tsx` (bar, chip, a dish's row), `ai-demo-content.ts` (the printed menu,
+  the chat, photos and prices), `section-parts.tsx` (`Eyebrow`, `SectionTitle`, `Lede`:
+  one size for every section title, as the mock-up's last pass). `menulabs.css`: the page
+  rhythm (`--section-space`, `--head-space`), the AI palette and shadows, keyframes for
+  the beam, the halo and the voice level. Photo `chefs-special.webp` (lula kebab).
+  Dependency `lucide-react` 1.70 (camera, microphone; the waiter is drawn by hand).
+- `use-scenario.ts`: `paused`; each step is now timed from the round's start
+  (`Date.now()`), so a late timer never delays the next — found by the voice demo's
+  thirteen word steps drifting in tests.
+- The first screen took the mock-up's final sizes: headline `clamp(32px, 4.6vw, 54px)`,
+  padding `clamp(40px, 6vw, 80px)` / `clamp(48px, 6vw, 80px)`.
+- Tests: `ai-showcase` (three features with descriptions; rotation 9 s then 19 s; a pick
+  stops it; arrows; "Next" and the dots; Armenian), `menu-scan-demo` (rows lit one by
+  one, steps; the finished menu in en, ru, hy with plural counts), `voice-edit-demo`
+  (words, card, question, answer, the new dish with "Contains gluten", "3 dishes"; ru),
+  `ai-waiter-demo`, `use-scenario` (a late step does not delay the next),
+  `landing-texts` (no dash in the demos' own content either). A shared
+  `tests/support/advance-demo.ts`. partners 138 green; lint clean; src and tests
+  type-check (temporary tsconfig). Not built: the developer's dev server is running and
+  a build in the same `.next` broke its cache in step 4 of 8.
+- Developer's review of step 5 of 8 (2026-11-22), checked on screenshots of the running
+  page (headless Chrome driven over its debugging protocol, at chosen moments):
+  - the language sheet's list squashed its rows while filtering (height animated with
+    padding left): now `mode="popLayout"` — a row that no longer matches fades out of
+    the flow, the rest glide up;
+  - the waiter's notice covered the phone's search field and order button: the phone
+    sits at the column's left, the ticket (220 px) and the notice (230 px) at its right;
+    under 520 px they stack under the phone;
+  - the Armenian headline ran to six lines: `h1:lang(hy)` a step smaller
+    (`clamp(28px, 3.8vw, 46px)`); the eyebrow's lines no longer overlap when it wraps;
+  - the AI phone's dark case was lost on the dark section: a light titanium-like case
+    (`--phone-case-light` → `--phone-case-dark`);
+  - the AI screens' top bar wrapped and its chip broke in two: one line, the title
+    truncated, the chip never wrapping; shorter Armenian bar, chip and step texts; the
+    scan steps a size smaller;
+  - the voice demo no longer types word by word: each line comes in whole; the owner's
+    request and "yes" are voice messages as a messenger shows them — play button, a wave
+    filling as it plays, the length (0:08, 0:02) — with what was said written under them.
+    Fixed steps (2.6 s request, 3.6 s card, 5.6 s question, 9.3 s answer, 11.3 s menu).
+  - the toast "Menu ready in 4 seconds" was cut at the phone's sides (one line, wider
+    than the Armenian screen): it may wrap within the screen, sits above "Publish"
+    rather than over the restaurant's name, and its Armenian text is shorter.
+  - the printed menu looked unreal (a bare card on a dark box): it is a burgundy leather
+    folder with a gold line, a cream page with its own fine gold frame and a ribbon,
+    lying on a wooden table; the camera's corners are white, the scan line stays green.
+    Its colours are the variant's (`--table-*`, `--cover-*`, `--gold`, `--shadow-book`,
+    `--shadow-page`). The developer could not tell the cover from the table: the table
+    is now light oak, the cover a deeper burgundy, a little wider, with a light edge.
 
 ### Step 6 — Marketing and staff
 Notes:
+- `marketing-section.tsx` (tint, `#marketing`): head, the dark featured card "An AI
+  waiter that sells better" (radial night glow, the waiter icon, its chat and "+ Gata ·
+  900 ֏"), four cards (referral link, AI bonuses, own guest base, always in touch; lucide
+  `Link2`, `Gift`, `UserPlus`, `Send`), each with its outcome; 3 columns from 980 px, 2
+  from 621 px, 1 under.
+- `staff-section.tsx` (dark, `#staff`) with `kitchen-scene.tsx`: the kitchen screen in a
+  light bezel (stations Grill, Bar, Cold kitchen; ticking timers, the late order in red;
+  the stop list; the cook's voice bar) and the waiter's phone in the same light case; a
+  17 s round — a call (1 s), "Khorovats for table 4 is ready" said (4.2 s), table 4 ready
+  and flashing (5.9 s), "We're out of tan" (8.4 s), tan on the stop list (9.8 s), the bill
+  (12.6 s); each arrives on the phone as a notice, newest on top (Motion `layout`,
+  `popLayout`, springs), four at most. What the cook says appears whole. The four
+  features under it (lucide `Monitor`, `Bell`, `EyeOff`, `Users`). Under 680 px the cold
+  kitchen, the stop list and the cook's role are left out; under 980 px the phone goes
+  under the screen.
+- Everything the staff see is in the page's language (as the ticket, step 4 of 8).
+- `waiter-icon.tsx` shared by the AI tabs and the featured card. `useScenario` also
+  returns `still` (less movement asked): the timers then do not tick. `menulabs.css`:
+  `.menulabs-dark` moved into `@layer components`, so a gradient utility on the same
+  element wins; new tokens `--night-glow`, `--apricot-deep`, `--scan-green-soft`,
+  `--screen-dark`, `--late`.
+- Tests: `marketing-section` (five cards in order with outcomes; Armenian),
+  `kitchen-scene` (the round's notices newest first, the cook's words, "Ready" twice,
+  tan on the stop list; timers tick; Russian), `staff-section` (the screen, the phone,
+  four features). partners 145 green; lint clean; tests type-check.
+- Developer's review (2026-11-23): an animation must not change its parents' size — the
+  waiter's phone grew with each notice and moved the page. The kitchen screen and the
+  phone have fixed heights (480 px; the phone 420 px under 980 px), the stop list and
+  the stations clip inside, the cook's line is one line. Measured in Chrome at several
+  moments of every demo (first screen, the AI rotation, the kitchen round) on 1280 px and
+  390 px: the page's height never changed (4306 px and 7216 px). The rule is in
+  `react-dev.md` ("An animation never changes the size of what holds it").
 
 ### Step 7 — QR and NFC, comparison, how to start, prices, questions, closing
 Notes:
+- `qr-section.tsx` (`#qr`) with `table-qr-demo.tsx`: three points; the table card (the
+  mark alone, `QRCodeSVG` 168 px in the ink colour through `currentColor`, "Table n",
+  the hint), the NFC disc with its spreading ring, the table number field — what is typed
+  is kept from 1 to 999 (empty or 0 → 1), and the code (Bistro Verde's menu at that
+  table) and the card change at once.
+- `comparison-section.tsx`: eight rows, MenuLabs in a dark column with rounded ends
+  against usual solutions; the table scrolls inside its own box under 620 px.
+- `start-steps-section.tsx`: three numbered cards. `pricing-section.tsx` (`#prices`):
+  "Every feature 0 ֏ forever" with eight free features (lucide icons), and the dark "Pay
+  only for AI from 999 ֏" with `ai-balance-demo.tsx` — once seen, the bar fills to 80%,
+  the balance counts down 899 → 200 ֏ (35 ֏ every 75 ms, as the mock-up), the top-up
+  notice arrives at 2.1 s; its place is kept from the start (opacity), so nothing moves —
+  and the three steps. `questions-section.tsx`: seven `details`, the first open.
+  `closing-section.tsx` (dark): one line, "Start free".
+- `MenulabsLogo` takes `word={false}` (the mark alone) and `onDark`.
+- The balance counts with React state, not a Motion value: a Motion value drawn as text
+  does not update in jsdom, so it could not be tested.
+- Page height measured while every demo plays: 9544 px at 1280 px, 14415 px at 390 px,
+  unchanged.
+- Tests: `table-qr-demo` (code and card follow the number; 1 to 999; Armenian),
+  `pricing-section` (0 ֏ and from 999 ֏, eight features and three steps, two "Start
+  free"; 899 → 200 ֏ and the notice; Armenian), `closing-sections` (QR's points and
+  `#qr`, eight comparison rows, three steps in Russian, seven questions with the first
+  open), `hero-section` (the closing call opens sign-up). partners 158 green; lint clean;
+  tests type-check.
 
 ### Step 8 — The whole page on three screens and in three languages
 Notes:
+- Checked in headless Chrome over its debugging protocol (scratchpad `shooter/check.mjs`)
+  at 390, 768 and 1280 px in hy, en and ru: no horizontal scroll
+  (`scrollWidth = clientWidth`) and no element past the screen's edge outside a box that
+  clips or scrolls it, in all nine. Full-page shots read by eye.
+- Fixed: on one column (< 900 px) the first screen's scene is centred, 560 px at most —
+  on a tablet the phone sat left and the ticket and notice far right; the cart's sum no
+  longer breaks over two lines in Armenian (one line, 13 px).
+- The developer asked for every question open by default (2026-11-23): all seven
+  `details` are `open`; the test checks all seven.
+- The header's links reach their sections: `#ai`, `#marketing`, `#staff`, `#qr`,
+  `#prices` (tested in the landing and the sections' tests).
+- The Armenian texts, side by side with the Russian, are listed for the developer's
+  reading in the scratchpad (`armenian-review.md`, 265 texts); AC8's second half waits on
+  that reading.
+- partners 158 green; lint clean.
 
 ## Deviations
 - Step 2 of 8: the palette and the theme's variables are set on `:root:has(.menulabs-landing)`,
@@ -178,10 +316,42 @@ Notes:
   header's "Sign in" needs before the dialog exists).
 - Step 2 of 8: the footer reads "© MenuLabs" (spec FR34), not the mock-up's "© Ереван".
 - Step 4 of 8: the demo's own content — the guest's menu in Armenian and French, the
-  language sheet, the kitchen's ticket in Russian — is constants in
-  `menu-language-demo-content.ts`, not translation keys: it is what the demo shows,
-  whatever the page's language. The texts around it (the notice, "+ 100 languages", the
-  label) are translated.
+  language sheet — is constants in `menu-language-demo-content.ts`, not translation keys:
+  it is what the demo shows, whatever the page's language. The texts around it (the
+  notice, "+ 100 languages", the label) are translated.
+- Step 5 of 8: what the owner sees and says in the AI demos — the finished menu, the
+  scan steps, the voice conversation, the new dish — is in the page's language, not the
+  mock-up's Russian, after the developer's remark on the ticket (2026-11-22). The guest's
+  side stays the guest's: the printed menu in Armenian, the AI waiter's phone wholly in
+  French (its title, chips and field too, which the mock-up had in Russian).
+- Step 6 of 8: "↑ Fewer mistakes" (the mock-up's "↑ Меньше ошибок") reads as a
+  contradiction; it is "↓" in all three languages. The developer caught a literal
+  Armenian "↑ Միջին հաշիվ" (2026-11-22): the Armenian outcomes and the marketing lede
+  were reworded ("↑ Ավելի մեծ պատվերներ", "↑ Կրկնվող այցեր" — "Կրկնակի" meant "double",
+  "↑ Սեփական հյուրեր"). The Armenian is a translation and is read by the developer in
+  step 8 of 8 (AC8).
+- Step 8 of 8: the developer took out the AI price card's top-up notice ("80% of the
+  AI balance used… Top up", 2026-11-23: it looked odd). The bar and the count down stay;
+  so does the third step's "a notice at 80%" and the questions' answer about it. Its
+  texts and `--shadow-notice` are gone; the test checks it is not there.
+- Step 8 of 8 — a new pricing model, the developer's (2026-11-23), unlike the mock-up's
+  and the roadmap's "everything free, pay only for AI": the platform (menu, orders,
+  kitchen, marketing) free for 3 months, then 9 999 ֏ a month; AI paid apart from day
+  one — the owner sets a limit from 999 ֏ and pays only what AI used, never more; at the
+  limit the AI waiter hides from guests until a new limit, the rest works as usual. On
+  the page: the prices' title "3 months free. Then one simple plan.", its lede, the
+  first card "Platform" (not "Every feature": AI is not in it) with "3 months · 0 ֏ ·
+  then 9 999 ֏ a month", the AI card "AI on your own limit · from 999 ֏" with three
+  steps; the balance meter and its 80% mark are gone (`ai-balance-demo.tsx` deleted);
+  the questions about the price and the limit rewritten, the one about refunding the
+  balance removed (six questions). The AI card's button reads "Try MenuLabs", not "Start
+  free" (AI is paid from day one). The roadmap's goal line, items 16 and 17 and a
+  decision note were updated to the new model, the developer agreeing.
+- Step 4 of 8, after verification: the kitchen's ticket was in Russian on every page, as
+  the mock-up; the developer saw Russian on the Armenian page (2026-11-22), so the ticket
+  is in the page's language and the notice says the kitchen sees it in that language
+  ("…the kitchen sees it in English"). Test: the ticket's station and first line in hy
+  and ru.
 - Step 4 of 8: the cart says "4 100 ֏", not the mock-up's "3 800 ֏" — khorovats 3 200 and
   gata 900, as the ticket lists.
 

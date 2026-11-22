@@ -14,7 +14,6 @@ import {
   restaurantName,
   sheetLanguages,
   tableName,
-  ticket,
   typedSearches,
   type MenuText,
 } from './menu-language-demo-content';
@@ -44,7 +43,7 @@ const settle = { type: 'spring', stiffness: 320, damping: 32 } as const;
 /**
  * The first screen's demo (SPEC-0002, FR34; the mock-up): a guest's menu in Armenian, the
  * language sheet searched for French, the same menu turning French row by row, the order,
- * and the kitchen's ticket in Russian with the waiter's notice.
+ * and the kitchen's ticket in the page's language with the waiter's notice.
  */
 export function MenuLanguageDemo() {
   const translate = useTranslations('landing.hero');
@@ -71,13 +70,13 @@ export function MenuLanguageDemo() {
         ref={ref}
         role="img"
         aria-label={translate('stageLabel')}
-        className="relative min-h-[560px] min-w-0 max-[520px]:min-h-[640px]"
+        className="relative min-h-[580px] min-w-0 max-[899px]:mx-auto max-[899px]:w-full max-[899px]:max-w-[560px] max-[520px]:flex max-[520px]:min-h-0 max-[520px]:flex-col max-[520px]:items-center max-[520px]:gap-4"
       >
         <div
           aria-hidden="true"
           className="absolute inset-[8%_4%_10%_14%] rounded-[40px] bg-[radial-gradient(60%_60%_at_30%_30%,var(--apricot-soft),transparent_70%),radial-gradient(50%_50%_at_80%_70%,var(--pomegranate-soft),transparent_70%)]"
         />
-        <div className="relative z-[2] ml-[4%] w-[300px] max-w-full rounded-[42px] bg-(--ink) p-2.5 shadow-(--shadow-phone) max-[520px]:mx-auto">
+        <div className="relative z-[2] w-[300px] max-w-full rounded-[42px] bg-(--ink) p-2.5 shadow-(--shadow-phone)">
           <div className="relative flex h-[560px] flex-col overflow-hidden rounded-[33px] bg-(--paper)">
             <div className="grid gap-1 border-b border-(--line) px-4 pt-3.5 pb-2.5">
               <small className="flex items-center justify-between text-xs font-semibold text-(--ink-soft)">
@@ -148,8 +147,10 @@ export function MenuLanguageDemo() {
                 </div>
               ))}
             </div>
-            <div className="mx-3 mb-3 flex items-center justify-between gap-2.5 rounded-2xl bg-(--ink) px-3.5 py-3 text-sm leading-tight font-bold text-(--paper)">
-              <Swapped text={cartSummary} language={language} />
+            <div className="mx-3 mb-3 flex items-center justify-between gap-2 rounded-2xl bg-(--ink) px-3 py-3 text-[13px] leading-tight font-bold text-(--paper)">
+              <span className="whitespace-nowrap">
+                <Swapped text={cartSummary} language={language} />
+              </span>
               <span
                 className={`rounded-[10px] px-3 py-[9px] whitespace-nowrap transition-colors duration-300 ${
                   ordered ? 'bg-(--mint)' : 'bg-(--pomegranate)'
@@ -189,16 +190,18 @@ export function MenuLanguageDemo() {
                     <i className="h-[18px] w-0.5 animate-[menulabs-blink_1s_infinite] bg-(--pomegranate)" />
                   </div>
                   <ul className="m-0 grid list-none gap-1 p-0">
-                    <AnimatePresence initial={false}>
+                    {/* A language that no longer matches fades out of the flow at once,
+                        and the ones left glide up into its place. */}
+                    <AnimatePresence initial={false} mode="popLayout">
                       {shownLanguages.map((sheetLanguage) => (
                         <motion.li
                           key={sheetLanguage.name}
                           layout
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
+                          initial={{ opacity: 0, scale: 0.96 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.96 }}
                           transition={settle}
-                          className={`overflow-hidden rounded-[10px] px-2.5 py-[9px] text-sm font-semibold transition-colors duration-300 ${
+                          className={`rounded-[10px] px-2.5 py-[9px] text-sm font-semibold transition-colors duration-300 ${
                             reached('picked') &&
                             sheetLanguage.name === 'Français'
                               ? 'bg-(--ink) text-(--paper)'
@@ -225,17 +228,17 @@ export function MenuLanguageDemo() {
           initial={round === 0 && !ordered ? false : { y: -30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.9, ease: 'easeOut' }}
-          className="absolute top-10 right-0 z-[3] w-[230px] rounded-t-md bg-(--paper) px-4 pt-4 pb-3.5 font-mono text-[12.5px] leading-normal text-(--ink) shadow-(--shadow-soft) after:absolute after:inset-x-0 after:-bottom-2 after:h-2 after:bg-[radial-gradient(circle_at_8px_0,var(--paper)_6px,transparent_6.5px)] after:bg-size-[16px_8px] after:bg-repeat-x after:content-[''] max-[520px]:top-auto max-[520px]:bottom-[120px] max-[520px]:w-[200px]"
+          className="absolute top-10 right-0 z-[3] w-[220px] rounded-t-md bg-(--paper) px-4 pt-4 pb-3.5 font-mono text-[12.5px] leading-normal text-(--ink) shadow-(--shadow-soft) after:absolute after:inset-x-0 after:-bottom-2 after:h-2 after:bg-[radial-gradient(circle_at_8px_0,var(--paper)_6px,transparent_6.5px)] after:bg-size-[16px_8px] after:bg-repeat-x after:content-[''] max-[520px]:static max-[520px]:w-full max-[520px]:max-w-[300px]"
         >
           <div className="mb-1.5 flex justify-between border-b border-dashed border-(--ink-soft) pb-1.5 font-bold">
-            <span>{ticket.order(orderNumber)}</span>
-            <span>{ticket.table}</span>
+            <span>{translate('ticketOrder', { number: orderNumber })}</span>
+            <span>{translate('ticketTable')}</span>
           </div>
           <span className="mb-1 inline-block rounded bg-(--ink) px-1.5 py-px font-bold text-(--paper)">
-            {ticket.station}
+            {translate('ticketStation')}
           </span>
           <ul className="m-0 list-none p-0">
-            {ticket.lines.map((line) => (
+            {(translate.raw('ticketLines') as string[]).map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>
@@ -248,7 +251,7 @@ export function MenuLanguageDemo() {
           }
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', stiffness: 420, damping: 18 }}
-          className="absolute right-[6%] bottom-[46px] z-[4] flex w-[260px] max-w-[80%] items-center gap-2.5 rounded-2xl border border-(--line) bg-(--paper) px-3.5 py-3 shadow-(--shadow-soft) max-[520px]:inset-x-0 max-[520px]:bottom-2 max-[520px]:mx-auto"
+          className="absolute right-0 bottom-[72px] z-[4] flex w-[230px] items-center gap-2.5 rounded-2xl border border-(--line) bg-(--paper) px-3.5 py-3 shadow-(--shadow-soft) max-[520px]:static max-[520px]:w-full max-[520px]:max-w-[300px]"
         >
           <span
             aria-hidden="true"

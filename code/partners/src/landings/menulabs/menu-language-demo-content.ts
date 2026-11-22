@@ -6,8 +6,9 @@ import porkBarbecue from './photos/pork-barbecue.webp';
 
 /*
  * What the first screen's demo shows (SPEC-0002, FR34; the mock-up). It is the demo's
- * content, not the page's texts: a guest's menu in Armenian and then in French, and the
- * kitchen's ticket in Russian, the same whatever language the page is read in.
+ * content, not the page's texts: a guest's menu in Armenian and then in French, the same
+ * whatever language the page is read in. The kitchen's ticket is in the page's language —
+ * the kitchen reads its own (developer, 2026-11-22).
  */
 
 /** A text of the guest's menu, in the two languages the demo shows it in. */
@@ -87,14 +88,6 @@ export const sheetLanguages: { name: string; searchedBy: string }[] = [
 
 /** What the guest types to find French, letter by letter. */
 export const typedSearches = ['f', 'fr', 'fra'] as const;
-
-/** The kitchen's ticket, in the kitchen's language. */
-export const ticket = {
-  order: (number: number) => `Заказ №${number}`,
-  table: 'Стол 7',
-  station: 'КУХНЯ',
-  lines: ['1× Хоровац', '1× Гата'],
-};
 
 /** The first order's number; each round's order is the next one. */
 export const firstOrderNumber = 215;

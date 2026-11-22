@@ -8,8 +8,8 @@ its spec, story or ADR — this page only says what comes next and where it stan
 ## Current goal: start selling
 
 Restaurants can join through the MenuLabs partner, manage their menu, and guests can open
-that menu by QR code or NFC tap ([PRD](PRD.md)) — every feature free, paying only for the AI
-they use.
+that menu by QR code or NFC tap ([PRD](PRD.md)) — the platform free for 3 months, then
+9 999 AMD a month, and AI paid apart, only as used, up to a limit the restaurant sets.
 
 ## Order of work
 
@@ -27,8 +27,8 @@ the order below (items 13–21 added, 6 and 9 widened).
 | 6 | Menu translation by AI — 100+ languages | Dish and category texts translated into any language; the guest picks one from a searchable list. Was Armenian, English and Russian: the PRD and SPEC-0002 (FR8, FR17) change with it | `/spec` | Not started | — |
 | 15 | QR codes for tables | A code per table, a printable table card; the order knows its table | `/spec` | Not started | — |
 | 9 | Kitchen screen and printing | A screen per station with timers, "ready" and the stop-list; orders printed on small kitchen printers. Was printing alone | `/architecture` — how a web app prints — then `/spec` | Not started | — |
-| 16 | Notifications | To staff: a new order, a waiter call, the bill, "ready", the stop-list; to the owner: the AI balance at 80% | `/architecture` | Not started | — |
-| 17 | AI balance and payment | Every feature free; AI paid from a balance topped up from 999 AMD, charged only as used, a notice at 80%, the unused rest refundable. Replaces a subscription | `/architecture` — the payment provider | Not started | — |
+| 16 | Notifications | To staff: a new order, a waiter call, the bill, "ready", the stop-list | `/architecture` | Not started | — |
+| 17 | Subscription, AI limit and payment | The platform free for 3 months, then 9 999 AMD a month; AI paid apart from day one: the restaurant sets a limit from 999 AMD and pays only what AI used, never more; at the limit the AI waiter is hidden from guests until a new limit | `/architecture` — the payment provider | Not started | — |
 | 18 | AI waiter | Answers guests in their language, tells each dish's story, offers first what the restaurant wants to sell | `/spec` | Not started | — |
 | 19 | Voice management | The owner and the cook by voice: add a dish, change a price, hide one, "tan is finished" | `/architecture` — voice — then `/spec` | Not started | — |
 | 5 | Ingredients and their attributes | Optional ingredients per dish; attributes such as allergens and diet, suggested by AI when an ingredient is added; guests see them on the dish | `/spec`, after item 13 | Not started | — |
@@ -52,8 +52,13 @@ _None._
   [mock-up](https://claude.ai/artifact/6n2MJXS8C3YE1FA1GCbCN2) — sells AI (menu from a photo,
   voice management, an AI waiter in 100+ languages), marketing (guest base, referral
   bonuses, AI promotions, newsletters), the kitchen screen and notifications, QR and NFC,
-  and pricing with every feature free and AI paid from a balance. The items above follow
-  it. The PRD still names three languages and no AI billing or marketing — to be updated.
+  and pricing. The items above follow it. The PRD still names three languages and no AI
+  billing or marketing — to be updated.
+
+- **Pricing changed while building the partner's page** (2026-11-23): not "every feature
+  free, AI from a balance" but the platform free for 3 months, then 9 999 AMD a month,
+  and AI on a limit the restaurant sets (from 999 AMD, paid only as used, never more; no
+  80% notice, no balance to refund). Items 16 and 17 follow it (developer, ML-0021).
 
 - **Module boundaries and API paths before categories and dishes** (2026-11-15):
   planning ML-0016 paused for plain and management modules

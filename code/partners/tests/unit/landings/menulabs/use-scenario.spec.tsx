@@ -45,6 +45,20 @@ describe('useScenario', () => {
     expect(result.current.round).toBe(1);
   });
 
+  // A step that comes late does not push the next one later: each is timed from the
+  // round's start.
+  it('keeps every step at its own time when one comes late', () => {
+    const { result } = renderHook(() => useScenario<Step>(steps, 4000));
+    onPage(result.current);
+
+    // One long wait: "second" at 1 000 ms is drawn only when it ends, at 2 500 ms.
+    act(() => vi.advanceTimersByTime(2500));
+    expect(result.current.step).toBe('second');
+    // "third" was due at 2 500 ms, so it comes at once, not 1 500 ms from now.
+    act(() => vi.advanceTimersByTime(0));
+    expect(result.current.step).toBe('third');
+  });
+
   it('waits while the demo is off screen, and goes on from there', () => {
     let reportOnScreen: (onScreen: boolean) => void = () => undefined;
     vi.stubGlobal(

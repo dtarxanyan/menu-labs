@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MenulabsLanding } from '@/landings/menulabs/menulabs-landing';
 import {
@@ -38,7 +38,8 @@ describe('the first screen', () => {
 
     await userEvent
       .setup()
-      .click(screen.getByRole('button', { name: 'Start free' }));
+      // The first screen's own: the page has one in each card of prices and at the end.
+      .click(screen.getAllByRole('button', { name: 'Start free' })[0]);
 
     expect(
       await screen.findByRole('dialog', { name: 'Sign up your restaurant' }),
@@ -51,5 +52,21 @@ describe('the first screen', () => {
     expect(
       screen.getByRole('link', { name: 'Посмотреть, как работает' }),
     ).toHaveAttribute('href', '#ai');
+  });
+
+  // AC2 — the closing call opens sign-up as well
+  it('opens sign-up from the closing call too', async () => {
+    renderLanding('en');
+    const closing = screen.getByRole('region', {
+      name: 'Let your menu work for you today',
+    });
+
+    await userEvent
+      .setup()
+      .click(within(closing).getByRole('button', { name: 'Start free' }));
+
+    expect(
+      await screen.findByRole('dialog', { name: 'Sign up your restaurant' }),
+    ).toBeInTheDocument();
   });
 });

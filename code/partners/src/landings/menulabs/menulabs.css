@@ -37,11 +37,13 @@
   --pomegranate-soft: #fde3e7;
   --apricot: #f6a13a;
   --apricot-soft: #fff1de;
+  --apricot-deep: #b2620a;
   --mint: #138a66;
   --mint-soft: #e2f5ee;
   --night: #1d1433;
   --night-raised: #2a2045;
   --night-line: #3b305a;
+  --night-glow: #3a2a5c;
   --on-night: #f4f0fb;
   --on-night-soft: #b7add0;
   --on-pomegranate: #ffffff;
@@ -50,6 +52,40 @@
   --shadow-phone: 0 30px 60px -20px rgb(29 20 51 / 45%);
   --shadow-sheet: 0 -20px 40px -10px rgb(29 20 51 / 35%);
   --shadow-cta: 0 10px 24px -10px rgb(215 38 61 / 70%);
+  --shadow-table: 0 30px 40px rgb(29 20 51 / 12%);
+  --shadow-dark-card: 0 30px 60px -30px rgb(29 20 51 / 60%);
+  --shadow-ai-phone:
+    0 40px 80px -30px rgb(0 0 0 / 70%), 0 0 0 1px var(--night-line);
+  --shadow-beam: 0 0 18px 6px rgb(126 224 184 / 55%);
+  --shadow-paper: 0 10px 24px -10px rgb(0 0 0 / 60%);
+  --shadow-toast: 0 10px 24px -10px rgb(19 138 102 / 70%);
+  /* The AI section: the phone's case, the camera's green, the printed menu's paper. */
+  /* A light, titanium-like case: it must stand out on the dark section. */
+  --phone-case-light: #ece8f4;
+  --phone-case-dark: #a39cb8;
+  --ai-glow: rgb(215 38 61 / 35%);
+  --scan-green: #7ee0b8;
+  --scan-green-soft: rgb(126 224 184 / 25%);
+  /* The kitchen screen: its dark glass, and the red of an order waiting too long. */
+  --screen-dark: #0f0a1c;
+  --late: #ff8a98;
+  --paper-card: #fbf4e6;
+  /* The printed menu as it lies on the table: a wooden table, a burgundy leather
+     folder, gold for its lines and ribbon. */
+  --table-light: #e2c9a4;
+  --table-dark: #c49a6c;
+  --table-grain: rgb(120 80 40 / 7%);
+  --cover-light: #8a1c2c;
+  --cover-dark: #4a0d17;
+  --cover-edge: rgb(255 255 255 / 18%);
+  --gold: #c9a45c;
+  --shadow-book: 0 16px 28px -12px rgb(0 0 0 / 75%), 0 2px 4px rgb(0 0 0 / 35%);
+  --shadow-page: inset 0 0 14px rgb(120 90 50 / 22%);
+  --paper-ink: #3b2f25;
+  --paper-ink-soft: #8a6a48;
+  --paper-line: #d9c6a5;
+  --shine: rgb(255 255 255 / 75%);
+  --ingredient: #8a4a00;
 
   --font-display:
     'Unbounded', 'Noto Sans Armenian', 'Manrope', system-ui, sans-serif;
@@ -83,6 +119,10 @@
 }
 
 .menulabs-landing {
+  /* One rhythm for the whole page: the same space around every section, and under every
+     section's head (the mock-up's last pass). */
+  --section-space: clamp(72px, 9vw, 120px);
+  --head-space: clamp(36px, 4.5vw, 56px);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
@@ -93,17 +133,73 @@
   letter-spacing: -0.01em;
 }
 
-/* A dark section sets the dark values of the same variables for itself. */
-.menulabs-dark {
-  --background: var(--night);
-  --foreground: var(--on-night);
-  --card: var(--night-raised);
-  --card-foreground: var(--on-night);
-  --muted: var(--night-raised);
-  --muted-foreground: var(--on-night-soft);
-  --border: var(--night-line);
-  background: var(--night);
-  color: var(--on-night);
+/* Armenian words run longer, and Noto Sans Armenian is wider than Unbounded: the
+   headline a step smaller, so it keeps to four lines or so. */
+.menulabs-landing h1:lang(hy) {
+  font-size: clamp(28px, 3.8vw, 46px);
+}
+
+/* A dark section sets the dark values of the same variables for itself. In the
+   components layer, so a utility on the same element (a gradient) still wins. */
+@layer components {
+  .menulabs-dark {
+    --background: var(--night);
+    --foreground: var(--on-night);
+    --card: var(--night-raised);
+    --card-foreground: var(--on-night);
+    --muted: var(--night-raised);
+    --muted-foreground: var(--on-night-soft);
+    --border: var(--night-line);
+    background: var(--night);
+    color: var(--on-night);
+  }
+}
+
+/* The camera's line sweeping the printed menu, twice. */
+@keyframes menulabs-beam {
+  from {
+    top: 6%;
+    opacity: 1;
+  }
+  to {
+    top: 92%;
+    opacity: 1;
+  }
+}
+
+/* Rings around the microphone while it listens. */
+@keyframes menulabs-halo {
+  from {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+/* The voice's level, bar by bar. */
+@keyframes menulabs-level {
+  0%,
+  100% {
+    height: 6px;
+  }
+  50% {
+    height: 30px;
+  }
+}
+
+/* The NFC tag's ring, spreading as a phone comes near. */
+@keyframes menulabs-ripple {
+  from {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.15);
+    opacity: 0;
+  }
 }
 
 /* A text field's cursor, in the demos. */

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { JoinButton } from './join-state';
 import { MenuLanguageDemo } from './menu-language-demo';
 import { PageWidth } from './page-width';
+import { Eyebrow } from './section-parts';
 
 /** The phrase of a text the page shows in red, as the mock-up does. */
 function accent(chunks: ReactNode) {
@@ -17,13 +18,11 @@ function accent(chunks: ReactNode) {
 export function HeroSection() {
   const translate = useTranslations('landing.hero');
   return (
-    <section className="overflow-hidden pt-[clamp(40px,7vw,88px)] pb-10">
+    <section className="overflow-hidden pt-[clamp(40px,6vw,80px)] pb-[clamp(48px,6vw,80px)]">
       <PageWidth className="grid items-center gap-12 min-[900px]:grid-cols-[1.02fr_1fr]">
         <div className="grid min-w-0 gap-[22px]">
-          <span className="text-xs leading-none font-bold tracking-[0.12em] text-(--pomegranate) uppercase">
-            {translate('eyebrow')}
-          </span>
-          <h1 className="text-[clamp(30px,4.4vw,52px)] leading-[1.08] font-extrabold">
+          <Eyebrow>{translate('eyebrow')}</Eyebrow>
+          <h1 className="text-[clamp(32px,4.6vw,54px)] leading-[1.06] font-extrabold tracking-[-0.02em]">
             {translate.rich('title', { accent })}
           </h1>
           <p className="max-w-[60ch] text-lg text-(--ink-soft)">

@@ -3,7 +3,16 @@ import { JoinDialog } from './join-dialog';
 import { JoinStateProvider } from './join-state';
 import { LandingFooter } from './landing-footer';
 import { LandingHeader } from './landing-header';
+import { AiSection } from './ai-section';
 import { HeroSection } from './hero-section';
+import { MarketingSection } from './marketing-section';
+import { StaffSection } from './staff-section';
+import { QrSection } from './qr-section';
+import { ComparisonSection } from './comparison-section';
+import { StartStepsSection } from './start-steps-section';
+import { PricingSection } from './pricing-section';
+import { QuestionsSection } from './questions-section';
+import { ClosingSection } from './closing-section';
 import './menulabs.css';
 
 /**
@@ -20,6 +29,15 @@ export function MenulabsLanding({
         <LandingHeader />
         <main>
           <HeroSection />
+          <AiSection />
+          <MarketingSection />
+          <StaffSection />
+          <QrSection />
+          <ComparisonSection />
+          <StartStepsSection />
+          <PricingSection />
+          <QuestionsSection />
+          <ClosingSection />
         </main>
         <LandingFooter partnerName={partnerName} />
       </div>
