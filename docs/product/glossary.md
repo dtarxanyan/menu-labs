@@ -8,6 +8,8 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **Domain** — a web address (hostname), such as `menulabs.com`, that a Partner is reached on. Not the business-logic sense of the word.
 - **Slug** — a short name in an address: `demo` in `demo.menulabs.com` for a Restaurant, `main` in `/menu/main` for a Menu.
 - **Restaurant address** — a Restaurant's own web address: its Slug under its Partner's Domain, such as `demo.menulabs.com`. Not the Partner's Domain itself.
+- **Restaurant's home page** — the page at a Restaurant address's root that lists its published Menus. Not the Partner's page.
+- **Demo Restaurant** — the Restaurant the seed creates for local work and demos. Not a real customer.
 - **Position** — a kitchen station (e.g. hot dishes) that receives its part of an order.
 - **Sort order** — an item's place among its siblings: a Menu among the Restaurant's Menus, a Category in a Menu, a Dish in a Category. Differs from Position, which is a kitchen station.
 - **Cabinet** — a registered guest's personal account area.
@@ -29,6 +31,7 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **Published** — open to Guests; said of a Restaurant or a Menu. Differs from Hidden, which is said of a Category or a Dish.
 - **Hidden** — switched off for Guests by staff; said of a Category or a Dish. Differs from Published, which is said of a Restaurant or a Menu.
 - **Edit mode** — the Restaurant's guest pages with editing tools turned on, for staff whose Permissions allow it. Not the Admin Interface.
+- **Take out / Put in** — removing a Dish from a Category, or a Category from a Menu, and adding it back; the Dish or Category itself stays. Differs from Delete, which removes it everywhere.
 - **Menu history** — the record of every edit of a Restaurant's Menus, Categories and Dishes: what was done, by whom, when.
 - **Component variant** — one of the looks a kind of page component can take, chosen per Restaurant.
 - **Partner's page** — the landing page at the root of a Partner's domain, where restaurants sign up and staff sign in. Its look is a landing variant of its own, not a Component variant.

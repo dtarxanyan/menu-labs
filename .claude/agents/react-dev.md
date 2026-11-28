@@ -154,7 +154,7 @@ store and no server-state library — the server reads the data while it renders
 guest's choice of view lives in the menu view's state, and in a `menuView` cookie the
 server reads on the next visit.
 
-Still open, for the other apps:
+Still open, for an app not yet built (every app today has its answer above):
 - Local state only (`useState`), or a global store (Redux, Zustand, Jotai)?
 - If global store — what goes in it vs. local state?
 - Server state — React Query / SWR, or manual fetch + useState?
@@ -193,7 +193,8 @@ Still open, for the other apps:
   No Server Actions, no route handlers: the API sets the `ssoToken` cookie, and the
   browser must receive it from the API itself, not from the Next server.
 
-Still open, for the other apps:
+Still open, for an app not yet built (every app today calls the API through the SDK as
+above):
 - Is there a centralized API client (e.g. axios instance with base URL + auth header)?
 - Where do API calls live — inside components, in custom hooks, or in a service layer?
 - How are loading and error states handled consistently?
@@ -512,7 +513,8 @@ accepted, 2026-11-10):
 
 Still open:
 - How a branding update is received — API poll, websocket, or manual refresh?
-- The sections, their variants, and how a chosen variant is rendered — the branding spec.
+- Which sections there are and which variants each offers — the branding spec. How a
+  chosen variant is rendered is decided (ML-0018): Styling, `sections/<kind>/`.
 
 ---
 

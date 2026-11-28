@@ -2,7 +2,7 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.15
+version: 1.16
 created: 2026-11-13
 updated: 2026-11-28
 ---
@@ -428,9 +428,13 @@ request and answer shapes are settled in the plan.
 
 ## 14. Open questions
 - Deleting a menu, a category or a dish, and bringing one back, in the restaurant's
-  admin (FR37): which spec and when — decided later (developer, 2026-11-22). Until then
-  the API does it (FR24) and no screen offers it.
-- What `/signup` and `/login`, now gone, answer when an old link or bookmark opens them.
+  admin (FR37): its own work, item 12 of the [roadmap](../product/roadmap.md); its spec is
+  written when that item starts. Until then the API does it (FR24) and no screen offers
+  it.
+
+Closed: `/signup` and `/login`, gone since ML-0021, answer "not found", as any address
+`partners` does not serve; no redirect to `/#signup` and `/#signin` (developer,
+2026-11-28).
 
 Closed: the partner's page's Armenian texts, translated from the mock-up, were read by
 the developer and found right (2026-11-28, ML-0021).
@@ -472,3 +476,4 @@ its staff need them (ML-0018 planning, 2026-11-18).
 | 1.13 | 2026-11-22 | FR34, AC28: the partner's page is the landing page of the agreed mock-up, the variant `menulabs` with its own look (ADR-0030), every section and demo, in three languages with no dashes in its texts, the partner's name in the tab's title and the footer; FR39, AC35–AC37: sign-up and sign-in in a dialog on it, opened on `/#signup` and `/#signin`, no `/signup` and `/login` pages, `pages/links` gives the partner's name; AC38: phone, tablet and computer; §4: putting it online, the features it tells about and choosing a variant are out; §14: two open questions (developer's decisions, ML-0021 planning) |
 | 1.14 | 2026-11-28 | §4: the features the partner's page tells about name "the subscription and the AI limit", not "the AI balance" — the pricing changed while building ML-0021 (developer, 2026-11-23). No requirement changes (review of ML-0021) |
 | 1.15 | 2026-11-28 | FR34: the partner's page follows the developer's decisions made while building ML-0021 where they differ from the mock-up — the prices (platform 3 months free, then 9 999 AMD a month; AI on the restaurant's own limit from 999 AMD, only as used; no balance meter, 80% notice or refund question), staff-facing demo texts and the kitchen's ticket in the page's language, every question open; §14: the Armenian texts' reading closed (developer, 2026-11-28; documentation audit of ML-0021) |
+| 1.16 | 2026-11-28 | §14: the old `/signup` and `/login` answer "not found", no redirect — closed; deleting in the admin points at roadmap item 12. No requirement changes (developer, documentation audit of SPEC-0002) |
