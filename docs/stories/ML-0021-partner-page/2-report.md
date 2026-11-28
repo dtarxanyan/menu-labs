@@ -2,7 +2,7 @@
 story: ML-0021
 spec: SPEC-0002
 started: 2026-11-22
-last_updated: 2026-11-22
+last_updated: 2026-11-28
 ---
 
 # Report: ML-0021 The partner's page
@@ -18,8 +18,8 @@ last_updated: 2026-11-22
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -36,7 +36,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 5 | AI: menu from a photo, the voice, the AI waiter | ✅ | ✅ |
 | 6 | Marketing and staff | ✅ | ✅ |
 | 7 | QR and NFC, comparison, how to start, prices, questions, closing | ✅ | ✅ |
-| 8 | The whole page on three screens and in three languages | ✅ | — |
+| 8 | The whole page on three screens and in three languages | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -300,8 +300,8 @@ Notes:
 - The header's links reach their sections: `#ai`, `#marketing`, `#staff`, `#qr`,
   `#prices` (tested in the landing and the sections' tests).
 - The Armenian texts, side by side with the Russian, are listed for the developer's
-  reading in the scratchpad (`armenian-review.md`, 265 texts); AC8's second half waits on
-  that reading.
+  reading in the scratchpad (`armenian-review.md`, 265 texts); the developer read them
+  and found them right (2026-11-28) — AC8's second half.
 - partners 158 green; lint clean.
 
 ## Deviations
