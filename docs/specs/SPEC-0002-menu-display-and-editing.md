@@ -2,7 +2,7 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.14
+version: 1.15
 created: 2026-11-13
 updated: 2026-11-28
 ---
@@ -242,6 +242,13 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
   comparison, how to start, prices, questions and the closing call.
   - In Armenian, English and Russian, Armenian on a first visit, the choice kept (FR17).
     The texts are the mock-up's, in the three languages, with no dashes in them.
+  - Where the developer decided otherwise while building it (ML-0021), the page follows
+    the decision, not the mock-up: the prices are the developer's model of 2026-11-23 —
+    the platform free for 3 months, then 9 999 AMD a month; AI paid apart, from day one,
+    up to a limit the restaurant sets from 999 AMD and only as used — with no AI balance
+    meter, no 80% notice and no question about refunding a balance; the kitchen's ticket
+    and whatever the restaurant's staff see in the demos are in the page's language;
+    every question is open.
   - The partner's name, from `GET /api/pages/links`, is the browser tab's title and in the
     footer ("© <name>"); the logo and the texts belong to the variant.
   - It reads well on a phone, a tablet and a computer.
@@ -424,8 +431,9 @@ request and answer shapes are settled in the plan.
   admin (FR37): which spec and when — decided later (developer, 2026-11-22). Until then
   the API does it (FR24) and no screen offers it.
 - What `/signup` and `/login`, now gone, answer when an old link or bookmark opens them.
-- The partner's page's Armenian texts are translated from the mock-up and must be read
-  by the developer before its story is finished (FR34).
+
+Closed: the partner's page's Armenian texts, translated from the mock-up, were read by
+the developer and found right (2026-11-28, ML-0021).
 
 Closed: how the 404 page on an address naming no restaurant gets the partner's page
 — `GET /api/pages/links` answers there with the partner's links alone, and every other
@@ -463,3 +471,4 @@ its staff need them (ML-0018 planning, 2026-11-18).
 | 1.12 | 2026-11-22 | §13: the `customers` patterns are no longer listed as undecided — they were decided planning ML-0018 and are in `react-dev.md`. No requirement changes (documentation audit of ML-0020) |
 | 1.13 | 2026-11-22 | FR34, AC28: the partner's page is the landing page of the agreed mock-up, the variant `menulabs` with its own look (ADR-0030), every section and demo, in three languages with no dashes in its texts, the partner's name in the tab's title and the footer; FR39, AC35–AC37: sign-up and sign-in in a dialog on it, opened on `/#signup` and `/#signin`, no `/signup` and `/login` pages, `pages/links` gives the partner's name; AC38: phone, tablet and computer; §4: putting it online, the features it tells about and choosing a variant are out; §14: two open questions (developer's decisions, ML-0021 planning) |
 | 1.14 | 2026-11-28 | §4: the features the partner's page tells about name "the subscription and the AI limit", not "the AI balance" — the pricing changed while building ML-0021 (developer, 2026-11-23). No requirement changes (review of ML-0021) |
+| 1.15 | 2026-11-28 | FR34: the partner's page follows the developer's decisions made while building ML-0021 where they differ from the mock-up — the prices (platform 3 months free, then 9 999 AMD a month; AI on the restaurant's own limit from 999 AMD, only as used; no balance meter, 80% notice or refund question), staff-facing demo texts and the kitchen's ticket in the page's language, every question open; §14: the Armenian texts' reading closed (developer, 2026-11-28; documentation audit of ML-0021) |

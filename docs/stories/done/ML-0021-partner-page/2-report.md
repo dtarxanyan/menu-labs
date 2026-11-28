@@ -21,7 +21,7 @@ last_updated: 2026-11-28
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -367,6 +367,16 @@ Notes:
     and a 3 px blur, only while the landing page is on the document (`--backdrop`).
   - The comment over `pricing-section.spec.tsx`'s first test described the old pricing;
     the comment alone changed. Every acceptance criterion is ticked in `1-plan.md`.
+- Document phase (2026-11-28), docs audit: `react-dev.md` — the partners folders
+  (`landings/`, `server-api-client.ts`), the texts' folders, the exception for a demo's
+  own content (constants beside the demo), how the demos are tested; the PRD's billing
+  (the pricing of 2026-11-23; who bills whom still open); the roadmap's wrong remark
+  about the PRD's languages removed; the glossary's "Partner's page"; SPEC-0002 1.15 —
+  FR34 follows the developer's decisions where they differ from the mock-up, §14's
+  Armenian reading closed.
+- Document phase (2026-11-28): the developer asked for the older `admin` type error to be
+  fixed in this story — one line of `home-screen.spec.tsx` (no `restaurant: null`). Not a
+  step of the plan.
 - Review (2026-11-28), 12 findings, all fixed with the developer's agreement:
   - HIGH: `use-scenario.ts` rushed through every missed step and round after a tab in the
     background or a laptop asleep — a step later than 1 s now restarts the clock from
@@ -404,16 +414,16 @@ Notes:
   checked it with a script driving headless Chrome (390, 768, 1280 px × hy, en, ru: no
   horizontal scroll, no element past the edge) kept in the session's scratchpad, which
   has since been cleared; nothing in the project runs it, and jsdom has no layout to
-  test it in. An implementation gap of step 8 of 8 — the developer decides where it
-  goes. Also seen: the comment over `pricing-section.spec.tsx`'s first test still said
+  test it in. An implementation gap of step 8 of 8 — resolved below. Also seen: the comment over `pricing-section.spec.tsx`'s first test still said
   "every feature free, AI paid from a balance" — fixed in the test phase.
 - Resolved (2026-11-28): the developer chose to make AC5 a recorded manual check
   (`/story`); `0-story.md` and the plan's verbatim copy of AC5 changed with it. Test is
   back on.
-- `admin:typecheck` fails on `code/admin/tests/unit/home/home-screen.spec.tsx:119`
-  before this story's changes too (found in step 1 of 8): a test gives `restaurant: null`
-  where the SDK's type allows only a block or none. Not in this plan — the developer
-  decides whether it is fixed here or apart.
+- Resolved (2026-11-28, document phase): `admin:typecheck` failed on
+  `code/admin/tests/unit/home/home-screen.spec.tsx` (a test gave `restaurant: null` where
+  the SDK allows a block or none), older than this story; the developer asked for it to
+  be fixed here: the test leaves the block out, as the API does. `admin` typecheck, 42
+  tests and lint green.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

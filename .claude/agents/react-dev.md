@@ -97,7 +97,13 @@ Identify the category below before writing anything. If the pattern is TBD — s
     api/        the app's SDK client and the React context that hands it out (API Integration)
     forms/      what every form shares: field-rules.ts (the API's limits and codes),
                 form-errors.ts, use-api-form-submit.ts, go-to-address.ts (Forms)
+    landings/   the partner's page: landing-variants.ts (name → variant),
+                load-partner-links.ts, and one folder per variant — menulabs/ (ML-0021,
+                "The partner's landing page" under Styling)
   ```
+  `api/` also holds `server-api-client.ts`, the server's own client (API Integration,
+  ML-0021). The root page `app/page.tsx` draws the landing page; sign-up and sign-in
+  have no pages of their own — they are the landing page's dialog (ADR-0030).
   A folder for what several features share is named after what it holds (`forms/`),
   never `utils/` or `common/`.
 - **File names in kebab-case**, as in the backend (`sign-up-form.tsx`); components in
@@ -393,10 +399,15 @@ in their first story.
   renders the page in that language from the first byte; no cookie means Armenian. Not
   `localStorage`: the server cannot read it, so the page would paint in Armenian first
   and switch after.
-- **Where the texts live:** `code/partners/intl/<page>/<lang>.json`, where `<page>` is
-  the page's route folder (`signup`, `login`); text used on more than one page goes in
-  `code/partners/intl/common/<lang>.json`.
-- **Every text a person sees is a key** in those files, never a string in the code.
+- **Where the texts live:** `code/partners/intl/<folder>/<lang>.json`, one folder per
+  feature: `landing` (the partner's page), `signup` and `login` (the forms in its
+  dialog); text used by more than one goes in `code/partners/intl/common/<lang>.json`.
+- **Every text a person sees is a key** in those files, never a string in the code —
+  with one exception (developer, 2026-11-22, ML-0021): what a landing page's demo
+  *shows*, the same whatever language the page is read in — a guest's menu in Armenian
+  and French, a French chat, a printed Armenian menu — is constants beside the demo
+  (`<demo>-content.ts`). What the visitor reads around it, and whatever the restaurant's
+  own staff see in it, are keys.
 
 **`code/customers/` the same as `partners`** (decided 2026-11-18, planning ML-0018):
 next-intl, cookie `language`, Armenian first (SPEC-0002, FR17), `intl/<page>/<lang>.json`
@@ -707,6 +718,15 @@ and by mouse is walked by hand in the test phase.
 **A confirmation is tested both ways** (2026-11-22, ML-0020): pressing the button calls
 nothing and shows the dialog naming the item; "Cancel" closes it with no call; the
 action calls the API once.
+
+**A landing page's demos** (decided 2026-11-22, ML-0021) are tested on Vitest's fake
+timers: `tests/support/advance-demo.ts` moves the clock 100 ms per `act`, since React
+draws a step only when `act` ends and only then does the demo set its next timer. The
+setup file switches Motion's animations off (`MotionGlobalConfig.skipAnimations`) and
+gives jsdom the `matchMedia` and `IntersectionObserver` it lacks (no one asks for less
+movement; every demo is on screen); a test that needs otherwise stubs them itself. A
+press under fake timers is `fireEvent` inside `act` — user-event waits on the timers.
+How a page looks on three screens is a recorded manual check in the test phase.
 
 **A server-rendered page in `code/customers/`** (decided 2026-11-18, planning ML-0018) is
 tested in its parts: its load functions with a fake SDK client (the request's address,

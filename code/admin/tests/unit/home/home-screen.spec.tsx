@@ -116,7 +116,8 @@ describe('HomeScreen', () => {
   it('offers no "Menu" while the links give no home page', async () => {
     apiClient.pages.getLinks.mockResolvedValue({
       outcome: 'success',
-      data: { partner: demoLinks.partner, restaurant: null },
+      // The API leaves the block out, as on an address that names no restaurant.
+      data: { partner: demoLinks.partner },
     });
     apiClient.auth.getSession.mockResolvedValue({
       outcome: 'success',

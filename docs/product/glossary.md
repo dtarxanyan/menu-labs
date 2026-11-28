@@ -31,6 +31,7 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **Edit mode** — the Restaurant's guest pages with editing tools turned on, for staff whose Permissions allow it. Not the Admin Interface.
 - **Menu history** — the record of every edit of a Restaurant's Menus, Categories and Dishes: what was done, by whom, when.
 - **Component variant** — one of the looks a kind of page component can take, chosen per Restaurant.
+- **Partner's page** — the landing page at the root of a Partner's domain, where restaurants sign up and staff sign in. Its look is a landing variant of its own, not a Component variant.
 - **Image preset** — a named size an image is shown at: thumbnail, card or full.
 - **Image proportion** — the shape, width to height, that a Restaurant's images of one kind (a Dish's or a Category's) are cut to. Differs from an Image preset, which is a size.
 - **Disk** — a named place files are kept, chosen in the settings, such as Cloudflare Images. Not a computer's disk.

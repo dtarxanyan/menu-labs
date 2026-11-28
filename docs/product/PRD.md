@@ -112,10 +112,14 @@ isolation. Restaurants live inside a partner and are isolated from each other as
   link. Restaurants cannot join any other way.
 - A partner sees only its restaurant list: name, join date, city/address, active or
   suspended, plan. Nothing internal.
-- **Billing — undecided since the partner layer was added.** Whether restaurants pay the
-  partner and the partner pays the platform a fee, or the platform bills restaurants and
-  pays the partner a commission, is an open question. The recurring-subscription-per-restaurant
-  model described below predates partners and no longer necessarily holds.
+- **What a restaurant pays** (decided 2026-11-23, building the partner's page, ML-0021):
+  the platform — menu, orders, kitchen, marketing — free for the first 3 months, then
+  **9 999 AMD a month**; **AI is paid apart, from day one**: the restaurant sets a limit
+  (from 999 AMD) and pays only what AI used, never more; at the limit the AI waiter is
+  hidden from guests until a new limit. 0% commission on orders.
+- **Who bills whom — still open.** Whether restaurants pay the partner and the partner
+  pays the platform a fee, or the platform bills restaurants and pays the partner a
+  commission, is an open question.
 - **AI features (Admin side)** are charged as an **add-on**, on top of the base subscription.
 - **AI features (Client/guest side)** may be **limited according to the subscription tier** — whose tier, and who is billed for it, is part of the open billing question. The exact boundaries and metering need deeper investigation later.
 - One shared set of components across all restaurants — each section with several predefined variants — differentiated by AI-applied branding and the variants chosen.
@@ -152,9 +156,9 @@ isolation. Restaurants live inside a partner and are isolated from each other as
 - **Admin roles (initial):** Owner, Admin, Cook, Accountant.
 - **Payments:** launching in **Armenia** with a local provider; Stripe as a possible secondary.
 - **Kitchen routing:** position-based (e.g. hot dishes, other dishes); each position gets its part of the order; configurable by the kitchen team.
-- **Billing:** Admin AI features are a paid add-on; guest AI features may be capped by
-  subscription tier. **Who pays whom is reopened** by the partner layer — see open
-  questions.
+- **Billing:** the platform 3 months free, then 9 999 AMD a month; AI paid apart on a
+  limit the restaurant sets, from 999 AMD, only as used (2026-11-23). **Who pays whom is
+  reopened** by the partner layer — see open questions.
 
 ## 6. Open Questions
 
