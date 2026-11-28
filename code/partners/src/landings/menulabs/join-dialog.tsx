@@ -113,7 +113,9 @@ export function JoinDialog({
         <Tabs value={tab} onValueChange={(value) => showTab(value as JoinTab)}>
           <TabsList
             aria-label={translate('tabsLabel')}
-            className="grid h-12 w-full grid-cols-2 rounded-full bg-(--paper-tint) p-1"
+            // shadcn sets the list's height under a condition (`group-data-[orientation=horizontal]`),
+            // which a plain `h-12` does not override: the same condition does.
+            className="grid w-full grid-cols-2 rounded-full bg-(--paper-tint) p-1 group-data-[orientation=horizontal]/tabs:h-12"
           >
             <TabsTrigger
               value="signIn"

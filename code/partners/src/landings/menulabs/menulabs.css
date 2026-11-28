@@ -52,6 +52,7 @@
   --shadow-phone: 0 30px 60px -20px rgb(29 20 51 / 45%);
   --shadow-sheet: 0 -20px 40px -10px rgb(29 20 51 / 35%);
   --shadow-cta: 0 10px 24px -10px rgb(215 38 61 / 70%);
+  --backdrop: rgb(29 20 51 / 55%);
   --shadow-table: 0 30px 40px rgb(29 20 51 / 12%);
   --shadow-dark-card: 0 30px 60px -30px rgb(29 20 51 / 60%);
   --shadow-ai-phone:
@@ -136,6 +137,14 @@
    headline a step smaller, so it keeps to four lines or so. */
 .menulabs-landing h1:lang(hy) {
   font-size: clamp(28px, 3.8vw, 46px);
+}
+
+/* The dialog's backdrop, as the mock-up's: the night colour, half see-through, the page
+   behind a little blurred. shadcn's overlay takes no class from outside, so it is styled
+   here, and only while the landing page is on the document. */
+:root:has(.menulabs-landing) [data-slot='dialog-overlay'] {
+  background: var(--backdrop);
+  backdrop-filter: blur(3px);
 }
 
 /* A dark section sets the dark values of the same variables for itself. In the

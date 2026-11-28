@@ -20,8 +20,8 @@ last_updated: 2026-11-28
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -347,6 +347,26 @@ Notes:
   balance removed (six questions). The AI card's button reads "Try MenuLabs", not "Start
   free" (AI is paid from day one). The roadmap's goal line, items 16 and 17 and a
   decision note were updated to the new model, the developer agreeing.
+- Test phase (2026-11-28): AC5 became a recorded manual check — the page in a browser at a
+  phone's, a tablet's and a computer's width, in hy, en and ru, the result written here —
+  with no automated layout test in this story (developer's decision; `0-story.md` and the
+  plan's copy of AC5 changed).
+- Test (2026-11-28):
+  - Suites: backend unit 353 and integration 607, partners 163, shared 169, customers
+    228, admin 42 — all green.
+  - **AC5, the recorded manual check** (2026-11-28, headless Chrome on the running app,
+    `scratchpad/shooter/check.mjs`): at 390, 768 and 1280 px in hy, en and ru, `scrollWidth`
+    equals the screen's width, no element runs past the edge outside a box that clips or
+    scrolls it, the ten sections are on the page, the tab reads "MenuLabs"; full-page
+    shots read by eye. Passed in all nine.
+  - Manual pass by the developer: "all good". Found on the way: the dialog's tab list kept
+    shadcn's 36 px height under its `group-data-[orientation=horizontal]` condition while
+    the tabs were 40 px, so they stood out of the grey band — the height is now set under
+    the same condition (step 3 of 8); the dialog's backdrop was shadcn's grey, not the
+    mock-up's: `menulabs.css` gives `[data-slot='dialog-overlay']` the night colour at 55%
+    and a 3 px blur, only while the landing page is on the document (`--backdrop`).
+  - The comment over `pricing-section.spec.tsx`'s first test described the old pricing;
+    the comment alone changed. Every acceptance criterion is ticked in `1-plan.md`.
 - Review (2026-11-28), 12 findings, all fixed with the developer's agreement:
   - HIGH: `use-scenario.ts` rushed through every missed step and round after a tab in the
     background or a laptop asleep — a step later than 1 s now restarts the clock from
@@ -379,6 +399,17 @@ Notes:
   gata 900, as the ticket lists.
 
 ## Open issues
+- Test phase (2026-11-28): **AC5 has no test in the suite** — "on a phone, a tablet and a
+  computer… nothing runs past the screen's edge and every section reads". Step 8 of 8
+  checked it with a script driving headless Chrome (390, 768, 1280 px × hy, en, ru: no
+  horizontal scroll, no element past the edge) kept in the session's scratchpad, which
+  has since been cleared; nothing in the project runs it, and jsdom has no layout to
+  test it in. An implementation gap of step 8 of 8 — the developer decides where it
+  goes. Also seen: the comment over `pricing-section.spec.tsx`'s first test still said
+  "every feature free, AI paid from a balance" — fixed in the test phase.
+- Resolved (2026-11-28): the developer chose to make AC5 a recorded manual check
+  (`/story`); `0-story.md` and the plan's verbatim copy of AC5 changed with it. Test is
+  back on.
 - `admin:typecheck` fails on `code/admin/tests/unit/home/home-screen.spec.tsx:119`
   before this story's changes too (found in step 1 of 8): a test gives `restaurant: null`
   where the SDK's type allows only a block or none. Not in this plan — the developer

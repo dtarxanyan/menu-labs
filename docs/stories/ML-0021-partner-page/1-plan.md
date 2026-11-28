@@ -2,14 +2,14 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN `menulabs.localhost:4200/`, WHEN it is opened for the first time, THEN the partner's page shows every section of the mock-up, in Armenian, with "MenuLabs" from the API as the tab's title and in the footer; AND WHEN English or Russian is chosen, THEN the page switches and stays in that language on the next visit (spec AC28)
-- [ ] AC2 — GIVEN the partner's page, WHEN its sign-up button is pressed, THEN the dialog opens on sign-up; AND WHEN "Sign in" is pressed, THEN it opens on sign-in (spec AC35)
-- [ ] AC3 — GIVEN `menulabs.localhost:4200/#signup` or `/#signin`, WHEN it is opened, THEN the page shows with the dialog already open on that tab; AND GIVEN `/?restaurant=<a restaurant's address>#signin`, WHEN its Owner signs in, THEN they reach that restaurant's admin (spec AC36)
-- [ ] AC4 — GIVEN the MenuLabs domain, WHEN `GET /api/pages/links` is read, THEN `partner` carries the name "MenuLabs", `signUpUrl` is the partner's page with `#signup` and `signInUrl` with `#signin` (spec AC37)
-- [ ] AC5 — GIVEN the partner's page on a phone, a tablet and a computer, WHEN it is scrolled from top to bottom, THEN nothing runs past the screen's edge and every section reads (spec AC38)
-- [ ] AC6 — GIVEN a restaurant's admin with no sign-in and no SSO session, WHEN it is opened, THEN the person lands on the partner's page with the sign-in tab open, and after signing in is back in that admin; AND WHEN a signed-in Owner presses "Sign out", THEN the partner's page shows with the sign-in tab open (SPEC-0001 AC13, AC14, as of 1.13)
-- [ ] AC7 — GIVEN the sign-up and sign-in forms in the dialog, WHEN shown in Armenian, English or Russian, THEN every field shows its placeholder in that language, and a sign-up or a sign-in works as before (SPEC-0001 AC1, AC5, AC20)
-- [ ] AC8 — GIVEN the page's texts in the three languages, WHEN they are read, THEN none holds a dash; AND the developer has read the Armenian (spec FR34, §14)
+- [x] AC1 — GIVEN `menulabs.localhost:4200/`, WHEN it is opened for the first time, THEN the partner's page shows every section of the mock-up, in Armenian, with "MenuLabs" from the API as the tab's title and in the footer; AND WHEN English or Russian is chosen, THEN the page switches and stays in that language on the next visit (spec AC28)
+- [x] AC2 — GIVEN the partner's page, WHEN its sign-up button is pressed, THEN the dialog opens on sign-up; AND WHEN "Sign in" is pressed, THEN it opens on sign-in (spec AC35)
+- [x] AC3 — GIVEN `menulabs.localhost:4200/#signup` or `/#signin`, WHEN it is opened, THEN the page shows with the dialog already open on that tab; AND GIVEN `/?restaurant=<a restaurant's address>#signin`, WHEN its Owner signs in, THEN they reach that restaurant's admin (spec AC36)
+- [x] AC4 — GIVEN the MenuLabs domain, WHEN `GET /api/pages/links` is read, THEN `partner` carries the name "MenuLabs", `signUpUrl` is the partner's page with `#signup` and `signInUrl` with `#signin` (spec AC37)
+- [x] AC5 — GIVEN the partner's page on a phone, a tablet and a computer, WHEN it is scrolled from top to bottom, THEN nothing runs past the screen's edge and every section reads (spec AC38). A recorded manual check: the page opened in a browser at a phone's, a tablet's and a computer's width, in hy, en and ru, the result written in `2-report.md` — no automated layout test in this story (developer, 2026-11-28)
+- [x] AC6 — GIVEN a restaurant's admin with no sign-in and no SSO session, WHEN it is opened, THEN the person lands on the partner's page with the sign-in tab open, and after signing in is back in that admin; AND WHEN a signed-in Owner presses "Sign out", THEN the partner's page shows with the sign-in tab open (SPEC-0001 AC13, AC14, as of 1.13)
+- [x] AC7 — GIVEN the sign-up and sign-in forms in the dialog, WHEN shown in Armenian, English or Russian, THEN every field shows its placeholder in that language, and a sign-up or a sign-in works as before (SPEC-0001 AC1, AC5, AC20)
+- [x] AC8 — GIVEN the page's texts in the three languages, WHEN they are read, THEN none holds a dash; AND the developer has read the Armenian (spec FR34, §14)
 
 ## Design (LLD)
 

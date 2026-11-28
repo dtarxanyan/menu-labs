@@ -13,7 +13,7 @@ function renderPricing(language: 'hy' | 'en' | 'ru' = 'en') {
 }
 
 describe('PricingSection', () => {
-  // AC1 — every feature free, AI paid from a balance from 999 ֏
+  // AC1 — the platform free for 3 months, then 9 999 ֏ a month; AI from 999 ֏ on its own limit
   it('offers every feature for 0 ֏ and AI from 999 ֏', () => {
     renderPricing();
 
