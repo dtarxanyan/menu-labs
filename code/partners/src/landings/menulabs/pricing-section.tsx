@@ -27,15 +27,16 @@ const freeFeatures: { key: string; Icon: LucideIcon }[] = [
   { key: 'commission', Icon: Percent },
 ];
 
-const aiFlow = ['topUp', 'works', 'notice'] as const;
+const aiFlow = ['setLimit', 'works', 'neverOver'] as const;
 
 function bold(chunks: ReactNode) {
   return <b className="text-(--on-night)">{chunks}</b>;
 }
 
 /**
- * "Everything is free. Pay only for AI." (SPEC-0002, FR34; the mock-up): every feature
- * at 0 ֏ forever, and AI paid from a balance from 999 ֏, with the balance's demo.
+ * The prices (SPEC-0002, FR34; the developer's model of 2026-11-23, not the mock-up's):
+ * the platform free for 3 months, then 9 999 ֏ a month; AI paid apart, from day one, up
+ * to a limit the restaurant sets from 999 ֏ and only as used.
  */
 export function PricingSection() {
   const translate = useTranslations('landing.prices');

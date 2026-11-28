@@ -54,9 +54,13 @@ export function AiShowcase({ head }: { head: ReactNode }) {
     null,
   );
   const rotating = picked === null;
-  const { step, round, ref } = useScenario<Demo>(rotation, rotationLength, {
-    paused: !rotating,
-  });
+  const { step, round, ref, still } = useScenario<Demo>(
+    rotation,
+    rotationLength,
+    {
+      paused: !rotating,
+    },
+  );
   const shown = picked?.demo ?? step;
   const ShownDemo = demoComponents[shown];
 
@@ -139,7 +143,8 @@ export function AiShowcase({ head }: { head: ReactNode }) {
                     {translate(selected ? 'cueNow' : 'cueWatch')}
                   </span>
                 </span>
-                {selected && rotating && (
+                {/* Nothing rotates for a visitor who asked for less movement. */}
+                {selected && rotating && !still && (
                   <motion.span
                     key={`${round}-${demo}`}
                     aria-hidden="true"

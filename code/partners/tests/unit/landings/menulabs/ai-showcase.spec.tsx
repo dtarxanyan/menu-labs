@@ -98,6 +98,20 @@ describe('AiShowcase', () => {
     ).toHaveAttribute('aria-current', 'true');
   });
 
+  it('shows no filling bar to a visitor who asked for less movement', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    renderShowcase();
+
+    expect(
+      selectedTab()?.querySelector('span.absolute.bottom-0'),
+    ).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
   it('is in Armenian on an Armenian page', () => {
     renderShowcase('hy');
 

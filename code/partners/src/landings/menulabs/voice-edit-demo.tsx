@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { AiBar, AiChip, ResultDish } from './ai-phone-parts';
+import { ListeningMicrophone } from './listening-microphone';
 import { useScenario, type ScenarioStep } from './use-scenario';
 
 /** The length of this demo, as the AI section's rotation shows it. */
@@ -120,50 +121,11 @@ export function VoiceEditDemo() {
             data-listening={listening}
             className="flex flex-none items-center justify-center gap-3 pt-2 pb-0.5"
           >
-            <span className="relative grid size-12 flex-none place-items-center rounded-full bg-(--pomegranate)">
-              {listening &&
-                [0, 0.8].map((delay) => (
-                  <span
-                    key={delay}
-                    className="absolute inset-0 animate-[menulabs-halo_1.6s_ease-out_infinite] rounded-full bg-(--pomegranate) opacity-0"
-                    style={{ animationDelay: `${delay}s` }}
-                  />
-                ))}
-              <MicrophoneIcon className="relative z-[1] size-[22px] stroke-(--paper)" />
-            </span>
-            <span className="flex h-9 items-center gap-[3px]">
-              {[0, 0.15, 0.3, 0.15, 0.45, 0.3, 0.15, 0.3, 0.45].map(
-                (delay, bar) => (
-                  <i
-                    key={bar}
-                    className={`h-1.5 w-1 rounded-[2px] bg-(--pomegranate) opacity-85 ${
-                      listening
-                        ? 'animate-[menulabs-level_0.9s_ease-in-out_infinite]'
-                        : ''
-                    }`}
-                    style={{ animationDelay: `${delay}s` }}
-                  />
-                ),
-              )}
-            </span>
+            <ListeningMicrophone listening={listening} size="large" />
           </div>
         </>
       )}
     </div>
-  );
-}
-
-function MicrophoneIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={`fill-none stroke-[1.9] ${className ?? ''}`}
-      strokeLinecap="round"
-    >
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-    </svg>
   );
 }
 

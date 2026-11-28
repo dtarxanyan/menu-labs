@@ -208,23 +208,19 @@ function ResultMenu({ scrolled }: { scrolled: boolean }) {
   const headers = useRef<Partial<Record<CategoryKey, HTMLHeadingElement>>>({});
   const [shownCategory, setShownCategory] = useState<CategoryKey>('hot');
 
-  function scrollTo(category: CategoryKey) {
+  /** Brings a category's header to the top of the list; the scroll marks it as shown. */
+  function scrollToCategory(category: CategoryKey) {
     const header = headers.current[category];
     // jsdom has no scrolling; a browser always does.
     list.current?.scrollTo?.({
       top: (header?.offsetTop ?? 0) - (list.current?.offsetTop ?? 0),
       behavior: 'smooth',
     });
-    setShownCategory(category);
   }
 
   useEffect(() => {
     if (scrolled) {
-      const header = headers.current.bakery;
-      list.current?.scrollTo?.({
-        top: (header?.offsetTop ?? 0) - (list.current?.offsetTop ?? 0),
-        behavior: 'smooth',
-      });
+      scrollToCategory('bakery');
     }
   }, [scrolled]);
 
@@ -268,7 +264,10 @@ function ResultMenu({ scrolled }: { scrolled: boolean }) {
           <button
             key={key}
             type="button"
-            onClick={() => scrollTo(key)}
+            onClick={() => {
+              scrollToCategory(key);
+              setShownCategory(key);
+            }}
             aria-pressed={shownCategory === key}
             className={`flex-none rounded-full px-3 py-2 text-xs leading-none font-bold transition-colors duration-200 ${
               shownCategory === key

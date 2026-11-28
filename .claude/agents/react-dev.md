@@ -385,8 +385,8 @@ the app, addresses of another app come from `GET /api/pages/links`.
 **Decided for `code/partners/`** (2026-11-10, planning ML-0009). The other apps decide
 in their first story.
 
-- **Library: next-intl**, without the language in the address — the page stays
-  `/signup`, never `/hy/signup`.
+- **Library: next-intl**, without the language in the address — the page stays `/`,
+  never `/hy/`.
 - **Languages:** Armenian `hy` (the default), English `en`, Russian `ru` (SPEC-0001,
   FR17).
 - **The choice is remembered in a cookie.** The server reads it on every request and

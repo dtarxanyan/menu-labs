@@ -19,8 +19,8 @@ last_updated: 2026-11-28
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -347,6 +347,29 @@ Notes:
   balance removed (six questions). The AI card's button reads "Try MenuLabs", not "Start
   free" (AI is paid from day one). The roadmap's goal line, items 16 and 17 and a
   decision note were updated to the new model, the developer agreeing.
+- Review (2026-11-28), 12 findings, all fixed with the developer's agreement:
+  - HIGH: `use-scenario.ts` rushed through every missed step and round after a tab in the
+    background or a laptop asleep — a step later than 1 s now restarts the clock from
+    the step it is on (steps 4–6 of 8); test with a ten-minute clock jump.
+  - HIGH: `.claude/local-development.md` said `partners` has two required settings and
+    routed `menulabs.com/signup`: `INTERNAL_API_ADDRESS` described, the routes are `/`.
+  - HIGH: `pricing-section.tsx`'s comment described the old pricing; rewritten. Its step
+    keys renamed to what they say (`setLimit`, `works`, `neverOver`) in the three texts
+    files (step 8 of 8).
+  - MEDIUM: ADR-0030 note — the palette sits on `:root:has(.menulabs-landing)`;
+    `react-dev.md`'s translation example no longer names `/signup`; the microphone with
+    its rings and level bars, written twice, is `listening-microphone.tsx` (steps 5 and 6
+    of 8); SPEC-0002 1.14 — §4 names "the subscription and the AI limit", not "the AI
+    balance".
+  - LOW: `reached()` is false for a step not in the scenario; the hook returns `playing`;
+    the AI tab's filling bar is hidden to a visitor who asked for less movement (step 5
+    of 8); the kitchen's timers tick only while the scene plays (step 6 of 8);
+    `--shadow-paper` removed; the finished menu's scroll to a category is one function
+    (step 5 of 8).
+  - Tests added: the clock jump, an unknown step, `playing`, the timers off screen, no bar
+    with less movement. partners 163 green; lint clean; tests type-check. The page's
+    height was not measured again: the scratchpad with the measuring script had been
+    cleared, and no fix changes a size.
 - Step 4 of 8, after verification: the kitchen's ticket was in Russian on every page, as
   the mock-up; the developer saw Russian on the Armenian page (2026-11-22), so the ticket
   is in the page's language and the notice says the kitchen sees it in that language

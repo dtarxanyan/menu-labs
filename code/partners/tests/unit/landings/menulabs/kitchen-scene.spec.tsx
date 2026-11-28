@@ -60,6 +60,27 @@ describe('KitchenScene', () => {
     expect(screen.getByText('03:15')).toBeInTheDocument();
   });
 
+  it('keeps the timers still while the scene is off screen', async () => {
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private readonly onChange: IntersectionObserverCallback) {}
+        observe = (target: Element) =>
+          this.onChange(
+            [{ isIntersecting: false, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          );
+        disconnect = () => undefined;
+      },
+    );
+    renderWithTexts(<KitchenScene />, 'en');
+
+    await advanceDemo(3000);
+
+    expect(screen.getByText('14:05')).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
   it('is in Russian on a Russian page', () => {
     renderWithTexts(<KitchenScene />, 'ru');
 

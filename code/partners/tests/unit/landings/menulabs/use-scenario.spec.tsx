@@ -59,6 +59,43 @@ describe('useScenario', () => {
     expect(result.current.step).toBe('third');
   });
 
+  // A tab in the background or a laptop asleep: the timer fires minutes late. The demo
+  // goes on one step, not through every step and round it missed.
+  it('goes on one step after a long sleep, without rushing through what it missed', () => {
+    const { result } = renderHook(() => useScenario<Step>(steps, 4000));
+    onPage(result.current);
+
+    vi.setSystemTime(Date.now() + 10 * 60 * 1000);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(result.current.step).toBe('second');
+
+    act(() => vi.advanceTimersByTime(0));
+    expect(result.current.step).toBe('second');
+    expect(result.current.round).toBe(0);
+
+    act(() => vi.advanceTimersByTime(1500));
+    expect(result.current.step).toBe('third');
+  });
+
+  it('counts a step not in the scenario as not reached', () => {
+    const { result } = renderHook(() => useScenario<string>(steps, 4000));
+
+    expect(result.current.reached('first')).toBe(true);
+    expect(result.current.reached('not a step')).toBe(false);
+  });
+
+  it('says when the demo is playing', () => {
+    const { result, rerender } = renderHook(
+      ({ paused }) => useScenario<Step>(steps, 4000, { paused }),
+      { initialProps: { paused: false } },
+    );
+    onPage(result.current);
+    expect(result.current.playing).toBe(true);
+
+    rerender({ paused: true });
+    expect(result.current.playing).toBe(false);
+  });
+
   it('waits while the demo is off screen, and goes on from there', () => {
     let reportOnScreen: (onScreen: boolean) => void = () => undefined;
     vi.stubGlobal(

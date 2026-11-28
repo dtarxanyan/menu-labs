@@ -4,6 +4,12 @@
 - **Date:** 2026-11-22
 - **Deciders:** <owner>
 
+> **Note, 2026-11-28 (ML-0021, built and reviewed).** The palette and the theme's
+> variables are set on `:root:has(.menulabs-landing)` — the document's root while the
+> landing page is on it — not on the page's own element: the dialog and the language list
+> open in portals at the end of `<body>`, outside it, and must wear the same look. The
+> effect is the one decided below. The rest stands.
+
 ## Context
 
 ML-0021 builds the page at the root of a partner's domain (SPEC-0002, FR34). The story

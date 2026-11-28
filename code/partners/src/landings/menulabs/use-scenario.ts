@@ -22,9 +22,18 @@ export type Scenario<Name extends string> = {
   ref: (element: HTMLElement | null) => void;
   /** The visitor asked for less movement: the demo shows its last step, still. */
   still: boolean;
+  /** Moving now: on screen, not held, and movement not turned down. */
+  playing: boolean;
 };
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+
+/**
+ * How late a step may come and still keep the round's clock. Later than this — the tab
+ * was in the background, the laptop asleep — the demo goes on from the step it is on
+ * instead of rushing through every step and round it missed.
+ */
+const lateToleranceMilliseconds = 1000;
 
 function subscribeToReducedMotion(onChange: () => void) {
   const query = window.matchMedia(reducedMotionQuery);
@@ -87,7 +96,10 @@ export function useScenario<Name extends string>(
     const nextAt = next < steps.length ? steps[next].at : roundLength;
     const timer = setTimeout(
       () => {
-        if (next >= steps.length) {
+        const late = Date.now() - (startedAt + nextAt);
+        if (late > lateToleranceMilliseconds) {
+          roundStartedAt.current = null;
+        } else if (next >= steps.length) {
           roundStartedAt.current = startedAt + roundLength;
         }
         setPosition((current) =>
@@ -103,7 +115,10 @@ export function useScenario<Name extends string>(
 
   const index = lessMotion ? steps.length - 1 : position.index;
   const reached = useCallback(
-    (name: Name) => steps.findIndex((step) => step.name === name) <= index,
+    (name: Name) => {
+      const at = steps.findIndex((step) => step.name === name);
+      return at !== -1 && at <= index;
+    },
     [steps, index],
   );
   return {
@@ -112,5 +127,6 @@ export function useScenario<Name extends string>(
     reached,
     ref: setElement,
     still: lessMotion,
+    playing: !lessMotion && onScreen && !paused,
   };
 }

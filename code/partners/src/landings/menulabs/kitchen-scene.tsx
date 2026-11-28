@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type ReactNode } from 'react';
+import { ListeningMicrophone } from './listening-microphone';
 import { useScenario, type ScenarioStep } from './use-scenario';
 
 const steps = [
@@ -64,14 +65,15 @@ const arrive = { type: 'spring', stiffness: 380, damping: 24 } as const;
  */
 export function KitchenScene() {
   const translate = useTranslations('landing.staff');
-  const { reached, step, ref, still } = useScenario<Step>(
+  const { reached, step, ref, playing } = useScenario<Step>(
     steps,
     kitchenSceneLength,
   );
   const [secondsPassed, setSecondsPassed] = useState(0);
 
+  // The timers tick only while the scene is seen and moving.
   useEffect(() => {
-    if (still) {
+    if (!playing) {
       return;
     }
     const ticking = setInterval(
@@ -79,7 +81,7 @@ export function KitchenScene() {
       1000,
     );
     return () => clearInterval(ticking);
-  }, [still]);
+  }, [playing]);
 
   // The timers start again with each round, as the orders do.
   const age = (key: keyof typeof waitedAtStart) =>
@@ -195,43 +197,7 @@ export function KitchenScene() {
               data-listening={listening}
               className="mt-3.5 flex h-[62px] flex-none items-center gap-3 rounded-2xl border border-(--night-line) bg-(--night-raised) px-3.5"
             >
-              <span
-                aria-hidden="true"
-                className="relative grid size-10 flex-none place-items-center rounded-full bg-(--pomegranate)"
-              >
-                {listening &&
-                  [0, 0.8].map((delay) => (
-                    <span
-                      key={delay}
-                      className="absolute inset-0 animate-[menulabs-halo_1.6s_ease-out_infinite] rounded-full bg-(--pomegranate) opacity-0"
-                      style={{ animationDelay: `${delay}s` }}
-                    />
-                  ))}
-                <svg
-                  viewBox="0 0 24 24"
-                  className="relative z-[1] size-[19px] fill-none stroke-(--paper) stroke-[1.9]"
-                  strokeLinecap="round"
-                >
-                  <rect x="9" y="3" width="6" height="11" rx="3" />
-                  <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" />
-                </svg>
-              </span>
-              <span
-                aria-hidden="true"
-                className="flex h-7 items-center gap-[3px]"
-              >
-                {[0, 0.15, 0.3, 0.15, 0.45, 0.3, 0.15].map((delay, bar) => (
-                  <i
-                    key={bar}
-                    className={`h-1.5 w-1 rounded-[2px] bg-(--apricot) ${
-                      listening
-                        ? 'animate-[menulabs-level_0.9s_ease-in-out_infinite]'
-                        : ''
-                    }`}
-                    style={{ animationDelay: `${delay}s` }}
-                  />
-                ))}
-              </span>
+              <ListeningMicrophone listening={listening} size="small" />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={said}

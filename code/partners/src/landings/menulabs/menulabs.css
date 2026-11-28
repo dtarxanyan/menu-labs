@@ -57,7 +57,6 @@
   --shadow-ai-phone:
     0 40px 80px -30px rgb(0 0 0 / 70%), 0 0 0 1px var(--night-line);
   --shadow-beam: 0 0 18px 6px rgb(126 224 184 / 55%);
-  --shadow-paper: 0 10px 24px -10px rgb(0 0 0 / 60%);
   --shadow-toast: 0 10px 24px -10px rgb(19 138 102 / 70%);
   /* The AI section: the phone's case, the camera's green, the printed menu's paper. */
   /* A light, titanium-like case: it must stand out on the dark section. */

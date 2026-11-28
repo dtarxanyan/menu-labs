@@ -2,9 +2,9 @@
 id: SPEC-0002
 title: Menu display and editing
 status: done
-version: 1.13
+version: 1.14
 created: 2026-11-13
-updated: 2026-11-22
+updated: 2026-11-28
 ---
 
 # SPEC-0002: Menu display and editing
@@ -60,7 +60,7 @@ without learning several tools ([PRD](../product/PRD.md) §3.1, §4.1, §4.2) bo
 - Putting the partner's page online. It shows features not built yet, and goes online
   only once they exist (developer, 2026-11-22).
 - The features the partner's page tells about — orders, AI, marketing, the kitchen
-  screen, NFC, the AI balance — each in its own spec.
+  screen, NFC, the subscription and the AI limit — each in its own spec.
 - Choosing another variant of the partner's page, or storing which one a partner has
   ([ADR-0030](../architecture/adr/ADR-0030-partner-landing-variants.md)).
 
@@ -462,3 +462,4 @@ its staff need them (ML-0018 planning, 2026-11-18).
 | 1.11 | 2026-11-22 | FR37, AC16, AC33: edit mode offers no deleting and no bringing back — they belong to the restaurant's admin, an open question in §14; FR38, AC34: one-press actions in edit mode ask for a confirmation first, reordering and saving a form do not. FR24's soft delete and AC21–AC23 stand for the API (developer's decisions, ML-0020 implementation) |
 | 1.12 | 2026-11-22 | §13: the `customers` patterns are no longer listed as undecided — they were decided planning ML-0018 and are in `react-dev.md`. No requirement changes (documentation audit of ML-0020) |
 | 1.13 | 2026-11-22 | FR34, AC28: the partner's page is the landing page of the agreed mock-up, the variant `menulabs` with its own look (ADR-0030), every section and demo, in three languages with no dashes in its texts, the partner's name in the tab's title and the footer; FR39, AC35–AC37: sign-up and sign-in in a dialog on it, opened on `/#signup` and `/#signin`, no `/signup` and `/login` pages, `pages/links` gives the partner's name; AC38: phone, tablet and computer; §4: putting it online, the features it tells about and choosing a variant are out; §14: two open questions (developer's decisions, ML-0021 planning) |
+| 1.14 | 2026-11-28 | §4: the features the partner's page tells about name "the subscription and the AI limit", not "the AI balance" — the pricing changed while building ML-0021 (developer, 2026-11-23). No requirement changes (review of ML-0021) |

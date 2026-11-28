@@ -71,7 +71,7 @@ any host goes through a proxy to the API on the internal network
 ([ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)):
 
 ```
-menulabs.com/signup          → partners
+menulabs.com/                → partners (sign-up and sign-in: the dialog on #signup and #signin)
 demo.menulabs.com/           → customers
 demo.menulabs.com/admin      → admin
 <any of these hosts>/api     → proxy → backend
@@ -83,7 +83,7 @@ the API on its own host at the API's port
 ([ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)):
 
 ```
-menulabs.localhost:4200/signup        → partners
+menulabs.localhost:4200/              → partners
 demo.menulabs.localhost:4300/         → customers
 demo.menulabs.localhost:4400/admin    → admin
 <the page's own host>:3000/api        → backend
@@ -242,8 +242,11 @@ sign-up makes one (ML-0011). Known on purpose and local only: the seed never run
 
 Copied from `code/partners/.env.example`, local values only, no secrets
 ([react-dev.md](agents/react-dev.md), Settings in the Next apps). Next reads it on the
-server at request time — never baked into the build — and both are required:
+server at request time — never baked into the build — and all three are required:
 
+- `INTERNAL_API_ADDRESS` (`http://localhost:3000/api`) — where the server calls the API
+  while it builds the partner's page, for the partner's name (ML-0021). On AWS the API's
+  internal address; never handed to the browser;
 - `API_ADDRESS_TEMPLATE` (`http://{pageHost}:3000/api`) — where a page calls the API;
   `{pageHost}` is the host the page is open on. On AWS `https://{pageHost}/api`;
 - `REQUEST_HOST_HEADER` (`x-request-host`) — the header every call names the page's

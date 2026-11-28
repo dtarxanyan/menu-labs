@@ -371,9 +371,9 @@
       "price": "999 ֏",
       "note": "You set the limit yourself. Pay only for what AI used, and never more than your limit.",
       "flow": {
-        "topUp": "<b>Set a limit</b> from 999 ֏, whatever suits you",
+        "setLimit": "<b>Set a limit</b> from 999 ֏, whatever suits you",
         "works": "<b>AI works</b>: menu from a photo, voice, the AI waiter. Only what is used is charged",
-        "notice": "<b>Never over your limit:</b> once it is reached, the AI waiter simply hides from guests until you set a new one, and the menu and orders work as usual"
+        "neverOver": "<b>Never over your limit:</b> once it is reached, the AI waiter simply hides from guests until you set a new one, and the menu and orders work as usual"
       },
       "cta": "Try MenuLabs"
     },
