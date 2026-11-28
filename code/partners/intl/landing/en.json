@@ -43,8 +43,8 @@
     "moreLanguages": "+ 100+ more languages",
     "ticketOrder": "Order No. {number}",
     "ticketTable": "Table 7",
-    "ticketStation": "KITCHEN",
-    "ticketLines": ["1× Khorovats", "1× Gata"]
+    "ticketLines": ["1× Khorovats", "1× Gata"],
+    "ticketPosition": "KITCHEN"
   },
   "ai": {
     "eyebrow": "Artificial intelligence",
@@ -231,7 +231,7 @@
     "features": {
       "screen": {
         "title": "The kitchen sees everything at once",
-        "text": "An order appears at once on the right station's screen and prints on the kitchen printer.",
+        "text": "An order appears at once on the right position's screen and prints on the kitchen printer.",
         "outcome": "↑ Faster service"
       },
       "calls": {

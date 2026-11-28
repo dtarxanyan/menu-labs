@@ -39,7 +39,7 @@ Read in this order — do not skip ahead:
 **Key concepts:** see [`docs/product/glossary.md`](docs/product/glossary.md)  
 - *Partner* — a reseller on its own domain that brings restaurants onto the platform. The isolation root: one `partner_id` per partner, shared by all its restaurants  
 - *Restaurant* — one restaurant inside a partner; the second scope level. Belongs to its partner permanently  
-- *Position* — a kitchen station that receives its slice of an order  
+- *Position* — a part of the kitchen or the bar that receives its slice of an order  
 - *Cabinet* — a registered guest's personal account area
 
 ---

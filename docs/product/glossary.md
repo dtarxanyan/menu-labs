@@ -10,8 +10,8 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **Restaurant address** — a Restaurant's own web address: its Slug under its Partner's Domain, such as `demo.menulabs.com`. Not the Partner's Domain itself.
 - **Restaurant's home page** — the page at a Restaurant address's root that lists its published Menus. Not the Partner's page.
 - **Demo Restaurant** — the Restaurant the seed creates for local work and demos. Not a real customer.
-- **Position** — a kitchen station (e.g. hot dishes) that receives its part of an order.
-- **Sort order** — an item's place among its siblings: a Menu among the Restaurant's Menus, a Category in a Menu, a Dish in a Category. Differs from Position, which is a kitchen station.
+- **Position** — a part of the kitchen or the bar (e.g. hot dishes, the grill, the bar) that receives its part of an order.
+- **Sort order** — an item's place among its siblings: a Menu among the Restaurant's Menus, a Category in a Menu, a Dish in a Category. Differs from Position, which is a part of the kitchen.
 - **Cabinet** — a registered guest's personal account area.
 - **User** — a staff member who holds a Role assignment in a Company or in one of its Restaurants, and works in the Admin Interface. A Guest is not a User, and neither is a Partner.
 - **Role** — a User's access level: Owner, Admin, Cook, or Accountant. It hands the User a set of Permissions.

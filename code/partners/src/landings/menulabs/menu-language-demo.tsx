@@ -235,7 +235,7 @@ export function MenuLanguageDemo() {
             <span>{translate('ticketTable')}</span>
           </div>
           <span className="mb-1 inline-block rounded bg-(--ink) px-1.5 py-px font-bold text-(--paper)">
-            {translate('ticketStation')}
+            {translate('ticketPosition')}
           </span>
           <ul className="m-0 list-none p-0">
             {(translate.raw('ticketLines') as string[]).map((line) => (

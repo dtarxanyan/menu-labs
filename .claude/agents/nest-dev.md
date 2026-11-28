@@ -589,7 +589,7 @@ restaurant's. Only an edit form reads all languages of one record, with no fallb
 
 **Order among siblings** (decided 2026-11-15, planning ML-0015): an integer **sort
 order**, 1 for the first — `sort_order` in the database, `sortOrder` in code and the API.
-Never `position`: that is the kitchen station of the glossary (renamed in ML-0022). A
+Never `position`: that is the kitchen's Position of the glossary (renamed in ML-0022). A
 move shifts the rows between the old and the new place by one, in a unit of work; a sort
 order below 1 puts the row first, past the end last. Deleting closes the gap and the
 deleted row keeps its old sort order; bringing it back opens the gap there again.

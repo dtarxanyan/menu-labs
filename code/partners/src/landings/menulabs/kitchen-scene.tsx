@@ -59,7 +59,7 @@ const arrive = { type: 'spring', stiffness: 380, damping: 24 } as const;
 
 /**
  * The staff section's scene (SPEC-0002, FR34; the mock-up): a kitchen screen with its
- * stations, timers ticking and a stop list, the cook speaking to it — "khorovats for
+ * positions, timers ticking and a stop list, the cook speaking to it — "khorovats for
  * table 4 is ready", "we're out of tan" — and a waiter's phone where each of these
  * arrives as a notice, newest on top.
  */
@@ -125,7 +125,7 @@ export function KitchenScene() {
             </div>
             <div className="grid min-h-0 flex-1 gap-3 overflow-hidden min-[681px]:grid-cols-[1fr_150px]">
               <div className="grid min-w-0 grid-cols-2 gap-2.5 min-[681px]:grid-cols-3">
-                <Station title={translate('screen.grill')}>
+                <Position title={translate('screen.grill')}>
                   <Order
                     table={translate('screen.table', { number: 2 })}
                     items={[translate('screen.items.khorovats3')]}
@@ -142,8 +142,8 @@ export function KitchenScene() {
                     ready={table4Ready ? translate('screen.ready') : undefined}
                     flash={step === 'ready'}
                   />
-                </Station>
-                <Station title={translate('screen.bar')}>
+                </Position>
+                <Position title={translate('screen.bar')}>
                   <Order
                     table={translate('screen.table', { number: 5 })}
                     items={[translate('screen.items.pomegranateJuice')]}
@@ -154,14 +154,14 @@ export function KitchenScene() {
                     items={[translate('screen.items.coffee')]}
                     ready={translate('screen.ready')}
                   />
-                </Station>
-                <Station title={translate('screen.cold')} hideOnSmall>
+                </Position>
+                <Position title={translate('screen.cold')} hideOnSmall>
                   <Order
                     table={translate('screen.table', { number: 1 })}
                     items={[translate('screen.items.tolma')]}
                     waited={age('table1Cold')}
                   />
-                </Station>
+                </Position>
               </div>
               <aside className="grid content-start gap-2 overflow-hidden rounded-xl border border-(--night-line) bg-(--night-raised) p-2.5 max-[680px]:hidden">
                 <h4 className="m-0 mb-0.5 text-[11px] leading-none font-bold tracking-[0.1em] text-(--on-night-soft) uppercase">
@@ -278,8 +278,8 @@ export function KitchenScene() {
   );
 }
 
-/** One station's column on the kitchen screen. */
-function Station({
+/** One position's column on the kitchen screen. */
+function Position({
   title,
   hideOnSmall = false,
   children,

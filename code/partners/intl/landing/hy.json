@@ -43,8 +43,8 @@
     "moreLanguages": "+ ևս 100+ լեզու",
     "ticketOrder": "Պատվեր №{number}",
     "ticketTable": "Սեղան 7",
-    "ticketStation": "ԽՈՀԱՆՈՑ",
-    "ticketLines": ["1× Խորոված", "1× Գաթա"]
+    "ticketLines": ["1× Խորոված", "1× Գաթա"],
+    "ticketPosition": "ԽՈՀԱՆՈՑ"
   },
   "ai": {
     "eyebrow": "Արհեստական բանականություն",

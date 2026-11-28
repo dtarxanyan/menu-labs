@@ -65,11 +65,11 @@ describe('MenuLanguageDemo', () => {
     ['ru', '+ ещё 100+ языков', 'КУХНЯ', '1× Хоровац'],
   ] as const)(
     'speaks the page’s language around the demo, the kitchen’s ticket too (%s)',
-    async (language, moreLanguages, station, firstLine) => {
+    async (language, moreLanguages, position, firstLine) => {
       renderWithTexts(<MenuLanguageDemo />, language);
 
       // The kitchen reads its own language (developer, 2026-11-22).
-      expect(screen.getByTestId('kitchen-ticket')).toHaveTextContent(station);
+      expect(screen.getByTestId('kitchen-ticket')).toHaveTextContent(position);
       expect(screen.getByTestId('kitchen-ticket')).toHaveTextContent(firstLine);
       await wait(3300);
       expect(screen.getByTestId('language-sheet')).toHaveTextContent(
