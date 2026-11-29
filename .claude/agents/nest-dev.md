@@ -871,6 +871,11 @@ code/backend/tests/
   restaurant address, and fails naming any route that answers without 401 where it is
   not public. A second test proves the walker itself catches a route the guard does not
   cover. A new route needs nothing in either test.
+- **Every route is under its audience's path** (ADR-0028) — proven by
+  `tests/integration/app/route-prefixes.spec.ts` with `findRoutesBreakingPrefixes`
+  (`tests/support/routes.ts`). The audiences are the generated `Audience` — the
+  database's enum `audience`, shared with `identities` and `roles` (ML-0026) — so a new
+  audience is added to the enum by a migration, never to a list in the test.
 - **Every closed route has a policy** (ML-0014) — proven by
   `tests/integration/rbac/every-route-has-a-policy.spec.ts`, with
   `findRoutesWithoutPolicy` and `findControllerNamesUsedTwice` (`tests/support/routes.ts`).

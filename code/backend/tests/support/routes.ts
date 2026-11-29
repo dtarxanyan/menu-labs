@@ -10,6 +10,7 @@ import request from 'supertest';
 import { globalPrefix as apiPrefix } from '../../src/app/global-prefix';
 import { AuthController } from '../../src/auth/auth.controller';
 import { RbacController } from '../../src/auth/rbac.controller';
+import { Audience } from '../../src/generated/prisma/enums';
 import { PagesController } from '../../src/pages/pages.controller';
 import {
   publicEndpointsToken,
@@ -191,8 +192,10 @@ export function findControllerNamesUsedTwice(app: INestApplication): string[] {
 }
 
 // ADR-0028: an audience's routes live under its prefix; a few shared ones keep
-// `/api/<resource>`.
-const audiencePrefixes = ['public', 'staff', 'client', 'partner'];
+// `/api/<resource>`. The audiences are the database's enum `audience`, the one list the
+// paths, the identities and the roles share (ML-0026): a path under a word it does not
+// hold is under no audience's prefix.
+const audiencePrefixes: string[] = Object.values(Audience);
 const sharedControllers: Type<unknown>[] = [
   AuthController,
   PagesController,

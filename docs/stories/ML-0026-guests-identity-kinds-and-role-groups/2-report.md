@@ -30,8 +30,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | The `audience` enum, roles' and identities' audiences, the guests table | ✅ | ✅ |
-| 2 | Sign-in among staff identities only | ✅ | — |
-| 3 | Route prefixes from the `audience` enum | — | — |
+| 2 | Sign-in among staff identities only | ✅ | ✅ |
+| 3 | Route prefixes from the `audience` enum | ✅ | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -76,6 +76,12 @@ Notes:
 
 ### Step 3 — Route prefixes from the `audience` enum
 Notes:
+- `tests/support/routes.ts`: `audiencePrefixes` is `Object.values(Audience)` from
+  `src/generated/prisma/enums`.
+- `route-prefixes.spec.ts`: a fourth rule-breaking route, `guest/prefix-check`, is named
+  as under no audience's prefix.
+- `nest-dev.md`, Testing: the route-prefix test and where its audiences come from.
+- Integration 67 suites, 625 tests, green; typecheck and lint clean.
 
 ## Deviations
 - **plan, 2026-11-29 — "kind" and "group" are `audience`** (developer): one enum
