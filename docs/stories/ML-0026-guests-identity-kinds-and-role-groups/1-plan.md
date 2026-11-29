@@ -2,12 +2,12 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN a `staff` identity with no email or no password, or a `guest` identity with an email or a password, WHEN it is written THEN the database refuses it
-- [ ] AC2 — GIVEN any identity WHEN its kind is changed THEN the database refuses it
-- [ ] AC3 — GIVEN a `guest` identity WHEN a role assignment of any role is written for it THEN the database refuses it; AND GIVEN a `staff` identity WHEN the `guest` role is assigned to it THEN it is refused (spec §12)
-- [ ] AC4 — GIVEN the migration has run WHEN the identities and roles are read THEN every existing identity is `staff`, the four staff roles are in the group `staff`, and `guest` is in the group `guest`
-- [ ] AC5 — GIVEN a `guest` identity WHEN anyone signs in by email THEN it is never found, and staff sign-in works as before
-- [ ] AC6 — GIVEN guests of two partners WHEN one partner's scope reads `guests` THEN only its own rows are seen, through the app and through the database's policies
+- [x] AC1 — GIVEN a `staff` identity with no email or no password, or a `guest` identity with an email or a password, WHEN it is written THEN the database refuses it
+- [x] AC2 — GIVEN any identity WHEN its kind is changed THEN the database refuses it
+- [x] AC3 — GIVEN a `guest` identity WHEN a role assignment of any role is written for it THEN the database refuses it; AND GIVEN a `staff` identity WHEN the `guest` role is assigned to it THEN it is refused (spec §12)
+- [x] AC4 — GIVEN the migration has run WHEN the identities and roles are read THEN every existing identity is `staff`, the four staff roles are in the group `staff`, and `guest` is in the group `guest`
+- [x] AC5 — GIVEN a `guest` identity WHEN anyone signs in by email THEN it is never found, and staff sign-in works as before
+- [x] AC6 — GIVEN guests of two partners WHEN one partner's scope reads `guests` THEN only its own rows are seen, through the app and through the database's policies
 
 ## Decisions taken while planning (developer, 2026-11-29)
 
