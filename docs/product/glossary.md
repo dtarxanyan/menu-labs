@@ -14,14 +14,15 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **Sort order** — an item's place among its siblings: a Menu among the Restaurant's Menus, a Category in a Menu, a Dish in a Category. Differs from Position, which is a part of the kitchen.
 - **Cabinet** — a registered guest's personal account area.
 - **User** — a staff member who holds a Role assignment in a Company or in one of its Restaurants, and works in the Admin Interface. A Guest is not a User, and neither is a Partner.
-- **Role** — a User's access level: Owner, Admin, Cook, or Accountant. It hands the User a set of Permissions.
+- **Role** — an access level that hands a set of Permissions: Owner, Admin, Cook or Accountant for a User, Guest for a Guest.
 - **Role assignment** — a person's Role in a whole Company, or in one of its Restaurants.
 - **Permission** — one thing a User is allowed to do. A Role is a set of Permissions.
 - **Admin Interface** — the web dashboard staff use to run a Restaurant. Despite the name, it is not only for the Admin role.
-- **Identity** — a person's one sign-in for the whole platform: an email and a password. Every account the person holds — staff, guest — belongs to it.
+- **Identity** — who someone is across the whole platform: a staff person's sign-in (an email and a password), or a Guest.
 - **SSO session** — one sign-in of a person, with one lifetime, from which their sign-in at each Restaurant is issued.
 - **One-time code** — a short-lived code, usable once, that carries a signed-in person from their Partner's Domain to their Restaurant's address.
-- **Guest** — a diner using the guest-facing app via NFC/QR; may be anonymous or registered (see Cabinet). A Guest is not a User and has no Role.
+- **Guest** — a diner using the guest-facing app via NFC/QR, known by a cookie on the Partner's Domain; may be anonymous or registered (see Cabinet). A Guest is not a User.
+- **Table** — the place in a Restaurant a Guest sits at and an order is brought to: a table, a bar seat, a room. Called `spot` in code.
 - **Menu** — one of a Restaurant's menus, made of Categories and their Dishes, at its own address. Not the whole of what the Restaurant offers.
 - **Main menu** — the Menu every Restaurant starts with, at `/menu/main`. Not a special kind of Menu: it can be renamed, unpublished or deleted like any other.
 - **Category** — a group of Dishes inside Menus. One Category can be in several Menus.

@@ -4,6 +4,11 @@
 - **Date:** 2026-09-12
 - **Deciders:** <owner>
 
+> **Note, 2026-11-29.** [ADR-0033](ADR-0033-guests-identity-kinds-and-role-groups.md)
+> (proposed) would amend this one: guests partner-owned, each with an identity of kind
+> `guest`, and roles in groups an identity holds only its own of. Until it is accepted,
+> this one stands as written.
+
 > **Amended by [ADR-0017](ADR-0017-single-sign-on-identity.md).** Every account
 > links to one platform-wide **identity** — an email unique across the platform and one
 > password. Email is no longer unique only within a partner, and accounts of different

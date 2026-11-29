@@ -8,7 +8,7 @@ settled, and lists what is still open. Anything not settled here must be decided
 `/architecture` and recorded as an ADR before it is built.
 
 Traces to: [overview](overview.md) · [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md)
-· [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) · [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)
+· [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) · [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)
 
 ---
 
@@ -29,8 +29,7 @@ the ADR instead.
 | Frontend hosting — restaurant sign-up | Next.js SSR, container on ECS Fargate behind the ALB                                                                                                                                                                                                                                    | [ADR-0014](adr/ADR-0014-partners-signup-app.md)                                                                                                              |
 | Addressing                            | Each partner on its own domain; restaurants at `<slug>.<partner-domain>`, optionally their own domain; the API only on the internal network, reached through a proxy at `/api` on every host. The `X-Request-Host` header every caller sends resolves the request's context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted)                                     |
 | AI runtime                            | AWS Lambda, invoked directly by the client (API Gateway or Function URL)                                                                                                                                                                                                                | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)                                                                                                           |
-| Fanout runtime                        | AWS Lambda, triggered by database CDC                                                                                                                                                                                                                                                   | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)                                                                                                           |
-| Realtime transport                    | API Gateway WebSocket + a DynamoDB connection registry                                                                                                                                                                                                                                  | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)                                                                                                           |
+| Realtime                              | No service of its own: triggers send `pg_notify`, the NestJS API holds one `LISTEN` connection per task and serves the streams over SSE through the ALB (proposed; replaces CDC → Lambda → API Gateway WebSocket + DynamoDB)                                                                     | [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)                                                                                                 |
 | Database                              | One shared managed relational database (RDS), Postgres **18** — the same major as local Compose ([local-development](../../.claude/local-development.md)); partner-owned tables keyed by `partner_id`, restaurant-owned tables by `partner_id` + `restaurant_id`                        | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
 | Images                                | Cloudflare Images, behind the `images` module's driver; uploaded straight from the browser; one row per image in a restaurant-owned table; sizes cut on the fly from named presets. S3 or another service only kept possible                                                            | [ADR-0024](adr/ADR-0024-image-service.md)                                                                                                                    |
 | Secrets                               | AWS Secrets Manager, one secret per app and environment, injected by ECS as environment variables at start; nothing secret in git — `.env` ignored, `.env.example` committed                                                                                                            | [ADR-0025](adr/ADR-0025-secrets-out-of-git.md)                                                                                                               |
@@ -45,8 +44,13 @@ new choices.
   database. The AI Lambda and the Next.js guest-menu service both call the API over
   HTTPS; neither gets database access, credentials, or a network path to RDS
   ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)).
-- **The fanout Lambda never calls NestJS.** It reads CDC and writes to the WebSocket.
-  It needs no path to the API.
+- **Realtime streams are long requests through the ALB.** The idle timeout must stay
+  above the streams' 15-second keep-alive, the answers must not be buffered or
+  compressed on the way, and the ALB serves HTTP/2 to browsers (HTTP/1.1 allows a browser
+  only 6 connections per domain) ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)).
+- **Each API task holds one database connection with `LISTEN`**, outside its pool. A
+  transaction-pooling proxy (RDS Proxy, PgBouncer) cannot carry it; if one is put in
+  front of RDS, that connection must bypass it.
 - **Isolation is enforced in the application and in the database**, on **two** keys
   ([ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md),
   [ADR-0010](adr/ADR-0010-partner-as-tenant.md)). The database role the application
@@ -58,8 +62,8 @@ new choices.
   ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)) — an unauthenticated,
   read-only path outside the partner scope on every request. Whether it is served by the
   API or resolved at the edge is undecided.
-- **The WebSocket is not a data path.** It carries only thin change events; the client
-  always fetches through NestJS.
+- **The realtime stream is not a data path.** It carries only resource, id and action;
+  the client always fetches through NestJS.
 - **No secrets in the repository** ([devops agent](../../.claude/agents/devops.md)).
 - **Partner isolation also applies at the infrastructure layer** — IAM policies and
   network boundaries must not offer a path around the application's scoping.
@@ -168,7 +172,7 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - Caching the domain lookup. ADR-0012 asks for it; it is not built yet (ML-0004) — one
   partner, a lookup on a unique index. Needed, and its invalidation decided, before the
   first deploy.
-- Custom domains and TLS certificates for the apps, the API, and the WebSocket.
+- Custom domains and TLS certificates for the apps and the API.
 
 **Data**
 
@@ -182,15 +186,13 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Carried from the HLD**
 
-- CDC transport off RDS — AWS DMS, native logical decoding, or a trigger-invoked
-  Lambda — and whether CDC earns its infrastructure at all
-  ([ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)). This is the single largest
-  open item on the infrastructure side.
+- _None._ CDC is no longer planned
+  ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md), replacing ADR-0005).
 
 ## 4. What this document does not cover
 
 - Why the compute choices were made — [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md),
-  [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md), [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md).
+  [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md), [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md).
 - How to write the Terraform — the Patterns section of the
   [devops agent](../../.claude/agents/devops.md).
 - The component map and request flows — [overview](overview.md).

@@ -3,7 +3,7 @@
 _The order of work towards the current goal. What each item means in detail lives in
 its spec, story or ADR — this page only says what comes next and where it stands._
 
-**Last updated:** 2026-11-22
+**Last updated:** 2026-11-28
 
 ## Current goal: start selling
 
@@ -21,11 +21,11 @@ the order below (items 13–21 added, 6 and 9 widened).
 | # | Item | What it delivers | Starts with | Status | Links |
 |---|------|------------------|-------------|--------|-------|
 | 4 | Menu: display and editing | One menu for guests and the admin, the admin's with editing tools: categories, dishes in several categories each with its own order there, reordering by drag and drop or by sort order, hiding a dish; the 404 page and the partner domain's root; Demo Restaurant's menu. Leaves room for branding, section variants and voice later; the partner's page (ML-0021), built to the agreed landing mock-up | `/architecture` — where editing lives — then `/spec` | Done (ML-0025, the clean-up of unconfirmed image uploads, follows on its own) | [ADR-0022](../architecture/adr/ADR-0022-permissions-gates-and-policies.md), [ADR-0023](../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md), [SPEC-0002](../specs/SPEC-0002-menu-display-and-editing.md), [ADR-0024](../architecture/adr/ADR-0024-image-service.md), [ADR-0025](../architecture/adr/ADR-0025-secrets-out-of-git.md), [ADR-0026](../architecture/adr/ADR-0026-pages-module.md), [ML-0012](../stories/done/ML-0012-secrets-out-of-git/0-story.md), [ML-0013](../stories/done/ML-0013-pages-module/0-story.md), [ML-0014](../stories/done/ML-0014-permissions-gates-and-policies/0-story.md), [ML-0015](../stories/done/ML-0015-restaurant-and-menus-api/0-story.md), [ML-0016](../stories/done/ML-0016-categories-and-dishes-api/0-story.md), [ML-0017](../stories/done/ML-0017-images-api/0-story.md), [ML-0025](../stories/ML-0025-image-upload-clean-up/0-story.md), [ML-0018](../stories/done/ML-0018-guest-pages/0-story.md), [ML-0019](../stories/done/ML-0019-edit-mode-content/0-story.md), [ML-0020](../stories/done/ML-0020-edit-mode-order-and-delete/0-story.md), [ML-0021](../stories/done/ML-0021-partner-page/0-story.md), [ML-0022](../stories/done/ML-0022-menu-order-named-sort-order/0-story.md), [ADR-0027](../architecture/adr/ADR-0027-management-and-plain-modules.md), [ML-0023](../stories/done/ML-0023-plain-and-management-modules/0-story.md) |
-| 8 | Orders | A guest orders from the table, calls the waiter and asks for the bill; the order is split by position for the kitchen | `/spec` | Not started | — |
+| 15 | QR codes for tables | A code per table, a printable table card; the order knows its table | `/spec` | Not started | [ADR-0032](../architecture/adr/ADR-0032-spots-and-the-table-code.md), [ADR-0033](../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md) |
+| 8 | Orders | A guest orders from the table, calls the waiter and asks for the bill; the order is split by position for the kitchen (positions frozen for now: orders are built without them first) | `/spec` | Not started | [ADR-0031](../architecture/adr/ADR-0031-realtime-postgres-notify-and-sse.md), [ADR-0032](../architecture/adr/ADR-0032-spots-and-the-table-code.md), [ADR-0033](../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md) |
 | 13 | AI foundation | The AI layer with a replaceable provider (CLAUDE.md: kept behind an abstraction), and metering of each restaurant's AI use | `/architecture` | Not started | — |
 | 14 | Menu from a photo | A photo of the paper menu becomes the menu: categories, dishes, prices, descriptions and the dishes' photos | `/spec` | Not started | — |
 | 6 | Menu translation by AI — 100+ languages | Dish and category texts translated into any language; the guest picks one from a searchable list. Was Armenian, English and Russian: the PRD and SPEC-0002 (FR8, FR17) change with it | `/spec` | Not started | — |
-| 15 | QR codes for tables | A code per table, a printable table card; the order knows its table | `/spec` | Not started | — |
 | 9 | Kitchen screen and printing | A screen per position with timers, "ready" and the stop-list; orders printed on small kitchen printers. Was printing alone | `/architecture` — how a web app prints — then `/spec` | Not started | — |
 | 16 | Notifications | To staff: a new order, a waiter call, the bill, "ready", the stop-list | `/architecture` | Not started | — |
 | 17 | Subscription, AI limit and payment | The platform free for 3 months, then 9 999 AMD a month; AI paid apart from day one: the restaurant sets a limit from 999 AMD and pays only what AI used, never more; at the limit the AI waiter is hidden from guests until a new limit | `/architecture` — the payment provider | Not started | — |
@@ -37,6 +37,7 @@ the order below (items 13–21 added, 6 and 9 widened).
 | 10 | Email sending | Password reset and email confirmation, which sign-in leaves out until emails can be sent ([ADR-0017](../architecture/adr/ADR-0017-single-sign-on-identity.md)). Before a second partner joins | `/architecture` | Not started | — |
 | 12 | Deleting and bringing back in the admin | Deleting a menu, a category or a dish, and bringing a deleted one back, in the restaurant's admin — edit mode on the menu offers neither (SPEC-0002, FR37). The API already does both | `/spec` | Not started | [SPEC-0002 §14](../specs/SPEC-0002-menu-display-and-editing.md) |
 | 7 | Prices in other currencies | Rates from an outside service, refreshed as often as a setting says | `/architecture` — the rates service — then `/spec` | Not started | — |
+| 22 | Dish QR codes on the paper menu | Optional. A QR code printed by each dish on the restaurant's paper menu; the guest scans it and the dish is added to their order | `/spec` | Not started | — |
 
 _Status: Not started · In progress · Done. When a spec, story or ADR is created for an
 item, its link goes in the last column; the item is Done when all of them are finished._
@@ -46,6 +47,18 @@ item, its link goes in the last column; the item is Done when all of them are fi
 _None._
 
 ## Decided along the way
+
+- **The order foundation before Orders** (2026-11-28): `/architecture` "Order
+  foundation" settled the technical ground the Orders spec stands on — realtime events
+  from database triggers to the browser over SSE
+  ([ADR-0031](../architecture/adr/ADR-0031-realtime-postgres-notify-and-sse.md), replacing
+  ADR-0005), tables (`spot`) and the table code in `?table=`
+  ([ADR-0032](../architecture/adr/ADR-0032-spots-and-the-table-code.md)), guests of the
+  partner with identities of their own kind, and roles in groups
+  ([ADR-0033](../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md)), all
+  proposed. QR codes for tables (item 15) moved before Orders (item 8). Positions are
+  frozen: a dish may have several, decided later; orders are built without them first.
+  Ordering from home is for registered guests only (item 20).
 
 - **The landing page sets the order of work** (2026-11-22): the partner's page agreed on a
   mock-up while planning ML-0021 —

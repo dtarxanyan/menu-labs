@@ -1,6 +1,6 @@
 # Architecture Overview (High-Level Design)
 
-**Status:** draft v0.2 · **Owner:** architect · **Last updated:** 2026-09-12
+**Status:** draft v0.2 · **Owner:** architect · **Last updated:** 2026-11-29
 
 This is the system-level High-Level Design (HLD) for the AI-native restaurant
 platform. It maps the components, how they talk, where partner data lives, and how
@@ -33,7 +33,7 @@ Driven by the [PRD](../product/PRD.md):
 - **Swappable AI provider** — the AI backend (AWS Agents / Bedrock or other) must
   sit behind an abstraction so it can be replaced ([ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)).
 - **Live where it matters** — kitchen displays and order status update in near-realtime
-  ([ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md)).
+  ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md), proposed).
 - **Launch market: Armenia** — payments via a local provider, Stripe as possible
   secondary. Launch scale is modest; favor operational simplicity over premature
   distribution.
@@ -69,7 +69,7 @@ CLIENTS  ── partners (Next.js SSR) · customers (Next.js SSR) · admin (Reac
 
    ┌─ REST + JSON ────────────────►  NestJS API (via ALB)      reads + UI writes
    ├─ voice / text (direct) ───────►  AI Lambda                 speech → intent
-   └─ subscribe (WSS) ─────────────►  API Gateway WebSocket     receive change events
+   └─ stream (SSE, EventSource) ───►  NestJS API (via ALB)      receive change events
 
 
 WRITE / EXECUTE PATH  — everything funnels through NestJS               [ADR-0002/0003]
@@ -80,14 +80,13 @@ WRITE / EXECUTE PATH  — everything funnels through NestJS               [ADR-0
            so partner + RBAC are enforced by NestJS for AI writes too.
 
 
-REALTIME NOTIFY PATH  — "notify-then-fetch", carries ONLY DB write events  [ADR-0005]
-   RDS ──CDC──► Fanout Lambda ──► API Gateway WebSocket ──► subscribed clients
+REALTIME NOTIFY PATH  — "notify-then-fetch", carries ONLY DB write events  [ADR-0031]
+   RDS ──trigger → pg_notify──► every NestJS copy (one LISTEN connection each)
         (any write, regardless    │
-         of origin)               └─ DynamoDB connection registry;
-                                     each connection bound to a partner AND a
-                                     restaurant at $connect (token authorizer)
-   client receives thin "table/row X changed" ──► calls NestJS API to fetch the data
-   (no Lambda in this path calls NestJS; only the client fetches)
+         of origin; sent on       └─ each copy keeps its own open streams in memory,
+         commit only)                under a channel the API picked: a restaurant's
+                                     staff, or one guest; partner AND restaurant match
+   NestJS ──SSE──► browser gets only { resource, id, action } ──► fetches through the API
 ```
 
 ### Deployable components (monorepo `code/` + AWS)
@@ -99,8 +98,6 @@ REALTIME NOTIFY PATH  — "notify-then-fetch", carries ONLY DB write events  [AD
 | `code/admin/`      | React SPA                                 | S3 + CloudFront (static)    | Staff dashboard (Owner/Admin/Cook/Accountant), at `<slug>.<partner-domain>/admin`                                                                                     |
 | `code/backend/`    | NestJS REST API                           | ECS Fargate behind ALB      | **Sole DB writer**; auth, partner scoping, RBAC, business logic                                                                                                       |
 | AI Lambda          | AWS Agents/Bedrock or minimal Node.js     | AWS Lambda (client-invoked) | Speech→intent; executes by calling the NestJS API ([ai-architecture](ai-architecture.md))                                                                             |
-| Fanout Lambda      | Node.js                                   | AWS Lambda (CDC-triggered)  | Maps CDC events → partner + restaurant → live connections; pushes change notifications                                                                                |
-| Realtime transport | API Gateway WebSocket + DynamoDB registry | AWS managed                 | Holds client connections (partner- and restaurant-scoped); delivers change events                                                                                     |
 | Primary DB         | Managed relational (RDS)                  | AWS RDS                     | Shared DB; partner-owned tables carry `partner_id`, restaurant-owned tables carry both keys                                                                           |
 
 A **partner app** is the intended fourth surface, and is **deferred** — only one partner
@@ -133,7 +130,9 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | Restaurant sign-up         | Its own Next.js app, `code/partners/`, on the partner domain; restaurants are on their own subdomains (ADR-0016)                                                                                                                                                                                                                           | [ADR-0014](adr/ADR-0014-partners-signup-app.md) (accepted)            |
 | Backend compute            | NestJS monolith on ECS Fargate + ALB; admin app static on S3/CloudFront                                                                                                                                                                                                                                                                    | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted)    |
 | AI pipeline                | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider`                                                                                                                                                                                                         | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted)         |
-| Realtime updates           | DB-level CDC → fanout Lambda → API Gateway WebSocket; thin notify-then-fetch                                                                                                                                                                                                                                                               | [ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) (proposed)         |
+| Realtime updates           | Triggers send `pg_notify` on commit; every API copy listens and sends to its streams over SSE (`EventSource`), no key; a staff channel per restaurant, a channel per guest; the browser gets only resource, id, action; triggers in migrations. Replaces ADR-0005                                                                         | [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md) (proposed) |
+| Tables (spots)             | People see "table", code says `spot`; `spots` restaurant-owned, a name and a short random code; the QR link names it in `?table=<code>` on any guest page                                                                                                                                                                                   | [ADR-0032](adr/ADR-0032-spots-and-the-table-code.md) (proposed)       |
+| Guests                     | `guests` partner-owned, known by an `HttpOnly` cookie on the partner's domain (hash in the table); each guest an identity of kind `guest`; roles in groups (`staff`, `guest`, later `partner`), an identity holds only its group's; a valid `?table=` finds or makes the guest and sets their current table; no guest session. Amends ADR-0011, ADR-0017, ADR-0018 | [ADR-0033](adr/ADR-0033-guests-identity-kinds-and-role-groups.md) (proposed) |
 | Monorepo                   | Nx workspace over `code/`; `shared/` holds types, the frontends' UI components (ADR-0020) and the API SDK (ADR-0021)                                                                                                                                                                                                                       | [ADR-0009](adr/ADR-0009-monorepo-nx.md) (accepted)                    |
 | Frontend design system     | Tailwind CSS + shadcn/ui in all three frontends; components in `@menu-labs/shared/ui`; the theme is CSS variables, branding sets their values and picks predefined section variants; Noto Sans via Fontsource. Amends ADR-0009                                                                                                             | [ADR-0020](adr/ADR-0020-frontend-design-system.md) (accepted)         |
 | Frontend API SDK           | One client for every frontend at `@menu-labs/shared/api`, with every request and response type; the API's DTOs implement the same types; the backend imports only types from it. Amends ADR-0009, ADR-0020                                                                                                                                 | [ADR-0021](adr/ADR-0021-frontend-api-sdk.md) (accepted)               |
@@ -201,12 +200,14 @@ wrongly is a silent hole.
   arriving by NFC/QR has no account, so the address is the only thing placing them. The
   domain lookup that does this is the one table read outside the partner scope on a normal
   request path — narrow, read-only, and unauthenticated.
-- **Realtime is scoped by both keys too:** each WebSocket connection is bound to a
-  `partner_id` **and** a `restaurant_id` at `$connect` (token authorizer), and the fanout
-  Lambda matches change events to connections by both, so a client can only ever be
-  notified about its own restaurant. RLS does not apply to replication
-  ([ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md)), so this scoping is the
-  fanout Lambda's own responsibility.
+- **Realtime is scoped by both keys too:** every stream is an ordinary request, resolved
+  to its partner and restaurant from its address and checked by the guard; the API puts
+  it under a channel itself, and sends a notification only to channels whose
+  `partner_id` **and** `restaurant_id` match the row's, so a client can only ever be
+  notified about its own restaurant — a guest only about their own rows. RLS does not
+  apply to notifications ([ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md)), so
+  this match is the `events` module's own responsibility
+  ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)).
   Notifications are thin, and the follow-up data fetch still goes through NestJS — so the
   socket is never a data-read path.
 - Cross-partner access is impossible through normal application paths; only explicit,
@@ -261,19 +262,24 @@ This is the single most safety-critical property of the system and is called out
 
 ### 5.4 Realtime update (notify-then-fetch)
 
-1. A row changes in the shared DB (from a UI write or an AI-driven write — both via NestJS).
-2. **Database-level CDC** captures the change and triggers the **fanout Lambda**.
-3. The fanout Lambda resolves the owning `partner_id` and `restaurant_id` + affected
-   resource, looks up matching live connections in the DynamoDB registry, and posts a
-   **thin event** ("table/row X changed") to those clients over the **API Gateway
-   WebSocket**. The socket carries only
-   these DB write events.
-4. The client receives the event and **calls the NestJS API** to fetch the current state
-   (re-validated by partner scope + RBAC), then updates the UI.
+[ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md) (proposed; replaces ADR-0005).
 
-> No Lambda in this path calls NestJS: the fanout Lambda only reads CDC and pushes to the
-> socket; the client is the one that fetches. This keeps the socket out of the data-trust
-> path — reads always go through NestJS.
+1. The browser opens `GET /api/staff/events` or `GET /api/public/events` with
+   `EventSource`. The address gives the partner and the restaurant (a `GET` resolves from
+   `Host`), the cookies give who is calling; the API puts the stream under the
+   restaurant's staff channel or under the guest's own channel.
+2. A row changes in a tracked table — from the API or from anywhere else. Its trigger
+   sends `pg_notify` with the resource, id, action and the routing keys; Postgres
+   delivers it on commit.
+3. Every API copy hears it on its `LISTEN` connection and writes `{ resource, id, action }`
+   to its own streams of the matching channel. A comment line about every 15 seconds keeps
+   the streams open.
+4. The client **calls the NestJS API** to fetch the current state (re-validated by scope
+   and permissions), then updates the UI. After any reconnect it fetches again: missed
+   messages are not replayed.
+
+> The stream carries no data and no secret; reads always go through the API's ordinary
+> routes.
 
 ---
 
@@ -321,9 +327,8 @@ before it drives code:
   pays a platform fee, or the platform bills restaurants and pays the partner a
   commission ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)). The PRD's per-restaurant
   subscription no longer matches either.
-- **How far a guest account reaches** — one restaurant, one partner, or the whole
-  platform. Blocks modelling anything a guest owns
-  ([ADR-0011](adr/ADR-0011-separate-account-tables.md)).
+- ~~How far a guest account reaches~~ — the partner, if
+  [ADR-0033](adr/ADR-0033-guests-identity-kinds-and-role-groups.md) is accepted.
 - **Domain ownership proof and certificate issuance** per partner and per restaurant
   domain, and automating each partner's wildcard DNS record and certificate — before the
   first deploy ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
@@ -340,8 +345,8 @@ before it drives code:
 - Partner onboarding/provisioning flow.
 - AI provider choice inside the Lambda (AWS Agents/Bedrock low-code vs minimal Node.js) —
   the **topology** is fixed by ADR-0004; the **provider implementation** is deferred.
-- How the AI Lambda's calls to NestJS and the WebSocket `$connect` authorizer check a
-  caller, now that tokens are checked in the database rather than offline
+- How the AI Lambda's calls to NestJS check a caller, now that tokens are checked in the
+  database rather than offline
   ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)).
 - The restaurant list on the partner's domain, for company staff with several
   restaurants; until it exists the SSO endpoint picks the oldest
@@ -352,11 +357,11 @@ before it drives code:
   ([ADR-0018](adr/ADR-0018-companies-and-role-assignments.md)).
 - Email sending — needed for password reset and email confirmation, which wait for it
   ([ADR-0017](adr/ADR-0017-single-sign-on-identity.md)).
-- CDC transport off RDS (AWS DMS vs native logical decoding vs trigger-invoked Lambda) and
-  which tables are CDC-tracked (start with orders/order-items).
-- Whether CDC is worth its extra infrastructure vs. a NestJS app-layer broadcast, now that
-  all writes go through the API ([ADR-0005](adr/ADR-0005-realtime-cdc-websocket.md) records
-  the trade-off).
+- Which tables carry the realtime trigger — decided with each feature, the orders' with
+  the Orders spec ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)).
+- A limit on making guests per IP, removing guests with no orders, guests of restaurants
+  on their own domains, and a record of visits
+  ([ADR-0033](adr/ADR-0033-guests-identity-kinds-and-role-groups.md)) — not now.
 
 ---
 

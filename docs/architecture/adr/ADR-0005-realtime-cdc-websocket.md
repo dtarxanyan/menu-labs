@@ -4,6 +4,11 @@
 - **Date:** 2026-07-02
 - **Deciders:** <owner>
 
+> **Note, 2026-11-29.** Never built. [ADR-0031](ADR-0031-realtime-postgres-notify-and-sse.md)
+> (proposed) replaces it: triggers and `NOTIFY` in the database, the API listening and
+> sending over SSE — no CDC, no Lambda, no DynamoDB, no API Gateway WebSocket. This one
+> becomes "superseded by ADR-0031" when that one is accepted.
+
 ## Context
 
 Parts of the product are inherently live: a Cook's kitchen display must update the
