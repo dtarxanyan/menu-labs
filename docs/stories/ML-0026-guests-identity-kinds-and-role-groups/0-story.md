@@ -9,7 +9,7 @@ created: 2026-11-29
 
 # ML-0026: Guests, identity kinds and role groups
 
-**Scope:** backend — `code/backend/` (the `auth` and `rbac` modules, a new plain module `guest`, migrations)
+**Scope:** backend — `code/backend/` (the `auth` and `rbac` modules, migrations)
 
 ## What to build
 The ground for guests decided in ADR-0033, with no route of its own yet (SPEC-0003 §8,
@@ -21,9 +21,10 @@ The ground for guests decided in ADR-0033, with no route of its own yet (SPEC-00
 - **`roles.group`** — `staff` for owner, admin, cook and accountant, `guest` for a new role
   `guest`; an identity holds roles of its own kind's group only, checked by the database,
   so `role_assignments` never holds a role for a `guest` identity.
-- **`guests`** — partner-owned (`partner_id`, the global scope and Row-Level Security), in
-  the plain module `guest`: its identity, the hash of the guest cookie's secret, and the
-  current table. The current table's column waits for `spots` (ML-0027); how it is held
+- **`guests`** — partner-owned (`partner_id`, the global scope and Row-Level Security):
+  its identity, the hash of the guest cookie's secret, and the current table. The table
+  and its model only: the plain module `guest` that owns it comes with ML-0028, the first
+  code to use it (planning, 2026-11-29). The current table's column waits for `spots` (ML-0027); how it is held
   is settled in the plan.
 - Sign-in by email never finds a `guest` identity.
 
