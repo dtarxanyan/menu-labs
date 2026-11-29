@@ -18,8 +18,8 @@ last_updated: 2026-11-29
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -31,7 +31,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | The `audience` enum, roles' and identities' audiences, the guests table | ✅ | ✅ |
 | 2 | Sign-in among staff identities only | ✅ | ✅ |
-| 3 | Route prefixes from the `audience` enum | ✅ | — |
+| 3 | Route prefixes from the `audience` enum | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
