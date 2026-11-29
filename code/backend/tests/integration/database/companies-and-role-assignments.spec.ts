@@ -186,13 +186,14 @@ describe('the companies, roles and role assignments tables', () => {
       ).map((row) => row.id),
     );
 
-  it('hold the four roles, created by the migration', async () => {
+  it('hold the four staff roles and the guest role, created by the migrations', async () => {
     const roles = await owner.role.findMany({ select: { name: true } });
 
     expect(roles.map((role) => role.name).sort()).toEqual([
       'accountant',
       'admin',
       'cook',
+      'guest',
       'owner',
     ]);
   });

@@ -85,8 +85,10 @@ describe('the seed', () => {
     const { passwordHash } = await owner.identity.findUniqueOrThrow({
       where: { email: demoOwnerEmail },
     });
-    const [scheme, cost, blockSize, parallelization, salt, hash] =
-      passwordHash.split('$');
+    // A staff identity always has a hash (identities_sign_in_by_audience, ML-0026).
+    const [scheme, cost, blockSize, parallelization, salt, hash] = (
+      passwordHash ?? ''
+    ).split('$');
     const storedKey = Buffer.from(hash, 'base64');
     const derivedKey = scryptSync(
       demoOwnerPassword,

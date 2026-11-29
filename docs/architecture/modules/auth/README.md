@@ -16,7 +16,7 @@ restaurant (`restaurant` and `rbac`), and runs the gate on every closed route.
 
 | Table             | Class          | Notes                                                                                                                                |
 | ----------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `identities`      | platform-level | A person's sign-in for the whole platform. Email unique and stored in lower case; the password as an scrypt hash with its parameters |
+| `identities`      | platform-level | Who someone is on the platform, one per audience, never moved to another (ML-0026): a `staff` identity has an email, unique and stored in lower case, and a password as an scrypt hash with its parameters; a `public` one — a guest — has neither. Sign-in by email finds only staff |
 | `sign_ins`        | platform-level | An SSO session: one sliding end, moved on every use; revoked to sign out                                                             |
 | `tokens`          | platform-level | Hashes of the `sso`, `access` and `refresh` tokens of a session; only an access token has its own expiry                             |
 | `one_time_codes`  | platform-level | A code's hash, for one identity at one restaurant, issued from one session, used once within its lifetime                            |

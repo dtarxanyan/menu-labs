@@ -23,6 +23,7 @@ model Partner {
   companies       Company[]
   restaurants     Restaurant[]
   roleAssignments RoleAssignment[]
+  guests          Guest[]
 
   @@map("partners")
 }
@@ -68,6 +69,18 @@ enum Language {
   ru
 
   @@map("language")
+}
+
+/// Who calls the API — the first segment of every audience's paths, `/api/<audience>/…`
+/// (ADR-0028) — and what an identity and a role are for (ADR-0033, ML-0026 planning).
+/// Shared by every table that holds one, so named for itself, as `language`.
+enum Audience {
+  public
+  staff
+  client
+  partner
+
+  @@map("audience")
 }
 
 model Restaurant {
@@ -117,14 +130,20 @@ model Restaurant {
   @@map("restaurants")
 }
 
-/// Platform-level: a person's sign-in for the whole platform, read before anything is
-/// known about where they belong (ADR-0017). Only the `auth` module touches it.
+/// Platform-level: who someone is on the platform, read before anything is known about
+/// where they belong (ADR-0017). One identity per audience, never moved to another: a
+/// staff person's sign-in, or a guest (ADR-0033). Only the `auth` module touches it.
 model Identity {
   id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  /// Unique on the whole platform; stored in lower case only.
-  email           String           @unique
-  /// `scrypt$N$r$p$<salt>$<hash>`, so stronger parameters later still check old ones.
-  passwordHash    String           @map("password_hash")
+  /// Never changed. `staff` has an email and a password, `public` neither — a CHECK in the
+  /// migration; `client` and `partner` are refused until their stories define them.
+  /// `staff` by default, so a guest written without one is refused, never let through.
+  audience        Audience         @default(staff)
+  /// Unique on the whole platform; stored in lower case only. A staff identity's only.
+  email           String?          @unique
+  /// `scrypt$N$r$p$<salt>$<hash>`, so stronger parameters later still check old ones. A
+  /// staff identity's only.
+  passwordHash    String?          @map("password_hash")
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   roleAssignments RoleAssignment[]
@@ -132,7 +151,13 @@ model Identity {
   signIns         SignIn[]
   menuHistory     MenuHistory[]
   images          Image[]
+  // A list to Prisma, which sees no unique pair under the composite key; at most one
+  // row, since `guests.identity_id` is unique.
+  guests          Guest[]
 
+  // The target of the keys that make a row name the audience of the identity it points
+  // at, so the database holds the rule without a trigger (ML-0026 planning).
+  @@unique([id, audience])
   @@map("identities")
 }
 
@@ -201,13 +226,18 @@ model FailedSignIn {
 /// (ADR-0018). Its rows come with the migrations; code finds a role by its name.
 model Role {
   id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  /// The role's key: `owner`, `admin`, `cook`, `accountant`.
+  /// The role's key: `owner`, `admin`, `cook`, `accountant`, `guest`.
   name            String           @unique
+  /// The audience whose identities may hold it — `staff` for the four, `public` for
+  /// `guest` (ADR-0033, ML-0026 planning).
+  audience        Audience
   createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   roleAssignments RoleAssignment[]
   rolePermissions RolePermission[]
 
+  // The target of the key that makes an assignment name its role's audience.
+  @@unique([id, audience])
   @@map("roles")
 }
 
@@ -244,23 +274,30 @@ model RolePermission {
 /// partner's rows, narrowed to company-level ones and the restaurant's own when a
 /// restaurant is in scope.
 model RoleAssignment {
-  id           String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  partnerId    String      @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
-  companyId    String      @map("company_id") @db.Uuid
+  id               String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId        String      @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  companyId        String      @map("company_id") @db.Uuid
   /// Empty: the whole company. No default from the context, so a company-level row is
   /// never tied to a restaurant by accident (ML-0011 planning).
-  restaurantId String?     @map("restaurant_id") @db.Uuid
-  identityId   String      @map("identity_id") @db.Uuid
-  roleId       String      @map("role_id") @db.Uuid
-  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
-  partner      Partner     @relation(fields: [partnerId], references: [id])
+  restaurantId     String?     @map("restaurant_id") @db.Uuid
+  identityId       String      @map("identity_id") @db.Uuid
+  roleId           String      @map("role_id") @db.Uuid
+  /// Always `staff`, as `roleAudience` — a CHECK: only staff hold assignments. They are
+  /// here for the keys below, so a guest's identity or the `guest` role can never be in a
+  /// row (ML-0026 planning).
+  identityAudience Audience    @default(staff) @map("identity_audience")
+  roleAudience     Audience    @default(staff) @map("role_audience")
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  partner          Partner     @relation(fields: [partnerId], references: [id])
   /// Through the partner, so the company is the assignment's partner's.
-  company      Company     @relation(fields: [companyId, partnerId], references: [id, partnerId], onUpdate: Restrict)
+  company          Company     @relation(fields: [companyId, partnerId], references: [id, partnerId], onUpdate: Restrict)
   /// Through the company, so the restaurant is one of the company's.
-  restaurant   Restaurant? @relation(fields: [restaurantId, companyId], references: [id, companyId], onUpdate: Restrict)
-  identity     Identity    @relation(fields: [identityId], references: [id])
-  role         Role        @relation(fields: [roleId], references: [id])
+  restaurant       Restaurant? @relation(fields: [restaurantId, companyId], references: [id, companyId], onUpdate: Restrict)
+  /// With its audience, so the identity is a staff one and its audience cannot change.
+  identity         Identity    @relation(fields: [identityId, identityAudience], references: [id, audience], onUpdate: Restrict)
+  /// With its audience, so the role is a staff one.
+  role             Role        @relation(fields: [roleId, roleAudience], references: [id, audience], onUpdate: Restrict)
 
   // Only an exact repeat is refused; the migration makes an empty restaurant count as
   // equal, which schema.prisma cannot say (ML-0011 planning).
@@ -294,6 +331,28 @@ model OneTimeCode {
   @@index([restaurantId])
   @@index([signInId])
   @@map("one_time_codes")
+}
+
+/// Partner-owned: a guest, known by a cookie on the partner's domain, across the
+/// partner's restaurants (ADR-0033). Made by a valid table scan; read and written by the
+/// `guest` module, which comes with ML-0028. The current table's column comes with
+/// `spots`.
+model Guest {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  partnerId        String   @default(dbgenerated("(NULLIF(current_setting('app.current_partner_id'::text, true), ''::text))::uuid")) @map("partner_id") @db.Uuid
+  identityId       String   @unique @map("identity_id") @db.Uuid
+  /// Always `public` — a CHECK; here for the key below, so a guest is never a staff
+  /// identity.
+  identityAudience Audience @default(public) @map("identity_audience")
+  /// SHA-256 of the guest cookie's secret; the secret itself is never stored.
+  secretHash       String   @unique @map("secret_hash")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+  partner          Partner  @relation(fields: [partnerId], references: [id])
+  identity         Identity @relation(fields: [identityId, identityAudience], references: [id, audience], onUpdate: Restrict)
+
+  @@index([partnerId])
+  @@map("guests")
 }
 
 /// One of a restaurant's menus, at `/menu/<slug>` (SPEC-0002, FR3, FR4). Restaurant-owned;

@@ -56,6 +56,8 @@ describe('the permissions and role permissions tables', () => {
       { role: 'accountant', permissions: ['has_full_accountant_access'] },
       { role: 'admin', permissions: ['has_full_admin_access'] },
       { role: 'cook', permissions: ['has_full_cook_access'] },
+      // Its permissions come with the scan, ML-0028.
+      { role: 'guest', permissions: [] },
       { role: 'owner', permissions: ['has_full_owner_access'] },
     ]);
   });

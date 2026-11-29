@@ -4,6 +4,18 @@
 - **Date:** 2026-11-29
 - **Deciders:** <owner>
 
+> **Note, 2026-11-29 (ML-0026, planning and Step 1).** The "kind" of an identity and the
+> "group" of a role are one Postgres enum, **`audience`** — `public`, `staff`, `client`,
+> `partner`, the API paths' audiences ([ADR-0028](ADR-0028-api-paths-by-audience.md)) —
+> on `identities.audience` and `roles.audience`. A guest identity is `public`, the role
+> `guest` is `public`, and a role's audience equals its identity's. One person has a
+> separate identity per audience: a guest who registers later (roadmap item 20) gets a
+> new `client` identity, so — unlike point 3 below — their `public` history does not
+> stay where it is by itself; how it reaches the new identity is decided with item 20.
+> The cross-table rules are composite foreign keys, not triggers. The audience of an
+> identity nothing points at can still be changed by the database's owner (migrations,
+> the seed); only a trigger would stop it, and triggers are barred.
+
 Amends [ADR-0011](ADR-0011-separate-account-tables.md),
 [ADR-0017](ADR-0017-single-sign-on-identity.md) and
 [ADR-0018](ADR-0018-companies-and-role-assignments.md).

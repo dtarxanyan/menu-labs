@@ -122,6 +122,35 @@ describe('the auth repositories, on the real database as the API role', () => {
     ).rejects.toThrow(EmailAlreadyRegisteredError);
   });
 
+  // AC5
+  it('creates a staff identity, and finds only staff by email', async () => {
+    const { id } = await identities.createIdentity({
+      email: `staff-only@${emailDomain}`,
+      passwordHash: 'hash',
+    });
+    const guestIdentity = await owner.identity.create({
+      data: { audience: 'public' },
+      select: { id: true },
+    });
+
+    try {
+      await expect(
+        owner.identity.findUniqueOrThrow({
+          where: { id },
+          select: { audience: true },
+        }),
+      ).resolves.toEqual({ audience: 'staff' });
+      await expect(
+        identities.findIdentityByEmail(`staff-only@${emailDomain}`),
+      ).resolves.toEqual({ id, passwordHash: 'hash' });
+      await expect(identities.findEmailById(guestIdentity.id)).resolves.toBe(
+        null,
+      );
+    } finally {
+      await owner.identity.delete({ where: { id: guestIdentity.id } });
+    }
+  });
+
   it('finds an identity by its email, and its email by its id', async () => {
     const { id } = await identities.createIdentity({
       email: `found@${emailDomain}`,

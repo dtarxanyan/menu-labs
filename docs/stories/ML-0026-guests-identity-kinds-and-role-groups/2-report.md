@@ -29,8 +29,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The `audience` enum, roles' and identities' audiences, the guests table | — | — |
-| 2 | Sign-in among staff identities only | — | — |
+| 1 | The `audience` enum, roles' and identities' audiences, the guests table | ✅ | ✅ |
+| 2 | Sign-in among staff identities only | ✅ | — |
 | 3 | Route prefixes from the `audience` enum | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -40,9 +40,39 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 
 ### Step 1 — The `audience` enum, roles' and identities' audiences, the guests table
 Notes:
+- Migration `20261129120000_add_audiences_and_guests`: enum `audience`; `roles.audience`
+  (the four `staff`, new role `guest` `public`); `identities.audience` (default `staff`),
+  email and password optional, CHECK `identities_sign_in_by_audience`;
+  `role_assignments.identity_audience` / `role_audience` with composite keys replacing
+  the plain ones and CHECK `role_assignments_staff_only`; `guests` with CHECK
+  `guests_public_identity_only`, the partner policy, `SELECT` for the API. `migrate dev`
+  cannot run non-interactively here: the SQL came from `prisma migrate diff`, hand-edited
+  (`roles.audience` added with a default, then dropped), applied with `migrate deploy`; a
+  second diff is empty.
+- `Guest` is `partnerOwned` in `scoped-models.ts`. `Identity.guests` is a list to Prisma,
+  which needs a unique pair for a one-to-one under the composite key; `identity_id` is
+  unique, so there is at most one row.
+- `findIdentityByEmail` now maps a missing hash to "not found": the build broke on the
+  nullable column, so this part of Step 2's change came here; Step 2 still adds the
+  staff-only look-up and AC5's tests.
+- Tests: new `tests/integration/database/audiences-and-guests.spec.ts` (AC1–AC4, AC6, and
+  a guest with a staff identity refused); the role lists in
+  `companies-and-role-assignments.spec.ts` and `permissions.spec.ts` gain `guest` (no
+  permissions yet); `test-data.ts` removes guests with their partner and identities; the
+  seed test reads a nullable hash. Integration 67 suites, 623 tests; unit 30 suites, 353
+  tests — all green.
+- Docs: `data-model.md` (identities, roles, role assignments, guests built), the `auth`
+  and `rbac` module descriptions, ADR-0033's note.
 
 ### Step 2 — Sign-in among staff identities only
 Notes:
+- `createIdentity` names `audience: 'staff'`; `findIdentityByEmail` looks by email and
+  audience `staff` (`findUnique` with the extra filter), and keeps Step 1's null-hash
+  guard. The interface's comments say "staff".
+- Tests: `auth-repositories.spec.ts` — a created identity is `staff`, found by email; a
+  guest identity has no email (AC5). `sign-in.spec.ts` — a guest of the partner sits in
+  the database; Anna signs in as before, an empty form is 400, and the guest never gets a
+  session (AC5). Integration 67 suites, 625 tests, green; typecheck and lint clean.
 
 ### Step 3 — Route prefixes from the `audience` enum
 Notes:

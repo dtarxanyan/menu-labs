@@ -92,6 +92,8 @@ describe('POST /api/auth/sign-in, on the real application', () => {
   };
 
   let annaId: string;
+  // A guest of partner P, in the database beside the staff (ML-0026).
+  let guestIdentityId: string;
 
   beforeAll(async () => {
     app = await startTestApp(
@@ -134,6 +136,17 @@ describe('POST /api/auth/sign-in, on the real application', () => {
       companyId: companyB,
       restaurantId: null,
       roleName: 'owner',
+    });
+    ({ id: guestIdentityId } = await owner.identity.create({
+      data: { audience: 'public' },
+      select: { id: true },
+    }));
+    await owner.guest.create({
+      data: {
+        partnerId: partnerP.partnerId,
+        identityId: guestIdentityId,
+        secretHash: randomUUID(),
+      },
     });
   });
 
@@ -280,6 +293,17 @@ describe('POST /api/auth/sign-in, on the real application', () => {
       await expect(failuresOf(name)).resolves.toBe(failuresBefore + 1);
     },
   );
+
+  // AC5
+  it('never reaches a guest: with one in the database, staff sign in as before and an empty email is refused', async () => {
+    const response = await signIn(asAnna()).expect(200);
+
+    expect(redirectOf(response).host).toBe(restaurantA1.address);
+    await signIn({ email: '', password: '' }).expect(400);
+    await expect(
+      owner.signIn.count({ where: { identityId: guestIdentityId } }),
+    ).resolves.toBe(0);
+  });
 
   it('answers 401 to an Owner of a company under another partner', async () => {
     await signIn(asAnna(), partnerQ.hostname).expect(401, wrongEmailOrPassword);

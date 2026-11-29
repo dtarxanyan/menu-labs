@@ -76,12 +76,14 @@ export async function findRoleId(
 
 /**
  * Removes identities with everything that hangs on them — their one-time codes, their
- * SSO sessions and those sessions' tokens. Their role assignments go with their partner.
+ * SSO sessions and those sessions' tokens, a guest's row. Their role assignments go with
+ * their partner.
  */
 export async function removeTestIdentities(
   owner: PrismaClient,
   identityIds: string[],
 ): Promise<void> {
+  await owner.guest.deleteMany({ where: { identityId: { in: identityIds } } });
   await owner.oneTimeCode.deleteMany({
     where: { identityId: { in: identityIds } },
   });
@@ -111,13 +113,17 @@ export async function removeTestIdentitiesByEmail(
 
 /**
  * Removes a test partner with everything under it, and the identities that hold a role
- * there — test identities belong to no other partner.
+ * there or are its guests — test identities belong to no other partner.
  */
 export async function removeTestPartner(
   owner: PrismaClient,
   partnerId: string,
 ): Promise<void> {
   const roleAssignments = await owner.roleAssignment.findMany({
+    where: { partnerId },
+    select: { identityId: true },
+  });
+  const guests = await owner.guest.findMany({
     where: { partnerId },
     select: { identityId: true },
   });
@@ -138,10 +144,10 @@ export async function removeTestPartner(
   await owner.menuTranslation.deleteMany({ where: { partnerId } });
   await owner.menu.deleteMany({ where: { partnerId } });
   await owner.roleAssignment.deleteMany({ where: { partnerId } });
-  await removeTestIdentities(
-    owner,
-    roleAssignments.map((roleAssignment) => roleAssignment.identityId),
-  );
+  await removeTestIdentities(owner, [
+    ...roleAssignments.map((roleAssignment) => roleAssignment.identityId),
+    ...guests.map((guest) => guest.identityId),
+  ]);
   await owner.restaurant.deleteMany({ where: { partnerId } });
   await owner.company.deleteMany({ where: { partnerId } });
   await owner.domain.deleteMany({ where: { partnerId } });

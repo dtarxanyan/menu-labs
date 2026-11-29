@@ -14,7 +14,8 @@ export class PrismaIdentityRepository implements IdentityRepository {
   }): Promise<{ id: string }> {
     try {
       return await this.prisma.client.identity.create({
-        data: identity,
+        // Named, not left to the column's default: sign-up makes staff (ML-0026).
+        data: { ...identity, audience: 'staff' },
         select: { id: true },
       });
     } catch (error) {
@@ -25,13 +26,19 @@ export class PrismaIdentityRepository implements IdentityRepository {
     }
   }
 
-  findIdentityByEmail(
+  async findIdentityByEmail(
     email: string,
   ): Promise<{ id: string; passwordHash: string } | null> {
-    return this.prisma.client.identity.findUnique({
-      where: { email },
+    // Staff only: they are the ones who sign in by email. The database already keeps an
+    // email and a password for staff alone (`identities_sign_in_by_audience`); naming the
+    // audience keeps this right when another audience gets an email (ML-0026).
+    const identity = await this.prisma.client.identity.findUnique({
+      where: { email, audience: 'staff' },
       select: { id: true, passwordHash: true },
     });
+    return identity?.passwordHash
+      ? { id: identity.id, passwordHash: identity.passwordHash }
+      : null;
   }
 
   async findEmailById(identityId: string): Promise<string | null> {
