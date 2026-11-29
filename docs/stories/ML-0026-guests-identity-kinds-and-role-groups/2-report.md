@@ -19,8 +19,8 @@ last_updated: 2026-11-29
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -95,6 +95,18 @@ Notes:
 - **plan, 2026-11-29 — AC2 held for the API's role and for referenced identities only**
   (developer accepted): the owner can still change the audience of an identity nothing
   points at; closing it needs a trigger, which `nest-dev.md` bars.
+- **implement, Step 1 — part of Step 2 done early**: making `password_hash` nullable broke
+  the build in `findIdentityByEmail`, so its null-hash guard came in Step 1; Step 2 kept
+  the staff-only look-up and AC5's tests (recorded at review).
+- **implement, Step 1 — the migration from `prisma migrate diff`**, not
+  `migrate dev --create-only` (`nest-dev.md`, Migrations): `migrate dev` refuses to run
+  non-interactively here. The SQL was diffed against the local database, hand-edited,
+  applied with `migrate deploy`; a second diff is empty (recorded at review).
+- **review, 2026-11-29 — tests tightened, after Steps 1 and 2 were verified**: Step 1's
+  `audiences-and-guests.spec.ts` names the key that refuses a guest's role assignment
+  (`role_assignments_identity_id_identity_audience_fkey`) instead of any error; Step 2's
+  `sign-in.spec.ts` AC5 test drops an empty-email check that tested the form, not
+  guests, and is renamed. No application code changed. Both files green.
 
 ## Open issues
 _None yet._

@@ -295,11 +295,10 @@ describe('POST /api/auth/sign-in, on the real application', () => {
   );
 
   // AC5
-  it('never reaches a guest: with one in the database, staff sign in as before and an empty email is refused', async () => {
+  it('never reaches a guest: with one in the database, staff sign in as before and the guest gets no session', async () => {
     const response = await signIn(asAnna()).expect(200);
 
     expect(redirectOf(response).host).toBe(restaurantA1.address);
-    await signIn({ email: '', password: '' }).expect(400);
     await expect(
       owner.signIn.count({ where: { identityId: guestIdentityId } }),
     ).resolves.toBe(0);

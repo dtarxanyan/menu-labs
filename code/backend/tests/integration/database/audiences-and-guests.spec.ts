@@ -216,7 +216,7 @@ describe('the audiences of identities and roles, and the guests table (ML-0026)'
             roleId: ownerRoleId,
           },
         }),
-      ).rejects.toThrow();
+      ).rejects.toThrow('role_assignments_identity_id_identity_audience_fkey');
       await expect(
         ownerSql.query(
           `insert into role_assignments (partner_id, company_id, restaurant_id, identity_id, role_id, identity_audience)
