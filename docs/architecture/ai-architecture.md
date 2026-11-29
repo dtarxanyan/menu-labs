@@ -9,7 +9,7 @@ boundary. It does speech→intent, then **executes by calling the NestJS REST AP
 (never the DB directly), so NestJS enforces partner + RBAC for AI-driven writes too.
 Realtime updates from those writes reach the browser as any write's do: a database
 trigger, then the API's SSE stream
-([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md), proposed).
+([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)).
 
 **Branding generation is choosing and configuring, never coding**
 ([ADR-0020](adr/ADR-0020-frontend-design-system.md)). Its output is data: values for

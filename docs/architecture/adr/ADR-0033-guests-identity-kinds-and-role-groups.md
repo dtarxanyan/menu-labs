@@ -1,6 +1,6 @@
 # ADR-0033: A guest belongs to the partner and has an identity of its own kind; roles come in groups, and an identity holds only its group's roles
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-29
 - **Deciders:** <owner>
 

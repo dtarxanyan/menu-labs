@@ -4,10 +4,9 @@
 - **Date:** 2026-11-08
 - **Deciders:** <owner>
 
-> **Note, 2026-11-29.** [ADR-0033](ADR-0033-guests-identity-kinds-and-role-groups.md)
-> (proposed) would amend this one: guests partner-owned, each with an identity of kind
-> `guest`, and roles in groups an identity holds only its own of. Until it is accepted,
-> this one stands as written.
+> **Note, 2026-11-29.** Amended by [ADR-0033](ADR-0033-guests-identity-kinds-and-role-groups.md):
+> guests partner-owned, each with an identity of kind `guest`, and roles in groups an
+> identity holds only its own of. Where the two differ, ADR-0033 holds.
 
 > **Amended by [ADR-0022](ADR-0022-permissions-gates-and-policies.md)** (accepted).
 > `permissions` and `role_permissions` are added now, one permission per role to start;

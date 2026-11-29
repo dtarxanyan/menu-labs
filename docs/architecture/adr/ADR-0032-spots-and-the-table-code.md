@@ -1,8 +1,14 @@
 # ADR-0032: A table is a `spot` in code, and the QR link names it by a short random code in `?table=`
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-29
 - **Deciders:** <owner>
+
+> **Note, 2026-11-29 (SPEC-0003).** A spot has a **number**, not a name: one sequence for
+> the whole restaurant, made by the program, never typed, changed or reused — a deleted
+> table's number is never given again. Screens show the word for "table" in their language
+> and the number ("Table 12"); a spot also has an optional area (`areas`) and menu. The
+> code and the link stand as decided below.
 
 ## Context
 

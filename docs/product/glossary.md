@@ -23,6 +23,7 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **One-time code** — a short-lived code, usable once, that carries a signed-in person from their Partner's Domain to their Restaurant's address.
 - **Guest** — a diner using the guest-facing app via NFC/QR, known by a cookie on the Partner's Domain; may be anonymous or registered (see Cabinet). A Guest is not a User.
 - **Table** — the place in a Restaurant a Guest sits at and an order is brought to: a table, a bar seat, a room. Called `spot` in code.
+- **Area** — a part of a Restaurant its Tables stand in: a hall, a terrace, a bar. Shown to staff as "hall"; called `area` in code.
 - **Menu** — one of a Restaurant's menus, made of Categories and their Dishes, at its own address. Not the whole of what the Restaurant offers.
 - **Main menu** — the Menu every Restaurant starts with, at `/menu/main`. Not a special kind of Menu: it can be renamed, unpublished or deleted like any other.
 - **Category** — a group of Dishes inside Menus. One Category can be in several Menus.

@@ -33,7 +33,7 @@ Driven by the [PRD](../product/PRD.md):
 - **Swappable AI provider** — the AI backend (AWS Agents / Bedrock or other) must
   sit behind an abstraction so it can be replaced ([ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)).
 - **Live where it matters** — kitchen displays and order status update in near-realtime
-  ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md), proposed).
+  ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)).
 - **Launch market: Armenia** — payments via a local provider, Stripe as possible
   secondary. Launch scale is modest; favor operational simplicity over premature
   distribution.
@@ -130,9 +130,9 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | Restaurant sign-up         | Its own Next.js app, `code/partners/`, on the partner domain; restaurants are on their own subdomains (ADR-0016)                                                                                                                                                                                                                           | [ADR-0014](adr/ADR-0014-partners-signup-app.md) (accepted)            |
 | Backend compute            | NestJS monolith on ECS Fargate + ALB; admin app static on S3/CloudFront                                                                                                                                                                                                                                                                    | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted)    |
 | AI pipeline                | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider`                                                                                                                                                                                                         | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted)         |
-| Realtime updates           | Triggers send `pg_notify` on commit; every API copy listens and sends to its streams over SSE (`EventSource`), no key; a staff channel per restaurant, a channel per guest; the browser gets only resource, id, action; triggers in migrations. Replaces ADR-0005                                                                         | [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md) (proposed) |
-| Tables (spots)             | People see "table", code says `spot`; `spots` restaurant-owned, a name and a short random code; the QR link names it in `?table=<code>` on any guest page                                                                                                                                                                                   | [ADR-0032](adr/ADR-0032-spots-and-the-table-code.md) (proposed)       |
-| Guests                     | `guests` partner-owned, known by an `HttpOnly` cookie on the partner's domain (hash in the table); each guest an identity of kind `guest`; roles in groups (`staff`, `guest`, later `partner`), an identity holds only its group's; a valid `?table=` finds or makes the guest and sets their current table; no guest session. Amends ADR-0011, ADR-0017, ADR-0018 | [ADR-0033](adr/ADR-0033-guests-identity-kinds-and-role-groups.md) (proposed) |
+| Realtime updates           | Triggers send `pg_notify` on commit; every API copy listens and sends to its streams over SSE (`EventSource`), no key; a staff channel per restaurant, a channel per guest; the browser gets only resource, id, action; triggers in migrations. Replaces ADR-0005                                                                         | [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md) (accepted) |
+| Tables (spots)             | People see "table", code says `spot`; `spots` restaurant-owned, a number and a short random code; the QR link names it in `?table=<code>` on any guest page                                                                                                                                                                                   | [ADR-0032](adr/ADR-0032-spots-and-the-table-code.md) (accepted)       |
+| Guests                     | `guests` partner-owned, known by an `HttpOnly` cookie on the partner's domain (hash in the table); each guest an identity of kind `guest`; roles in groups (`staff`, `guest`, later `partner`), an identity holds only its group's; a valid `?table=` finds or makes the guest and sets their current table; no guest session. Amends ADR-0011, ADR-0017, ADR-0018 | [ADR-0033](adr/ADR-0033-guests-identity-kinds-and-role-groups.md) (accepted) |
 | Monorepo                   | Nx workspace over `code/`; `shared/` holds types, the frontends' UI components (ADR-0020) and the API SDK (ADR-0021)                                                                                                                                                                                                                       | [ADR-0009](adr/ADR-0009-monorepo-nx.md) (accepted)                    |
 | Frontend design system     | Tailwind CSS + shadcn/ui in all three frontends; components in `@menu-labs/shared/ui`; the theme is CSS variables, branding sets their values and picks predefined section variants; Noto Sans via Fontsource. Amends ADR-0009                                                                                                             | [ADR-0020](adr/ADR-0020-frontend-design-system.md) (accepted)         |
 | Frontend API SDK           | One client for every frontend at `@menu-labs/shared/api`, with every request and response type; the API's DTOs implement the same types; the backend imports only types from it. Amends ADR-0009, ADR-0020                                                                                                                                 | [ADR-0021](adr/ADR-0021-frontend-api-sdk.md) (accepted)               |
@@ -262,7 +262,7 @@ This is the single most safety-critical property of the system and is called out
 
 ### 5.4 Realtime update (notify-then-fetch)
 
-[ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md) (proposed; replaces ADR-0005).
+[ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md) (replaces ADR-0005).
 
 1. The browser opens `GET /api/staff/events` or `GET /api/public/events` with
    `EventSource`. The address gives the partner and the restaurant (a `GET` resolves from
@@ -327,8 +327,6 @@ before it drives code:
   pays a platform fee, or the platform bills restaurants and pays the partner a
   commission ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)). The PRD's per-restaurant
   subscription no longer matches either.
-- ~~How far a guest account reaches~~ — the partner, if
-  [ADR-0033](adr/ADR-0033-guests-identity-kinds-and-role-groups.md) is accepted.
 - **Domain ownership proof and certificate issuance** per partner and per restaurant
   domain, and automating each partner's wildcard DNS record and certificate — before the
   first deploy ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),

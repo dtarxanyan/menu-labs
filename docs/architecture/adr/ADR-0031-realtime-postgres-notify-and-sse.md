@@ -1,10 +1,10 @@
 # ADR-0031: Realtime events — the database tells through triggers and `NOTIFY`, the API sends them to the browser over SSE
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-29
 - **Deciders:** <owner>
 
-Replaces [ADR-0005](ADR-0005-realtime-cdc-websocket.md) once accepted.
+Replaces [ADR-0005](ADR-0005-realtime-cdc-websocket.md).
 
 ## Context
 
