@@ -1,7 +1,7 @@
 ---
 id: SPEC-0003
 title: QR codes for tables
-status: draft
+status: done
 version: 1.0
 created: 2026-11-29
 updated: 2026-11-29
