@@ -2,7 +2,7 @@
 id: ML-0027
 title: Areas and tables, in the API
 parent_spec: SPEC-0003
-depends_on: []
+depends_on: [ML-0032]
 linked_stories: [ML-0028, ML-0029]
 created: 2026-11-29
 ---
@@ -28,6 +28,8 @@ FR12a's stored number, FR21):
 - **Reading** — the areas in creation order with their tables by number, each with its
   own menu or its area's, marked which.
 - **Routes** under `/api/staff/…`, each with a policy for the Owner and the Admin only.
+- **Every change recorded** in `staff_actions`, by who made it
+  ([ADR-0034](../../architecture/adr/ADR-0034-staff-action-history.md), ML-0032).
 - **The seed** — Demo's "Hall" (tables 1–6), "Terrace" (7–9), table 10 with no area and
   the menu "Bar", codes `demo01` … `demo10`, written again on every run.
 
@@ -42,9 +44,11 @@ FR12a's stored number, FR21):
 - [ ] AC8 — GIVEN a Cook or an Accountant WHEN they call any route of this story THEN they are refused with 403 (spec AC9, API side)
 - [ ] AC9 — GIVEN two restaurants WHEN one's staff list, change or delete areas or tables THEN they never see or touch the other's; AND no table or area can point at another restaurant's area or menu (spec AC17)
 - [ ] AC10 — GIVEN the seed has run twice WHEN Demo's areas and tables are read THEN they are "Hall" 1–6, "Terrace" 7–9, table 10 with no area and the menu "Bar", codes `demo01` … `demo10` (spec AC16, data side)
+- [ ] AC11 — GIVEN an Owner or an Admin WHEN any change of this story succeeds THEN its row is in `staff_actions`: the action's name, who, when, the rows before and after (ADR-0034)
 
 ## References
 - Spec: SPEC-0003 — QR codes for tables (FR1–FR10, FR21; AC1–AC9, AC16, AC17 on the API side)
+- Depends on: ML-0032 — one history of every staff action
 - Related: ML-0028 — the scan reads the tables; ML-0029 — the admin page that calls these routes
 - Architecture: [ADR-0032](../../architecture/adr/ADR-0032-spots-and-the-table-code.md),
   [ADR-0027](../../architecture/adr/ADR-0027-management-and-plain-modules.md),

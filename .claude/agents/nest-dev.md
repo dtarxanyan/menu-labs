@@ -606,7 +606,7 @@ out, by `record` itself, so a caller passes what it has (ML-0016 review). The ed
 `@SignedInStaff()`, and passes both on — never a name written by hand.
 
 **Every staff action is recorded** (decided 2026-12-01,
-[ADR-0034](../../docs/architecture/adr/ADR-0034-staff-action-history.md), proposed; the
+[ADR-0034](../../docs/architecture/adr/ADR-0034-staff-action-history.md), accepted; the
 move comes in its own story before ML-0027): `menu_history` becomes `staff_actions` and
 `menu-history` becomes `staff-action`, with `StaffActionService.record(editor, before,
 after)`, called as above. Every `POST`, `PUT` and `DELETE` of a staff route records its

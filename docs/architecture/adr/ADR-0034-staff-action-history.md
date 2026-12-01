@@ -1,6 +1,6 @@
 # ADR-0034: Every staff action at a restaurant is kept in one history, `staff_actions`
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-01
 - **Deciders:** <owner>
 
