@@ -19,6 +19,12 @@ export interface SpotRepository {
   findSpot(spotId: string): Promise<Spot | null>;
 
   /**
+   * The live table of the restaurant in scope with this code, or null — a deleted table's
+   * code finds nothing (SPEC-0003, FR19).
+   */
+  findSpotByCode(code: string): Promise<Spot | null>;
+
+  /**
    * The highest number a table of the restaurant in scope ever had, deleted ones
    * included, or 0 when it has had none (SPEC-0003, FR5).
    */

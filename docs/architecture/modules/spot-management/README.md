@@ -28,6 +28,7 @@ None of its own: `areas` are `area`'s, `spots` are `spot`'s, `menus` are `menu`'
 - `menu` — `MenuRepository`: whether a menu is live here, and menus by id with their
   texts, deleted ones included.
 - `restaurant` — `RestaurantService`: the restaurant's language, for a menu's name.
+- `guest` — `GuestRepository`: a deleted table is cleared from guests' current table.
 - `database` — `TransactionService`, `ScopeContextService`.
 - `common` — `findRestaurantInScope`, `textsToShow`.
 

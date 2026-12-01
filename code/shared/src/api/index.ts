@@ -93,6 +93,7 @@ export type {
   CreateAreaRequestBody,
   CreateSpotsRequestBody,
   CreatedSpotsData,
+  CurrentSpotData,
   MoveAreaSpotsRequestBody,
   MoveSpotRequestBody,
   RenameAreaRequestBody,

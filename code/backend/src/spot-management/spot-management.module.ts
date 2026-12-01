@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AreaModule } from '../area/area.module';
 import { DatabaseModule } from '../database/database.module';
+import { GuestModule } from '../guest/guest.module';
 import { MenuModule } from '../menu/menu.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
 import { SpotModule } from '../spot/spot.module';
@@ -19,6 +20,7 @@ import { StaffSpotController } from './staff/staff-spot.controller';
     AreaModule,
     MenuModule,
     RestaurantModule,
+    GuestModule,
   ],
   controllers: [StaffSpotController, StaffAreaController],
   providers: [SpotManagementService],

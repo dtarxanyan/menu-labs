@@ -285,4 +285,35 @@ describe('the seed', () => {
     );
     expect(second).toEqual(first);
   });
+
+  // ML-0028 — a guest at a Demo table does not stop the seed writing Demo's tables anew.
+  it('runs again with a guest at one of Demo’s tables, and leaves that guest without one', async () => {
+    await seedDatabase(owner);
+    const table = await owner.spot.findFirstOrThrow({
+      where: {
+        code: 'demo08',
+        restaurant: {
+          slug: 'demo',
+          partner: { domains: { some: { hostname: 'menulabs.localhost' } } },
+        },
+      },
+    });
+    const identity = await owner.identity.create({
+      data: { audience: 'public' },
+    });
+    const guest = await owner.guest.create({
+      data: {
+        partnerId: table.partnerId,
+        identityId: identity.id,
+        secretHash: 'a-seed-test-hash',
+        currentSpotId: table.id,
+      },
+    });
+
+    await seedDatabase(owner);
+
+    await expect(
+      owner.guest.findUniqueOrThrow({ where: { id: guest.id } }),
+    ).resolves.toMatchObject({ currentSpotId: null });
+  });
 });

@@ -51,6 +51,8 @@ const pages = {
   signIn: { site: 'partnerSite', path: '/', fragment: 'signin' },
   partnerSso: { site: 'api', path: '/auth/sso' },
   restaurantHome: { site: 'restaurantSite', path: '/' },
+  // Followed by the menu's slug: `/menu/bar` (SPEC-0002, FR16).
+  restaurantMenu: { site: 'restaurantSite', path: '/menu/' },
   restaurantAdmin: { site: 'restaurantAdmin', path: '' },
 } as const satisfies Record<string, PageTarget>;
 
@@ -109,6 +111,16 @@ export class PageAddresses {
     return this.addressOf('restaurantHome', restaurantAddress);
   }
 
+  /** One of the restaurant's menus, at `/menu/<slug>`. */
+  restaurantMenu(restaurantAddress: string, menuSlug: string): string {
+    return this.addressOf(
+      'restaurantMenu',
+      restaurantAddress,
+      {},
+      encodeURIComponent(menuSlug),
+    );
+  }
+
   /** A restaurant's admin, carrying the code that signs the person in there when given. */
   restaurantAdmin(restaurantAddress: string, code?: string): string {
     return this.addressOf(
@@ -122,13 +134,14 @@ export class PageAddresses {
     page: Page,
     resolvedAddress: string,
     parameters: Record<string, string> = {},
+    pathEnd = '',
   ): string {
     const { site, path, fragment }: PageTarget = pages[page];
     const base = this.siteTemplates[site]
       .replaceAll(sites[site].placeholder, resolvedAddress)
       // A base given with a trailing slash would double the path's own.
       .replace(/\/+$/, '');
-    const address = new URL(`${base}${path}`);
+    const address = new URL(`${base}${path}${pathEnd}`);
     for (const [name, value] of Object.entries(parameters)) {
       address.searchParams.set(name, value);
     }

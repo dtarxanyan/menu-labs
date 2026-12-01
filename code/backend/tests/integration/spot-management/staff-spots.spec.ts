@@ -31,6 +31,10 @@ describe('a restaurant’s tables, through the staff routes (ML-0027)', () => {
 
   afterEach(async () => {
     const { partnerId } = staff;
+    await owner.guest.updateMany({
+      where: { partnerId },
+      data: { currentSpotId: null },
+    });
     await owner.spot.deleteMany({ where: { partnerId } });
     await owner.area.deleteMany({ where: { partnerId } });
     await owner.menuTranslation.deleteMany({ where: { partnerId } });
@@ -335,6 +339,36 @@ describe('a restaurant’s tables, through the staff routes (ML-0027)', () => {
   });
 
   describe('deleting a table', () => {
+    // spec AC7 (ML-0028): the guest at a deleted table has no current table after.
+    it('takes it from every guest whose current table it was, and from no other', async () => {
+      const [gone, stays] = (await createSpots({ quantity: 2 })).body.data
+        .spots;
+      const guestAt = async (spotId: string) => {
+        const identity = await owner.identity.create({
+          data: { audience: 'public' },
+        });
+        return owner.guest.create({
+          data: {
+            partnerId: staff.partnerId,
+            identityId: identity.id,
+            secretHash: `hash-${spotId}`,
+            currentSpotId: spotId,
+          },
+        });
+      };
+      const atGone = await guestAt(gone.id);
+      const atStays = await guestAt(stays.id);
+
+      await staff.call('delete', `/staff/spots/${gone.id}`).expect(204);
+
+      await expect(
+        owner.guest.findUniqueOrThrow({ where: { id: atGone.id } }),
+      ).resolves.toMatchObject({ currentSpotId: null });
+      await expect(
+        owner.guest.findUniqueOrThrow({ where: { id: atStays.id } }),
+      ).resolves.toMatchObject({ currentSpotId: stays.id });
+    });
+
     // AC6
     it('takes it off the list and never gives its number or code again', async () => {
       const created = (await createSpots({ quantity: 3 })).body.data.spots;

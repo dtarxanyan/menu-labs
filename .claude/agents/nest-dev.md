@@ -259,7 +259,13 @@ Authorization: the global `SignedInGuard` (Permission / Role System).
   `clear(name, options)` and nothing else of the response. Never `@Res()`: the handler
   does not hold Express's response. `cookie-parser` is applied in `AppModule`, before the
   request-context middleware. A module keeps its cookie names and attributes in one file
-  of its own (`src/auth/session-cookies.ts`); no cookie ever has a `Domain`.
+  of its own (`src/auth/session-cookies.ts`, `src/auth/guest-cookie.ts`). **No cookie has
+  a `Domain` but the guest's** (decided 2026-12-01, planning ML-0028): `guestSecret` is
+  set on the partner's domain — the one `PagesService.findPartnerAddress` gives, never a
+  name from the request — so every restaurant of the partner knows the same guest
+  ([ADR-0033](../../docs/architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md)).
+  Every other cookie stays on the host that set it, so one restaurant's sign-in never
+  reaches another.
 - **Anything that changes data is `POST`, `PUT`, `PATCH` or `DELETE` — never `GET`**
   (decided 2026-11-10, reviewing ML-0007). A `GET` with no header is resolved from its own
   `Host` (Multi-Tenancy Scoping), so another site can trigger one with a plain link, and
@@ -267,7 +273,11 @@ Authorization: the global `SignedInGuard` (Permission / Role System).
   forged link: the SSO endpoint slides the session and issues a code, but only ever sends
   the person to their own restaurant; and the guard's refresh (ML-0008) replaces tokens
   on any closed request, `GET` included, but only hands the same browser new cookies of
-  its own session. A new exception is the developer's decision, recorded here.
+  its own session. A third, the table scan (`GET /api/public/spots/scan`, decided
+  2026-12-01, planning ML-0028), makes a guest and moves their current table: a QR code
+  is a link by its nature, which anyone may already pass on, and the browser must get the
+  guest cookie from the API itself. A new exception is the developer's decision, recorded
+  here.
 - **A redirect** is Nest's `@Redirect()`, with its status written out
   (`@Redirect(undefined, HttpStatus.FOUND)`); the handler returns `{ url }`, built where
   redirects are built (Redirects).

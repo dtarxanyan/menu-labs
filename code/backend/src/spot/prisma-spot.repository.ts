@@ -38,6 +38,10 @@ export class PrismaSpotRepository implements SpotRepository {
     return this.prisma.client.spot.findFirst({ where: { id: spotId } });
   }
 
+  findSpotByCode(code: string): Promise<Spot | null> {
+    return this.prisma.client.spot.findFirst({ where: { code } });
+  }
+
   async findHighestNumber(): Promise<number> {
     const highest = await this.prisma.client.spot.aggregate({
       where: deletedOnesIncluded,

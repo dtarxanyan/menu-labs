@@ -26,6 +26,13 @@ export class PrismaIdentityRepository implements IdentityRepository {
     }
   }
 
+  createGuestIdentity(): Promise<{ id: string }> {
+    return this.prisma.client.identity.create({
+      data: { audience: 'public' },
+      select: { id: true },
+    });
+  }
+
   async findIdentityByEmail(
     email: string,
   ): Promise<{ id: string; passwordHash: string } | null> {

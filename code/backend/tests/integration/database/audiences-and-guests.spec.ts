@@ -278,6 +278,46 @@ describe('the audiences of identities and roles, and the guests table (ML-0026)'
   });
 
   describe('a guest', () => {
+    // ML-0028
+    it('cannot have a current table of another partner', async () => {
+      const { restaurantId: restaurantOfB } = await createTestRestaurant(
+        owner,
+        partnerB,
+      );
+      const tableOfB = await owner.spot.create({
+        data: {
+          partnerId: partnerB,
+          restaurantId: restaurantOfB,
+          number: 1,
+          code: 'abc234',
+        },
+      });
+
+      await expect(
+        ownerSql.query(`update guests set current_spot_id = $1 where id = $2`, [
+          tableOfB.id,
+          guestA.id,
+        ]),
+      ).rejects.toThrow('guests_current_spot_id_partner_id_fkey');
+    });
+
+    // ML-0028 — the scan makes guests and moves their current table, as the API's role.
+    it('is made and changed by the API, in its own partner', async () => {
+      const made = await asApiWithContext<{ id: string }>(
+        { partnerId: partnerA },
+        `with identity as (insert into identities (audience) values ('public') returning id)
+         insert into guests (identity_id, secret_hash) select id, 'a-new-hash' from identity returning id`,
+      );
+      const changed = await asApiWithContext<{ id: string }>(
+        { partnerId: partnerA },
+        `update guests set current_spot_id = null where id = $1 returning id`,
+        [guestA.id],
+      );
+
+      expect(made).toHaveLength(1);
+      expect(changed).toEqual([{ id: guestA.id }]);
+    });
+
     it('is refused with a staff identity', async () => {
       await expect(
         ownerSql.query(

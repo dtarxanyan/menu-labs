@@ -16,6 +16,12 @@ export interface IdentityRepository {
     email: string,
   ): Promise<{ id: string; passwordHash: string } | null>;
 
+  /**
+   * A new guest identity: audience `public`, no email, no password — made with each guest
+   * at its first scan (ADR-0033; ML-0028).
+   */
+  createGuestIdentity(): Promise<{ id: string }>;
+
   /** The email of the identity, or null when there is none. */
   findEmailById(identityId: string): Promise<string | null>;
 }

@@ -83,3 +83,11 @@ export type MoveAreaSpotsRequestBody = {
   areaId: string | null;
   keepOwnMenus: boolean;
 };
+
+/**
+ * `GET /api/public/spots/current` — the guest's current table, by its number alone, when
+ * it is in this restaurant; none otherwise (SPEC-0003, FR20). Never its code or id.
+ */
+export type CurrentSpotData = {
+  spot: { number: number } | null;
+};

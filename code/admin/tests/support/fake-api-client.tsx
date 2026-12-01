@@ -23,6 +23,9 @@ export function createFakeApiClient() {
         list: vi.fn<ApiClient['public']['menus']['list']>(),
         find: vi.fn<ApiClient['public']['menus']['find']>(),
       },
+      spots: {
+        current: vi.fn<ApiClient['public']['spots']['current']>(),
+      },
     },
     staff: {
       menus: {

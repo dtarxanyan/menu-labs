@@ -10,6 +10,7 @@ import { CompanyModule } from '../../../src/company/company.module';
 import { ComponentVariantModule } from '../../../src/component-variant/component-variant.module';
 import { DatabaseModule } from '../../../src/database/database.module';
 import { DishModule } from '../../../src/dish/dish.module';
+import { GuestModule } from '../../../src/guest/guest.module';
 import { ImagesModule } from '../../../src/images/images.module';
 import { MenuModule } from '../../../src/menu/menu.module';
 import { MenuHistoryModule } from '../../../src/menu-history/menu-history.module';
@@ -36,6 +37,7 @@ const plainModules: unknown[] = [
   CompanyModule,
   ComponentVariantModule,
   DishModule,
+  GuestModule,
   ImagesModule,
   MenuModule,
   MenuHistoryModule,

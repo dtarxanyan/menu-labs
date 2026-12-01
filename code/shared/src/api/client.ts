@@ -2,6 +2,7 @@ import { authApi } from '@menu-labs/shared/api/auth/auth-api';
 import type { LanguageCode } from '@menu-labs/shared/api/language';
 import { pagesApi } from '@menu-labs/shared/api/pages/pages-api';
 import { publicMenusApi } from '@menu-labs/shared/api/public/menus-api';
+import { publicSpotsApi } from '@menu-labs/shared/api/public/spots-api';
 import { rbacApi } from '@menu-labs/shared/api/rbac/rbac-api';
 import { staffAreasApi } from '@menu-labs/shared/api/staff/areas-api';
 import { staffCategoriesApi } from '@menu-labs/shared/api/staff/categories-api';
@@ -79,7 +80,7 @@ export function createApiClient(options: ApiClientOptions) {
     pages: pagesApi(send),
     rbac: rbacApi(send),
     // By audience, as the paths are (ADR-0028); the shared groups above have none.
-    public: { menus: publicMenusApi(send) },
+    public: { menus: publicMenusApi(send), spots: publicSpotsApi(send) },
     staff: {
       menus: staffMenusApi(send),
       categories: staffCategoriesApi(send),

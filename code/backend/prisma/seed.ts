@@ -169,7 +169,12 @@ async function seedDemoMenus(
 
   await prisma.$transaction(
     async (transaction) => {
-      // Rows that point at others first: tables point at areas and menus (ML-0027).
+      // Rows that point at others first: tables point at areas and menus (ML-0027), and a
+      // guest at its current table (ML-0028) — the guest stays, without one.
+      await transaction.guest.updateMany({
+        where: { currentSpot: { restaurantId: demo.id } },
+        data: { currentSpotId: null },
+      });
       await transaction.spot.deleteMany(ofDemo);
       await transaction.area.deleteMany(ofDemo);
       await transaction.menuHistory.deleteMany(ofDemo);

@@ -348,12 +348,18 @@ model Guest {
   identityAudience Audience @default(public) @map("identity_audience")
   /// SHA-256 of the guest cookie's secret; the secret itself is never stored.
   secretHash       String   @unique @map("secret_hash")
+  /// The table the guest last scanned, in any restaurant of the partner, or none; a
+  /// deleted table is cleared from it (SPEC-0003, FR9, FR17; ML-0028 planning).
+  currentSpotId    String?  @map("current_spot_id") @db.Uuid
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
   partner          Partner  @relation(fields: [partnerId], references: [id])
   identity         Identity @relation(fields: [identityId, identityAudience], references: [id, audience], onUpdate: Restrict)
+  /// Through the partner, so the current table is always the guest's partner's.
+  currentSpot      Spot?    @relation(fields: [currentSpotId, partnerId], references: [id, partnerId], onUpdate: Restrict)
 
   @@index([partnerId])
+  @@index([currentSpotId, partnerId])
   @@map("guests")
 }
 
@@ -739,10 +745,13 @@ model Spot {
   /// Through the restaurant, so the area and the menu are the table's restaurant's (§12).
   area         Area?      @relation(fields: [areaId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
   menu         Menu?      @relation(fields: [menuId, restaurantId], references: [id, restaurantId], onUpdate: Restrict)
+  guests       Guest[]
 
   // Deleted tables included: a number and a code are never given again (FR5, FR10).
   @@unique([restaurantId, number])
   @@unique([restaurantId, code])
+  // The target of the key that keeps a guest's current table in the guest's partner.
+  @@unique([id, partnerId])
   @@index([restaurantId, partnerId])
   @@index([areaId, restaurantId])
   @@index([menuId, restaurantId])

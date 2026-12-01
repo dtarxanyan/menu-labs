@@ -17,6 +17,10 @@ import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
 import type { Area, Language, Spot } from '../generated/prisma/client';
 import {
+  guestRepositoryToken,
+  type GuestRepository,
+} from '../guest/guest.repository';
+import {
   menuRepositoryToken,
   type MenuRepository,
 } from '../menu/menu.repository';
@@ -29,7 +33,7 @@ import {
 } from '../spot/spot.repository';
 
 /**
- * A restaurant's areas and tables, put together from `area`, `spot` and `menu`
+ * A restaurant's areas and tables, put together from `area`, `spot`, `menu` and `guest`
  * (SPEC-0003, FR1–FR12; ADR-0027). No edit is recorded yet: the staff action history comes
  * with ML-0032 (developer, 2026-12-01).
  */
@@ -42,6 +46,8 @@ export class SpotManagementService {
     private readonly areas: AreaRepository,
     @Inject(menuRepositoryToken)
     private readonly menus: MenuRepository,
+    @Inject(guestRepositoryToken)
+    private readonly guests: GuestRepository,
     private readonly restaurantService: RestaurantService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
@@ -173,11 +179,15 @@ export class SpotManagementService {
     });
   }
 
-  /** Deletes the table softly; its number and code are never given again (FR9). */
+  /**
+   * Deletes the table softly; its number and code are never given again, and every guest
+   * whose current table it was loses it (SPEC-0003, FR9).
+   */
   deleteSpot(spotId: string): Promise<void> {
     return this.transaction.run(async () => {
       await this.findSpotOrThrow(spotId);
       await this.spots.deleteSpot(spotId);
+      await this.guests.clearCurrentSpot(spotId);
     });
   }
 

@@ -3,13 +3,18 @@ import type { Response } from 'express';
 
 const millisecondsPerSecond = 1000;
 
-/** How a cookie is set. No `Domain`, ever: every cookie stays on the host that set it. */
+/**
+ * How a cookie is set. With no `domain` it stays on the host that set it — every cookie
+ * but the guest's, which is the partner's, for all its restaurants (ADR-0033; nest-dev.md,
+ * Controllers).
+ */
 export type CookieOptions = {
   httpOnly: boolean;
   sameSite: 'lax' | 'strict';
   path: string;
   secure: boolean;
   maxAgeSeconds: number;
+  domain?: string;
 };
 
 /** What a handler may do to the response's cookies — and nothing else of the response. */
@@ -27,6 +32,7 @@ function toExpressOptions(options: Omit<CookieOptions, 'maxAgeSeconds'>) {
     sameSite: options.sameSite,
     path: options.path,
     secure: options.secure,
+    domain: options.domain,
   };
 }
 

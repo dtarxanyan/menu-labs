@@ -32,6 +32,10 @@ restaurant (`restaurant` and `rbac`), and runs the gate on every closed route.
   actions the person may perform at the restaurant of the address:
   `{ data: { actions: string[] } }` (ADR-0022; type `AllowedActionsData`). A frontend
   treats a 401 or a 403 as none.
+- Guest endpoints (`PublicSpotController`, public on a restaurant's address, ML-0028):
+  `GET /api/public/spots/scan` — a table's QR code, a 302; `GET /api/public/spots/current`
+  — the guest's current table here, by its number
+  ([ADR-0033](../../adr/ADR-0033-guests-identity-kinds-and-role-groups.md)).
 - Services: `AuthService` — sign-up, sign-in, the SSO endpoint, and
   `findPersonHere(identityId)` / `findAllowedActions(identityId)` — the restaurant's
   company from `restaurant`, the permissions from `rbac`, the actions from the gate;
@@ -41,7 +45,9 @@ restaurant (`restaurant` and `rbac`), and runs the gate on every closed route.
   address — a partner domain, a restaurant's address, or one naming no restaurant (the
   partner's scope alone); the request-context middleware calls it on every request and
   keeps the kind for the guard. `resolveScope(requestHost)` — the same scope, nothing for
-  an address naming no restaurant (the SSO).
+  an address naming no restaurant (the SSO). `ScanService` — the scan: the guest by the
+  hash of `guestSecret`, or a new guest with a `public` identity; the current table; the
+  page to open; and the current table read back (ML-0028).
 - `SignedInGuard` — registered for the whole application (`APP_GUARD`): at a restaurant's
   address a valid access token of a live session — or, without one, a refresh from the
   refresh token on the same request (a token replaced within 30 seconds gets an access
@@ -66,7 +72,11 @@ restaurant (`restaurant` and `rbac`), and runs the gate on every closed route.
 - `pages` — `PagesService`: the partner and slug an address names; `PageAddresses`:
   every address it answers with or sends a person to
   ([ADR-0026](../../adr/ADR-0026-pages-module.md)).
-- `menu` — `MenuService`: the new restaurant's "Main menu" at sign-up (SPEC-0002, FR2).
+- `menu` — `MenuService`: the new restaurant's "Main menu" at sign-up (SPEC-0002, FR2);
+  `MenuRepository`: whether a table's menu is live and published, for the scan.
+- `guest` — `GuestRepository`: the guest by its hash, made, its current table (ML-0028).
+- `spot` — `SpotRepository`: the table by its code, and by id in this restaurant.
+- `area` — `AreaRepository`: a table's area, for its menu.
 - `rbac` — `RbacService`: the company's Owner at sign-up, the company a person signs in
   to, and a person's permissions in a company; the policies and `routePolicy()`.
 - The application's registries (`RegistriesModule`, global): the public endpoints and
@@ -86,7 +96,8 @@ restaurant (`restaurant` and `rbac`), and runs the gate on every closed route.
   every route is checked by the closed-by-default test (Testing).
 - Every address a person is sent to comes from `pages` — never from the request
   (`nest-dev.md`, Redirects).
-- Cookies are set only through `SessionCookies`: `HttpOnly`, `SameSite=Lax`,
-  `Path=/api`, never a `Domain` (`nest-dev.md`, Controllers).
+- Sign-in cookies are set only through `SessionCookies`: `HttpOnly`, `SameSite=Lax`,
+  `Path=/api`, never a `Domain`. The guest's, only through `GuestCookie`: the same, and
+  `Domain` the partner's (`nest-dev.md`, Controllers).
 - An unknown email is checked against a throwaway hash, so it answers as slowly as a
   wrong password; the password is hashed before a transaction opens.

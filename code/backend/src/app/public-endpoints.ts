@@ -1,4 +1,5 @@
 import { AuthController } from '../auth/auth.controller';
+import { PublicSpotController } from '../auth/public/public-spot.controller';
 import { publicEndpoint, type PublicEndpoint } from '../auth/public-endpoint';
 import { PublicMenuController } from '../menu-management/public/public-menu.controller';
 import { PagesController } from '../pages/pages.controller';
@@ -47,6 +48,18 @@ export const publicEndpoints: PublicEndpoint[] = [
   publicEndpoint({
     controller: PublicMenuController,
     method: 'list',
+    publicOn: 'restaurantAddress',
+  }),
+  // A QR code scanned by a guest, who has no sign-in (SPEC-0003, FR17; ADR-0033).
+  publicEndpoint({
+    controller: PublicSpotController,
+    method: 'scan',
+    publicOn: 'restaurantAddress',
+  }),
+  // The guest's current table, for the header (SPEC-0003, FR20).
+  publicEndpoint({
+    controller: PublicSpotController,
+    method: 'current',
     publicOn: 'restaurantAddress',
   }),
 ];

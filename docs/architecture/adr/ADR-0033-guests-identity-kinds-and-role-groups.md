@@ -16,6 +16,16 @@
 > identity nothing points at can still be changed by the database's owner (migrations,
 > the seed); only a trigger would stop it, and triggers are barred.
 
+> **Note, 2026-12-01 (ML-0028, planning).** The scan is built: the guest page sends a
+> `?table=` visit to `GET /api/public/spots/scan`, which sets the cookie and answers 302 —
+> a `GET` that changes data, and the one cookie with a `Domain` (`guestSecret`, on the
+> partner's domain; `nest-dev.md`, Controllers). A guest has **one current table across
+> the partner**, `guests.current_spot_id`; a scan in another restaurant replaces it, and a
+> deleted table is cleared from it. The open questions of the guard and the `guest` role
+> are answered for now: the guard does not read the guest cookie — the scan and the
+> current table are public routes that read it themselves — and the `guest` role holds no
+> permission until orders need one.
+
 Amends [ADR-0011](ADR-0011-separate-account-tables.md),
 [ADR-0017](ADR-0017-single-sign-on-identity.md) and
 [ADR-0018](ADR-0018-companies-and-role-assignments.md).

@@ -132,6 +132,11 @@ export async function removeTestPartner(
   });
   // Before the identities they name and the restaurants they belong to.
   await owner.menuHistory.deleteMany({ where: { partnerId } });
+  // A guest points at its current table; the guest goes with its identity, below.
+  await owner.guest.updateMany({
+    where: { partnerId },
+    data: { currentSpotId: null },
+  });
   await owner.spot.deleteMany({ where: { partnerId } });
   await owner.area.deleteMany({ where: { partnerId } });
   await owner.componentVariant.deleteMany({ where: { partnerId } });
