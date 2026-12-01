@@ -294,7 +294,8 @@ large, and that split is decided then. Splits so far: `auth` — `AuthService` (
 sign-in, the SSO endpoint, the sign-in address, a person's permissions here) and
 `SessionService` (the SSO session and a restaurant's tokens), decided 2026-11-10 reviewing
 ML-0008; `AddressScopeService` (the scope of an address, over `pages` and `restaurant`),
-planning ML-0023. Injection is constructor injection, with a
+planning ML-0023; `ScanService` (a table's QR code scanned, and a guest's current table),
+planning ML-0028. Injection is constructor injection, with a
 `Symbol` token only for an interface (Data Access).
 
 ---

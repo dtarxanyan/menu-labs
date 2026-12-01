@@ -19,8 +19,8 @@ last_updated: 2026-12-01
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -94,6 +94,17 @@ Notes:
 
 - **implement, 2026-12-01 — all four steps built in one go** (developer: "implement all
   steps at once"): verified together, not one by one.
+
+- **review, 2026-12-01 — four findings fixed, after the steps were verified:**
+  - Step 3: `ScanService.scan` looked up the partner's domain for the cookie after the
+    transaction had made the guest; a partner with no or two domains left a guest with no
+    cookie and a 500. The domain is now found before anything is written; a test in
+    `table-scan.spec.ts` (a second domain: 500, no guest).
+  - Step 3: `tests/unit/auth/guest-cookie.spec.ts` — the cookie's options, `Secure` as
+    `SECURE_COOKIES` says, its `Domain`.
+  - `nest-dev.md` (Services) lists `ScanService` among `auth`'s services;
+    `data-model.md` names `spots`' unique (`id`, `partner_id`).
+  Integration 74 suites, 733 tests; backend unit 362; typecheck and lint clean.
 
 ## Open issues
 _None yet._

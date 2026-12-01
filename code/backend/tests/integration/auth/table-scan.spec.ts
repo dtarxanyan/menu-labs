@@ -305,6 +305,22 @@ describe('the table scan and the current table, on the real application (ML-0028
       await expect(guestsOfPartner()).resolves.toHaveLength(0);
     });
 
+    // A partner whose main domain is not decided (ADR-0012): the scan fails before it
+    // writes, so no guest is left without a cookie (ML-0028 review).
+    it('makes no guest when the partner’s domain for the cookie cannot be told', async () => {
+      await createTable(1, 'abc234');
+      const secondDomain = await owner.domain.create({
+        data: { partnerId, hostname: `second-${randomUUID()}.localhost` },
+      });
+      try {
+        await scan('abc234').expect(500);
+
+        await expect(guestsOfPartner()).resolves.toHaveLength(0);
+      } finally {
+        await owner.domain.delete({ where: { id: secondDomain.id } });
+      }
+    });
+
     it('answers 404 on an address that names no restaurant', async () => {
       await scan('abc234', {
         address: `nowhere-${randomUUID()}.${partnerHost}`,

@@ -91,6 +91,11 @@ export class ScanService {
       return home;
     }
     const code = request.code;
+    // Before anything is written: a partner whose domain cannot be told must not be left
+    // with a guest no cookie points at.
+    const partnerDomain = await this.pagesService.findPartnerAddress(
+      this.partnerInScope(),
+    );
 
     const scanned = await this.transaction.run(async () => {
       const spot = await this.spots.findSpotByCode(code);
@@ -125,12 +130,7 @@ export class ScanService {
         ? this.pageAddresses.restaurantMenu(restaurantAddress, menuSlug)
         : home.redirectUrl,
       newGuest: scanned.newGuestSecret
-        ? {
-            secret: scanned.newGuestSecret,
-            partnerDomain: await this.pagesService.findPartnerAddress(
-              this.partnerInScope(),
-            ),
-          }
+        ? { secret: scanned.newGuestSecret, partnerDomain }
         : undefined,
     };
   }
