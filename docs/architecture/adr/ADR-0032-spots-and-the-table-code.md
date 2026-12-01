@@ -10,6 +10,13 @@
 > and the number ("Table 12"); a spot also has an optional area (`areas`) and menu. The
 > code and the link stand as decided below.
 
+> **Note, 2026-12-01 (ML-0027).** Both open questions below are answered. The code is six
+> characters of `23456789abcdefghjkmnpqrstuvwxyz` (no `0 o 1 l i`), unique within the
+> restaurant, deleted tables included; the database takes 1 to 16 lower-case letters and
+> digits, so Demo's `demo01` … `demo10` fit. Tables are made by a quantity, moved and
+> deleted by the Owner and the Admin through `/api/staff/spots` (SPEC-0003,
+> [api-contracts](../api-contracts.md)); a code is never changed (SPEC-0003, non-goals).
+
 ## Context
 
 An order must know its table. SPEC-0002 left the table out of the QR and NFC link, and

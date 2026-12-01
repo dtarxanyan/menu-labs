@@ -20,7 +20,8 @@ edit and its history are `menu-management`'s.
 ## What it provides
 
 - `MenuRepository` (token `menuRepositoryToken`, exported) — a menu with its texts, the
-  menus in order, one by its slug (ML-0016), the deleted ones, the slugs taken; create, move, publish, delete softly
+  menus in order, one by its slug (ML-0016), the deleted ones, menus by id with deleted
+  ones included (ML-0027), the slugs taken; create, move, publish, delete softly
   and bring back. Creating a menu with a slug the restaurant has throws
   `MenuAddressTakenError` (409 `menuAddressTaken`).
 - `MenuTranslationRepository` (token `menuTranslationRepositoryToken`, exported) — a

@@ -30,6 +30,8 @@ the classes in the [data model](../../data-model.md).
 - `MissingScopeError` — thrown when a scoped table is queried with no scope.
 - `isUniqueViolation(error, indexName)` — for a repository to turn a broken unique rule
   into its module's own error (ML-0006).
+- `isForeignKeyViolation(error, constraintName)` — the same for a broken foreign key: a
+  row pointed at that is gone, or a row removed while still pointed at (ML-0027).
 
 ## Depends on
 
