@@ -7,9 +7,12 @@ import { StaffMenuController } from '../menu-management/staff/staff-menu.control
 import { StaffMenuCategoryController } from '../menu-management/staff/staff-menu-category.controller';
 import { StaffRestaurantController } from '../menu-management/staff/staff-restaurant.controller';
 import { StaffImageController } from '../storage-management/staff/staff-image.controller';
+import { StaffAreaController } from '../spot-management/staff/staff-area.controller';
+import { StaffSpotController } from '../spot-management/staff/staff-spot.controller';
 import {
   basePolicy,
   editMenuPolicy,
+  manageSpotsPolicy,
   readFullMenuPolicy,
   showOrHideDishPolicy,
 } from '../rbac/policies';
@@ -289,5 +292,65 @@ export const routePolicies: RoutePolicy[] = [
     controller: StaffRestaurantController,
     method: 'unpublish',
     policy: editMenuPolicy,
+  }),
+  routePolicy({
+    controller: StaffSpotController,
+    method: 'list',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffSpotController,
+    method: 'create',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffSpotController,
+    method: 'setMenu',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffSpotController,
+    method: 'removeMenu',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffSpotController,
+    method: 'move',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffSpotController,
+    method: 'delete',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffAreaController,
+    method: 'create',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffAreaController,
+    method: 'rename',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffAreaController,
+    method: 'setMenu',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffAreaController,
+    method: 'removeMenu',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffAreaController,
+    method: 'moveSpots',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffAreaController,
+    method: 'delete',
+    policy: manageSpotsPolicy,
   }),
 ];

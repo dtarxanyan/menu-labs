@@ -18,6 +18,7 @@ import {
   demoMenus,
   type DemoNames,
 } from './demo-menus';
+import { demoAreas, demoSpots } from './demo-spots';
 
 // What must exist before any address can resolve (ML-0003): the MenuLabs partner, its
 // local domain, and Demo Restaurant in a company of its own, decided by the developer so
@@ -134,7 +135,8 @@ function translationsOf(names: DemoNames) {
 /**
  * Demo's menus, written anew on every run: everything of Demo's menu — what was edited or
  * added by hand included — is removed, and the menus of `demo-menus.ts` are written, with
- * their fixed ids (developer's decision, ML-0016). Demo is for showing; the rest of the
+ * their fixed ids (developer's decision, ML-0016); with them its areas and tables, of
+ * `demo-spots.ts` (SPEC-0003, FR21). Demo is for showing; the rest of the
  * database is left alone. One transaction, so a failed run leaves Demo as it was.
  */
 async function seedDemoMenus(
@@ -167,7 +169,9 @@ async function seedDemoMenus(
 
   await prisma.$transaction(
     async (transaction) => {
-      // Rows that point at others first.
+      // Rows that point at others first: tables point at areas and menus (ML-0027).
+      await transaction.spot.deleteMany(ofDemo);
+      await transaction.area.deleteMany(ofDemo);
       await transaction.menuHistory.deleteMany(ofDemo);
       await transaction.componentVariant.deleteMany(ofDemo);
       await transaction.dishCategory.deleteMany(ofDemo);
@@ -270,6 +274,13 @@ async function seedDemoMenus(
               sortOrder: index + 1,
             })),
         ),
+      });
+      // Demo's areas and tables, with fixed ids and codes (SPEC-0003, FR21).
+      await transaction.area.createMany({
+        data: demoAreas.map((area) => ({ ...ownedByDemo, ...area })),
+      });
+      await transaction.spot.createMany({
+        data: demoSpots.map((spot) => ({ ...ownedByDemo, ...spot })),
       });
     },
     { timeout: demoMenusTransactionTimeoutMilliseconds },

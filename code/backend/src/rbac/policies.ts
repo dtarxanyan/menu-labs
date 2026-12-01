@@ -55,3 +55,11 @@ export const readFullMenuPolicy: Policy = (person) =>
  */
 export const showOrHideDishPolicy: Policy = (person) =>
   editMenuPolicy(person) || person.permissions.has(hasFullCookAccess);
+
+/**
+ * A restaurant's areas and tables: the Owner and the Admin (SPEC-0003, FR11, §12). Its own
+ * policy, not `editMenuPolicy`, so tables can part from the menu later (ML-0027 planning).
+ */
+export const manageSpotsPolicy: Policy = (person) =>
+  person.permissions.has(hasFullOwnerAccess) ||
+  person.permissions.has(hasFullAdminAccess);

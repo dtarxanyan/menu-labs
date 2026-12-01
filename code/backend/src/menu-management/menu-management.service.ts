@@ -46,7 +46,7 @@ import {
   type MenuCategoryRepository,
 } from './menu-category.repository';
 import { findRestaurantInScope } from './restaurant-in-scope';
-import { allTexts, textsToShow, translationsIn } from './texts-to-show';
+import { allTexts, textsToShow, translationsIn } from '../common/texts-to-show';
 import { isInTimeWindow, timeOfDayIn } from './time-window';
 
 // Candidates checked per query, as for a restaurant's slug.

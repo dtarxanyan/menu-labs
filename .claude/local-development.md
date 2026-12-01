@@ -228,6 +228,17 @@ edited or added in Demo's menus by hand, and Demo's history of edits, is removed
 is always ready to show (ML-0016). The rest of the database is left alone; `prisma migrate
 reset` is what clears everything.
 
+With the menus, every run writes Demo's areas and tables anew
+(`code/backend/prisma/demo-spots.ts`, ML-0027): "Hall" with tables 1–6, "Terrace" with 7–9,
+and table 10 with no area and the menu `bar` of its own. Their codes are fixed, for local
+checks of a scan:
+
+| Table | Code | Area |
+|---|---|---|
+| 1–6 | `demo01` … `demo06` | Hall |
+| 7–9 | `demo07` … `demo09` | Terrace |
+| 10 | `demo10` | —, menu `bar` |
+
 Demo's photos are in `code/backend/prisma/demo-photos/` (sources and licence in its
 `SOURCES.md`). The seed puts them on the disk `IMAGES_DISK` names: with `fake` nothing leaves
 your machine; with `cloudflareImages` and your key they go to your Cloudflare Images account,

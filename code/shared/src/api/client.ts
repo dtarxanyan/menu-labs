@@ -3,6 +3,7 @@ import type { LanguageCode } from '@menu-labs/shared/api/language';
 import { pagesApi } from '@menu-labs/shared/api/pages/pages-api';
 import { publicMenusApi } from '@menu-labs/shared/api/public/menus-api';
 import { rbacApi } from '@menu-labs/shared/api/rbac/rbac-api';
+import { staffAreasApi } from '@menu-labs/shared/api/staff/areas-api';
 import { staffCategoriesApi } from '@menu-labs/shared/api/staff/categories-api';
 import { staffCategoryDishesApi } from '@menu-labs/shared/api/staff/category-dishes-api';
 import { staffDishesApi } from '@menu-labs/shared/api/staff/dishes-api';
@@ -10,6 +11,7 @@ import { staffImagesApi } from '@menu-labs/shared/api/staff/images-api';
 import { staffMenuCategoriesApi } from '@menu-labs/shared/api/staff/menu-categories-api';
 import { staffMenusApi } from '@menu-labs/shared/api/staff/menus-api';
 import { staffRestaurantApi } from '@menu-labs/shared/api/staff/restaurant-api';
+import { staffSpotsApi } from '@menu-labs/shared/api/staff/spots-api';
 import type {
   ApiErrorBody,
   ApiErrorCode,
@@ -86,6 +88,8 @@ export function createApiClient(options: ApiClientOptions) {
       categoryDishes: staffCategoryDishesApi(send),
       images: staffImagesApi(send),
       restaurant: staffRestaurantApi(send),
+      spots: staffSpotsApi(send),
+      areas: staffAreasApi(send),
     },
   };
 }

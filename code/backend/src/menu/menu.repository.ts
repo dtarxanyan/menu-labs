@@ -24,6 +24,13 @@ export interface MenuRepository {
     onlyPublished: boolean;
   }): Promise<MenuWithTranslations[]>;
 
+  /**
+   * The menus `menuIds` of the restaurant in scope with their texts, deleted ones
+   * included: a table or an area still names a menu deleted after it was chosen
+   * (SPEC-0003, §11). Another restaurant's id finds nothing.
+   */
+  listMenusByIds(menuIds: string[]): Promise<MenuWithTranslations[]>;
+
   /** The deleted menus of the restaurant in scope, the last deleted first. */
   listDeletedMenus(): Promise<MenuWithTranslations[]>;
 

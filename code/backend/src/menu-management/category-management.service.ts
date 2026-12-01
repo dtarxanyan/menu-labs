@@ -44,7 +44,7 @@ import {
   type MenuCategoryRepository,
 } from './menu-category.repository';
 import { findRestaurantInScope } from './restaurant-in-scope';
-import { allTexts, textsToShow, translationsIn } from './texts-to-show';
+import { allTexts, textsToShow, translationsIn } from '../common/texts-to-show';
 
 /** A category's name and description in one language, as an edit gives them. */
 export type CategoryTextsInput = { name: string; description?: string };

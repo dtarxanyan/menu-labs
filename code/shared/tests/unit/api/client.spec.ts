@@ -123,6 +123,7 @@ describe('the API client', () => {
     ]);
     expect(Object.keys(api.public)).toEqual(['menus']);
     expect(Object.keys(api.staff).sort()).toEqual([
+      'areas',
       'categories',
       'categoryDishes',
       'dishes',
@@ -130,6 +131,37 @@ describe('the API client', () => {
       'menuCategories',
       'menus',
       'restaurant',
+      'spots',
+    ]);
+  });
+
+  it('sends the moves of tables and areas to their paths, with their bodies (ML-0027)', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    const { spots, areas } = createApiClient(browserOptions).staff;
+
+    await spots.move('spot-id', { areaId: null, keepOwnMenu: true });
+    await areas.moveSpots('area-id', {
+      areaId: 'other-id',
+      keepOwnMenus: false,
+    });
+
+    expect(
+      fetchMock.mock.calls.map((call) => [
+        String(call[0]),
+        call[1].method,
+        call[1].body,
+      ]),
+    ).toEqual([
+      [
+        expect.stringMatching(/\/staff\/spots\/spot-id\/area$/),
+        'PUT',
+        JSON.stringify({ areaId: null, keepOwnMenu: true }),
+      ],
+      [
+        expect.stringMatching(/\/staff\/areas\/area-id\/move-spots$/),
+        'POST',
+        JSON.stringify({ areaId: 'other-id', keepOwnMenus: false }),
+      ],
     ]);
   });
 

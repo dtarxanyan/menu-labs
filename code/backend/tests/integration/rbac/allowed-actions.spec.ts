@@ -124,6 +124,12 @@ describe('GET /api/rbac/allowed-actions, on the real application', () => {
       'auth.session',
       'auth.signOut',
       'rbac.allowedActions',
+      'staffArea.create',
+      'staffArea.delete',
+      'staffArea.moveSpots',
+      'staffArea.removeMenu',
+      'staffArea.rename',
+      'staffArea.setMenu',
       'staffCategory.clearTimeWindow',
       'staffCategory.create',
       'staffCategory.delete',
@@ -173,6 +179,12 @@ describe('GET /api/rbac/allowed-actions, on the real application', () => {
       'staffMenuCategory.show',
       'staffRestaurant.publish',
       'staffRestaurant.unpublish',
+      'staffSpot.create',
+      'staffSpot.delete',
+      'staffSpot.list',
+      'staffSpot.move',
+      'staffSpot.removeMenu',
+      'staffSpot.setMenu',
     ]);
   });
 

@@ -220,4 +220,69 @@ describe('the seed', () => {
       },
     ]);
   });
+
+  // ML-0027, AC10
+  it('gives Demo "Hall" 1–6, "Terrace" 7–9 and table 10 with the menu "Bar", the same after a second run', async () => {
+    const hand = async () => {
+      const demo = await owner.restaurant.findFirstOrThrow({
+        where: {
+          slug: 'demo',
+          partner: { domains: { some: { hostname: 'menulabs.localhost' } } },
+        },
+      });
+      const areas = await owner.area.findMany({
+        where: { restaurantId: demo.id },
+        orderBy: { id: 'asc' },
+      });
+      const spots = await owner.spot.findMany({
+        where: { restaurantId: demo.id },
+        include: { area: true, menu: true },
+        orderBy: { number: 'asc' },
+      });
+      return {
+        areas: areas.map((area) => ({
+          id: area.id,
+          name: area.name,
+          menuId: area.menuId,
+        })),
+        spots: spots.map((spot) => ({
+          id: spot.id,
+          number: spot.number,
+          code: spot.code,
+          area: spot.area?.name ?? null,
+          menu: spot.menu?.slug ?? null,
+          deleted: spot.deletedAt !== null,
+        })),
+      };
+    };
+
+    await seedDatabase(owner);
+    const first = await hand();
+    await seedDatabase(owner);
+    const second = await hand();
+
+    expect(first.areas.map((area) => area.name)).toEqual(['Hall', 'Terrace']);
+    expect(first.areas.every((area) => area.menuId === null)).toBe(true);
+    expect(
+      first.spots.map(({ number, code, area, menu, deleted }) => ({
+        number,
+        code,
+        area,
+        menu,
+        deleted,
+      })),
+    ).toEqual(
+      Array.from({ length: 10 }, (_, index) => {
+        const number = index + 1;
+        return {
+          number,
+          code: `demo${String(number).padStart(2, '0')}`,
+          area: number <= 6 ? 'Hall' : number <= 9 ? 'Terrace' : null,
+          menu: number === 10 ? 'bar' : null,
+          deleted: false,
+        };
+      }),
+    );
+    expect(second).toEqual(first);
+  });
 });

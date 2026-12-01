@@ -16,6 +16,7 @@ import { DatabaseModule } from '../database/database.module';
 import { MenuManagementModule } from '../menu-management/menu-management.module';
 import { PagesModule } from '../pages/pages.module';
 import { StorageManagementModule } from '../storage-management/storage-management.module';
+import { SpotManagementModule } from '../spot-management/spot-management.module';
 import { RegistriesModule } from './registries.module';
 
 @Module({
@@ -32,6 +33,7 @@ import { RegistriesModule } from './registries.module';
     PagesModule,
     MenuManagementModule,
     StorageManagementModule,
+    SpotManagementModule,
   ],
   // Registered here rather than in main.ts, so the tests' application gets them too.
   providers: [

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { AppModule } from '../../../src/app/app.module';
 import { RegistriesModule } from '../../../src/app/registries.module';
+import { AreaModule } from '../../../src/area/area.module';
 import { AuthModule } from '../../../src/auth/auth.module';
 import { CategoryModule } from '../../../src/category/category.module';
 import { CompanyModule } from '../../../src/company/company.module';
@@ -16,6 +17,8 @@ import { MenuManagementModule } from '../../../src/menu-management/menu-manageme
 import { PagesModule } from '../../../src/pages/pages.module';
 import { RbacModule } from '../../../src/rbac/rbac.module';
 import { RestaurantModule } from '../../../src/restaurant/restaurant.module';
+import { SpotModule } from '../../../src/spot/spot.module';
+import { SpotManagementModule } from '../../../src/spot-management/spot-management.module';
 import { StorageModule } from '../../../src/storage/storage.module';
 import { StorageManagementModule } from '../../../src/storage-management/storage-management.module';
 
@@ -25,8 +28,10 @@ const managementModules: unknown[] = [
   AuthModule,
   MenuManagementModule,
   StorageManagementModule,
+  SpotManagementModule,
 ];
 const plainModules: unknown[] = [
+  AreaModule,
   CategoryModule,
   CompanyModule,
   ComponentVariantModule,
@@ -37,6 +42,7 @@ const plainModules: unknown[] = [
   PagesModule,
   RbacModule,
   RestaurantModule,
+  SpotModule,
 ];
 // What every module may stand on (ADR-0027, ADR-0029), and the application's own level
 // above them all.

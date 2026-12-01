@@ -89,3 +89,17 @@ export type {
   ImageProportion,
   ImageProportions,
 } from '@menu-labs/shared/api/images/images-types';
+export type {
+  CreateAreaRequestBody,
+  CreateSpotsRequestBody,
+  CreatedSpotsData,
+  MoveAreaSpotsRequestBody,
+  MoveSpotRequestBody,
+  RenameAreaRequestBody,
+  SetMenuRequestBody,
+  SpotMenu,
+  SpotMenuSource,
+  StaffArea,
+  StaffSpot,
+  StaffSpotsData,
+} from '@menu-labs/shared/api/spots/spots-types';

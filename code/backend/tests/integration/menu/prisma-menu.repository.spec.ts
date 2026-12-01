@@ -50,4 +50,48 @@ describe('PrismaMenuRepository, on the real database as the API role', () => {
       1,
     );
   });
+
+  it('lists menus by id with a deleted one, and never another restaurant’s', async () => {
+    const { restaurantId: otherRestaurantId } = await createTestRestaurant(
+      owner,
+      partnerId,
+    );
+    const live = await owner.menu.create({
+      data: {
+        partnerId,
+        restaurantId,
+        slug: 'live',
+        published: true,
+        sortOrder: 2,
+      },
+    });
+    const deleted = await owner.menu.create({
+      data: {
+        partnerId,
+        restaurantId,
+        slug: 'deleted',
+        published: true,
+        sortOrder: 3,
+        deletedAt: new Date(),
+      },
+    });
+    const others = await owner.menu.create({
+      data: {
+        partnerId,
+        restaurantId: otherRestaurantId,
+        slug: 'others',
+        published: true,
+        sortOrder: 1,
+      },
+    });
+
+    const found = await scopeContext.runWithScope(
+      { partnerId, restaurantId },
+      () => menus.listMenusByIds([live.id, deleted.id, others.id]),
+    );
+
+    expect(found.map((menu) => menu.id).sort()).toEqual(
+      [live.id, deleted.id].sort(),
+    );
+  });
 });

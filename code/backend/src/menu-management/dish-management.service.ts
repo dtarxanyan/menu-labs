@@ -35,7 +35,7 @@ import {
   type DishCategoryRepository,
 } from './dish-category.repository';
 import { findRestaurantInScope } from './restaurant-in-scope';
-import { allTexts, textsToShow, translationsIn } from './texts-to-show';
+import { allTexts, textsToShow, translationsIn } from '../common/texts-to-show';
 
 /** A dish's name and description in one language, as an edit gives them. */
 export type DishTextsInput = { name: string; description?: string };
