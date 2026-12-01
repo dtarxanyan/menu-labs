@@ -2,7 +2,7 @@
 story: ML-0026
 spec: SPEC-0003
 started: 2026-11-29
-last_updated: 2026-11-29
+last_updated: 2026-12-01
 ---
 
 # Report: ML-0026 Guests, identity kinds and role groups
@@ -21,7 +21,7 @@ last_updated: 2026-11-29
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | 🚫 |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -109,7 +109,13 @@ Notes:
   guests, and is renamed. No application code changed. Both files green.
 
 ## Open issues
-_None yet._
+- **document, 2026-12-01 — SPEC-0003 §8 still says `kind` and `group`** (developer: change
+  the spec): `identities` "`kind` added" and `roles` "`group` added" should read
+  `audience` on both, as built. A spec change — through `/spec SPEC-0003` (version 1.1,
+  changelog). Until then the story is not archived.
+
+Blocked on: SPEC-0003 §8 changed to `audience` by the developer through `/spec SPEC-0003`;
+then `/flow ML-0026` archives the story.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->
