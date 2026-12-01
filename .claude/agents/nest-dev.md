@@ -607,12 +607,14 @@ out, by `record` itself, so a caller passes what it has (ML-0016 review). The ed
 
 **Every staff action is recorded** (decided 2026-12-01,
 [ADR-0034](../../docs/architecture/adr/ADR-0034-staff-action-history.md), accepted; the
-move comes in its own story before ML-0027): `menu_history` becomes `staff_actions` and
+move comes in its own story, ML-0032): `menu_history` becomes `staff_actions` and
 `menu-history` becomes `staff-action`, with `StaffActionService.record(editor, before,
 after)`, called as above. Every `POST`, `PUT` and `DELETE` of a staff route records its
 action, and so do entering a restaurant (the code exchange), signing out and signing up.
 **Every writing route's integration test checks its row in `staff_actions`**; review
-checks a writing route that has none.
+checks a writing route that has none. **Until ML-0032 is built**, new routes are built
+without a record (developer, 2026-12-01: ML-0027 first); ML-0032 adds the rows to every
+writing route made before it.
 
 ---
 

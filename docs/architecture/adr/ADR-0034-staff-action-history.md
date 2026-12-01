@@ -4,6 +4,10 @@
 - **Date:** 2026-12-01
 - **Deciders:** <owner>
 
+> **Note, 2026-12-01 (planning ML-0027).** The developer chose to build areas and tables
+> (ML-0027) first, without a record, and to do the move in ML-0032 when wanted; ML-0032
+> then records every staff write route built before it, areas and tables included.
+
 ## Context
 
 Planning ML-0027 (areas and tables) asked whether their edits are recorded. The developer

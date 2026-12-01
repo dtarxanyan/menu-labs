@@ -12,7 +12,7 @@ created: 2026-12-01
 migration, `menu-management`, `storage-management`, `auth`)
 
 ## What to build
-A refactoring before ML-0027, so that areas and tables are recorded like everything else
+A refactoring, done when the developer wants it, so that every staff action is recorded
 ([ADR-0034](../../architecture/adr/ADR-0034-staff-action-history.md)):
 
 - **`menu_history` becomes `staff_actions`**, its rows kept, still restaurant-owned and
@@ -23,7 +23,9 @@ A refactoring before ML-0027, so that areas and tables are recorded like everyth
   - an image's upload (`storage-management`);
   - entering a restaurant — the code exchange at its address — in that restaurant;
   - signing out, in the restaurant it was done at;
-  - signing up, as the new restaurant's first row, by its new owner.
+  - signing up, as the new restaurant's first row, by its new owner;
+  - every change of areas and tables (ML-0027, built before this without a record), and
+    any other staff write route built before this one.
 - The docs follow: the module's description, `data-model.md`, and the module list.
 
 ## Acceptance criteria
@@ -34,9 +36,10 @@ A refactoring before ML-0027, so that areas and tables are recorded like everyth
 - [ ] AC5 — GIVEN a staff member at a restaurant WHEN they sign out THEN that restaurant's `staff_actions` has a row of signing out, by them
 - [ ] AC6 — GIVEN a new restaurant signed up WHEN its `staff_actions` is read THEN its first row is the sign-up, by its new owner
 - [ ] AC7 — GIVEN two restaurants WHEN one's scope reads `staff_actions` THEN only its own rows are seen, through the app and through the database's policies
+- [ ] AC8 — GIVEN any staff route that changes data, built before this story WHEN it succeeds THEN its row is in `staff_actions`: the action's name, who, when, the rows before and after
 
 ## References
-- Related: ML-0027 — areas and tables, recorded through this
+- Related: ML-0027 — areas and tables, built first without a record; recorded here
 - Architecture: [ADR-0034](../../architecture/adr/ADR-0034-staff-action-history.md),
   [ADR-0023](../../architecture/adr/ADR-0023-menu-editing-on-the-guest-page.md),
   [ADR-0017](../../architecture/adr/ADR-0017-single-sign-on-identity.md),
@@ -49,4 +52,3 @@ A refactoring before ML-0027, so that areas and tables are recorded like everyth
 ### Explicitly out of scope
 - Showing the history in the admin — roadmap item 23.
 - How long rows are kept (ADR-0023, open).
-- Areas and tables — ML-0027.
