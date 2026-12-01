@@ -34,7 +34,7 @@ import {
   dishCategoryRepositoryToken,
   type DishCategoryRepository,
 } from './dish-category.repository';
-import { findRestaurantInScope } from './restaurant-in-scope';
+import { findRestaurantInScope } from '../common/restaurant-in-scope';
 import { allTexts, textsToShow, translationsIn } from '../common/texts-to-show';
 
 /** A dish's name and description in one language, as an edit gives them. */

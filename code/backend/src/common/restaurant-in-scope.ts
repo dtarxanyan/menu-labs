@@ -12,8 +12,8 @@ export async function findRestaurantInScope(
     ? await restaurantService.findRestaurantSettings(restaurantId)
     : null;
   if (!restaurant) {
-    // The guard lets a closed menu route through only at a restaurant's address.
-    throw new Error('The menus need a restaurant in scope, and none is set');
+    // The guard lets a closed staff route through only at a restaurant's address.
+    throw new Error('This route needs a restaurant in scope, and none is set');
   }
   return restaurant;
 }

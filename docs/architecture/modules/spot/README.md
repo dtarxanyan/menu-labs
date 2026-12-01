@@ -27,7 +27,8 @@ repository, and how a code is made. A **plain** module
 - `newSpotCode()`, `spotCodeAlphabet`, `spotCodeLength` (`spot-code.ts`) — six random
   characters of `23456789abcdefghjkmnpqrstuvwxyz`.
 - `SpotNumbersTakenError` — 409 `spotNumbersTaken`, when a number or a code is taken
-  between reading and writing.
+  between reading and writing. An area removed between finding it and writing a table
+  into it is `NotFoundError`, 404.
 
 ## Depends on
 

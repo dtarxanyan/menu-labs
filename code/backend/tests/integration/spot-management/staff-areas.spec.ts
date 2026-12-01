@@ -155,6 +155,25 @@ describe('a restaurant’s areas, through the staff routes (ML-0027)', () => {
     });
   });
 
+  describe('a deleted menu', () => {
+    it('is refused for an area', async () => {
+      const old = await createMenu('old');
+      await owner.menu.update({
+        where: { id: old },
+        data: { deletedAt: new Date() },
+      });
+      const terrace = await createArea({ name: 'Terrace' });
+
+      const response = await staff
+        .call('put', `/staff/areas/${terrace}/menu`)
+        .send({ menuId: old })
+        .expect(404);
+
+      expect(response.body).toEqual(notFound);
+      expect((await areaRow(terrace))?.menuId).toBeNull();
+    });
+  });
+
   describe('deleting', () => {
     // AC2
     it('removes an empty area at once', async () => {
@@ -243,6 +262,27 @@ describe('a restaurant’s areas, through the staff routes (ML-0027)', () => {
           menuFrom: 'spot',
         },
       ]);
+    });
+
+    it('moves nothing, and clears no menu, when the tables are moved into their own area', async () => {
+      const own = await createMenu('own');
+      const terrace = await createArea({ name: 'Terrace' });
+      const [spot] = await createSpots({
+        quantity: 1,
+        areaId: terrace,
+        menuId: own,
+      });
+
+      await staff
+        .call('post', `/staff/areas/${terrace}/move-spots`)
+        .send({ areaId: terrace, keepOwnMenus: false })
+        .expect(204);
+
+      const row = await owner.spot.findUniqueOrThrow({
+        where: { id: spot.id },
+      });
+      expect(row.areaId).toBe(terrace);
+      expect(row.menuId).toBe(own);
     });
 
     it('removes an area whose only table is deleted, and takes the area off that table', async () => {

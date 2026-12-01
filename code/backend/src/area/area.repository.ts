@@ -19,7 +19,10 @@ export interface AreaRepository {
   /** Sets the area's menu, or clears it with null (SPEC-0003, FR2). */
   setMenu(areaId: string, menuId: string | null): Promise<Area>;
 
-  /** Removes the area; no table, deleted or not, may still be in it. */
+  /**
+   * Removes the area; no table, deleted or not, may still be in it — one put there
+   * meanwhile throws `AreaHasSpotsError`.
+   */
   deleteArea(areaId: string): Promise<void>;
 }
 

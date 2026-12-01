@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { NotFoundError } from '../common/errors/not-found.error';
+import { isForeignKeyViolation } from '../database/foreign-key-violation';
 import { isUniqueViolation } from '../database/unique-violation';
 import type { Spot } from '../generated/prisma/client';
 import { SpotNumbersTakenError } from './errors/spot-numbers-taken.error';
@@ -9,6 +11,20 @@ import type { NewSpot, SpotMove, SpotRepository } from './spot.repository';
 const deletedOnesIncluded = {
   OR: [{ deletedAt: null }, { deletedAt: { not: null } }],
 };
+
+// The key from a table to its area (ML-0027 migration).
+const spotAreaKey = 'spots_area_id_restaurant_id_fkey';
+
+/**
+ * An area removed after the caller found it: the table cannot go there — as if it had not
+ * been found (api-contracts.md, a deleted record is 404).
+ */
+function areaGoneAsNotFound(error: unknown): never {
+  if (isForeignKeyViolation(error, spotAreaKey)) {
+    throw new NotFoundError();
+  }
+  throw error;
+}
 
 @Injectable()
 export class PrismaSpotRepository implements SpotRepository {
@@ -44,7 +60,7 @@ export class PrismaSpotRepository implements SpotRepository {
       ) {
         throw new SpotNumbersTakenError();
       }
-      throw error;
+      return areaGoneAsNotFound(error);
     }
   }
 
@@ -55,25 +71,33 @@ export class PrismaSpotRepository implements SpotRepository {
     });
   }
 
-  moveSpot(spotId: string, move: SpotMove): Promise<Spot> {
-    return this.prisma.client.spot.update({
-      where: { id: spotId },
-      data: move.keepOwnMenu
-        ? { areaId: move.areaId }
-        : { areaId: move.areaId, menuId: null },
-    });
+  async moveSpot(spotId: string, move: SpotMove): Promise<Spot> {
+    try {
+      return await this.prisma.client.spot.update({
+        where: { id: spotId },
+        data: move.keepOwnMenu
+          ? { areaId: move.areaId }
+          : { areaId: move.areaId, menuId: null },
+      });
+    } catch (error) {
+      return areaGoneAsNotFound(error);
+    }
   }
 
   async moveAreaSpots(
     fromAreaId: string,
     move: { areaId: string | null; keepOwnMenus: boolean },
   ): Promise<void> {
-    await this.prisma.client.spot.updateMany({
-      where: { areaId: fromAreaId },
-      data: move.keepOwnMenus
-        ? { areaId: move.areaId }
-        : { areaId: move.areaId, menuId: null },
-    });
+    try {
+      await this.prisma.client.spot.updateMany({
+        where: { areaId: fromAreaId },
+        data: move.keepOwnMenus
+          ? { areaId: move.areaId }
+          : { areaId: move.areaId, menuId: null },
+      });
+    } catch (error) {
+      areaGoneAsNotFound(error);
+    }
   }
 
   countAreaSpots(areaId: string): Promise<number> {

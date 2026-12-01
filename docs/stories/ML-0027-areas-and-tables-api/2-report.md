@@ -19,8 +19,8 @@ last_updated: 2026-12-01
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -122,6 +122,25 @@ Notes:
 - **implement, Step 3 — `SetMenuRequestBody` and `SetMenuRequest` are shared by a table's
   and an area's `PUT …/menu`**, one body for both; and `CreatedRecordData` (from the menu's
   types) is the answer of `POST /api/staff/areas`, as for a category and a dish.
+
+- **implement, Step 3 — areas listed by `id`, not by `created_at` then `id`** as the plan's
+  Flow says: ids are UUID v7, ordered by the time they were made, so the order is the
+  same; as categories are listed (recorded at review).
+- **review, 2026-12-01 — five findings fixed, after Steps 2 to 5 were verified:**
+  - Step 2 and 3: a race between a service's check and its write (a table put in an area
+    being deleted, an area removed while tables go to it) answered 500. The repositories
+    now turn the foreign key's refusal into `AreaHasSpotsError` or `NotFoundError`, with a
+    new `isForeignKeyViolation` (`src/database/foreign-key-violation.ts`), a pattern the
+    developer accepted and `nest-dev.md` records (Data Access). `AreaHasSpotsError` moved
+    from `spot-management` to `area`, which now throws it.
+  - Step 3: `restaurant-in-scope.ts` moved from `menu-management` to `src/common/`; the
+    service uses it instead of its own copy.
+  - Step 4: moving an area's tables into the same area does nothing, instead of clearing
+    their own menus.
+  - Step 5: the seed test's `hand` renamed `readDemoAreasAndTables`.
+  - Step 4: a test that an area refuses a deleted menu.
+  New tests in the area and spot repository specs and `staff-areas.spec.ts`; integration
+  72 suites, 706 tests; backend and `shared` unit tests, typecheck and lint green.
 
 ## Open issues
 _None yet._

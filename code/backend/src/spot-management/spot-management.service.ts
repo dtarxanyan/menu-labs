@@ -9,7 +9,9 @@ import {
   areaRepositoryToken,
   type AreaRepository,
 } from '../area/area.repository';
+import { AreaHasSpotsError } from '../area/errors/area-has-spots.error';
 import { NotFoundError } from '../common/errors/not-found.error';
+import { findRestaurantInScope } from '../common/restaurant-in-scope';
 import { textsToShow } from '../common/texts-to-show';
 import { ScopeContextService } from '../database/scope-context.service';
 import { TransactionService } from '../database/transaction.service';
@@ -25,7 +27,6 @@ import {
   type SpotMove,
   type SpotRepository,
 } from '../spot/spot.repository';
-import { AreaHasSpotsError } from './errors/area-has-spots.error';
 
 /**
  * A restaurant's areas and tables, put together from `area`, `spot` and `menu`
@@ -52,7 +53,10 @@ export class SpotManagementService {
    * (SPEC-0003, FR12). A menu deleted after it was chosen is still named (§11).
    */
   async list(language?: Language): Promise<StaffSpotsData> {
-    const { language: restaurantLanguage } = await this.restaurantInScope();
+    const { language: restaurantLanguage } = await findRestaurantInScope(
+      this.scopeContext,
+      this.restaurantService,
+    );
     const areas = await this.areas.listAreas();
     const spots = await this.spots.listSpots();
     const menuIds = [
@@ -223,6 +227,10 @@ export class SpotManagementService {
   ): Promise<void> {
     return this.transaction.run(async () => {
       await this.findAreaOrThrow(areaId);
+      // Into itself: nothing moves, so no own menu is cleared either.
+      if (move.areaId === areaId) {
+        return;
+      }
       if (move.areaId !== null) {
         await this.findAreaOrThrow(move.areaId);
       }
@@ -266,17 +274,5 @@ export class SpotManagementService {
     if (!(await this.menus.findMenu(menuId))) {
       throw new NotFoundError();
     }
-  }
-
-  private async restaurantInScope(): Promise<{ language: Language }> {
-    const restaurantId = this.scopeContext.currentScope()?.restaurantId;
-    const restaurant = restaurantId
-      ? await this.restaurantService.findRestaurantSettings(restaurantId)
-      : null;
-    if (!restaurant) {
-      // The guard lets a staff route through only at a restaurant's address.
-      throw new Error('The tables need a restaurant in scope, and none is set');
-    }
-    return restaurant;
   }
 }

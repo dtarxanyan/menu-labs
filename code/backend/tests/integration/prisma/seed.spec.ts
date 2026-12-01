@@ -223,7 +223,7 @@ describe('the seed', () => {
 
   // ML-0027, AC10
   it('gives Demo "Hall" 1–6, "Terrace" 7–9 and table 10 with the menu "Bar", the same after a second run', async () => {
-    const hand = async () => {
+    const readDemoAreasAndTables = async () => {
       const demo = await owner.restaurant.findFirstOrThrow({
         where: {
           slug: 'demo',
@@ -257,9 +257,9 @@ describe('the seed', () => {
     };
 
     await seedDatabase(owner);
-    const first = await hand();
+    const first = await readDemoAreasAndTables();
     await seedDatabase(owner);
-    const second = await hand();
+    const second = await readDemoAreasAndTables();
 
     expect(first.areas.map((area) => area.name)).toEqual(['Hall', 'Terrace']);
     expect(first.areas.every((area) => area.menuId === null)).toBe(true);

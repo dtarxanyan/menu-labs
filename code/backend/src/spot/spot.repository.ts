@@ -26,19 +26,23 @@ export interface SpotRepository {
 
   /**
    * The tables, in the restaurant in scope, by number. Throws `SpotNumbersTakenError`
-   * when a number or a code is taken meanwhile; then none is made.
+   * when a number or a code is taken meanwhile, `NotFoundError` when their area is
+   * removed meanwhile; then none is made.
    */
   createSpots(spots: NewSpot[]): Promise<Spot[]>;
 
   /** Sets the table's own menu, or clears it with null (SPEC-0003, FR7). */
   setMenu(spotId: string, menuId: string | null): Promise<Spot>;
 
-  /** Moves the table, its own menu cleared unless kept (SPEC-0003, FR8). */
+  /**
+   * Moves the table, its own menu cleared unless kept (SPEC-0003, FR8); `NotFoundError`
+   * when the area is removed meanwhile.
+   */
   moveSpot(spotId: string, move: SpotMove): Promise<Spot>;
 
   /**
    * Moves every live table of the area `fromAreaId`, their own menus cleared unless kept
-   * (SPEC-0003, FR3).
+   * (SPEC-0003, FR3); `NotFoundError` when the target area is removed meanwhile.
    */
   moveAreaSpots(
     fromAreaId: string,

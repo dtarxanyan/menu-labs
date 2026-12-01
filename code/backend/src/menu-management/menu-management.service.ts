@@ -45,7 +45,7 @@ import {
   menuCategoryRepositoryToken,
   type MenuCategoryRepository,
 } from './menu-category.repository';
-import { findRestaurantInScope } from './restaurant-in-scope';
+import { findRestaurantInScope } from '../common/restaurant-in-scope';
 import { allTexts, textsToShow, translationsIn } from '../common/texts-to-show';
 import { isInTimeWindow, timeOfDayIn } from './time-window';
 

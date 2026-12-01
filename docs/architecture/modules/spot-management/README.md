@@ -20,16 +20,16 @@ None of its own: `areas` are `area`'s, `spots` are `spot`'s, `menus` are `menu`'
   routes of [api-contracts](../../api-contracts.md), all under `manageSpotsPolicy`.
 - `SpotManagementService` — the list; tables made by a quantity, their menu, a move, a
   delete; areas made, renamed, their menu, their tables moved, an empty one deleted.
-- `AreaHasSpotsError` — 409 `areaHasSpots`.
 
 ## Depends on
 
 - `spot` — `SpotRepository`, `newSpotCode()`.
-- `area` — `AreaRepository`.
+- `area` — `AreaRepository`, `AreaHasSpotsError`.
 - `menu` — `MenuRepository`: whether a menu is live here, and menus by id with their
   texts, deleted ones included.
 - `restaurant` — `RestaurantService`: the restaurant's language, for a menu's name.
 - `database` — `TransactionService`, `ScopeContextService`.
+- `common` — `findRestaurantInScope`, `textsToShow`.
 
 ## Rules
 

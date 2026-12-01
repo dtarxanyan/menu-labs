@@ -22,6 +22,8 @@ its tables, are `spot-management`'s.
 - `AreaRepository` (token `areaRepositoryToken`, exported) — the areas in the order they
   were made, one area; create, rename, set or clear the menu, remove.
 - `AreaNameTakenError` — 409 `areaNameTaken`, thrown by create and rename.
+- `AreaHasSpotsError` — 409 `areaHasSpots`, when the area still holds a table: thrown by
+  remove when one was put there meanwhile, and by `spot-management` before it.
 
 ## Depends on
 

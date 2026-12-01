@@ -337,6 +337,13 @@ depend on the repository, never on the client.
   `ApiError` by the repository that wrote it — `isUniqueViolation(error, indexName)` from
   `src/database/unique-violation.ts`. The database rule is the final check: a read before
   the write cannot stop another request from writing the same value in between.
+- **A foreign key broken by a write** (Prisma `P2003`) — a row pointed at is gone, or a
+  row removed is still pointed at — is turned into the module's own `ApiError` the same
+  way, with `isForeignKeyViolation(error, constraintName)` from
+  `src/database/foreign-key-violation.ts` (decided 2026-12-01, reviewing ML-0027): a
+  service's check before the write may change before it, and the answer must stay 404 or
+  409, never 500. An area removed meanwhile → `NotFoundError`; an area still holding a
+  table → `AreaHasSpotsError`.
 - **Never write rows one at a time in a loop** (decided 2026-11-15, reviewing ML-0015).
   A change to many rows is one statement: `updateMany` (with `increment` / `decrement`
   for a shift), `createMany`, `deleteMany`. When the rows after the change are needed —

@@ -1,6 +1,7 @@
 import { Prisma } from '../generated/prisma/client';
 
-type DriverAdapterErrorMeta = {
+/** What Prisma keeps of the database's error, through the Postgres driver adapter. */
+export type DriverAdapterErrorMeta = {
   driverAdapterError?: { cause?: { constraint?: { index?: string } } };
 };
 
