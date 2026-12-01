@@ -20,8 +20,8 @@ last_updated: 2026-12-01
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -141,6 +141,10 @@ Notes:
   - Step 4: a test that an area refuses a deleted menu.
   New tests in the area and spot repository specs and `staff-areas.spec.ts`; integration
   72 suites, 706 tests; backend and `shared` unit tests, typecheck and lint green.
+
+- **test, 2026-12-01 — no code changed.** Run together, the five projects' unit tests
+  overrun the UI tests' 5-second limit on this machine; one project at a time all pass.
+  Not this story's: nothing of it is in the UI.
 
 ## Open issues
 _None yet._
