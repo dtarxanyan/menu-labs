@@ -2,9 +2,9 @@
 id: SPEC-0003
 title: QR codes for tables
 status: done
-version: 1.0
+version: 1.1
 created: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-01
 ---
 
 # SPEC-0003: QR codes for tables
@@ -175,9 +175,9 @@ Classes per [data-model](../architecture/data-model.md); columns are settled in 
   within the restaurant, deleted ones included, never changed; soft-deleted.
 - **`guests`** — partner-owned ([ADR-0033](../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md)).
   Made by a valid scan; holds the hash of the guest cookie's secret and the current table.
-- **`identities`** — a `guest` identity made with each guest; `kind` added
+- **`identities`** — a `guest` identity made with each guest; `audience` added
   ([ADR-0033](../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md)).
-- **`roles`** — `group` added; the `guest` role ([ADR-0033](../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md)).
+- **`roles`** — `audience` added; the `guest` role ([ADR-0033](../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md)).
 - Read: `menus` (which exist, and whether published), `restaurants` (name, language).
 
 ## 9. API surface
@@ -319,3 +319,4 @@ the paths, bodies and answers are settled in the plan and then recorded in
 | Version | Date | Change |
 |---------|------|--------|
 | 1.0 | 2026-11-29 | Initial draft |
+| 1.1 | 2026-12-01 | §8: `identities` and `roles` gain `audience` (the API paths' audiences), not `kind` and `group`, as built in ML-0026 (developer, 2026-12-01) |
