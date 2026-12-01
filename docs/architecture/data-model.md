@@ -119,12 +119,12 @@ restaurant-owned: `partner_id` and `restaurant_id`, tied to the restaurant by
 
 ### Tables and realtime
 
-The order foundation — not built yet.
+The order foundation. `areas` and `spots` are built (ML-0027); the realtime trigger is not.
 
 | Table   | Class            | Columns        | Rules | Source |
 | ------- | ---------------- | -------------- | ----- | ------ |
-| `areas` | Restaurant-owned | `name`, `menu_id` | "Hall" on screens, `area` in code. `name` unique within the restaurant; `menu_id` optional, a menu of the same restaurant, used by its tables that have none of their own | [SPEC-0003](../specs/SPEC-0003-qr-codes-for-tables.md) |
-| `spots` | Restaurant-owned | `number`, `area_id`, `menu_id`, `code`, `deleted_at` | "Table" on screens, `spot` in code. `number` one sequence per restaurant, never reused, deleted ones included; `area_id` and `menu_id` optional, of the same restaurant; `code` short and random, unique within the restaurant, deleted ones included, never changed, the value of `?table=` in its QR link, never shown to a guest in an answer. Soft-deleted | [ADR-0032](adr/ADR-0032-spots-and-the-table-code.md), [SPEC-0003](../specs/SPEC-0003-qr-codes-for-tables.md) |
+| `areas` | Restaurant-owned | `name`, `menu_id` | "Hall" on screens, `area` in code. `name` unique within the restaurant; `menu_id` optional, a menu of the same restaurant, used by its tables that have none of their own. Built (ML-0027): unique on (`restaurant_id`, `lower(name)`), so letter case makes no second name; tied to its menu by (`menu_id`, `restaurant_id`); only an empty area is removed, and the API's role may delete one | [SPEC-0003](../specs/SPEC-0003-qr-codes-for-tables.md) |
+| `spots` | Restaurant-owned | `number`, `area_id`, `menu_id`, `code`, `deleted_at` | "Table" on screens, `spot` in code. `number` one sequence per restaurant, never reused, deleted ones included; `area_id` and `menu_id` optional, of the same restaurant; `code` short and random, unique within the restaurant, deleted ones included, never changed, the value of `?table=` in its QR link, never shown to a guest in an answer. Soft-deleted. Built (ML-0027): unique (`restaurant_id`, `number`) and (`restaurant_id`, `code`), deleted rows included; `number` from 1 (`CHECK`); `code` lower-case letters and digits, 1 to 16 (`CHECK`) — the program makes six; tied to its area and menu by (`…_id`, `restaurant_id`); the API's role may not delete a row | [ADR-0032](adr/ADR-0032-spots-and-the-table-code.md), [SPEC-0003](../specs/SPEC-0003-qr-codes-for-tables.md) |
 
 **Tables with the realtime trigger** ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)):
 _none yet_ — the orders' come with the Orders spec. Each one is listed here, carries a

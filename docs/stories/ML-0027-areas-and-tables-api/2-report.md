@@ -29,7 +29,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The `areas` and `spots` tables | — | — |
+| 1 | The `areas` and `spots` tables | ✅ | ✅ |
 | 2 | The plain modules `area` and `spot`; menus by id; the text helper in `common` | — | — |
 | 3 | `spot-management`: the list and the tables' routes | — | — |
 | 4 | `spot-management`: the areas' routes | — | — |
@@ -42,6 +42,18 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 
 ### Step 1 — The `areas` and `spots` tables
 Notes:
+- Migration `20261201120000_add_areas_and_spots`, from `prisma migrate diff` as in ML-0026
+  (`migrate dev` will not run non-interactively here), then the hand-written part: the
+  index `areas_restaurant_id_lower_name_key`, the CHECKs `spots_number_from_one` and
+  `spots_code_letters_and_digits`, both tables' restaurant-owned policies, the grants
+  (`areas` with `DELETE`, `spots` without). Applied with `migrate deploy`; a second diff
+  is empty.
+- `schema.prisma`: models `Area`, `Spot`; `Restaurant` and `Menu` gain `areas` and
+  `spots`. `scoped-models.ts`: both `restaurantOwned`, `Spot` soft-deleted.
+- `tests/support/test-data.ts` removes areas and tables with their partner.
+- Tests: new `tests/integration/database/areas-and-spots.spec.ts`, 14 tests. Integration
+  68 suites, 639 tests; unit 30 suites, 353 tests — all green; typecheck and lint clean.
+- Docs: `data-model.md` — `areas` and `spots` built.
 
 ### Step 2 — The plain modules `area` and `spot`; menus by id; the text helper in `common`
 Notes:
