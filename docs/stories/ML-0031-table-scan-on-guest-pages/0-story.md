@@ -14,11 +14,14 @@ created: 2026-11-29
 ## What to build
 What a guest sees when they scan (SPEC-0003 FR17–FR20):
 
-- Any guest page opened with `?table=<code>` calls ML-0028's scan, passes its guest cookie
-  on to the browser, and redirects to the address it answers — without `table=`.
+- Any guest page opened with `?table=<code>` sends the browser on, with a 302, to
+  ML-0028's `GET /api/public/spots/scan?table=<code>` at the same address; the API sets
+  the guest cookie itself and sends the browser to the page to open — without `table=`
+  (ML-0028 planning: the Next server passes no cookie).
 - A wrong code lands on the home page without the code, with no message.
 - While the guest's current table is in this restaurant, the header shows "Table N",
-  small, in the page's language.
+  small, in the page's language — read in the browser with `api.public.spots.current()`,
+  since the server render sends no cookie.
 
 ## Acceptance criteria
 - [ ] AC1 — GIVEN a browser with no guest cookie WHEN it opens `/?table=<code>` of a live table THEN the guest cookie is set on the partner's domain and the browser is on an address without `table=` (spec AC12)
@@ -36,7 +39,8 @@ What a guest sees when they scan (SPEC-0003 FR17–FR20):
   [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md)
 
 ## Notes
-- How the Next.js server passes the API's cookie on, and the local cookie domain, are
-  settled in ML-0028's plan; this story follows it.
+- Settled in ML-0028: the browser gets the cookie from the API itself, through the scan's
+  302; the cookie's `Domain` is the partner's (`menulabs.localhost` locally); the API's
+  address in the browser comes from the app's `API_ADDRESS_TEMPLATE`, as edit mode's.
 - Where exactly "Table N" sits in the header, and how it looks on a phone, is asked while
   planning.

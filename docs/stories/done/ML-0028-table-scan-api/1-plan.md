@@ -2,13 +2,13 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN no guest cookie WHEN a live table's code is scanned THEN a guest and its `guest` identity are made, the cookie is set on the partner's domain with a secret whose hash alone is stored, the table is the guest's current table, and the answer is where to go; AND GIVEN that cookie WHEN another table is scanned THEN no guest is made and the current table is the new one (spec AC12, API side)
-- [ ] AC2 — GIVEN table 10 with the published menu "Bar" WHEN it is scanned THEN the answer is `/menu/bar`; GIVEN "Bar" unpublished and its area's menu published THEN that menu; GIVEN neither, or none set, THEN the home page (spec AC13)
-- [ ] AC3 — GIVEN an unknown code, another restaurant's, or a deleted table's WHEN it is scanned THEN the answer is the home page, no guest is made and no cookie is set (spec AC7, AC14)
-- [ ] AC4 — GIVEN a guest whose current table is table 8 at Demo WHEN the current table is read at Demo THEN it is 8; AND WHEN it is read at another restaurant of the partner, or without a cookie, THEN there is none (spec AC15, API side)
-- [ ] AC5 — GIVEN any answer of this story WHEN it is read THEN it carries no table's code or id (spec §12)
-- [ ] AC6 — GIVEN a guest cookie WHEN it is sent to any `/api/staff/…` route THEN it is refused as no sign-in (spec §12, ADR-0033)
-- [ ] AC7 — GIVEN the restaurant is not published WHEN a code is scanned THEN it answers as an unknown address does, and nothing is made (spec §11)
+- [x] AC1 — GIVEN no guest cookie WHEN a live table's code is scanned THEN a guest and its `guest` identity are made, the cookie is set on the partner's domain with a secret whose hash alone is stored, the table is the guest's current table, and the answer is where to go; AND GIVEN that cookie WHEN another table is scanned THEN no guest is made and the current table is the new one (spec AC12, API side)
+- [x] AC2 — GIVEN table 10 with the published menu "Bar" WHEN it is scanned THEN the answer is `/menu/bar`; GIVEN "Bar" unpublished and its area's menu published THEN that menu; GIVEN neither, or none set, THEN the home page (spec AC13)
+- [x] AC3 — GIVEN an unknown code, another restaurant's, or a deleted table's WHEN it is scanned THEN the answer is the home page, no guest is made and no cookie is set (spec AC7, AC14)
+- [x] AC4 — GIVEN a guest whose current table is table 8 at Demo WHEN the current table is read at Demo THEN it is 8; AND WHEN it is read at another restaurant of the partner, or without a cookie, THEN there is none (spec AC15, API side)
+- [x] AC5 — GIVEN any answer of this story WHEN it is read THEN it carries no table's code or id (spec §12)
+- [x] AC6 — GIVEN a guest cookie WHEN it is sent to any `/api/staff/…` route THEN it is refused as no sign-in (spec §12, ADR-0033)
+- [x] AC7 — GIVEN the restaurant is not published WHEN a code is scanned THEN it answers as an unknown address does, and nothing is made (spec §11)
 
 ## Decisions taken while planning (developer, 2026-12-01)
 

@@ -21,7 +21,8 @@ repository, and how a code is made. A **plain** module
 ## What it provides
 
 - `SpotRepository` (token `spotRepositoryToken`, exported) — the live tables by number,
-  one table, the highest number ever (deleted included); make tables, set or clear the
+  one table, a live table by its code (ML-0028), the highest number ever (deleted
+  included); make tables, set or clear the
   own menu, move one or all of an area's, count an area's, take an area off its deleted
   tables, delete softly.
 - `newSpotCode()`, `spotCodeAlphabet`, `spotCodeLength` (`spot-code.ts`) — six random

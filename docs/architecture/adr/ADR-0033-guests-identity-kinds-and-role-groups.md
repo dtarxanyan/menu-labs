@@ -157,9 +157,10 @@ with the rest of who-is-calling, and imports `guest` and `spot`.
 - Visitors: a record of visits (IP, device) and linking them to a registered guest —
   deferred.
 - Guests of a restaurant on its own domain — a redirect through the partner's domain.
-- Whether the guest cookie can be set on `menulabs.localhost` for local work, or needs
-  another local address — checked in the plan.
-- How the guard reads the guest cookie, and the `guest` role's permissions — in the plan
-  of the first story that needs them.
-- Where the current table lives (`guests`, or per restaurant if one guest sits in two
-  restaurants of a partner) — in the plan.
+- ~~Whether the guest cookie can be set on `menulabs.localhost`~~ — it can: checked in a
+  browser in ML-0028.
+- ~~How the guard reads the guest cookie, and the `guest` role's permissions~~ — for now
+  the guard does not read it and the role holds no permission (ML-0028; see the note at
+  the top); orders decide again.
+- ~~Where the current table lives~~ — `guests.current_spot_id`, one across the partner
+  (ML-0028).

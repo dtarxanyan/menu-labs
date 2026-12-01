@@ -20,8 +20,8 @@ last_updated: 2026-12-01
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -105,6 +105,14 @@ Notes:
   - `nest-dev.md` (Services) lists `ScanService` among `auth`'s services;
     `data-model.md` names `spots`' unique (`id`, `partner_id`).
   Integration 74 suites, 733 tests; backend unit 362; typecheck and lint clean.
+
+- **test, 2026-12-01 — no code changed**; the manual pass in a browser (the cookie on
+  `menulabs.localhost`, a staff route with the guest cookie alone, a deleted table, an
+  unpublished restaurant) was clean.
+- **document, 2026-12-01 — docs brought up to date** (developer: "update docs and
+  archive"): `pages` and `spot` descriptions; ADR-0033's open questions marked answered;
+  ML-0031's `0-story.md` (not started) rewritten to the scan as built — the page sends the
+  browser to the API's scan, the header reads the current table in the browser.
 
 ## Open issues
 _None yet._
