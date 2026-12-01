@@ -4,6 +4,10 @@
 - **Date:** 2026-11-11
 - **Deciders:** <owner>
 
+> **Amended by [ADR-0034](ADR-0034-staff-action-history.md)** (proposed). The menu's
+> history becomes the restaurant's history of every staff action, `staff_actions`, of
+> which the menu's edits are a part.
+
 > **Note, 2026-11-15 (ML-0022).** An item's place in order is named its *sort order*, in
 > the code and on the page; "position" is the kitchen station of the glossary. The
 > decision stands.

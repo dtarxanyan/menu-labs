@@ -3,7 +3,7 @@
 _The order of work towards the current goal. What each item means in detail lives in
 its spec, story or ADR — this page only says what comes next and where it stands._
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-12-01
 
 ## Current goal: start selling
 
@@ -38,6 +38,7 @@ the order below (items 13–21 added, 6 and 9 widened).
 | 12 | Deleting and bringing back in the admin | Deleting a menu, a category or a dish, and bringing a deleted one back, in the restaurant's admin — edit mode on the menu offers neither (SPEC-0002, FR37). The API already does both | `/spec` | Not started | [SPEC-0002 §14](../specs/SPEC-0002-menu-display-and-editing.md) |
 | 7 | Prices in other currencies | Rates from an outside service, refreshed as often as a setting says | `/architecture` — the rates service — then `/spec` | Not started | — |
 | 22 | Dish QR codes on the paper menu | Optional. A QR code printed by each dish on the restaurant's paper menu; the guest scans it and the dish is added to their order | `/spec` | Not started | — |
+| 23 | Action history in the admin | The restaurant's history of every staff action — who did what, and when — shown in the admin ([ADR-0034](../architecture/adr/ADR-0034-staff-action-history.md)) | `/spec` | Not started | [ADR-0034](../architecture/adr/ADR-0034-staff-action-history.md) |
 
 _Status: Not started · In progress · Done. When a spec, story or ADR is created for an
 item, its link goes in the last column; the item is Done when all of them are finished._

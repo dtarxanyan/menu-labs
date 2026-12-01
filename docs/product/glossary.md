@@ -34,7 +34,9 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **Hidden** — switched off for Guests by staff; said of a Category or a Dish. Differs from Published, which is said of a Restaurant or a Menu.
 - **Edit mode** — the Restaurant's guest pages with editing tools turned on, for staff whose Permissions allow it. Not the Admin Interface.
 - **Take out / Put in** — removing a Dish from a Category, or a Category from a Menu, and adding it back; the Dish or Category itself stays. Differs from Delete, which removes it everywhere.
-- **Menu history** — the record of every edit of a Restaurant's Menus, Categories and Dishes: what was done, by whom, when.
+- **Menu history** — the record of every edit of a Restaurant's Menus, Categories and Dishes: what was done, by whom, when. Part of the Action history.
+- **Staff action** — one thing a staff member did at a Restaurant: a change of its data, entering it, signing out, or signing it up.
+- **Action history** — the record of every Staff action of a Restaurant: what was done, by whom, when.
 - **Component variant** — one of the looks a kind of page component can take, chosen per Restaurant.
 - **Partner's page** — the landing page at the root of a Partner's domain, where restaurants sign up and staff sign in. Its look is a landing variant of its own, not a Component variant.
 - **Image preset** — a named size an image is shown at: thumbnail, card or full.
