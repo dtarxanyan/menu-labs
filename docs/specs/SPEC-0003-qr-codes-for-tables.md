@@ -2,9 +2,9 @@
 id: SPEC-0003
 title: QR codes for tables
 status: done
-version: 1.1
+version: 1.2
 created: 2026-11-29
-updated: 2026-12-01
+updated: 2026-12-03
 ---
 
 # SPEC-0003: QR codes for tables
@@ -68,7 +68,8 @@ print a card for each, and have every scan say which table it came from.
   "Bar", as the restaurant likes. An area's name is unique within the restaurant.
 - FR2: An Owner or an Admin creates an area, renames it, and sets or removes its menu
   (one of the restaurant's menus, optional).
-- FR3: An area with no tables is deleted at once. An area with tables is deleted in two
+- FR3: An area with no tables is deleted once the deletion is confirmed, with no other
+  question. An area with tables is deleted in two
   steps: first the admin asks where its tables go — another area or "No area" — and
   moves them; then, only if some of them have a menu of their own, it asks once for all of
   them whether to keep their menus or take the chosen area's menu (or remove them, when
@@ -198,8 +199,8 @@ the paths, bodies and answers are settled in the plan and then recorded in
 - [ ] AC1 — GIVEN an Owner or an Admin on "Tables" WHEN they create an area "Terrace",
   rename it "Garden" and set its menu THEN "Garden" is listed with that menu; and WHEN they
   create a second "Garden" THEN it is refused. (FR1, FR2, FR11)
-- [ ] AC2 — GIVEN an area "Terrace" with no tables WHEN it is deleted THEN it is gone at
-  once, with no question. (FR3)
+- [ ] AC2 — GIVEN an area "Terrace" with no tables WHEN it is deleted THEN only the
+  confirmation is asked, not where its tables go, and once confirmed it is gone. (FR3)
 - [ ] AC3 — GIVEN an area "Terrace" with three tables, one of them with a menu of its own,
   WHEN it is deleted THEN the admin first asks where the tables go, then — once — whether
   to keep that table's menu or take the chosen area's; after both answers the tables are
@@ -320,3 +321,4 @@ the paths, bodies and answers are settled in the plan and then recorded in
 |---------|------|--------|
 | 1.0 | 2026-11-29 | Initial draft |
 | 1.1 | 2026-12-01 | §8: `identities` and `roles` gain `audience` (the API paths' audiences), not `kind` and `group`, as built in ML-0026 (developer, 2026-12-01) |
+| 1.2 | 2026-12-03 | FR3, AC2: an empty area is deleted after the confirmation every one-press action asks (react-dev.md, Styling), with no other question (developer, planning ML-0029) |

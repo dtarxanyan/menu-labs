@@ -28,7 +28,7 @@ The admin's "Tables" page at `/admin/tables`, for the Owner and the Admin, linke
 
 ## Acceptance criteria
 - [ ] AC1 — GIVEN the Owner on "Tables" WHEN they create "Terrace", rename it "Garden" and set its menu THEN the list shows "Garden" with that menu; AND creating a second "Garden" shows that the name is taken (spec AC1)
-- [ ] AC2 — GIVEN an empty area WHEN it is deleted THEN no question is asked; GIVEN an area with tables, one with a menu of its own, WHEN it is deleted THEN the page asks where the tables go, then once about that menu, and the list then shows them in the chosen area (spec AC2, AC3)
+- [ ] AC2 — GIVEN an empty area WHEN it is deleted THEN only the confirmation is asked, not where its tables go; GIVEN an area with tables, one with a menu of its own, WHEN it is deleted THEN the page asks where the tables go, then once about that menu, and the list then shows them in the chosen area (spec AC2, AC3)
 - [ ] AC3 — GIVEN the highest table 10 WHEN 5 tables are added to "Terrace" THEN tables 11 to 15 appear there; AND the form has no field for a table's name and allows 1 to 100 only (spec AC5)
 - [ ] AC4 — GIVEN a table with a menu of its own WHEN it is moved to an area with a menu THEN the page asks keep or take; to an area with none THEN keep or remove; GIVEN a table with none WHEN it is moved THEN no question is asked and it shows the new area's menu (spec AC6)
 - [ ] AC5 — GIVEN areas "Terrace" then "Hall" and tables 10, 2, 1 in "Hall" WHEN the page opens THEN the order is "Terrace", "Hall", "No area", and "Hall" lists 1, 2, 10, named "Սեղան 1" on an Armenian page and "Table 1" on an English one (spec AC8)

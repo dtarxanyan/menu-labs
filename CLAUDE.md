@@ -120,6 +120,9 @@ Apply to every layer. Patterns for one layer live in its agent file, not here.
 - **Simple English.** Short words, plain sentences. No jargon where a common word works.
 - **Short answers.** Say the thing, stop. No preamble, no summary of what you just did, no restating the question. Detail only when asked for it.
 - **Human-readable references.** Never say "AC1 failed" or "see SPEC-0003". Say what it *is*: "the ingredient cost check failed" or "the voice menu spec". IDs still belong in filenames, frontmatter, and commit messages — but in conversation always lead with the description and put the ID in brackets after it, if at all.
+- **Always say the total.** Every numbered question or step names how many there are:
+  "Question 3 of 7", "Step 2 of 5" — never a number alone. When the count is not known
+  yet, give the best estimate and say so when it changes.
 - **Stay on the goal.** Answer the question that was asked. Do not offer extra ideas, alternatives, or "you could also..." unless they serve the exact goal at hand. No unprompted suggestions.
 
 ---
