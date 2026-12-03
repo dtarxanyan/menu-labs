@@ -12,6 +12,29 @@
     "tryAgain": "Try again"
   },
   "formErrors": {
-    "somethingWentWrong": "Something went wrong, try again"
+    "somethingWentWrong": "Something went wrong, try again",
+    "areaNameTaken": "An area with this name already exists. Choose another name.",
+    "notFound": "Someone has just changed or deleted this. The list is up to date now: check it and try again.",
+    "areaHasSpots": "Someone has just added a table to this area. The list is up to date now: check it and try again.",
+    "spotNumbersTaken": "Someone added tables at the same moment. Nothing was added: try again."
+  },
+  "loading": "Loading…",
+  "header": {
+    "sections": "Sections",
+    "menu": "Menu",
+    "tables": "Tables",
+    "signOut": "Sign out"
+  },
+  "notAvailable": {
+    "title": "This page is not available to you",
+    "toHome": "To the home page"
+  },
+  "fieldErrors": {
+    "required": "Required",
+    "tooLong": "At most 120 characters",
+    "invalidCharacters": "Use Armenian, Russian or Latin letters, digits and these signs: & ' - . , ( ) « » “ ” \" ’ –",
+    "isInt": "Enter a whole number from 1 to 100",
+    "min": "Enter a whole number from 1 to 100",
+    "max": "Enter a whole number from 1 to 100"
   }
 }

@@ -126,7 +126,10 @@ Identify the category below before writing anything. If the pattern is TBD — s
 folders by feature (`home/`, `language/`, `settings/`, `api/`, and `app/` for the root
 — `App` and the error boundary), kebab-case files,
 named exports, one exported component per file. A Vite SPA has no server components, so
-`'use client'` does not apply.
+`'use client'` does not apply. Since ML-0029 (2026-12-03): `app/` also holds the routes,
+the layout and the header; `session/` signing in, the allowed actions and the session's
+context; `access/` what each page needs (`actions.ts`), `RequireAction` and the
+not-available page; one folder per page beside `home/` (`tables/`).
 
 **`code/customers/` follows the `partners` rules** (decided 2026-11-18, planning ML-0018) —
 thin pages, folders by feature (`home/`, `menu/`, `not-found/`, `language/`,
@@ -147,7 +150,11 @@ sheet, the moving photo.
   the Next apps). The language lives in a cookie, read on the server (Translations).
 
 **`code/admin/` the same** (decided 2026-11-10, planning ML-0010): local state only, and
-React contexts for the settings from `config.json` and for the SDK client.
+React contexts for the settings from `config.json` and for the SDK client — and, since
+ML-0029, for the signed-in session and the allowed actions (`session/session-context.tsx`),
+set by the layout before any page is drawn. **A page with data reads it again after every
+successful save** (decided 2026-12-03, planning ML-0029), as `customers`' edit mode does;
+nothing is patched in the browser.
 
 **`code/customers/` the same** (decided 2026-11-18, planning ML-0018): local state only, no
 store and no server-state library — the server reads the data while it renders. The
@@ -305,12 +312,18 @@ nothing reads its settings per request.
 ### Routing
 **Decided:** both Next apps (`partners`, `customers`) use the **App Router**
 ([ADR-0015](../../docs/architecture/adr/ADR-0015-workspace-tooling.md)).
-**Admin — no router library yet** (decided 2026-11-10, planning ML-0010). The admin has
-one screen, `/admin`; signing in, signed in and leaving to sign in are states of it, and
-one component picks what to show. The router is chosen in the first story that gives the
-admin a second page, against what that page needs.
-
-Still open: _which router library the admin uses — ask the user_ in that first story.
+**Admin — React Router** (decided 2026-12-03, planning ML-0029: the admin will grow past
+a few pages). `react-router` 7 in declarative mode, `app/admin-routes.tsx`:
+`<BrowserRouter basename="/admin">` (Vite's `base`), one layout route, `AdminLayout`,
+around every page — it signs the person in (signing in, leaving to sign in and a failure
+are its states, as `HomeScreen`'s were), asks `GET /api/rbac/allowed-actions` once, and
+only then draws the header and the `<Outlet />`. An unknown path goes home.
+- **A page some roles may not open** is wrapped in `RequireAction action="…"` — the API's
+  action name (`<controller>.<method>`, ADR-0022), kept in `access/actions.ts`. Anyone
+  without it gets the not-available page in its place; its link in the header is not
+  drawn. The admin only hides: the API refuses the calls by itself.
+- **On AWS** every path under `/admin/` must be answered with `index.html` — for the
+  admin's first deploy.
 
 Key questions to resolve:
 - **Guest app:** How does the `<restaurant>` path segment map
@@ -422,7 +435,10 @@ the restaurant's.
 - **The same languages, default and cookie** — `language`, `hy`/`en`/`ru`, 400 days,
   anything else Armenian — read in the browser, so one rule holds in both apps.
 - **Where the texts live:** `code/admin/intl/<screen>/<lang>.json`, and
-  `code/admin/intl/common/<lang>.json`; the one screen today is `home`.
+  `code/admin/intl/common/<lang>.json` — the header and the not-available page too; the
+  screens are `home` and `tables` (ML-0029).
+- **The SDK's client sends the page's language** as `Accept-Language` (ML-0029), so the
+  API names menus in it; a new language makes a new client.
 - **Every text is in the bundle**, all three languages — a few kilobytes — so a switch
   needs no request: `LanguageProvider` remembers the choice and the texts change in
   place, with no reload (ML-0010).
@@ -545,6 +561,9 @@ FR16, FR33): HTTP 404, "404" in the page's language, a link to the partner's pag
   the page's language and "Try again".
 - **While a code is exchanged or the session loads**, the screen shows only a translated
   "Loading…" — no spinner, no flash of an empty page.
+- **A page the person may not open** (decided 2026-12-03, planning ML-0029) shows, in its
+  place, "This page is not available to you" and a link home — for every admin page
+  (`access/not-available.tsx`).
 
 ---
 

@@ -3,10 +3,15 @@
   "version": "0.0.1",
   "private": true,
   "dependencies": {
+    "@hookform/resolvers": "^7.0.5",
     "@menu-labs/shared": "workspace:*",
     "country-flag-icons": "^1.6.20",
+    "lucide-react": "^1.70.0",
+    "react-hook-form": "^7.91.0",
+    "react-router": "^7.18.7",
     "tailwindcss": "^4.3.5",
-    "use-intl": "~4.14.9"
+    "use-intl": "~4.14.9",
+    "zod": "^4.6.4"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

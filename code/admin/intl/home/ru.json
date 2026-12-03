@@ -1,7 +1,4 @@
 {
   "pageTitle": "Админка ресторана",
-  "loading": "Загрузка…",
-  "signedInAs": "Вы вошли как {email}",
-  "menu": "Меню",
-  "signOut": "Выйти"
+  "signedInAs": "Вы вошли как {email}"
 }

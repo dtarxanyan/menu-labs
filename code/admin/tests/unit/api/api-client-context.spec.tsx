@@ -2,7 +2,9 @@
 import type { ApiClient } from '@menu-labs/shared/api';
 import { render } from '@testing-library/react';
 import { ApiClientProvider, useApiClient } from '@/api/api-client-context';
+import { LanguageProvider } from '@/language/language-provider';
 import { SettingsProvider } from '@/settings/settings-context';
+import { rememberedLanguage } from '../../support/render-in-admin';
 
 const localSettings = {
   apiAddressTemplate: 'http://{pageHost}:3000/api',
@@ -22,26 +24,33 @@ describe('ApiClientProvider', () => {
     fetchMock.mockReset();
   });
 
-  it("calls the API on the restaurant's own host, naming it and carrying cookies", async () => {
+  it("calls the API on the restaurant's own host, naming it, in the page's language and carrying cookies", async () => {
     let apiClient: ApiClient | undefined;
     function KeepClient() {
       apiClient = useApiClient();
       return null;
     }
+    rememberedLanguage('ru');
     render(
-      <SettingsProvider settings={localSettings}>
-        <ApiClientProvider>
-          <KeepClient />
-        </ApiClientProvider>
-      </SettingsProvider>,
+      <LanguageProvider>
+        <SettingsProvider settings={localSettings}>
+          <ApiClientProvider>
+            <KeepClient />
+          </ApiClientProvider>
+        </SettingsProvider>
+      </LanguageProvider>,
     );
 
     await apiClient?.auth.signOut();
 
+    // The page's language, so the API names menus in it (ML-0029).
     expect(fetchMock).toHaveBeenCalledWith(
       'http://demo.menulabs.localhost:3000/api/auth/sign-out',
       expect.objectContaining({
-        headers: { 'x-request-host': 'demo.menulabs.localhost' },
+        headers: {
+          'x-request-host': 'demo.menulabs.localhost',
+          'accept-language': 'ru',
+        },
         credentials: 'include',
       }),
     );

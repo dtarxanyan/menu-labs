@@ -1,7 +1,4 @@
 {
   "pageTitle": "Ռեստորանի ադմին",
-  "loading": "Բեռնվում է…",
-  "signedInAs": "Մուտք եք գործել որպես {email}",
-  "menu": "Մենյու",
-  "signOut": "Ելք"
+  "signedInAs": "Մուտք եք գործել որպես {email}"
 }

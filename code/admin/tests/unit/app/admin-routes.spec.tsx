@@ -2,8 +2,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { StrictMode } from 'react';
-import { HomeScreen } from '@/home/home-screen';
-import { goToAddress } from '@/home/go-to-address';
+import { AdminRoutes } from '@/app/admin-routes';
+import { goToAddress } from '@/session/go-to-address';
 import {
   createFakeApiClient,
   FakeApiClientProvider,
@@ -13,7 +13,7 @@ import {
   renderInAdmin,
 } from '../../support/render-in-admin';
 
-vi.mock('@/home/go-to-address', () => ({ goToAddress: vi.fn() }));
+vi.mock('@/session/go-to-address', () => ({ goToAddress: vi.fn() }));
 
 const apiClient = createFakeApiClient();
 const signInUrl =
@@ -36,31 +36,42 @@ const demoSession = {
   email: 'owner@demo.localhost',
   restaurant: { name: 'Demo Restaurant' },
 };
+// What the API allows the Owner and a Cook here, in part (ADR-0022).
+const ownerActions = ['staffMenu.list', 'staffSpot.list', 'staffSpot.create'];
+const cookActions: string[] = [];
 
 function openAdminAt(address: string) {
   window.history.replaceState(null, '', address);
   renderInAdmin(
     <StrictMode>
       <FakeApiClientProvider apiClient={apiClient}>
-        <HomeScreen />
+        <AdminRoutes />
       </FakeApiClientProvider>
     </StrictMode>,
   );
 }
 
-describe('HomeScreen', () => {
+describe('AdminRoutes', () => {
   beforeEach(() => {
     rememberedLanguage('en');
     apiClient.pages.getLinks.mockResolvedValue({
       outcome: 'success',
       data: demoLinks,
     });
+    apiClient.rbac.getAllowedActions.mockResolvedValue({
+      outcome: 'success',
+      data: { actions: ownerActions },
+    });
+    // The tables page reads its list as it opens; these tests only need the page itself.
+    apiClient.staff.spots.list.mockReturnValue(new Promise(() => undefined));
+    apiClient.staff.menus.list.mockReturnValue(new Promise(() => undefined));
   });
 
   afterEach(() => {
     for (const call of [
       ...Object.values(apiClient.auth),
       ...Object.values(apiClient.pages),
+      ...Object.values(apiClient.rbac),
     ]) {
       call.mockReset();
     }
@@ -275,6 +286,136 @@ describe('HomeScreen', () => {
     expect(
       await screen.findByRole('button', { name: 'Ելք' }),
     ).toBeInTheDocument();
+  });
+
+  describe('Who may open a page', () => {
+    function signedInWith(actions: string[]) {
+      apiClient.auth.getSession.mockResolvedValue({
+        outcome: 'success',
+        data: demoSession,
+      });
+      apiClient.rbac.getAllowedActions.mockResolvedValue({
+        outcome: 'success',
+        data: { actions },
+      });
+    }
+
+    // AC6 — the Owner and the Admin see "Tables" beside "Menu", and it opens the page
+    it('links "Tables" for those allowed the list of tables, and opens it', async () => {
+      signedInWith(ownerActions);
+
+      openAdminAt('/admin/');
+
+      const tablesLink = await screen.findByRole('link', { name: 'Tables' });
+      expect(tablesLink).toHaveAttribute('href', '/admin/tables');
+      await userEvent.setup().click(tablesLink);
+
+      expect(
+        await screen.findByRole('heading', { name: 'Tables' }),
+      ).toBeInTheDocument();
+      expect(window.location.pathname).toBe('/admin/tables');
+      expect(screen.getByRole('link', { name: 'Tables' })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(document.title).toBe('Tables');
+    });
+
+    // AC6 — a Cook or an Accountant: no link
+    it('has no "Tables" link for those not allowed it', async () => {
+      signedInWith(cookActions);
+
+      openAdminAt('/admin/');
+
+      expect(
+        await screen.findByRole('heading', { name: 'Demo Restaurant' }),
+      ).toBeInTheDocument();
+      expect(
+        await screen.findByRole('link', { name: 'Menu' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Tables' })).toBeNull();
+    });
+
+    // AC6 — opened by its address, the page is not shown
+    it('says the page is not available, with the way home, to those not allowed it', async () => {
+      signedInWith(cookActions);
+
+      openAdminAt('/admin/tables');
+
+      expect(
+        await screen.findByRole('heading', {
+          name: 'This page is not available to you',
+        }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Tables' })).toBeNull();
+
+      await userEvent
+        .setup()
+        .click(screen.getByRole('link', { name: 'To the home page' }));
+
+      expect(
+        await screen.findByRole('heading', { name: 'Demo Restaurant' }),
+      ).toBeInTheDocument();
+      expect(window.location.pathname).toBe('/admin');
+    });
+
+    it('opens the page by its address for those allowed it', async () => {
+      signedInWith(ownerActions);
+
+      openAdminAt('/admin/tables');
+
+      expect(
+        await screen.findByRole('heading', { name: 'Tables' }),
+      ).toBeInTheDocument();
+    });
+
+    it('asks what the person may do once, even in StrictMode', async () => {
+      signedInWith(ownerActions);
+
+      openAdminAt('/admin/');
+
+      expect(
+        await screen.findByRole('heading', { name: 'Demo Restaurant' }),
+      ).toBeInTheDocument();
+      expect(apiClient.rbac.getAllowedActions).toHaveBeenCalledTimes(1);
+    });
+
+    it('goes home from an address the admin does not have', async () => {
+      signedInWith(ownerActions);
+
+      openAdminAt('/admin/no-such-page');
+
+      expect(
+        await screen.findByRole('heading', { name: 'Demo Restaurant' }),
+      ).toBeInTheDocument();
+      expect(window.location.pathname).toBe('/admin');
+    });
+
+    it('says something went wrong when what the person may do cannot be had, and asks again', async () => {
+      apiClient.auth.getSession.mockResolvedValue({
+        outcome: 'success',
+        data: demoSession,
+      });
+      apiClient.rbac.getAllowedActions
+        .mockResolvedValueOnce({ outcome: 'networkFailure' })
+        .mockResolvedValueOnce({
+          outcome: 'success',
+          data: { actions: ownerActions },
+        });
+
+      openAdminAt('/admin/tables');
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'Something went wrong, try again',
+      );
+      await userEvent
+        .setup()
+        .click(screen.getByRole('button', { name: 'Try again' }));
+
+      expect(
+        await screen.findByRole('heading', { name: 'Tables' }),
+      ).toBeInTheDocument();
+    });
   });
 
   describe('Sign out', () => {

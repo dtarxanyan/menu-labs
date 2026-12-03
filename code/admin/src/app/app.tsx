@@ -1,12 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ApiClientProvider } from '@/api/api-client-context';
-import { LanguageSwitcher } from '@/language/language-switcher';
 import { loadSettings, type BrowserSettings } from '@/settings/settings';
 import { SettingsProvider } from '@/settings/settings-context';
 
 /**
  * Loads the settings first and renders nothing before them (react-dev.md, Settings in
- * the admin); then hands the settings and the API client to the screen.
+ * the admin); then hands the settings and the API client to the pages.
  */
 export function App({ children }: { children?: ReactNode }) {
   const [settings, setSettings] = useState<BrowserSettings>();
@@ -25,12 +24,7 @@ export function App({ children }: { children?: ReactNode }) {
   }
   return (
     <SettingsProvider settings={settings}>
-      <ApiClientProvider>
-        <header className="flex justify-end p-4">
-          <LanguageSwitcher />
-        </header>
-        <main className="mx-auto w-full max-w-2xl px-4 py-8">{children}</main>
-      </ApiClientProvider>
+      <ApiClientProvider>{children}</ApiClientProvider>
     </SettingsProvider>
   );
 }

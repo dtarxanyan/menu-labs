@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
+import { AdminRoutes } from './app/admin-routes';
 import { App } from './app/app';
 import { ErrorBoundary } from './app/error-boundary';
-import { HomeScreen } from './home/home-screen';
 import { LanguageProvider } from './language/language-provider';
 import './styles.css';
 
@@ -19,7 +19,7 @@ root.render(
     <LanguageProvider>
       <ErrorBoundary>
         <App>
-          <HomeScreen />
+          <AdminRoutes />
         </App>
       </ErrorBoundary>
     </LanguageProvider>

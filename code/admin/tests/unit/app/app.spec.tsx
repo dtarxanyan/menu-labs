@@ -48,9 +48,6 @@ describe('App', () => {
     expect(
       await screen.findByText('http://{pageHost}:3000/api'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('combobox', { name: 'Language' }),
-    ).toBeInTheDocument();
   });
 
   it('shows the error page, not a half-working admin, when the settings are bad', async () => {

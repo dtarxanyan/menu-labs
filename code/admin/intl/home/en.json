@@ -1,7 +1,4 @@
 {
   "pageTitle": "Restaurant admin",
-  "loading": "Loading…",
-  "signedInAs": "Signed in as {email}",
-  "menu": "Menu",
-  "signOut": "Sign out"
+  "signedInAs": "Signed in as {email}"
 }
