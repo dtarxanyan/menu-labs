@@ -82,7 +82,8 @@ describe('TablesPage — areas', () => {
     expect(apiClient.staff.spots.list).toHaveBeenCalledTimes(2);
   });
 
-  it('creates an area with no menu, sending none', async () => {
+  // AC7 — the number left empty: no table is made
+  it('creates an area with no menu and no tables, sending neither', async () => {
     apiClient.staff.areas.create.mockResolvedValue({
       outcome: 'success',
       data: { id: 'new-area' },
@@ -91,11 +92,120 @@ describe('TablesPage — areas', () => {
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole('button', { name: 'Add area' }));
+    expect(
+      screen.getByRole('spinbutton', { name: 'Tables in it' }),
+    ).toHaveValue(null);
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Bar zone');
     await user.click(screen.getByRole('button', { name: 'Create' }));
 
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(apiClient.staff.areas.create).toHaveBeenCalledWith({
       name: 'Bar zone',
+    });
+    expect(apiClient.staff.spots.create).not.toHaveBeenCalled();
+  });
+
+  describe('with tables in it', () => {
+    async function createBarZoneWith(spotCount: string) {
+      openTablesPage(apiClient);
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole('button', { name: 'Add area' }));
+      await user.type(
+        screen.getByRole('textbox', { name: 'Name' }),
+        'Bar zone',
+      );
+      await user.type(
+        screen.getByRole('spinbutton', { name: 'Tables in it' }),
+        spotCount,
+      );
+      await user.click(screen.getByRole('button', { name: 'Create' }));
+    }
+
+    beforeEach(() => {
+      apiClient.staff.areas.create.mockResolvedValue({
+        outcome: 'success',
+        data: { id: 'bar-zone' },
+      });
+    });
+
+    // AC7 — after table 10, "Bar zone" with 3 tables lists 11 to 13
+    it('makes the area, then its tables in it, and the list shows them', async () => {
+      apiClient.staff.spots.create.mockResolvedValue({
+        outcome: 'success',
+        data: {
+          spots: [11, 12, 13].map((number) => ({
+            id: `new-${number}`,
+            number,
+          })),
+        },
+      });
+      apiClient.staff.spots.list
+        .mockResolvedValueOnce({ outcome: 'success', data: spotsList })
+        .mockResolvedValue({
+          outcome: 'success',
+          data: {
+            ...spotsList,
+            areas: [
+              ...spotsList.areas,
+              {
+                id: 'bar-zone',
+                name: 'Bar zone',
+                menu: null,
+                spots: [11, 12, 13].map((number) => ({
+                  id: `new-${number}`,
+                  number,
+                  menu: null,
+                  menuFrom: null,
+                })),
+              },
+            ],
+          },
+        });
+
+      await createBarZoneWith('3');
+
+      const barZone = await screen.findByRole('region', { name: 'Bar zone' });
+      expect(
+        within(barZone)
+          .getAllByRole('listitem')
+          .map((row) => row.firstElementChild?.textContent),
+      ).toEqual(['Table 11', 'Table 12', 'Table 13']);
+      expect(apiClient.staff.areas.create).toHaveBeenCalledWith({
+        name: 'Bar zone',
+      });
+      // No menu of their own: they open the area's.
+      expect(apiClient.staff.spots.create).toHaveBeenCalledWith({
+        quantity: 3,
+        areaId: 'bar-zone',
+      });
+    });
+
+    it.each([['0'], ['101'], ['2.5']])(
+      'refuses %s tables in the browser, sending nothing',
+      async (spotCount) => {
+        await createBarZoneWith(spotCount);
+
+        expect(
+          await screen.findByText('Enter a whole number from 1 to 100'),
+        ).toBeInTheDocument();
+        expect(apiClient.staff.areas.create).not.toHaveBeenCalled();
+      },
+    );
+
+    it('keeps the area when its tables are not added, closes the form and says so', async () => {
+      apiClient.staff.spots.create.mockResolvedValue({
+        outcome: 'error',
+        statusCode: 409,
+        message: 'spotNumbersTaken',
+      });
+
+      await createBarZoneWith('3');
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(
+        'The area «Bar zone» is created, but its tables were not added. Add them with “⋯”, “Add tables here”.',
+      );
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(apiClient.staff.areas.create).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -114,6 +224,10 @@ describe('TablesPage — areas', () => {
     let user = await openAreaAction('Terrace', 'Rename');
     const nameField = screen.getByRole('textbox', { name: 'Name' });
     expect(nameField).toHaveValue('Terrace');
+    // Tables are added to an area that exists through "Add tables here".
+    expect(
+      screen.queryByRole('spinbutton', { name: 'Tables in it' }),
+    ).toBeNull();
     await user.clear(nameField);
     await user.type(nameField, 'Garden');
     await user.click(screen.getByRole('button', { name: 'Save' }));

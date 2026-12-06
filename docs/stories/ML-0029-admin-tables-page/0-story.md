@@ -33,6 +33,7 @@ The admin's "Tables" page at `/admin/tables`, for the Owner and the Admin, linke
 - [ ] AC4 — GIVEN a table with a menu of its own WHEN it is moved to an area with a menu THEN the page asks keep or take; to an area with none THEN keep or remove; GIVEN a table with none WHEN it is moved THEN no question is asked and it shows the new area's menu (spec AC6)
 - [ ] AC5 — GIVEN areas "Terrace" then "Hall" and tables 10, 2, 1 in "Hall" WHEN the page opens THEN the order is "Terrace", "Hall", "No area", and "Hall" lists 1, 2, 10, named "Սեղան 1" on an Armenian page and "Table 1" on an English one (spec AC8)
 - [ ] AC6 — GIVEN a Cook or an Accountant WHEN they sign in THEN "Tables" is not among their links, and opening `/admin/tables` does not show the page (spec AC9)
+- [ ] AC7 — GIVEN the highest table 10 WHEN the Owner creates the area "Bar zone" with 3 tables THEN it is listed with tables 11 to 13; AND with the number left empty no table is made (spec AC1)
 
 ## References
 - Spec: SPEC-0003 — QR codes for tables (FR11, FR12, FR12a; AC1–AC3, AC5, AC6, AC8, AC9 on the admin side)

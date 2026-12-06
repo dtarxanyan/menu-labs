@@ -59,5 +59,9 @@
   "deleteSpotBody": "Its QR code will stop working. No table will get number {number} again.",
   "keepOrTakeMenu": "The table has its own menu «{own}». Keep it, or take the menu of area «{area}» («{menu}»)?",
   "keepOrRemoveMenu": "The table has its own menu «{own}». Where you are moving it there is no menu. Keep the table’s menu or remove it?",
-  "keepItsOwn": "Keep its own"
+  "keepItsOwn": "Keep its own",
+  "spotCountLabel": "Tables in it",
+  "spotCountPlaceholder": "Optional, from 1 to 100",
+  "spotCountHint": "Leave empty for none. They get the next numbers and open the area’s menu.",
+  "spotsNotAdded": "The area «{name}» is created, but its tables were not added. Add them with “⋯”, “Add tables here”."
 }

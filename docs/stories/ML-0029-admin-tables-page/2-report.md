@@ -2,7 +2,7 @@
 story: ML-0029
 spec: SPEC-0003
 started: 2026-12-03
-last_updated: 2026-12-03
+last_updated: 2026-12-06
 ---
 
 # Report: ML-0029 The "Tables" page in the admin
@@ -18,8 +18,8 @@ last_updated: 2026-12-03
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -34,7 +34,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 3 | The list | ✅ | ✅ |
 | 4 | Areas: create, rename, set the menu | ✅ | ✅ |
 | 5 | Deleting an area | ✅ | ✅ |
-| 6 | Tables: add, set the menu, move, delete | — | — |
+| 6 | Tables: add, set the menu, move, delete | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -168,6 +168,41 @@ Notes:
 
 ### Step 6 — Tables: add, set the menu, move, delete
 Notes:
+- "Add tables" beside "Add area", and "Add tables here" first in an area's "⋯" (the area
+  chosen to start with). `add-spots-dialog.tsx`, `add-spots-schema.ts`: how many (a
+  number field, 1 to 100, whole only — checked with the API's codes `isInt`, `min`,
+  `max`, one text "Enter a whole number from 1 to 100"), the area, the menu; no name
+  field; no preview of the numbers (decision 8). `fewestSpots`, `mostSpots` in
+  `field-rules.ts`.
+- A table's "⋯": "Table menu" (`MenuDialog`; the picker starts at its own menu, so "No
+  menu" for one reading its area's), "Move" (hidden when there is nowhere to go), "Delete
+  table" (`ConfirmDialog`, red: "Its QR code will stop working. No table will get number
+  N again.").
+- `move-spot-dialog.tsx` — "Move to": every other area, and "No area" only for a table in
+  an area. With its own menu "Next" opens `KeepMenusQuestion` (`MoveSpotMenuQuestion`
+  beside the page: keep / take naming both menus, or keep / remove); without one "Move"
+  sends `keepOwnMenu: true` at once.
+- `spotNumbersTaken` shows above "Create" and the list is read again.
+- Tests: `tests/unit/tables/spots.spec.tsx` (13) — 5 to "Terrace": the call, then 11 to
+  15 listed there, no text field in the form (AC3); "Add tables here" starts at its area
+  and sends the menu; 0, 101 and 2.5 refused with nothing sent (AC3); `spotNumbersTaken`;
+  a table's own menu set and removed; Table 10 with its own menu to an area with a menu:
+  keep / take naming «Breakfast», «Terrace» («Main»), the answer sent; to "No area":
+  keep / remove (AC4); Table 2 with none: moved at once, no question, then shown in
+  "Terrace" with "area menu" (AC4); no "No area" for a table with none; deleting asks
+  first, "Cancel" sends nothing, "Delete" once. Admin: 115 tests, lint, build and
+  formatting pass; this file's first test, like step 4's, prints Radix Select's act
+  warning and passes. Bundle 633 kB (199 kB gzipped).
+- **Added 2026-12-06, before step 6 was verified (decision 10, AC7):** "New area" gains
+  "Tables in it" — optional, 1 to 100, the same codes and text as "How many tables".
+  `AreaFormDialog` makes the area, then `POST /api/staff/spots` with its id and no menu.
+  If the tables fail, the area stands: the form closes, the list is read again and the
+  page says «Bar zone» was made without its tables, to add with "Add tables here" —
+  sending the form again would only meet "name taken". Not on "Rename". Tests in
+  `areas.spec.tsx` (+5): "Bar zone" with 3 after table 10 lists 11 to 13, the spots call
+  with the area's id and no menu (AC7); empty sends no spots call (AC7); 0, 101 and 2.5
+  refused with nothing sent; the tables failing keeps the area and says so; no field on
+  "Rename". Admin: 120 tests, lint and build pass.
 
 ## Deviations
 - **Step 1 — the not-available page has no second line.** The mock-up said "Tables are
@@ -175,7 +210,11 @@ Notes:
   (decision 2), so it says only "This page is not available to you" and links home.
 - **Step 4 — file names.** The plan's `area-name-schema.ts` is `area-form-schema.ts` (the
   form has the menu too); `form-dialog.tsx`, `form-buttons.tsx`, `menu-field.tsx` were
-  added — pieces every form of the page shares. <!-- deviations from the plan, story, or (if any) parent spec -->
+  added — pieces every form of the page shares.
+- **Step 6 — a new area with its tables (developer, 2026-12-06).** Asked for while step 6
+  waited for verification: not in the plan, the story or the spec. Agreed first, then
+  recorded — SPEC-0003 1.3 (FR2, AC1), AC7 in the story and the plan, plan decision 10 —
+  and built in step 6. Two existing calls; no backend change. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 - **The admin's `typecheck` target fails, before this story too** (9 errors on `main` at

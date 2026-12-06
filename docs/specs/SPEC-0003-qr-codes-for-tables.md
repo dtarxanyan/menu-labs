@@ -2,9 +2,9 @@
 id: SPEC-0003
 title: QR codes for tables
 status: done
-version: 1.2
+version: 1.3
 created: 2026-11-29
-updated: 2026-12-03
+updated: 2026-12-06
 ---
 
 # SPEC-0003: QR codes for tables
@@ -67,7 +67,9 @@ print a card for each, and have every scan say which table it came from.
 - FR1: A restaurant has areas (in code `area`), each with a name — "Hall", "Terrace",
   "Bar", as the restaurant likes. An area's name is unique within the restaurant.
 - FR2: An Owner or an Admin creates an area, renames it, and sets or removes its menu
-  (one of the restaurant's menus, optional).
+  (one of the restaurant's menus, optional). When creating it they may also give how many
+  tables to add to it, 1 to 100: they are created in it as by FR6, with no menu of their
+  own.
 - FR3: An area with no tables is deleted once the deletion is confirmed, with no other
   question. An area with tables is deleted in two
   steps: first the admin asks where its tables go — another area or "No area" — and
@@ -198,7 +200,8 @@ the paths, bodies and answers are settled in the plan and then recorded in
 ## 10. Acceptance criteria
 - [ ] AC1 — GIVEN an Owner or an Admin on "Tables" WHEN they create an area "Terrace",
   rename it "Garden" and set its menu THEN "Garden" is listed with that menu; and WHEN they
-  create a second "Garden" THEN it is refused. (FR1, FR2, FR11)
+  create a second "Garden" THEN it is refused; and GIVEN the highest table is 10 WHEN they
+  create an area "Bar zone" with 3 tables THEN it has tables 11 to 13. (FR1, FR2, FR11)
 - [ ] AC2 — GIVEN an area "Terrace" with no tables WHEN it is deleted THEN only the
   confirmation is asked, not where its tables go, and once confirmed it is gone. (FR3)
 - [ ] AC3 — GIVEN an area "Terrace" with three tables, one of them with a menu of its own,
@@ -322,3 +325,4 @@ the paths, bodies and answers are settled in the plan and then recorded in
 | 1.0 | 2026-11-29 | Initial draft |
 | 1.1 | 2026-12-01 | §8: `identities` and `roles` gain `audience` (the API paths' audiences), not `kind` and `group`, as built in ML-0026 (developer, 2026-12-01) |
 | 1.2 | 2026-12-03 | FR3, AC2: an empty area is deleted after the confirmation every one-press action asks (react-dev.md, Styling), with no other question (developer, planning ML-0029) |
+| 1.3 | 2026-12-06 | FR2, AC1: a new area may be created with a number of tables, made in it as by FR6 (developer, implementing ML-0029) |

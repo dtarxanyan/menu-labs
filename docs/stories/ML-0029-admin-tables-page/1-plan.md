@@ -8,6 +8,7 @@
 - [ ] AC4 — GIVEN a table with a menu of its own WHEN it is moved to an area with a menu THEN the page asks keep or take; to an area with none THEN keep or remove; GIVEN a table with none WHEN it is moved THEN no question is asked and it shows the new area's menu (spec AC6)
 - [ ] AC5 — GIVEN areas "Terrace" then "Hall" and tables 10, 2, 1 in "Hall" WHEN the page opens THEN the order is "Terrace", "Hall", "No area", and "Hall" lists 1, 2, 10, named "Սեղան 1" on an Armenian page and "Table 1" on an English one (spec AC8)
 - [ ] AC6 — GIVEN a Cook or an Accountant WHEN they sign in THEN "Tables" is not among their links, and opening `/admin/tables` does not show the page (spec AC9)
+- [ ] AC7 — GIVEN the highest table 10 WHEN the Owner creates the area "Bar zone" with 3 tables THEN it is listed with tables 11 to 13; AND with the number left empty no table is made (spec AC1)
 
 ## Decisions taken while planning (developer, 2026-12-03)
 
@@ -34,6 +35,12 @@
 8. **"Add tables" shows no preview of the numbers**: the page cannot know the next number,
    deleted tables counted; the new tables show in the list once made. No backend change.
 9. **Setting a table's number** is a later improvement, ML-0033 — not here.
+10. **A new area may be created with its tables** (developer, 2026-12-06, implementing step
+    6; SPEC-0003 1.3, FR2): "New area" gains an optional "Tables in it", 1 to 100. Two
+    existing calls — the area, then `POST /api/staff/spots` with its id; the tables get no
+    menu of their own. If the area is made but the tables are not, the form closes, the
+    list is read again and the page says the area has no tables yet, to add with "Add
+    tables here". Built in step 6; covered by AC7.
 
 ## Design (LLD)
 
@@ -177,7 +184,7 @@
   to one with none keep / remove, and the answer is sent; a table with none is moved with
   no question and then shows the new area's menu (AC4); `spotNumbersTaken` shows above the
   button; deleting a table asks first.
-- AC: AC3, AC4
+- AC: AC3, AC4, AC7 (decision 10, added while implementing)
 
 ## Risks
 - **A deep link on AWS:** `/admin/tables` opened directly must be answered with the

@@ -56,12 +56,7 @@ export function hasNameCharacters(name: string): boolean {
 
 /** The codes the browser's checks fail with — the same as the API's. */
 export type FieldErrorCode =
-  | 'required'
-  | 'tooLong'
-  | 'invalidCharacters'
-  | 'isInt'
-  | 'min'
-  | 'max';
+  'required' | 'tooLong' | 'invalidCharacters' | 'isInt' | 'min' | 'max';
 
 /** The text for each code, in the page's language. */
 export type FieldErrorText = (code: FieldErrorCode) => string;
