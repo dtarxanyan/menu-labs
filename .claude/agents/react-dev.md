@@ -129,7 +129,10 @@ named exports, one exported component per file. A Vite SPA has no server compone
 `'use client'` does not apply. Since ML-0029 (2026-12-03): `app/` also holds the routes,
 the layout and the header; `session/` signing in, the allowed actions and the session's
 context; `access/` what each page needs (`actions.ts`), `RequireAction` and the
-not-available page; one folder per page beside `home/` (`tables/`).
+not-available page; `forms/` what every admin form shares (Forms); one folder per page
+beside `home/` (`tables/`). A page with many dialogs keeps them in one file beside it
+(`tables/tables-dialogs.tsx`: the open dialog as a union, `TablesDialog`, and the
+component that draws it), so the page file holds the list (ML-0029 review).
 
 **`code/customers/` follows the `partners` rules** (decided 2026-11-18, planning ML-0018) —
 thin pages, folders by feature (`home/`, `menu/`, `not-found/`, `language/`,
@@ -383,6 +386,18 @@ the app, addresses of another app come from `GET /api/pages/links`.
   `applyApiError` (`forms/form-errors.ts`). The Zod schema is built with the page's
   texts, not codes, because shadcn's `FormMessage` shows a message as it is; the API's
   limits and the codes live in `forms/field-rules.ts`.
+- **Forms in `admin`** (decided 2026-12-03, implementing ML-0029): the same rules, with
+  `admin/src/forms/` copied from `partners` — `field-rules.ts` (the API's limits and
+  codes), `form-errors.ts` (`applyApiError`, and `failureText` for a failure with no form
+  to show it in) — and the admin's own `use-api-form-submit.ts`: the admin stays on the
+  page, so it takes `onSaved` (the page closes the form and reads its data again),
+  `onFailed`, and `fieldOfMessage`, which puts an API `message` about one field under it
+  (`areaNameTaken` under the name). A form opens in a dialog: centred on a wide screen,
+  the whole screen on a phone (`tables/form-dialog.tsx`), its common error, "Cancel" and
+  the action at the bottom, stacked on a phone, the action on top
+  (`tables/form-buttons.tsx`). A choice from a list is shadcn's Select inside the form's
+  field (`MenuField`, `AreaField`); Radix's Select takes no empty value, so "none" is the
+  value `'none'`.
 - **Edit sheets in `customers`** (decided 2026-11-21, ML-0019 review): a sheet's "Save"
   is several calls in turn — create, texts by language, price, settings, photo — so it
   does not use `useApiFormSubmit`; and its fields are edit mode's own, from
@@ -561,6 +576,11 @@ FR16, FR33): HTTP 404, "404" in the page's language, a link to the partner's pag
   the page's language and "Try again".
 - **While a code is exchanged or the session loads**, the screen shows only a translated
   "Loading…" — no spinner, no flash of an empty page.
+- **A confirmed one-press action that fails** (ML-0029): its confirmation has closed, so
+  the error shows above the page's list; it clears when the next dialog opens.
+- **An answer meaning someone else changed the data** — 404, 409 — shows its error and
+  the page reads its data again (ML-0029); an action of two calls whose second failed
+  reads it again after any failure, since the first has changed it.
 - **A page the person may not open** (decided 2026-12-03, planning ML-0029) shows, in its
   place, "This page is not available to you" and a link home — for every admin page
   (`access/not-available.tsx`).
@@ -604,7 +624,8 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
                           place field, the panel sheet, a sheet's action row, the
                           confirmation, the "No menu" / "No category" section, the row
                           with its "+" button and the whole-row choice (ML-0020)
-      bottom-bar.tsx, menus-sheet.tsx, language-select.tsx   ours, beside them
+      bottom-bar.tsx, menus-sheet.tsx, language-select.tsx,
+      warning-mark.tsx                                       ours, beside them
   ```
 - **A section is a kind of component a restaurant picks a variant of** (SPEC-0002, FR29;
   the API's `ComponentKind`): `sections/<kind>/<kind>.tsx` takes `variant` and draws
@@ -627,6 +648,15 @@ accepted, 2026-11-10), for `partners`, `customers` and `admin`:
   **Dishes are dragged only in the list view**; in the photo view they get the
   `OrderField` alone (SPEC-0002, AC32). A section whose items it draws itself takes an
   `arrange` slot to lay them out in a `SortableList` (`MenuList`).
+- **A warning on an item** (decided 2026-12-03, planning ML-0029): `WarningMark`
+  (`shared/ui/warning-mark.tsx`) — a red triangle, a button named by its `label`, its
+  `text` in shadcn's `popover`. A tap, a click or a key toggles it; a mouse also opens it
+  on hover and closes it on leaving, and its click does not close it under the pointer.
+  Not a tooltip: a phone has no hover.
+- **An item's actions behind "⋯"** (ML-0029): shadcn's `dropdown-menu`, through the app's
+  `ActionsMenu` (`admin/src/tables/actions-menu.tsx`), the button 44 px, a red item for an
+  action that takes something away. It is `modal={false}`: a modal menu leaves the page
+  locked under a dialog opened from one of its items.
 - **A one-press action asks first** (developer, 2026-11-22, implementing ML-0020), in
   every frontend: a button that changes something at once — delete, restore, take out,
   put in, add one already made, show, hide, publish, unpublish and the like — opens a
@@ -735,6 +765,11 @@ Testing Library, user-event and jest-dom; the Nx starter test goes with the star
 measures nothing, so a `SortableList` test stubs `getBoundingClientRect` — each row 50 px
 under the one before — and drags with Space, the arrows and Space. A real drag by finger
 and by mouse is walked by hand in the test phase.
+
+**A page's test data lives in `tests/support/`** (ML-0029): `admin`'s
+`tables-data.tsx` holds the "Tables" page's answers and opens the page with a fake
+client, for every test file of the page. A test that opens Radix's Select may print an
+`act` warning from inside Radix in jsdom; it does not change the result.
 
 **A confirmation is tested both ways** (2026-11-22, ML-0020): pressing the button calls
 nothing and shows the dialog naming the item; "Cancel" closes it with no call; the

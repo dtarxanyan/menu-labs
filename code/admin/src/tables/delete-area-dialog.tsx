@@ -5,12 +5,7 @@ import { useTranslations } from 'use-intl';
 import { useApiClient } from '@/api/api-client-context';
 import type { ApiFailure } from '@/forms/form-errors';
 import { useApiFormSubmit } from '@/forms/use-api-form-submit';
-import {
-  AreaField,
-  chosenAreaId,
-  noAreaValue,
-  type AreaOption,
-} from './area-field';
+import { AreaField, chosenAreaId, otherPlaces } from './area-field';
 import { FormButtons } from './form-buttons';
 import { FormDialog } from './form-dialog';
 import { moveSpotsAndDeleteArea } from './move-spots-and-delete-area';
@@ -44,12 +39,7 @@ export function DeleteAreaDialog({
   const apiClient = useApiClient();
   const hasOwnMenus = area.spots.some((spot) => spot.menuFrom === 'spot');
 
-  const options: AreaOption[] = [
-    ...areas
-      .filter((other) => other.id !== area.id)
-      .map((other) => ({ value: other.id, name: other.name })),
-    { value: noAreaValue, name: translate('noArea') },
-  ];
+  const options = otherPlaces(areas, area.id, translate('noArea'));
   const form = useForm<{ areaId: string }>({
     defaultValues: { areaId: options[0].value },
   });

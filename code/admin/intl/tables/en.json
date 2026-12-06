@@ -63,5 +63,6 @@
   "spotCountLabel": "Tables in it",
   "spotCountPlaceholder": "Optional, from 1 to 100",
   "spotCountHint": "Leave empty for none. They get the next numbers and open the area’s menu.",
-  "spotsNotAdded": "The area «{name}» is created, but its tables were not added. Add them with “⋯”, “Add tables here”."
+  "spotsNotAdded": "The area «{name}» is created, but its tables were not added. Add them with “⋯”, “Add tables here”.",
+  "deletedMenuOption": "{name} (deleted)"
 }

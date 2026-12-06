@@ -215,6 +215,29 @@ describe('TablesPage — deleting an area', () => {
     );
   });
 
+  it('reads the list again when the tables moved but the area was not deleted', async () => {
+    apiClient.staff.areas.delete.mockResolvedValue({
+      outcome: 'networkFailure',
+    });
+    openTablesPage(apiClient);
+
+    const user = await deleteArea('Hall');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    const question = await screen.findByRole('alertdialog');
+    await user.click(
+      within(question).getByRole('button', { name: 'Take the area menu' }),
+    );
+
+    expect(await within(question).findByRole('alert')).toHaveTextContent(
+      'Something went wrong, try again',
+    );
+    expect(apiClient.staff.areas.moveSpots).toHaveBeenCalledTimes(1);
+    // The tables have moved: the list shows where they are now.
+    await waitFor(() =>
+      expect(apiClient.staff.spots.list).toHaveBeenCalledTimes(2),
+    );
+  });
+
   it('shows the error in the question when the move or the delete fails', async () => {
     apiClient.staff.areas.moveSpots.mockResolvedValue({
       outcome: 'networkFailure',

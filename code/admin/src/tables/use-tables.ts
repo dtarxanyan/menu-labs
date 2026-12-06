@@ -1,5 +1,5 @@
 import type { StaffMenu, StaffSpotsData } from '@menu-labs/shared/api';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApiClient } from '@/api/api-client-context';
 
 /** Everything the page draws, read together. */
@@ -24,13 +24,21 @@ export type TablesState =
 export function useTables() {
   const apiClient = useApiClient();
   const [tables, setTables] = useState<TablesState>({ status: 'loading' });
+  const latestRead = useRef(0);
 
   const reload = useCallback(async () => {
+    latestRead.current += 1;
+    const thisRead = latestRead.current;
     const [list, menus, links] = await Promise.all([
       apiClient.staff.spots.list(),
       apiClient.staff.menus.list(),
       apiClient.pages.getLinks(),
     ]);
+    // Two reads can overlap — a save's and a failure's. An older one answering last
+    // would put back the list the newer one replaced, so only the newest counts.
+    if (thisRead !== latestRead.current) {
+      return;
+    }
     if (
       list.outcome !== 'success' ||
       menus.outcome !== 'success' ||

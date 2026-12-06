@@ -252,9 +252,9 @@ describe('TablesPage — areas', () => {
     expect(
       screen.getByRole('dialog', { name: 'Menu of area «Terrace»' }),
     ).toBeInTheDocument();
-    // Its menu is deleted, so it is not offered: the picker starts at "No menu".
+    // Its menu is deleted: shown as the choice, marked so, not offered again.
     expect(screen.getByRole('combobox', { name: 'Menu' })).toHaveTextContent(
-      'No menu',
+      'Old terrace (deleted)',
     );
     await chooseMenu(user, 'Main');
     await user.click(screen.getByRole('button', { name: 'Save' }));
@@ -266,6 +266,22 @@ describe('TablesPage — areas', () => {
     expect(
       within(garden).getByRole('link', { name: 'Main' }),
     ).toBeInTheDocument();
+  });
+
+  it('sends nothing when "Save" is pressed with the menu unchanged, a deleted one kept', async () => {
+    openTablesPage(apiClient);
+
+    const user = await openAreaAction('Terrace', 'Area menu');
+    await user.click(screen.getByRole('combobox', { name: 'Menu' }));
+    expect(
+      await screen.findByRole('option', { name: 'Old terrace (deleted)' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(apiClient.staff.areas.setMenu).not.toHaveBeenCalled();
+    expect(apiClient.staff.areas.removeMenu).not.toHaveBeenCalled();
   });
 
   it('removes an area’s menu when "No menu" is chosen', async () => {

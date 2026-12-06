@@ -19,8 +19,8 @@ last_updated: 2026-12-06
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -214,7 +214,35 @@ Notes:
 - **Step 6 — a new area with its tables (developer, 2026-12-06).** Asked for while step 6
   waited for verification: not in the plan, the story or the spec. Agreed first, then
   recorded — SPEC-0003 1.3 (FR2, AC1), AC7 in the story and the plan, plan decision 10 —
-  and built in step 6. Two existing calls; no backend change. <!-- deviations from the plan, story, or (if any) parent spec -->
+  and built in step 6. Two existing calls; no backend change.
+- **Review (2026-12-06) — 8 findings, all fixed; code of steps 3 to 6 changed after they
+  were verified:**
+  1. HIGH — deleting an area: when the tables moved but `DELETE` failed, the list was read
+     again only on a 404 or 409. Both deletion dialogs now read it again after any failure
+     (`afterFailureMovingSpots`); test added in `delete-area.spec.tsx`.
+  2. MEDIUM — `tables-page.tsx` (560 lines) split: the dialogs and their two questions
+     moved to `tables-dialogs.tsx` (`TablesDialogs`, `TablesDialog`); `SpotRow` now draws
+     its own menu from the table and its area, so the two copies of the row went; the
+     options of where tables may go are one function, `otherPlaces` (`area-field.tsx`),
+     for moving a table and for deleting an area. Page 249 lines, dialogs 305.
+  3. MEDIUM — patterns written in `react-dev.md`: forms in `admin` (`forms/`,
+     `useApiFormSubmit` with `onSaved` and `fieldOfMessage`, `failureText`, form dialogs
+     full-screen on a phone, `'none'` in a Select), a confirmed action's error above the
+     list, 404/409 read again, `WarningMark`, `ActionsMenu` with `modal={false}`, a
+     page's dialogs in one file, test data in `tests/support/`.
+  4. LOW — the glossary's "Area" said it is shown to staff as "hall", against the English
+     screens ("Add area", "No area", as the spec has it): that rule left the glossary.
+  5. LOW — the story's "What to build" gained the area made with its tables.
+  6. LOW — a deleted menu chosen before now stays shown as the choice, "«name» (deleted)",
+     and cannot be chosen again; "Save" with nothing changed closes and sends nothing (it
+     removed the deleted menu before). `MenuDialog` takes the menu, not its id. Test
+     added in `areas.spec.tsx`; step 4's rename test now expects "Old terrace (deleted)".
+  7. LOW — `useTables`: when two reads overlap, only the newest is kept
+     (`tests/unit/tables/use-tables.spec.tsx`).
+  8. LOW — the `act` warning Radix's Select prints in jsdom: it comes from inside Radix
+     the first time a file opens a Select and does not change any result; not removable
+     without changing Radix. Written in `react-dev.md`, Testing, instead.
+  Admin: 123 tests, lint and build pass. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 - **The admin's `typecheck` target fails, before this story too** (9 errors on `main` at

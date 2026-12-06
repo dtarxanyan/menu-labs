@@ -1,4 +1,4 @@
-import type { StaffMenu } from '@menu-labs/shared/api';
+import type { SpotMenu, StaffMenu } from '@menu-labs/shared/api';
 import {
   FormControl,
   FormDescription,
@@ -20,19 +20,6 @@ import { useTranslations } from 'use-intl';
 /** "No menu" in the picker: Radix's Select takes no empty value. */
 export const noMenuValue = 'none';
 
-/**
- * The picker's value for a menu chosen before: the menu, while it is one of the
- * restaurant's; a deleted one is not offered (ML-0029, decision 4), so "No menu".
- */
-export function menuFieldValue(
-  menuId: string | null | undefined,
-  restaurantMenus: StaffMenu[],
-): string {
-  return menuId && restaurantMenus.some((menu) => menu.id === menuId)
-    ? menuId
-    : noMenuValue;
-}
-
 /** The chosen menu for the API: an id, or null for "No menu". */
 export function chosenMenuId(fieldValue: string): string | null {
   return fieldValue === noMenuValue ? null : fieldValue;
@@ -40,15 +27,18 @@ export function chosenMenuId(fieldValue: string): string | null {
 
 /**
  * Which menu an area or a table opens: "No menu" and the restaurant's menus, an
- * unpublished one marked so.
+ * unpublished one marked so. A deleted menu chosen before stays shown as the choice,
+ * marked deleted, but cannot be chosen again (ML-0029, decision 4).
  */
 export function MenuField<FormValues extends FieldValues & { menuId: string }>({
   control,
   restaurantMenus,
+  deletedMenu,
   hint,
 }: {
   control: Control<FormValues>;
   restaurantMenus: StaffMenu[];
+  deletedMenu?: SpotMenu | null;
   hint: string;
 }) {
   const translate = useTranslations('tables');
@@ -67,6 +57,11 @@ export function MenuField<FormValues extends FieldValues & { menuId: string }>({
             </FormControl>
             <SelectContent>
               <SelectItem value={noMenuValue}>{translate('noMenu')}</SelectItem>
+              {deletedMenu && (
+                <SelectItem value={deletedMenu.id} disabled>
+                  {translate('deletedMenuOption', { name: deletedMenu.name })}
+                </SelectItem>
+              )}
               {restaurantMenus.map((menu) => (
                 <SelectItem key={menu.id} value={menu.id}>
                   {menu.published

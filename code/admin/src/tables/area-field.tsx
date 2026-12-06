@@ -24,6 +24,23 @@ export function chosenAreaId(fieldValue: string): string | null {
 
 export type AreaOption = { value: string; name: string };
 
+/**
+ * Where tables of an area may go — a table moved, or an area's tables before it is
+ * deleted: every other area, then "No area" unless they are there already.
+ */
+export function otherPlaces(
+  areas: { id: string; name: string }[],
+  areaId: string | null,
+  noAreaName: string,
+): AreaOption[] {
+  return [
+    ...areas
+      .filter((area) => area.id !== areaId)
+      .map((area) => ({ value: area.id, name: area.name })),
+    ...(areaId === null ? [] : [{ value: noAreaValue, name: noAreaName }]),
+  ];
+}
+
 /** Where tables go: the areas offered, "No area" among them when it is offered. */
 export function AreaField<FormValues extends FieldValues & { areaId: string }>({
   control,

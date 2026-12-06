@@ -21,6 +21,8 @@ The admin's "Tables" page at `/admin/tables`, for the Owner and the Admin, linke
 - Create, rename and delete an area, and set its menu; deleting one with tables in two
   steps: where its tables go, then — only if some have a menu of their own — keep or take
   (or remove), asked once.
+- Create an area with tables in it at once: an optional number, 1 to 100 (SPEC-0003 1.3,
+  FR2; added 2026-12-06).
 - Add tables by a quantity (1–100) with an area and a menu; set or remove a table's menu;
   move a table, asking keep or take (or remove) when it has a menu of its own; delete a
   table.
