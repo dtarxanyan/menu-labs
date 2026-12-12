@@ -20,8 +20,8 @@ last_updated: 2026-12-06
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
