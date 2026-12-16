@@ -2,7 +2,7 @@
 story: ML-0029
 spec: SPEC-0003
 started: 2026-12-03
-last_updated: 2026-12-06
+last_updated: 2026-12-16
 ---
 
 # Report: ML-0029 The "Tables" page in the admin
@@ -21,7 +21,7 @@ last_updated: 2026-12-06
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -250,14 +250,17 @@ Notes:
   project reads the app's declarations from `dist/`, which the build replaces (TS6305),
   and `settings.spec.ts` has an untyped `it.each`. The app's own `tsc` passes; lint, tests
   and build pass. Not fixed here: outside the plan — the developer's call.
+  **Moved to ML-0034** (developer, 2026-12-16).
 - **The admin's bundle is over Vite's 500 kB warning** (624 kB, 197 kB gzipped, step 5).
   Splitting it — a page loaded when opened — is not in the plan: the developer's call.
+  **Moved to ML-0035** (developer, 2026-12-16).
 - **The spec's open questions are behind** (document phase, 2026-12-16): SPEC-0003 §14
   still lists as open the routes' paths, bodies and answers; how the scan reaches the API
   and the cookie the partner's domain; the code's length and alphabet; and where the
   current table lives — all answered in planning ML-0027 and ML-0028. Still open: the QR
   library and the print page (ML-0030), and the Orders spec's question. A spec change —
-  through `/spec`, version 1.4 with a changelog row.
+  through `/spec`, version 1.4 with a changelog row. **Moved to ML-0030's notes**, done
+  when that story is taken (developer, 2026-12-16).
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->

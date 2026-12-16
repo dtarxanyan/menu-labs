@@ -39,4 +39,9 @@ Every table's QR code and card (SPEC-0003 FR13–FR16):
 ## Notes
 - The library that draws the QR code is the developer's choice, and the print page has no
   pattern in `react-dev.md` yet: both are settled in the plan (spec §14).
+- **SPEC-0003 §14 is behind** (moved from ML-0029's open issues, developer, 2026-12-16):
+  it still lists as open the routes' paths, bodies and answers; how the scan reaches the
+  API and the cookie the partner's domain; the code's length and alphabet; and where the
+  current table lives — all answered in planning ML-0027 and ML-0028. Brought up to date
+  through `/spec` (version 1.4, a changelog row) when this story is taken.
 - AC2 is a recorded manual check on a real printer or a saved PDF.
