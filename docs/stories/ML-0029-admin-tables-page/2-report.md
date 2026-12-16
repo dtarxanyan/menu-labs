@@ -252,6 +252,12 @@ Notes:
   and build pass. Not fixed here: outside the plan — the developer's call.
 - **The admin's bundle is over Vite's 500 kB warning** (624 kB, 197 kB gzipped, step 5).
   Splitting it — a page loaded when opened — is not in the plan: the developer's call.
+- **The spec's open questions are behind** (document phase, 2026-12-16): SPEC-0003 §14
+  still lists as open the routes' paths, bodies and answers; how the scan reaches the API
+  and the cookie the partner's domain; the code's length and alphabet; and where the
+  current table lives — all answered in planning ML-0027 and ML-0028. Still open: the QR
+  library and the print page (ML-0030), and the Orders spec's question. A spec change —
+  through `/spec`, version 1.4 with a changelog row.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->
