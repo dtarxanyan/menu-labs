@@ -1,4 +1,5 @@
 import type { StaffMenusData, StaffSpotsData } from '@menu-labs/shared/api';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { TablesPage } from '@/tables/tables-page';
 import { FakeApiClientProvider, type FakeApiClient } from './fake-api-client';
 import { renderInAdmin } from './render-in-admin';
@@ -81,10 +82,23 @@ export function answerTablesReads(apiClient: FakeApiClient) {
   });
 }
 
+/** Stands in for the print page: says where the admin went (ML-0030). */
+function PrintPageAddress() {
+  const location = useLocation();
+  return (
+    <p data-testid="print-page">{`${location.pathname}${location.search}`}</p>
+  );
+}
+
 export function openTablesPage(apiClient: FakeApiClient) {
   renderInAdmin(
     <FakeApiClientProvider apiClient={apiClient}>
-      <TablesPage />
+      <MemoryRouter initialEntries={['/tables']}>
+        <Routes>
+          <Route path="/tables" element={<TablesPage />} />
+          <Route path="/tables/print" element={<PrintPageAddress />} />
+        </Routes>
+      </MemoryRouter>
     </FakeApiClientProvider>,
   );
 }

@@ -64,5 +64,19 @@
   "spotCountPlaceholder": "Optional, from 1 to 100",
   "spotCountHint": "Leave empty for none. They get the next numbers and open the area’s menu.",
   "spotsNotAdded": "The area «{name}» is created, but its tables were not added. Add them with “⋯”, “Add tables here”.",
-  "deletedMenuOption": "{name} (deleted)"
+  "deletedMenuOption": "{name} (deleted)",
+  "printAll": "Print all",
+  "printCards": "Print cards",
+  "printCard": "Print card",
+  "downloadQrCode": "Download QR code (SVG)",
+  "printTitleAll": "Print: all tables",
+  "printTitleArea": "Print: area «{name}»",
+  "printTitleTable": "Print: table {number}",
+  "printCount": "{cards, plural, one {# card} other {# cards}} · {sheets, plural, one {# A4 sheet} other {# A4 sheets}}",
+  "cardsPerSheet": "Cards per A4 sheet",
+  "cardSize": "Card {size}, {width}×{height} mm",
+  "print": "Print",
+  "printHint": "To save a PDF, press “Print” and choose “Save as PDF” in the print window. In the print settings: scale 100%, no margins.",
+  "sheetNumber": "Sheet {number} of {count}",
+  "nothingToPrint": "No tables to print."
 }

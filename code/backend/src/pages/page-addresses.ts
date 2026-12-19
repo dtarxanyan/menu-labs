@@ -10,6 +10,8 @@ import {
 export const codeParameter = 'code';
 /** The query parameter that carries the restaurant asking, to sign-in and the SSO endpoint. */
 export const restaurantParameter = 'restaurant';
+/** The query parameter that carries a table's code to the restaurant's home (SPEC-0003, FR13). */
+export const tableParameter = 'table';
 
 /**
  * Each app's base address: a setting, since host, port and scheme differ between
@@ -109,6 +111,16 @@ export class PageAddresses {
   /** The restaurant's home page, where its menus are. */
   restaurantHome(restaurantAddress: string): string {
     return this.addressOf('restaurantHome', restaurantAddress);
+  }
+
+  /**
+   * The restaurant's home with a table's code, `/?table=<code>`: what the table's QR code
+   * holds, never a menu, so a printed card follows the menu set later (SPEC-0003, FR13).
+   */
+  restaurantTable(restaurantAddress: string, spotCode: string): string {
+    return this.addressOf('restaurantHome', restaurantAddress, {
+      [tableParameter]: spotCode,
+    });
   }
 
   /** One of the restaurant's menus, at `/menu/<slug>`. */

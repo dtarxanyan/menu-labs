@@ -64,5 +64,19 @@
   "spotCountPlaceholder": "Ըստ ցանկության, 1-ից 100",
   "spotCountHint": "Թողեք դատարկ, եթե սեղաններ պետք չեն։ Դրանք կստանան հաջորդ համարները և կբացեն սրահի մենյուն։",
   "spotsNotAdded": "«{name}» սրահը ստեղծված է, բայց սեղանները չեն ավելացվել։ Ավելացրեք դրանք «⋯», «Ավելացնել սեղաններ այստեղ» միջոցով։",
-  "deletedMenuOption": "{name} (ջնջված է)"
+  "deletedMenuOption": "{name} (ջնջված է)",
+  "printAll": "Տպել բոլորը",
+  "printCards": "Տպել քարտերը",
+  "printCard": "Տպել քարտը",
+  "downloadQrCode": "Ներբեռնել QR կոդը (SVG)",
+  "printTitleAll": "Տպում՝ բոլոր սեղանները",
+  "printTitleArea": "Տպում՝ «{name}» սրահ",
+  "printTitleTable": "Տպում՝ սեղան {number}",
+  "printCount": "{cards} քարտ · {sheets} A4 թերթ",
+  "cardsPerSheet": "Քարտ A4 թերթի վրա",
+  "cardSize": "Քարտ {size}, {width}×{height} մմ",
+  "print": "Տպել",
+  "printHint": "PDF պահպանելու համար սեղմեք «Տպել» և տպելու պատուհանում ընտրեք «Պահպանել որպես PDF»։ Տպելու կարգավորումներում՝ մասշտաբ 100%, առանց լուսանցքների։",
+  "sheetNumber": "Թերթ {number}՝ {count}-ից",
+  "nothingToPrint": "Տպելու սեղաններ չկան։"
 }

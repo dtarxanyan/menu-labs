@@ -102,5 +102,7 @@ export type {
   SpotMenuSource,
   StaffArea,
   StaffSpot,
+  StaffSpotCard,
+  StaffSpotCardsData,
   StaffSpotsData,
 } from '@menu-labs/shared/api/spots/spots-types';

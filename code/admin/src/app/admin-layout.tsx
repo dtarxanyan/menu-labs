@@ -66,7 +66,7 @@ export function AdminLayout() {
         showTables={allowedActions.actions.includes(tablesPageAction)}
         onSignOut={() => void signOut()}
       />
-      <main className="mx-auto w-full max-w-4xl px-4 py-6">
+      <main className="mx-auto w-full max-w-4xl px-4 py-6 print:max-w-none print:p-0">
         <Outlet />
       </main>
     </SessionProvider>

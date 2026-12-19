@@ -9139,6 +9139,7 @@ __metadata:
     "@testing-library/user-event": "npm:^14.6.8"
     country-flag-icons: "npm:^1.6.20"
     lucide-react: "npm:^1.70.0"
+    qrcode.react: "npm:^4.2.0"
     react-hook-form: "npm:^7.91.0"
     react-router: "npm:^7.18.7"
     tailwindcss: "npm:^4.3.5"

@@ -1,8 +1,17 @@
-import type { ApiResult, StaffArea, StaffSpot } from '@menu-labs/shared/api';
+import type {
+  ApiResult,
+  StaffArea,
+  StaffSpot,
+  StaffSpotsData,
+} from '@menu-labs/shared/api';
 import { Button } from '@menu-labs/shared/ui/components/button';
 import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { useTranslations } from 'use-intl';
 import { failureText, type ApiFailure } from '@/forms/form-errors';
+import { useApiClient } from '@/api/api-client-context';
+import { downloadQrCode } from '@/tables/print/download-qr-code';
+import { printPageAddress } from '@/tables/print/print-page';
 import { ActionsMenu, type Action } from './actions-menu';
 import { otherPlaces } from './area-field';
 import { AreaCard } from './area-card';
@@ -23,6 +32,8 @@ export function TablesPage() {
   const translate = useTranslations('tables');
   const translateCommon = useTranslations('common');
   const { tables, reload, tryAgain } = useTables();
+  const apiClient = useApiClient();
+  const navigate = useNavigate();
   const [dialog, setDialog] = useState<TablesDialog | null>(null);
   // A confirmed one-press action that failed: its confirmation has closed, so the error
   // shows above the list.
@@ -67,12 +78,46 @@ export function TablesPage() {
     void reload();
   }
 
+  /** The table's code alone, as `table-<number>.svg` (SPEC-0003, FR16). */
+  async function downloadSpotQrCode(spot: StaffSpot) {
+    setActionError(undefined);
+    const result = await apiClient.staff.spots.cards();
+    const card =
+      result.outcome === 'success'
+        ? result.data.cards.find((candidate) => candidate.id === spot.id)
+        : undefined;
+    if (result.outcome !== 'success' || !card) {
+      setActionError(
+        result.outcome === 'success'
+          ? translateCommon('formErrors.somethingWentWrong')
+          : failureText(result, (key) =>
+              translateCommon.has(key) ? translateCommon(key) : undefined,
+            ),
+      );
+      void reload();
+      return;
+    }
+    downloadQrCode(card, translate('tableName', { number: spot.number }));
+  }
+
   function areaActions(area: StaffArea): Action[] {
     return [
       {
         label: translate('addTablesHere'),
         onSelect: () => openDialog({ kind: 'addSpots', areaId: area.id }),
       },
+      // An area with no tables has nothing to print (ML-0030, assumption in 2-report.md).
+      ...(area.spots.length > 0
+        ? [
+            {
+              label: translate('printCards'),
+              onSelect: () =>
+                void navigate(
+                  printPageAddress({ kind: 'area', areaId: area.id }),
+                ),
+            },
+          ]
+        : []),
       {
         label: translate('rename'),
         onSelect: () => openDialog({ kind: 'renameArea', area }),
@@ -104,6 +149,15 @@ export function TablesPage() {
         label: translate('setSpotMenu'),
         onSelect: () => openDialog({ kind: 'spotMenu', spot }),
       },
+      {
+        label: translate('printCard'),
+        onSelect: () =>
+          void navigate(printPageAddress({ kind: 'table', spotId: spot.id })),
+      },
+      {
+        label: translate('downloadQrCode'),
+        onSelect: () => void downloadSpotQrCode(spot),
+      },
       // A table with no area, in a restaurant with no areas, has nowhere to go.
       ...(canMove
         ? [
@@ -126,7 +180,19 @@ export function TablesPage() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="flex-auto text-2xl font-semibold">{pageTitle}</h1>
         {tables.status === 'loaded' && (
-          <div className="flex gap-2 max-sm:w-full">
+          <div className="flex flex-wrap gap-2 max-sm:w-full">
+            {/* Nothing to print while there are no tables (SPEC-0003, FR14). */}
+            {hasSpots(tables.data.list) && (
+              <Button
+                asChild
+                variant="outline"
+                className="h-11 max-sm:flex-1 sm:h-9"
+              >
+                <Link to={printPageAddress({ kind: 'all' })}>
+                  {translate('printAll')}
+                </Link>
+              </Button>
+            )}
             <Button
               variant="outline"
               className="h-11 max-sm:flex-1 sm:h-9"
@@ -245,5 +311,12 @@ export function TablesPage() {
         </>
       )}
     </div>
+  );
+}
+
+function hasSpots(list: StaffSpotsData): boolean {
+  return (
+    list.spotsWithoutArea.length > 0 ||
+    list.areas.some((area) => area.spots.length > 0)
   );
 }

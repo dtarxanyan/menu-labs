@@ -27,7 +27,7 @@ export function AdminHeader({
 }: AdminHeaderProps) {
   const translate = useTranslations('common');
   return (
-    <header className="border-b">
+    <header className="border-b print:hidden">
       <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
         <Link to="/" className="me-auto font-semibold sm:me-0">
           {restaurantName}

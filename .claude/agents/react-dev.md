@@ -327,6 +327,18 @@ only then draws the header and the `<Outlet />`. An unknown path goes home.
   drawn. The admin only hides: the API refuses the calls by itself.
 - **On AWS** every path under `/admin/` must be answered with `index.html` — for the
   admin's first deploy.
+- **A print page** (decided 2026-12-19, planning ML-0030; the table cards,
+  `tables/print/`) is an ordinary page of the layout, opened in the same tab. What it
+  prints is drawn in millimetres (`width: 210mm`), so the screen shows the sheets as they
+  will print; a pure function places things on the sheet and is unit-tested. The page
+  renders `<style>{'@page { size: A4; margin: 0; }'}</style>` while it is open; the header,
+  the page's own controls and the captions are `print:hidden`, the layout's `<main>` drops
+  its width and padding in print, and each sheet is `print:break-after-page`. "Print"
+  calls `window.print()`; there is no PDF library: the browser's dialog saves the PDF.
+- **A choice kept in the browser** (decided 2026-12-19, planning ML-0030): a setting that
+  belongs to this browser, not the person or the restaurant — the cards on a sheet — is in
+  `localStorage`, read and written by one small module beside its page, with a default
+  for nothing stored, a value not ours, or storage refused.
 
 Key questions to resolve:
 - **Guest app:** How does the `<restaurant>` path segment map
@@ -452,6 +464,11 @@ the restaurant's.
 - **Where the texts live:** `code/admin/intl/<screen>/<lang>.json`, and
   `code/admin/intl/common/<lang>.json` — the header and the not-available page too; the
   screens are `home` and `tables` (ML-0029).
+- **One exception to "every text is a key"** (developer, 2026-12-20, ML-0030): what a
+  printed table card says in English whatever the restaurant's language — "Scan for
+  Menu", "Powered by Menu Labs" — is constants beside the card
+  (`tables/print/card-texts.ts`). The table's name on the card is a key, taken in the
+  restaurant's language with `createTranslator`, not the page's.
 - **The SDK's client sends the page's language** as `Accept-Language` (ML-0029), so the
   API names menus in it; a new language makes a new client.
 - **Every text is in the bundle**, all three languages — a few kilobytes — so a switch

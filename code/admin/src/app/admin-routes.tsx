@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { tablesPageAction } from '@/access/actions';
 import { RequireAction } from '@/access/require-action';
 import { HomeScreen } from '@/home/home-screen';
+import { PrintPage } from '@/tables/print/print-page';
 import { TablesPage } from '@/tables/tables-page';
 import { AdminLayout } from './admin-layout';
 
@@ -20,6 +21,15 @@ export function AdminRoutes() {
             element={
               <RequireAction action={tablesPageAction}>
                 <TablesPage />
+              </RequireAction>
+            }
+          />
+          {/* The same people as "Tables": both are Owner's and Admin's (SPEC-0003, FR14). */}
+          <Route
+            path="tables/print"
+            element={
+              <RequireAction action={tablesPageAction}>
+                <PrintPage />
               </RequireAction>
             }
           />

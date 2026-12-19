@@ -98,6 +98,7 @@ export function createFakeApiClient() {
       },
       spots: {
         list: vi.fn<ApiClient['staff']['spots']['list']>(),
+        cards: vi.fn<ApiClient['staff']['spots']['cards']>(),
         create: vi.fn<ApiClient['staff']['spots']['create']>(),
         setMenu: vi.fn<ApiClient['staff']['spots']['setMenu']>(),
         removeMenu: vi.fn<ApiClient['staff']['spots']['removeMenu']>(),

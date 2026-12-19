@@ -480,9 +480,93 @@ describe('a restaurant’s tables, through the staff routes (ML-0027)', () => {
     });
   });
 
+  describe('the cards (ML-0030)', () => {
+    const tableLink = (link: string) => {
+      const address = new URL(link);
+      return {
+        host: address.hostname,
+        path: address.pathname,
+        query: [...address.searchParams],
+      };
+    };
+
+    // ML-0030 AC1, AC4
+    it('gives the restaurant’s name and language and every live table by number, each with its link', async () => {
+      const hall = await createArea('Hall');
+      const [ten, one, alone, gone] = await Promise.all(
+        [10, 1, 3, 4].map((number) =>
+          owner.spot.create({
+            data: {
+              ...ownerColumns(),
+              number,
+              code: `code${number}`,
+              areaId: number === 3 ? null : hall,
+              deletedAt: number === 4 ? new Date() : null,
+            },
+          }),
+        ),
+      );
+      const restaurant = await owner.restaurant.findUniqueOrThrow({
+        where: { id: staff.restaurantA1.id },
+      });
+
+      const response = await staff
+        .call('get', '/staff/spots/cards')
+        .expect(200);
+
+      expect(response.body.data.restaurant).toEqual({
+        name: restaurant.name,
+        language: restaurant.language,
+      });
+      expect(
+        response.body.data.cards.map(
+          (card: { id: string; number: number; areaId: string | null }) => ({
+            id: card.id,
+            number: card.number,
+            areaId: card.areaId,
+          }),
+        ),
+      ).toEqual([
+        { id: one.id, number: 1, areaId: hall },
+        { id: alone.id, number: 3, areaId: null },
+        { id: ten.id, number: 10, areaId: hall },
+      ]);
+      expect(
+        response.body.data.cards.map((card: { link: string }) =>
+          tableLink(card.link),
+        ),
+      ).toEqual(
+        ['code1', 'code3', 'code10'].map((code) => ({
+          host: staff.restaurantA1.address,
+          path: '/',
+          query: [['table', code]],
+        })),
+      );
+      expect(JSON.stringify(response.body)).not.toContain(gone.id);
+    });
+
+    // ML-0030 AC5
+    it('lets the Admin in', async () => {
+      await staff.call('get', '/staff/spots/cards', 'olga').expect(200);
+    });
+
+    // ML-0030 AC5
+    it('gives another restaurant only its own tables', async () => {
+      await createSpots({ quantity: 2 }).expect(201);
+
+      const atA2 = await staff
+        .callAsAnnaAtA2('get', '/staff/spots/cards')
+        .expect(200);
+
+      expect(atA2.body.data.cards).toEqual([]);
+    });
+  });
+
   describe('who may', () => {
     const routes: [HttpMethod, string, object?][] = [
       ['get', '/staff/spots'],
+      // ML-0030 AC5
+      ['get', '/staff/spots/cards'],
       ['post', '/staff/spots', { quantity: 1 }],
       ['put', `/staff/spots/${unknownId}/menu`, { menuId: unknownId }],
       ['delete', `/staff/spots/${unknownId}/menu`],

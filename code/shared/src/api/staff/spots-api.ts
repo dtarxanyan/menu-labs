@@ -4,6 +4,7 @@ import type {
   CreatedSpotsData,
   MoveSpotRequestBody,
   SetMenuRequestBody,
+  StaffSpotCardsData,
   StaffSpotsData,
 } from '@menu-labs/shared/api/spots/spots-types';
 
@@ -11,6 +12,7 @@ import type {
 export function staffSpotsApi(send: SendToApi) {
   return {
     list: () => send<StaffSpotsData>('GET', '/staff/spots'),
+    cards: () => send<StaffSpotCardsData>('GET', '/staff/spots/cards'),
     create: (requestBody: CreateSpotsRequestBody) =>
       send<CreatedSpotsData>('POST', '/staff/spots', requestBody),
     setMenu: (spotId: string, requestBody: SetMenuRequestBody) =>

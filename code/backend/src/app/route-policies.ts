@@ -300,6 +300,11 @@ export const routePolicies: RoutePolicy[] = [
   }),
   routePolicy({
     controller: StaffSpotController,
+    method: 'cards',
+    policy: manageSpotsPolicy,
+  }),
+  routePolicy({
+    controller: StaffSpotController,
     method: 'create',
     policy: manageSpotsPolicy,
   }),

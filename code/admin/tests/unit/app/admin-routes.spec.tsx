@@ -359,6 +359,20 @@ describe('AdminRoutes', () => {
       expect(window.location.pathname).toBe('/admin');
     });
 
+    // ML-0030 AC5 — a Cook or an Accountant opening the print page by its address
+    it('says the print page is not available to those not allowed "Tables"', async () => {
+      signedInWith(cookActions);
+
+      openAdminAt('/admin/tables/print?area=hall');
+
+      expect(
+        await screen.findByRole('heading', {
+          name: 'This page is not available to you',
+        }),
+      ).toBeInTheDocument();
+      expect(apiClient.staff.spots.cards).not.toHaveBeenCalled();
+    });
+
     it('opens the page by its address for those allowed it', async () => {
       signedInWith(ownerActions);
 

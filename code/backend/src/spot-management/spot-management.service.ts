@@ -2,6 +2,7 @@ import type {
   CreatedSpotsData,
   SpotMenu,
   StaffSpot,
+  StaffSpotCardsData,
   StaffSpotsData,
 } from '@menu-labs/shared/api';
 import { Inject, Injectable } from '@nestjs/common';
@@ -24,6 +25,7 @@ import {
   menuRepositoryToken,
   type MenuRepository,
 } from '../menu/menu.repository';
+import { PageAddresses } from '../pages/page-addresses';
 import { RestaurantService } from '../restaurant/restaurant.service';
 import { newSpotCode } from '../spot/spot-code';
 import {
@@ -51,7 +53,30 @@ export class SpotManagementService {
     private readonly restaurantService: RestaurantService,
     private readonly transaction: TransactionService,
     private readonly scopeContext: ScopeContextService,
+    private readonly pageAddresses: PageAddresses,
   ) {}
+
+  /**
+   * What the table cards need: the restaurant's name and language, and every live table
+   * by number with its area and the link its QR code holds; the admin picks one table, an
+   * area or all (SPEC-0003, FR13–FR16; planning ML-0030).
+   */
+  async listCards(restaurantAddress: string): Promise<StaffSpotCardsData> {
+    const { name, language } = await findRestaurantInScope(
+      this.scopeContext,
+      this.restaurantService,
+    );
+    const spots = await this.spots.listSpots();
+    return {
+      restaurant: { name, language },
+      cards: spots.map((spot) => ({
+        id: spot.id,
+        number: spot.number,
+        areaId: spot.areaId,
+        link: this.pageAddresses.restaurantTable(restaurantAddress, spot.code),
+      })),
+    };
+  }
 
   /**
    * The areas in the order they were made, each with its tables by number, and the

@@ -3,6 +3,7 @@ import {
   codeParameter,
   PageAddresses,
   restaurantParameter,
+  tableParameter,
 } from '../../../src/pages/page-addresses';
 
 const localSiteSettings = {
@@ -74,6 +75,17 @@ describe('PageAddresses', () => {
     expect(pageAddresses.restaurantHome('demo.menulabs.localhost')).toBe(
       'http://demo.menulabs.localhost:4300/',
     );
+  });
+
+  // ML-0030 AC1 — a QR code holds the restaurant's home with the table's code, no menu
+  it("builds a table's link: the restaurant's home with its code", () => {
+    expect(
+      pageAddresses.restaurantTable('demo.menulabs.localhost', 'demo01'),
+    ).toBe('http://demo.menulabs.localhost:4300/?table=demo01');
+    const address = new URL(
+      pageAddresses.restaurantTable('demo.menulabs.localhost', 'a&b=c'),
+    );
+    expect([...address.searchParams]).toEqual([[tableParameter, 'a&b=c']]);
   });
 
   // AC4 — a value is a query parameter, never part of the address it leads to

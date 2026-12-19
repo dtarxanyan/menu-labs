@@ -2,6 +2,7 @@
 // The API's DTOs implement these and its answers carry them, so a field that drifts fails
 // a build on either side (ADR-0021). A table is `spot` in code, "table" on screens
 // (ADR-0032).
+import type { LanguageCode } from '@menu-labs/shared/api/language';
 
 /** A menu a table or an area opens — named with what builds its address `/menu/<slug>`. */
 export type SpotMenu = {
@@ -36,6 +37,23 @@ export type StaffArea = {
 export type StaffSpotsData = {
   areas: StaffArea[];
   spotsWithoutArea: StaffSpot[];
+};
+
+/** One table's card: its number, its area, and the link its QR code holds. */
+export type StaffSpotCard = {
+  id: string;
+  number: number;
+  areaId: string | null;
+  link: string;
+};
+
+/**
+ * `GET /api/staff/spots/cards` — the restaurant's name and language, the card's own, and
+ * every live table by number (SPEC-0003, FR13–FR16).
+ */
+export type StaffSpotCardsData = {
+  restaurant: { name: string; language: LanguageCode };
+  cards: StaffSpotCard[];
 };
 
 /** `POST /api/staff/spots` — how many tables, 1 to 100, and their area and menu. */

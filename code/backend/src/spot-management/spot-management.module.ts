@@ -3,6 +3,7 @@ import { AreaModule } from '../area/area.module';
 import { DatabaseModule } from '../database/database.module';
 import { GuestModule } from '../guest/guest.module';
 import { MenuModule } from '../menu/menu.module';
+import { PagesModule } from '../pages/pages.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
 import { SpotModule } from '../spot/spot.module';
 import { SpotManagementService } from './spot-management.service';
@@ -21,6 +22,7 @@ import { StaffSpotController } from './staff/staff-spot.controller';
     MenuModule,
     RestaurantModule,
     GuestModule,
+    PagesModule,
   ],
   controllers: [StaffSpotController, StaffAreaController],
   providers: [SpotManagementService],

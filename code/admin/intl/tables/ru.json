@@ -64,5 +64,19 @@
   "spotCountPlaceholder": "Необязательно, от 1 до 100",
   "spotCountHint": "Оставьте пустым, если столы не нужны. Они получат следующие номера и откроют меню зала.",
   "spotsNotAdded": "Зал «{name}» создан, но столы в него не добавлены. Добавьте их через «⋯», «Добавить столы сюда».",
-  "deletedMenuOption": "{name} (удалено)"
+  "deletedMenuOption": "{name} (удалено)",
+  "printAll": "Печать всех",
+  "printCards": "Печать карточек",
+  "printCard": "Печать карточки",
+  "downloadQrCode": "Скачать QR-код (SVG)",
+  "printTitleAll": "Печать: все столы",
+  "printTitleArea": "Печать: зал «{name}»",
+  "printTitleTable": "Печать: стол {number}",
+  "printCount": "{cards, plural, one {# карточка} few {# карточки} many {# карточек} other {# карточки}} · {sheets, plural, one {# лист} few {# листа} many {# листов} other {# листа}} A4",
+  "cardsPerSheet": "Карточек на листе A4",
+  "cardSize": "Карточка {size}, {width}×{height} мм",
+  "print": "Печать",
+  "printHint": "Чтобы сохранить PDF, нажмите «Печать» и выберите в окне печати «Сохранить как PDF». В настройках печати: масштаб 100%, без полей.",
+  "sheetNumber": "Лист {number} из {count}",
+  "nothingToPrint": "Нет столов для печати."
 }
