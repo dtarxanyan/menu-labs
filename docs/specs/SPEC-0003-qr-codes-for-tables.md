@@ -2,9 +2,9 @@
 id: SPEC-0003
 title: QR codes for tables
 status: done
-version: 1.3
+version: 1.4
 created: 2026-11-29
-updated: 2026-12-06
+updated: 2026-12-19
 ---
 
 # SPEC-0003: QR codes for tables
@@ -45,6 +45,9 @@ print a card for each, and have every scan say which table it came from.
 - Reordering areas by hand.
 - Positions: frozen (roadmap, 2026-11-28).
 - The restaurant's logo and colours on the card — with branding.
+- The partner's name on the card in place of "Menu Labs" — later (developer, 2026-12-19).
+- The table's name in English beside the restaurant's language, and a print of QR codes
+  alone without the card (developer, 2026-12-19).
 - A limit on making guests per IP, removing guests with no orders, and guests of
   restaurants on their own domains ([ADR-0033](../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md)).
 
@@ -109,21 +112,34 @@ print a card for each, and have every scan say which table it came from.
   the area's (marked as the area's), or none.
 - FR12a: Wherever a table is named — the admin, the guest's header, the print page — it is
   the word for "table" in that page's language and its number: "Table 12", "Стол 12",
-  "Սեղան 12". Only the number is stored.
+  "Սեղան 12". A printed card is the exception: it is in the restaurant's language (FR15).
+  Only the number is stored.
 
 **Cards and QR codes**
 
 - FR13: Every table's QR code holds the link `<restaurant address>/?table=<code>` — never a
-  menu, so a printed card follows whatever menu the table or its area has later.
-- FR14: An Owner or an Admin opens a print page for one table, one area or all tables.
-  It lays out cards of A6 size, four on an A4 sheet, for the browser to print — or to
-  save as a PDF through the browser's own print dialog.
-- FR15: A card shows the QR code; the table's name in large letters in the restaurant's
-  language, and under it, smaller, in English ("Սեղան 12" / "Table 12"); the restaurant's
-  name; and one line — "Point your camera to open the menu" — in the restaurant's language
-  and in English. When the restaurant's language is English, each is written once. The
-  area is not printed.
-- FR16: An Owner or an Admin downloads one table's QR code as an SVG image.
+  menu, so a printed card follows whatever menu the table or its area has later. It is
+  black on white, with a white fork and knife in a black circle at its centre, so it reads
+  as a menu; the code still reads with its centre covered.
+- FR14: An Owner or an Admin opens a print page for one table, one area or all tables:
+  "Print all" at the top of "Tables" (not shown while there are no tables), "Print cards"
+  among an area's actions, "Print card" among a table's. "No area" has no print of its
+  own; its tables are in "Print all". The page lays the cards out on A4 sheets, shown on
+  screen as they will print, for the browser to print — or to save as a PDF through the
+  browser's own print dialog:
+  - 1, 2, 4 or 8 cards on a sheet, as the person chooses on the page; 4 when they have not
+    chosen; the choice remembered in that browser.
+  - A card keeps the proportion of an A sheet (A4, A5, A6, A7 by that choice); with 2 and
+    8 on a sheet it lies across it.
+  - At least 5 mm from the sheet's edge and at least 5 mm between cards; the space left is
+    shared evenly between the cards. A dashed line around each card shows where to cut.
+- FR15: A card shows, and nothing more: the restaurant's name; "Scan for Menu", in
+  English whatever the restaurant's language; the QR code; the table's name in large
+  letters in the restaurant's language only ("Սեղան 12"); and, small, "Powered by Menu
+  Labs". The area is not printed.
+- FR16: An Owner or an Admin downloads one table's QR code as an SVG image, "Download QR
+  code (SVG)" among the table's actions: the code with its fork and knife alone, no text,
+  named by the table's number (`table-12.svg`).
 
 **The scan**
 
@@ -152,8 +168,8 @@ print a card for each, and have every scan say which table it came from.
    menu, then adds 3 tables to "Terrace". The restaurant had tables up to 6, so they are
    tables 7, 8 and 9.
 2. They add 1 table with no area and the menu "Bar": table 10.
-3. They select "Terrace" and print: one A4 sheet with three cards. They cut them and put
-   them on the tables.
+3. They choose "Print cards" on "Terrace": one A4 sheet with three cards, four to a
+   sheet. They print it, cut the cards and put them on the tables.
 4. A guest at table 8 points the camera at its card and opens
    `demo.menulabs.com/?table=demo08`. The page finds no guest cookie, makes a guest, sets
    the cookie, remembers table 8, and redirects to `demo.menulabs.com/` — the table and its
@@ -191,8 +207,9 @@ the paths, bodies and answers are settled in the plan and then recorded in
 - **Staff** (`/api/staff/…`, Owner and Admin): list areas with their tables; create,
   rename, set the menu of, and delete an area (with where its tables go and what happens
   to their menus); create tables by a quantity; set or remove a table's menu; move it
-  (with what happens to its menu); delete it; what a card needs (the restaurant's name and
-  language, the tables' numbers and links) for the print page and the SVG.
+  (with what happens to its menu); delete it; what a card needs for the print page and
+  the SVG — `GET /api/staff/spots/cards` (planning ML-0030): the restaurant's name and
+  language, and every live table's number, area and link, the link built by the API.
 - **Public** (`/api/public/…`, a restaurant address): the scan — the code in, the guest
   cookie set, the address to redirect to out; the guest's current table here, for the
   header.
@@ -232,12 +249,14 @@ the paths, bodies and answers are settled in the plan and then recorded in
 - [ ] AC9 — GIVEN a Cook or an Accountant WHEN they open "Tables" or call a staff route of
   this spec THEN they are refused, and "Tables" is not among their links. (FR11, §12)
 - [ ] AC10 — GIVEN any table WHEN its QR code is read THEN it holds
-  `<restaurant address>/?table=<code>` and no menu, and the downloaded SVG holds the same.
-  (FR13, FR16)
-- [ ] AC11 — GIVEN the area "Hall" with six tables WHEN its print page opens THEN it shows
-  six A6 cards, four on each A4 sheet, each with the QR code, the table's name in large
-  letters in the restaurant's language with the English below, the restaurant's name, and
-  the line in the restaurant's language and in English, and no area. (FR14, FR15)
+  `<restaurant address>/?table=<code>` and no menu, with the fork and knife at its centre;
+  and the downloaded SVG holds the same code with its fork and knife and no text, named
+  `table-<number>.svg`. (FR13, FR16)
+- [ ] AC11 — GIVEN the area "Hall" with six tables, in a restaurant whose language is
+  Armenian, and no choice made in this browser WHEN its print page opens and is printed
+  THEN there are six A6-proportioned cards, four on the first A4 sheet and two on the
+  second, each with the restaurant's name, "Scan for Menu", the QR code, "Սեղան N" in large
+  letters and "Powered by Menu Labs" — no English table name and no area. (FR14, FR15)
 - [ ] AC12 — GIVEN a browser with no guest cookie WHEN it opens `/?table=<code>` of a live
   table THEN a guest and its `guest` identity are made, the cookie is set on the partner's
   domain, the table is the guest's current table, and the browser is redirected to an
@@ -260,6 +279,10 @@ the paths, bodies and answers are settled in the plan and then recorded in
 - [ ] AC17 — GIVEN two restaurants WHEN staff of one list, change or delete areas or
   tables THEN they never see or touch the other's; and no table or area can point at
   another restaurant's menu or area. (§12)
+- [ ] AC18 — GIVEN the print page of ten tables WHEN 1, 2, 4 or 8 on a sheet is chosen
+  THEN the sheets hold that many cards each — 10, 5, 3 and 2 sheets — with every card at
+  least 5 mm from the sheet's edge and from the next card; and WHEN the page is opened
+  again in that browser THEN the last choice holds. (FR14)
 
 ## 11. Edge cases & error states
 - The restaurant is not published: its address answers 404 as now (SPEC-0002), with or
@@ -296,17 +319,20 @@ the paths, bodies and answers are settled in the plan and then recorded in
   [ADR-0027](../architecture/adr/ADR-0027-management-and-plain-modules.md).
 
 ## 14. Open questions
-- The routes' exact paths, bodies and answers — in the plan.
-- The library that draws the QR code — the developer's choice, in the plan.
-- The print page: no pattern exists for one in `react-dev.md` — to define in the plan.
-- How the scan reaches the API from the Next.js page and how the partner-domain cookie
-  reaches the browser, locally too (`menulabs.localhost`) — in the plan
-  ([ADR-0033](../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md)).
-- The code's length and alphabet — in the plan.
-- Where the current table lives when one guest sits in two restaurants of a partner — in
-  the plan (ADR-0033).
-- For the Orders spec, not here: when the current table ends; without a table the menu
-  can be seen but nothing ordered.
+Answered while planning the stories (developer, 2026-12-01 and 2026-12-19):
+- The routes' paths, bodies and answers — in [api-contracts](../architecture/api-contracts.md)
+  (ML-0027, ML-0028); the cards' route in planning ML-0030.
+- The QR code's library — `qrcode.react`, as on the partner's page; the print page's
+  pattern — in `react-dev.md` with ML-0030.
+- The scan: the guest page sends the browser to `GET /api/public/spots/scan`, which sets
+  the guest cookie on the partner's domain and sends it on (ML-0028).
+- The code: six characters of `23456789abcdefghjkmnpqrstuvwxyz`, unique within the
+  restaurant, deleted tables included ([ADR-0032](../architecture/adr/ADR-0032-spots-and-the-table-code.md), ML-0027).
+- The current table: one per guest across the partner, `guests.current_spot_id`, the
+  table last scanned in any of its restaurants (ML-0028).
+
+Still open, for the Orders spec, not here: when the current table ends; without a table
+the menu can be seen but nothing ordered.
 
 ## 15. References
 
@@ -326,3 +352,4 @@ the paths, bodies and answers are settled in the plan and then recorded in
 | 1.1 | 2026-12-01 | §8: `identities` and `roles` gain `audience` (the API paths' audiences), not `kind` and `group`, as built in ML-0026 (developer, 2026-12-01) |
 | 1.2 | 2026-12-03 | FR3, AC2: an empty area is deleted after the confirmation every one-press action asks (react-dev.md, Styling), with no other question (developer, planning ML-0029) |
 | 1.3 | 2026-12-06 | FR2, AC1: a new area may be created with a number of tables, made in it as by FR6 (developer, implementing ML-0029) |
+| 1.4 | 2026-12-19 | Planning ML-0030 (developer, on the mock-up): FR13 fork and knife at the QR code's centre; FR14 the print buttons, 1, 2, 4 or 8 cards on a sheet, remembered in the browser, 5 mm margins and gaps; FR12a, FR15 the card — restaurant's name, "Scan for Menu", the code, the table's name in the restaurant's language only, "Powered by Menu Labs"; FR16 the SVG is the code alone, `table-<number>.svg`; §9 `GET /api/staff/spots/cards`; AC10, AC11 rewritten, AC18 added; non-goals: the partner's name, an English table name, a QR-only print; §14 answered questions closed |
