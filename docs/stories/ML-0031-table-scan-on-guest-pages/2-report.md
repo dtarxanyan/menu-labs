@@ -30,8 +30,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | `?table=` goes to the scan | ✅ | ✅ |
-| 2 | The table's place in the header | ✅ | — |
-| 3 | "Table N" on every page | — | — |
+| 2 | The table's place in the header | ✅ | ✅ |
+| 3 | "Table N" on every page | ✅ | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -61,6 +61,20 @@ Notes:
 
 ### Step 3 — "Table N" on every page
 Notes:
+- `src/spot/current-spot-context.tsx` (`CurrentSpotProvider`, in the root layout),
+  `src/spot/current-table.tsx`; the header's slot filled in `home-view`, `menu-view`,
+  `staff-home-view`, `staff-menu-view`; `tableName` in `intl/common`. Tests:
+  `tests/unit/spot/current-table.spec.tsx`. `react-dev.md`: a guest's page's two calls
+  from the browser.
+- Customers: 250 tests, lint, `tsc` and the production build pass.
+- Tried in Chrome on the production build with the API and the local Demo, with the
+  answer to `spots/current` held back: at 360 and 1280 px the header, the name, the title
+  and the page's height are the same before and after "Table N" arrives, layout shift 0.
+  `/?table=demo01` → home, "Table 1"; `/?table=demo10` → `/menu/bar`, "Table 10", "Սեղան
+  10", "Стол 10"; in edit mode on both pages too, asked once. A wrong code leaves the
+  guest's earlier table as it was, as FR19 has it (no current table is set).
+- Not tried in a browser: another restaurant of the partner. The API's answer for it (no
+  table) is ML-0028's integration test; the page's part is a unit test.
 
 ## Deviations
 _None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->

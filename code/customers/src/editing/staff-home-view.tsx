@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { LanguageSwitcher } from '@/language/language-switcher';
 import { menuAddress } from '@/menu/menu-address';
+import { CurrentTable } from '@/spot/current-table';
 import type { HomeEdits } from './edits';
 import { useOrderLabels } from './order-labels';
 
@@ -44,6 +45,7 @@ export function StaffHomeView({
         variant={home.componentVariants.header}
         restaurantName={home.restaurant.name}
         title={home.restaurant.name}
+        currentTable={<CurrentTable />}
         languageSwitcher={<LanguageSwitcher />}
         actions={headerActions}
       />

@@ -526,9 +526,14 @@ framework and the hosting, not the idioms).
 - **Edit mode is a chunk of its own** (decided 2026-11-21, ML-0019): every page is wrapped
   in `EditModeHost`, which asks the allowed actions once in the browser; "Edit" shows only
   with an editing action, and pressing it loads `editing/edit-mode.tsx` through
-  `next/dynamic` (`ssr: false`). A guest's browser fetches the probe and nothing more.
+  `next/dynamic` (`ssr: false`). A guest's browser fetches no part of it.
   "Done" calls `router.refresh()`, so the guest's page is rendered again with what was
   saved. Each tool needs its action allowed (`editing/edits.ts`, `actionOfEdit`).
+- **A guest's page calls the API from the browser twice**, once each per page load: the
+  allowed actions (above), and the guest's current table (ML-0031) —
+  `spot/current-spot-context.tsx`, in the root layout, so edit mode does not ask again.
+  Both need a cookie the server render does not send. What such an answer adds to a page
+  already drawn takes no room of its own: nothing moves when it arrives.
 - **An unpublished page for staff** (decided 2026-11-21, ML-0019): the server still
   answers the 404 page, knowing nobody. The 404 page wraps itself in
   `editing/unpublished-page-for-staff.tsx`, which reads the address (`/` or

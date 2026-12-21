@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { EditButton } from '@/editing/edit-button';
 import { LanguageSwitcher } from '@/language/language-switcher';
 import { menuAddress } from '@/menu/menu-address';
+import { CurrentTable } from '@/spot/current-table';
 
 /**
  * The restaurant's home page: its name, the language switcher, its published menus as
@@ -19,6 +20,7 @@ export function HomeView({ home }: { home: GuestMenusData }) {
         variant={home.componentVariants.header}
         restaurantName={home.restaurant.name}
         title={home.restaurant.name}
+        currentTable={<CurrentTable />}
         languageSwitcher={<LanguageSwitcher />}
         actions={<EditButton />}
       />

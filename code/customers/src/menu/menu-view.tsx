@@ -15,6 +15,7 @@ import { menuAddress } from '@/menu/menu-address';
 import { rememberMenuView, type MenuViewChoice } from '@/menu/menu-view-cookie';
 import { cardWidth, sizeAt, thumbnailWidth } from '@/menu/image-size';
 import { formatPrice } from '@/menu/price';
+import { CurrentTable } from '@/spot/current-table';
 
 /**
  * A menu's page: the header, the categories with their dishes in the guest's view, and the
@@ -47,6 +48,7 @@ export function MenuView({
         restaurantName={menu.restaurant.name}
         restaurantHomeAddress="/"
         title={menu.menu.name}
+        currentTable={<CurrentTable />}
         languageSwitcher={<LanguageSwitcher />}
         actions={<EditButton />}
       />

@@ -31,6 +31,7 @@ import {
   type MenuViewChoice,
 } from '@/menu/menu-view-cookie';
 import { formatPrice } from '@/menu/price';
+import { CurrentTable } from '@/spot/current-table';
 import type { MenuEdits } from './edits';
 import { categoryMarks, dishMarks, type MarkTexts } from './hidden-marks';
 import { useOrderLabels } from './order-labels';
@@ -246,6 +247,7 @@ export function StaffMenuView({
         restaurantName={menu.restaurant.name}
         restaurantHomeAddress="/"
         title={menu.menu.name}
+        currentTable={<CurrentTable />}
         languageSwitcher={<LanguageSwitcher />}
         actions={headerActions}
         titleTools={
