@@ -29,11 +29,11 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The cards route and the SDK | ✅ | — |
-| 2 | Sheet layout and the remembered choice | ✅ | — |
-| 3 | The card and its QR code | ✅ | — |
-| 4 | The print page | ✅ | — |
-| 5 | Buttons on "Tables" and the SVG download | ✅ | — |
+| 1 | The cards route and the SDK | ✅ | ✅ |
+| 2 | Sheet layout and the remembered choice | ✅ | ✅ |
+| 3 | The card and its QR code | ✅ | ✅ |
+| 4 | The print page | ✅ | ✅ |
+| 5 | Buttons on "Tables" and the SVG download | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -141,8 +141,8 @@ Notes:
     210 × 297 mm, none blank. Every code on them, and the one in the downloaded
     `table-10.svg`, was read by macOS's barcode reader and holds its own table's
     `/?table=<code>`. The choice held when the page was opened again.
-- **Left for the developer:** a real phone and a real printer were not used; and the
-  **Verified** column. The story is archived once the steps are confirmed.
+- **Confirmed by the developer (2026-12-21):** steps 1 to 5 and the two assumptions under
+  Deviations. A real phone and a real printer were not used in the manual pass.
 - **Document (2026-12-21)** — `pages`' module description gained the table's link and the
   `table` parameter; `react-dev.md` gained the table's QR code. The spec, the roadmap, the
   API contracts and `spot-management`'s description match the code.

@@ -43,9 +43,9 @@ Every table's QR code and card (SPEC-0003 1.4, FR12a, FR13–FR16):
 - Spec: SPEC-0003 — QR codes for tables, 1.4 (FR12a, FR13–FR16, §9; AC9, AC10, AC11, AC17, AC18)
 - Depends on: ML-0029 — the page printing starts from
 - Related: ML-0027 — the tables and their codes
-- Architecture: [ADR-0032](../../architecture/adr/ADR-0032-spots-and-the-table-code.md),
-  [ADR-0020](../../architecture/adr/ADR-0020-frontend-design-system.md),
-  [ADR-0026](../../architecture/adr/ADR-0026-pages-module.md) (where addresses are built)
+- Architecture: [ADR-0032](../../../architecture/adr/ADR-0032-spots-and-the-table-code.md),
+  [ADR-0020](../../../architecture/adr/ADR-0020-frontend-design-system.md),
+  [ADR-0026](../../../architecture/adr/ADR-0026-pages-module.md) (where addresses are built)
 
 ## Notes
 - Mock-up approved by the developer, 2026-12-19:
