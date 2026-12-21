@@ -3,11 +3,11 @@
 ## Acceptance criteria
 
 <!-- Copied verbatim from 0-story.md -->
-- [ ] AC1 — GIVEN a browser with no guest cookie WHEN it opens `/?table=<code>` of a live table THEN the guest cookie is set on the partner's domain and the browser is on an address without `table=` (spec AC12)
-- [ ] AC2 — GIVEN table 10 with the published menu "Bar" WHEN it is scanned THEN the browser is on `/menu/bar`; GIVEN "Bar" unpublished and no area menu THEN on the home page (spec AC13)
-- [ ] AC3 — GIVEN an unknown or deleted code WHEN `/?table=<code>` opens THEN the home page shows with no message, no code in the address, and no cookie set (spec AC14)
-- [ ] AC4 — GIVEN a guest at table 8 at Demo WHEN they open any Demo guest page THEN the header shows "Table 8" in the page's language; AND at another restaurant of the partner no table is shown (spec AC15)
-- [ ] AC5 — GIVEN the seed has run WHEN `demo.menulabs.localhost/?table=demo01` and `?table=demo10` are opened THEN they land on Demo's home page with "Table 1", and on `/menu/bar` with "Table 10" (spec AC16)
+- [x] AC1 — GIVEN a browser with no guest cookie WHEN it opens `/?table=<code>` of a live table THEN the guest cookie is set on the partner's domain and the browser is on an address without `table=` (spec AC12)
+- [x] AC2 — GIVEN table 10 with the published menu "Bar" WHEN it is scanned THEN the browser is on `/menu/bar`; GIVEN "Bar" unpublished and no area menu THEN on the home page (spec AC13)
+- [x] AC3 — GIVEN an unknown or deleted code WHEN `/?table=<code>` opens THEN the home page shows with no message, no code in the address, and no cookie set (spec AC14)
+- [x] AC4 — GIVEN a guest at table 8 at Demo WHEN they open any Demo guest page THEN the header shows "Table 8" in the page's language; AND at another restaurant of the partner no table is shown (spec AC15)
+- [x] AC5 — GIVEN the seed has run WHEN `demo.menulabs.localhost/?table=demo01` and `?table=demo10` are opened THEN they land on Demo's home page with "Table 1", and on `/menu/bar` with "Table 10" (spec AC16)
 
 ## Design (LLD)
 

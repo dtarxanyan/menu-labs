@@ -2,7 +2,7 @@
 story: ML-0031
 spec: SPEC-0003
 started: 2026-12-21
-last_updated: 2026-12-21
+last_updated: 2026-12-22
 ---
 
 # Report: ML-0031 The table scan on the guest pages
@@ -20,8 +20,8 @@ last_updated: 2026-12-21
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -75,6 +75,16 @@ Notes:
   guest's earlier table as it was, as FR19 has it (no current table is set).
 - Not tried in a browser: another restaurant of the partner. The API's answer for it (no
   table) is ML-0028's integration test; the page's part is a unit test.
+
+### After implementation
+- **Test (2026-12-22)** — every acceptance criterion has a test. Customers 250 tests, shared
+  179, the API's integration tests for the scan, guests, tables, their management and the
+  seed 109, all pass; lint and `tsc` too. In a first run beside other suites, one older test
+  (a category's typed place) timed out at 5 s; it passed alone and in a full run by itself.
+- **The manual pass by the developer (2026-12-22), clean:** tables 1 and 10, the three
+  languages, another menu, a phone's width, a wrong code in a new private window. Another
+  restaurant of the partner was not opened: only Demo is published locally; the tests
+  cover it.
 
 ## Deviations
 - **Review: outdated texts corrected** (agreed 2026-12-21). Six places said
