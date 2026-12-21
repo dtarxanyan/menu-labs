@@ -22,7 +22,7 @@ export type PrintCardsState =
 /**
  * Reads every table's card and keeps those of the scope; an area's name comes from the
  * tables list, which the cards do not carry. An area or a table that is not there any
- * more gives no cards (ML-0030, assumption in 2-report.md).
+ * more gives no cards (SPEC-0003, FR14).
  */
 export function usePrintCards(scope: PrintScope): PrintCardsState {
   const apiClient = useApiClient();

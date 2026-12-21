@@ -2,9 +2,9 @@
 id: SPEC-0003
 title: QR codes for tables
 status: done
-version: 1.4
+version: 1.5
 created: 2026-11-29
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 
 # SPEC-0003: QR codes for tables
@@ -124,9 +124,10 @@ print a card for each, and have every scan say which table it came from.
 - FR14: An Owner or an Admin opens a print page for one table, one area or all tables:
   "Print all" at the top of "Tables" (not shown while there are no tables), "Print cards"
   among an area's actions, "Print card" among a table's. "No area" has no print of its
-  own; its tables are in "Print all". The page lays the cards out on A4 sheets, shown on
-  screen as they will print, for the browser to print — or to save as a PDF through the
-  browser's own print dialog:
+  own; its tables are in "Print all". An area with no tables has no "Print cards"; the
+  print page of an area or a table that is not there any more says "No tables to print".
+  The page lays the cards out on A4 sheets, shown on screen as they will print, for the
+  browser to print — or to save as a PDF through the browser's own print dialog:
   - 1, 2, 4 or 8 cards on a sheet, as the person chooses on the page; 4 when they have not
     chosen; the choice remembered in that browser.
   - A card keeps the proportion of an A sheet (A4, A5, A6, A7 by that choice); with 2 and
@@ -150,11 +151,12 @@ print a card for each, and have every scan say which table it came from.
 - FR18: The redirect goes to the table's own menu if it is published; else to the
   table's area's menu if it is published; else to the restaurant's home page. A menu that
   is deleted or not published is skipped.
-- FR19: A code that is unknown, or a deleted table's, opens the restaurant's home page
-  without the code: no guest is made, no current table is set, nothing is said.
+- FR19: A code that is unknown, empty (`/?table=`), or a deleted table's, opens the
+  restaurant's home page without the code: no guest is made, no current table is set,
+  nothing is said.
 - FR20: While a guest's current table is in the restaurant whose page is open, the guest
-  pages show its name — "Table 5" in the page's language — small, in the header. In another restaurant of the
-  partner, nothing is shown.
+  pages show its name — "Table 5" in the page's language — small, in the header, in edit
+  mode too. In another restaurant of the partner, nothing is shown.
 
 **Demo Restaurant**
 
@@ -353,3 +355,4 @@ the menu can be seen but nothing ordered.
 | 1.2 | 2026-12-03 | FR3, AC2: an empty area is deleted after the confirmation every one-press action asks (react-dev.md, Styling), with no other question (developer, planning ML-0029) |
 | 1.3 | 2026-12-06 | FR2, AC1: a new area may be created with a number of tables, made in it as by FR6 (developer, implementing ML-0029) |
 | 1.4 | 2026-12-19 | Planning ML-0030 (developer, on the mock-up): FR13 fork and knife at the QR code's centre; FR14 the print buttons, 1, 2, 4 or 8 cards on a sheet, remembered in the browser, 5 mm margins and gaps; FR12a, FR15 the card — restaurant's name, "Scan for Menu", the code, the table's name in the restaurant's language only, "Powered by Menu Labs"; FR16 the SVG is the code alone, `table-<number>.svg`; §9 `GET /api/staff/spots/cards`; AC10, AC11 rewritten, AC18 added; non-goals: the partner's name, an English table name, a QR-only print; §14 answered questions closed |
+| 1.5 | 2026-12-22 | Confirmed behaviour written down, as built in ML-0030 and ML-0031 (developer, 2026-12-21 and 2026-12-22): FR14 an area with no tables has no "Print cards", and a print page with nothing to print says so; FR19 an empty code is a wrong one; FR20 the table shows in edit mode too |

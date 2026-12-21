@@ -26,6 +26,10 @@
 > current table are public routes that read it themselves — and the `guest` role holds no
 > permission until orders need one.
 
+> **Note, 2026-12-22 (SPEC-0003, FR18).** A scan does not lead back to the same page, as
+> point 5 below says: it opens the table's own menu if published, else its area's, else
+> the restaurant's home page — without the code in each case.
+
 Amends [ADR-0011](ADR-0011-separate-account-tables.md),
 [ADR-0017](ADR-0017-single-sign-on-identity.md) and
 [ADR-0018](ADR-0018-companies-and-role-assignments.md).

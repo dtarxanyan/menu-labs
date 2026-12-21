@@ -1,8 +1,8 @@
 import { randomInt } from 'node:crypto';
 
 /**
- * Lower-case letters and digits, without those read as one another — `0` and `o`, `1`,
- * `l` and `i` — so a code typed from a card comes out right (ML-0027 planning).
+ * Lower-case letters and digits, without those read as one another: `0` and `o`, `1`,
+ * `l` and `i` (ML-0027 planning).
  */
 export const spotCodeAlphabet = '23456789abcdefghjkmnpqrstuvwxyz';
 

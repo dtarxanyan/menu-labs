@@ -17,6 +17,11 @@
 > deleted by the Owner and the Admin through `/api/staff/spots` (SPEC-0003,
 > [api-contracts](../api-contracts.md)); a code is never changed (SPEC-0003, non-goals).
 
+> **Note, 2026-12-22 (SPEC-0003, FR13, FR18).** A printed card's link is always the
+> restaurant's home page with the code, `/?table=<code>`, never a menu: which menu opens
+> is decided at the scan, so the card follows whatever menu the table or its area has
+> later. Any guest page still takes `?table=`.
+
 ## Context
 
 An order must know its table. SPEC-0002 left the table out of the QR and NFC link, and

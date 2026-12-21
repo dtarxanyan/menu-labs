@@ -106,7 +106,7 @@ export function TablesPage() {
         label: translate('addTablesHere'),
         onSelect: () => openDialog({ kind: 'addSpots', areaId: area.id }),
       },
-      // An area with no tables has nothing to print (ML-0030, assumption in 2-report.md).
+      // An area with no tables has nothing to print (SPEC-0003, FR14).
       ...(area.spots.length > 0
         ? [
             {
