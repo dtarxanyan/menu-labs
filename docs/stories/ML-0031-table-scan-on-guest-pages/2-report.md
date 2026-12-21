@@ -1,0 +1,67 @@
+---
+story: ML-0031
+spec: SPEC-0003
+started: 2026-12-21
+last_updated: 2026-12-21
+---
+
+# Report: ML-0031 The table scan on the guest pages
+
+<!-- Who writes what:
+     Frontmatter, Workflow phase, the Plan steps rows, and the "Blocked on:" line
+       → the `flow` skill, and nobody else
+     Plan steps ticks and Step notes → `implement`
+     Deviations → whichever skill deviated
+     Open issues → whichever skill found the issue -->
+
+## Workflow phase
+
+| Phase | Status |
+|-------|--------|
+| Implement | ⏳ |
+| Review | — |
+| Test | — |
+| Document | — |
+
+_⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
+
+## Plan steps
+
+| Step | Title | Implemented | Verified |
+|------|-------|:-----------:|:-------:|
+| 1 | `?table=` goes to the scan | ✅ | — |
+| 2 | The table's place in the header | — | — |
+| 3 | "Table N" on every page | — | — |
+
+_Implemented = Claude completed code generation for this step._
+_Verified = developer reviewed, ran checks, and confirmed the step is done._
+
+## Step notes
+
+### Step 1 — `?table=` goes to the scan
+Notes:
+- `src/proxy.ts`, `src/spot/scan-address.ts`; tests `tests/unit/proxy.spec.ts`,
+  `tests/unit/spot/scan-address.spec.ts`. The file runs on every page and not on Next's own
+  files (`/_next/`); the query is read in the function, so an empty code is seen.
+- `react-dev.md` (Next.js Server Rendering) and `local-development.md` updated.
+- Customers: 239 tests, lint, `tsc` and the production build pass.
+- Tried on the production build with the API and the local Demo: `/?table=demo01` ends on
+  the home page; `/?table=demo10` and `/menu/main?table=demo10` on `/menu/bar`;
+  `/no/such?table=demo08` on the home page — each with `guestSecret` on
+  `Domain=menulabs.localhost`; `/?table=wrong` and `/?table=` on the home page with no
+  cookie. Each scan without a cookie made a guest in the local database.
+
+### Step 2 — The table's place in the header
+Notes:
+
+### Step 3 — "Table N" on every page
+Notes:
+
+## Deviations
+_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+
+## Open issues
+_None yet._
+<!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
+     here, so a later session resumes waiting on the human instead of re-attempting
+     the work. -->

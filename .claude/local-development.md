@@ -92,9 +92,9 @@ demo.menulabs.localhost:4400/admin    → admin
 The host stays the page's own, so the sign-in cookies — set on the host, blind to ports —
 work as on AWS. The guest cookie, `guestSecret`, is set on the partner's domain —
 `Domain=menulabs.localhost` locally — so every `*.menulabs.localhost` restaurant sees the
-same guest (ML-0028). A scan from a browser: open
-`demo.menulabs.localhost:3000/api/public/spots/scan?table=demo08`; the guest page sends the
-browser there itself from ML-0031 on. The different port makes the call cross-origin, so the API accepts
+same guest (ML-0028). A scan from a browser: open `demo.menulabs.localhost:4300/?table=demo08`,
+as the QR code does; the guest app sends the browser on to the API's
+`/api/public/spots/scan` (ML-0031). The different port makes the call cross-origin, so the API accepts
 cross-origin calls from any origin when `APP_ENV=local` — the value in
 `code/backend/.env` — and from none in any other environment.
 

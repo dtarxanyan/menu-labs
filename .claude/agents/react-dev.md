@@ -515,6 +515,11 @@ framework and the hosting, not the idioms).
   restaurant (Key constraints).
 - **No Route Handlers, no Server Actions.** Edits go from the browser straight to the API
   (ADR-0023, ML-0019).
+- **`src/proxy.ts`** (decided 2026-12-21, planning ML-0031; Next 16's name for middleware)
+  runs before every page and does one thing: an address with `?table=` — a table's QR
+  code, on any guest page — is answered with a 302 to the API's scan at the same host
+  (`spot/scan-address.ts`). A redirect that holds for every page goes there, not into each
+  `page.tsx`; it calls no API and reads no cookie.
 - **Runtime values** are read on the server at request time; the server-only ones live
   in files that import `server-only`.
 - **No streaming or Suspense** — one rendered response.
