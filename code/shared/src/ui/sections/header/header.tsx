@@ -6,6 +6,11 @@ export type HeaderProps = {
   restaurantName: string;
   /** Given, the name links to the restaurant's home page — a page of its own (react-dev.md, Routing). */
   restaurantHomeAddress?: string;
+  /**
+   * Small, under the restaurant's name: the guest's table (ML-0031). It may come after the
+   * page is drawn, so a variant gives it room that is there without it.
+   */
+  currentTable?: ReactNode;
   /** The page's own title: the menu's name, or the restaurant's on its home page. */
   title?: string;
   /** The app's language switcher: choosing a language is the app's to do. */

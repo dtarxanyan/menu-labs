@@ -29,8 +29,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | `?table=` goes to the scan | ✅ | — |
-| 2 | The table's place in the header | — | — |
+| 1 | `?table=` goes to the scan | ✅ | ✅ |
+| 2 | The table's place in the header | ✅ | — |
 | 3 | "Table N" on every page | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -53,6 +53,11 @@ Notes:
 
 ### Step 2 — The table's place in the header
 Notes:
+- `HeaderProps.currentTable`; `StandardHeader` draws it under the restaurant's name, out of
+  the flow, in line with the name on a page with the back arrow. Tests in
+  `shared/tests/unit/ui/sections/header.spec.tsx`.
+- Shared: 179 tests, lint and typecheck pass; customers: 239 tests pass. Nothing fills the
+  slot until step 3, so how it looks in a browser is checked there.
 
 ### Step 3 — "Table N" on every page
 Notes:
