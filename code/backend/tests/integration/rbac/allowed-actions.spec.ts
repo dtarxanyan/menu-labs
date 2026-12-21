@@ -179,6 +179,7 @@ describe('GET /api/rbac/allowed-actions, on the real application', () => {
       'staffMenuCategory.show',
       'staffRestaurant.publish',
       'staffRestaurant.unpublish',
+      'staffSpot.cards',
       'staffSpot.create',
       'staffSpot.delete',
       'staffSpot.list',

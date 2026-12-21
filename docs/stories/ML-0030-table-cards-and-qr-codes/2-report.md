@@ -2,7 +2,7 @@
 story: ML-0030
 spec: SPEC-0003
 started: 2026-12-20
-last_updated: 2026-12-20
+last_updated: 2026-12-21
 ---
 
 # Report: ML-0030 Table cards and QR codes
@@ -20,8 +20,8 @@ last_updated: 2026-12-20
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | 🚫 |
-| Document | — |
+| Test | ✅ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -130,9 +130,19 @@ Notes:
   - Run: admin 166 passed, backend and shared unit tests passed. Run together with the
     other projects, a few admin tests (old ones of ML-0029 too) time out at 5 s under
     load; alone they all pass.
-- Blocked on: the backend integration tests (`staff-spots.spec.ts`, with the new cards
-  tests) were not run: Docker Desktop answers every call with a 500 and a restart did not
-  help. Needed from the developer: start Docker, run
-  `yarn nx integration-test backend`, and the manual pass — a phone reads a card's code
-  and the downloaded SVG, and a PDF saved from the print page of "Hall" and of all, with
-  1, 2, 4 and 8 on a sheet, shows the cards where the screen did, with no blank pages.
+- **Test unblocked (2026-12-21)** — Docker answers again; both things it waited for were run:
+  - Backend integration tests, all of them: 737 of 738 passed. The one failure was this
+    story's: `allowed-actions.spec.ts` pins the Owner's whole list of actions, and step 1
+    had not added `staffSpot.cards` to it. Added; the `rbac` and `spot-management` tests
+    then pass, 88 of 88.
+  - The manual pass, by Claude on the running API and admin, in headless Chrome, on the
+    local Demo (an area of six tables, ten in all): the area's and all tables' pages saved
+    as PDF with 1, 2, 4 and 8 on a sheet give 6, 3, 2, 1 and 10, 5, 3, 2 pages, all
+    210 × 297 mm, none blank. Every code on them, and the one in the downloaded
+    `table-10.svg`, was read by macOS's barcode reader and holds its own table's
+    `/?table=<code>`. The choice held when the page was opened again.
+- **Left for the developer:** a real phone and a real printer were not used; and the
+  **Verified** column. The story is archived once the steps are confirmed.
+- **Document (2026-12-21)** — `pages`' module description gained the table's link and the
+  `table` parameter; `react-dev.md` gained the table's QR code. The spec, the roadmap, the
+  API contracts and `spot-management`'s description match the code.

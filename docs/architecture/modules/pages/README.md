@@ -24,10 +24,11 @@ has a slug is `restaurant`'s to say; who may open a page is `auth`'s and `rbac`'
   `findPartnerAddress(partnerId)`: the partner's one domain.
 - `PageAddresses` (exported) — the address of each page from its app's base setting, its
   path, and an address the API resolved: the partner's home, sign-up and sign-in pages,
-  the SSO endpoint, the restaurant's home page, one of its menus (`/menu/<slug>`, ML-0028)
-  and its admin. Sign-up and sign-in are the
-  landing page's `/#signup` and `/#signin` (ADR-0030, accepted). Carries the `code` and
-  `restaurant` query parameters.
+  the SSO endpoint, the restaurant's home page, the same page with a table's code
+  (`/?table=<code>`, what a QR code holds, ML-0030), one of its menus (`/menu/<slug>`,
+  ML-0028) and its admin. Sign-up and sign-in are the
+  landing page's `/#signup` and `/#signin` (ADR-0030, accepted). Carries the `code`,
+  `restaurant` and `table` query parameters.
 - `GET /api/pages/links` (`PagesController`), public on a partner domain, a
   restaurant's address and an address under a partner's domain that names no restaurant
   (ML-0018 — the 404 page's link): the partner's page links, and the restaurant's when the

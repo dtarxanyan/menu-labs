@@ -335,6 +335,9 @@ only then draws the header and the `<Outlet />`. An unknown path goes home.
   the page's own controls and the captions are `print:hidden`, the layout's `<main>` drops
   its width and padding in print, and each sheet is `print:break-after-page`. "Print"
   calls `window.print()`; there is no PDF library: the browser's dialog saves the PDF.
+- **A table's QR code** (ML-0030) is `qrcode.react`'s `QRCodeSVG`, as on the landing page,
+  but always black on white and at level `H`, since a fork and knife covers its centre
+  (`tables/print/table-qr-code.tsx`); the card and the SVG download draw the same component.
 - **A choice kept in the browser** (decided 2026-12-19, planning ML-0030): a setting that
   belongs to this browser, not the person or the restaurant — the cards on a sheet — is in
   `localStorage`, read and written by one small module beside its page, with a default
