@@ -272,9 +272,10 @@ sign-in still call the API from the browser (above): the browser must receive th
 **`code/customers/`** (decided 2026-11-18, planning ML-0018) — the same rules, with
 `INTERNAL_API_ADDRESS` (locally `http://localhost:3000/api`, on AWS the API's internal
 address), for the server only, and `REQUEST_HOST_HEADER`, checked as the server starts.
-Edit mode calls the API from the browser (ML-0019), so the browser gets, as in
-`partners`, `API_ADDRESS_TEMPLATE` and `REQUEST_HOST_HEADER` through the settings
-context, and the SDK's client with cookies through the client context.
+The browser calls the API too, for a guest's table (ML-0031) and edit mode (ML-0019), so
+it gets, as in `partners`, `API_ADDRESS_TEMPLATE` and `REQUEST_HOST_HEADER` through the
+settings context, and the SDK's client with cookies through the client context.
+`proxy.ts` builds the address of a table's scan from the same template (ML-0031).
 
 **`code/partners/`** gains `INTERNAL_API_ADDRESS` the same way, for the server only
 (decided 2026-11-22, planning ML-0021), beside `API_ADDRESS_TEMPLATE` and

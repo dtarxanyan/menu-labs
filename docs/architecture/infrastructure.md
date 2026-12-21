@@ -150,8 +150,9 @@ hard to reverse, an ADR — before any Terraform is written against it.
   cross-origin calls on (ML-0009). The `partners` app needs `API_ADDRESS_TEMPLATE`
   (`https://{pageHost}/api`) and `REQUEST_HOST_HEADER`. The `customers` app needs
   `INTERNAL_API_ADDRESS` — the API's address on the internal network, which its server
-  calls while it renders a page (ML-0018), never handed to the browser — and, for edit
-  mode in the browser, `API_ADDRESS_TEMPLATE` (`https://{pageHost}/api`, ML-0019), and
+  calls while it renders a page (ML-0018), never handed to the browser — and
+  `API_ADDRESS_TEMPLATE` (`https://{pageHost}/api`), where the browser reaches the API:
+  a table's scan, "Table N" in the header (ML-0031) and edit mode (ML-0019), and
   `REQUEST_HOST_HEADER`. The admin, static on S3, reads
   the same two from `/admin/config.json` beside its files; the deploy writes that file
   for each environment, since one build serves them all (ML-0010). `/admin` with no

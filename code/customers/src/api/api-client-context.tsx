@@ -16,7 +16,7 @@ export const ApiClientContext = createContext<GetApiClient | null>(null);
 /**
  * The client needs the host the page is open on, which only the browser knows — and a
  * client component is rendered on the server too. So the client is made on first use,
- * which is always in the browser: edit mode (ADR-0021).
+ * which is always in the browser: a guest's table, or edit mode (ADR-0021).
  */
 export function ApiClientProvider({ children }: { children: ReactNode }) {
   const settings = useSettings();

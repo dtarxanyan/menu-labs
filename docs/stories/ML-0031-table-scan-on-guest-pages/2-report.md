@@ -18,9 +18,9 @@ last_updated: 2026-12-21
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
-| Test | — |
+| Implement | ✅ |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -31,7 +31,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | `?table=` goes to the scan | ✅ | ✅ |
 | 2 | The table's place in the header | ✅ | ✅ |
-| 3 | "Table N" on every page | ✅ | — |
+| 3 | "Table N" on every page | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -77,7 +77,15 @@ Notes:
   table) is ML-0028's integration test; the page's part is a unit test.
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- **Review: outdated texts corrected** (agreed 2026-12-21). Six places said
+  `API_ADDRESS_TEMPLATE` and the browser's client serve edit mode only; since this story a
+  table's scan and "Table N" need them for every guest: `settings.ts`,
+  `api-client-context.tsx`, `.env.example`, `local-development.md`, `infrastructure.md`,
+  `react-dev.md`. Texts only, no behaviour changed.
+- **Review: settings list in `devops.md` completed** (agreed 2026-12-21). It named two
+  settings, for `partners` only; `partners` and `customers` each need three, with
+  `INTERNAL_API_ADDRESS`. Older than this story.
+<!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._

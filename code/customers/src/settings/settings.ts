@@ -14,8 +14,8 @@ export type ServerSettings = {
 };
 
 /**
- * The only settings the browser receives — for edit mode, which calls the API from the
- * browser with the staff member's own cookies (ADR-0023; ML-0019 planning).
+ * The only settings the browser receives, for its own calls to the API with the person's
+ * own cookies: which table a guest is at (ML-0031), and edit mode (ADR-0023; ML-0019).
  */
 export type BrowserSettings = {
   apiAddressTemplate: string;
@@ -52,7 +52,10 @@ export function readServerSettings(
   };
 }
 
-/** The browser's two, read on the server for every request and handed on by the layout. */
+/**
+ * The browser's two, read on the server for every request: the layout hands them on, and
+ * `proxy.ts` builds the address of a table's scan from them (ML-0031).
+ */
 export function readBrowserSettings(
   environment: Environment = process.env,
 ): BrowserSettings {

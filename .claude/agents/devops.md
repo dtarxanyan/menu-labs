@@ -217,9 +217,10 @@ the standalone `server.js`.
 **`next build` copies the app's `.env` — the developer's local copy — into `.next/standalone/`.**
 `.dockerignore` takes it back out (`code/*/.next/standalone/**/.env`): in the image,
 local values would quietly stand in for a setting missing on AWS. The `partners`
-container needs **`API_ADDRESS_TEMPLATE`** (`https://{pageHost}/api` on AWS) and
-**`REQUEST_HOST_HEADER`** (`x-request-host`), and exits with code 1 and "Missing required
-settings" without one (ML-0009).
+and `customers` containers each need **`INTERNAL_API_ADDRESS`** (the API's address on the
+internal network), **`API_ADDRESS_TEMPLATE`** (`https://{pageHost}/api` on AWS) and
+**`REQUEST_HOST_HEADER`** (`x-request-host`), and exit with code 1 and "Missing required
+settings" without one (ML-0009, ML-0018, ML-0021).
 
 **Images for AWS are built on Linux, on the same CPU architecture as Fargate.** Standalone
 copies libraries exactly as they are installed on the build machine, including ones
