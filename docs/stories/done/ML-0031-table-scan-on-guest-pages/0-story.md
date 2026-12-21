@@ -34,9 +34,9 @@ What a guest sees when they scan (SPEC-0003 FR17–FR20):
 - Spec: SPEC-0003 — QR codes for tables (FR17–FR20; AC12–AC16 on the pages)
 - Depends on: ML-0028 — the scan and the current table in the API
 - Related: ML-0027 — Demo's tables in the seed
-- Architecture: [ADR-0033](../../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md),
-  [ADR-0013](../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md),
-  [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md)
+- Architecture: [ADR-0033](../../../architecture/adr/ADR-0033-guests-identity-kinds-and-role-groups.md),
+  [ADR-0013](../../../architecture/adr/ADR-0013-nextjs-guest-menu-ssr.md),
+  [ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md)
 
 ## Notes
 - Settled in ML-0028: the browser gets the cookie from the API itself, through the scan's

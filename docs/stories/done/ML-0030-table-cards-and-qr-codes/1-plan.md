@@ -3,11 +3,11 @@
 ## Acceptance criteria
 
 <!-- Copy verbatim from 0-story.md — do not rephrase or reorder -->
-- [ ] AC1 — GIVEN any table WHEN its QR code is read by a phone THEN it opens `<restaurant address>/?table=<code>`, with no menu in it, and the code shows the fork and knife at its centre; AND the downloaded SVG holds the same code with its fork and knife and no text, named `table-<number>.svg` (spec AC10)
-- [ ] AC2 — GIVEN "Hall" with six tables, in a restaurant whose language is Armenian, and no choice made in this browser WHEN its print page opens and is printed THEN there are six A6-proportioned cards, four on the first A4 sheet and two on the second, each with the restaurant's name, "Scan for Menu", the QR code, "Սեղան N" in large letters and "Powered by Menu Labs" — no English table name and no area (spec AC11)
-- [ ] AC3 — GIVEN the print page of ten tables WHEN 1, 2, 4 or 8 on a sheet is chosen THEN the sheets hold that many cards each — 10, 5, 3 and 2 sheets — with every card at least 5 mm from the sheet's edge and from the next card; AND WHEN the page is opened again in that browser THEN the last choice holds (spec AC18)
-- [ ] AC4 — GIVEN one table, and all tables WHEN their print pages open THEN they hold that one card, and every table's card
-- [ ] AC5 — GIVEN a Cook or an Accountant WHEN they call `GET /api/staff/spots/cards` or open the print page THEN they are refused, and no print or download action is shown to them; AND GIVEN two restaurants THEN the route answers only the open restaurant's tables (spec AC9, AC17)
+- [x] AC1 — GIVEN any table WHEN its QR code is read by a phone THEN it opens `<restaurant address>/?table=<code>`, with no menu in it, and the code shows the fork and knife at its centre; AND the downloaded SVG holds the same code with its fork and knife and no text, named `table-<number>.svg` (spec AC10)
+- [x] AC2 — GIVEN "Hall" with six tables, in a restaurant whose language is Armenian, and no choice made in this browser WHEN its print page opens and is printed THEN there are six A6-proportioned cards, four on the first A4 sheet and two on the second, each with the restaurant's name, "Scan for Menu", the QR code, "Սեղան N" in large letters and "Powered by Menu Labs" — no English table name and no area (spec AC11)
+- [x] AC3 — GIVEN the print page of ten tables WHEN 1, 2, 4 or 8 on a sheet is chosen THEN the sheets hold that many cards each — 10, 5, 3 and 2 sheets — with every card at least 5 mm from the sheet's edge and from the next card; AND WHEN the page is opened again in that browser THEN the last choice holds (spec AC18)
+- [x] AC4 — GIVEN one table, and all tables WHEN their print pages open THEN they hold that one card, and every table's card
+- [x] AC5 — GIVEN a Cook or an Accountant WHEN they call `GET /api/staff/spots/cards` or open the print page THEN they are refused, and no print or download action is shown to them; AND GIVEN two restaurants THEN the route answers only the open restaurant's tables (spec AC9, AC17)
 
 ## Design (LLD)
 

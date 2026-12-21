@@ -21,7 +21,7 @@ last_updated: 2026-12-22
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -85,6 +85,11 @@ Notes:
   languages, another menu, a phone's width, a wrong code in a new private window. Another
   restaurant of the partner was not opened: only Demo is published locally; the tests
   cover it.
+- **Document (2026-12-22)** — the spec, the API contracts, the architecture docs, the glossary
+  and the pattern files match the code. Two older gaps fixed (agreed 2026-12-22): the ticks
+  of the criteria in the plans of ML-0030 and ML-0013, verified in their reports; and four
+  routing questions in `react-dev.md`, long answered, removed. The roadmap's item 15 stays
+  in progress: ML-0032 and ML-0033 are not finished.
 
 ## Deviations
 - **Review: outdated texts corrected** (agreed 2026-12-21). Six places said

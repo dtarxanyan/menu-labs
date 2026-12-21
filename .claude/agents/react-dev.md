@@ -344,14 +344,6 @@ only then draws the header and the `<Outlet />`. An unknown path goes home.
   `localStorage`, read and written by one small module beside its page, with a default
   for nothing stored, a value not ours, or storage refused.
 
-Key questions to resolve:
-- **Guest app:** How does the `<restaurant>` path segment map
-  to a route, given the same app also serves a restaurant's own domain at the root
-  ([ADR-0012](../../docs/architecture/adr/ADR-0012-domains-and-context-resolution.md))?
-- **Admin app:** router library — React Router, TanStack Router?
-- How is auth-protected routing handled — wrapper component, loader, middleware?
-- How are guest routes (NFC/QR) vs. admin routes separated?
-
 **A resource with a page of its own is a link to it** (decided 2026-11-16, planning
 ML-0016, the developer's rule for every app — `partners`, `customers`, `admin` — and every
 component). Wherever a resource is shown — its name, its id in a list, or a related
