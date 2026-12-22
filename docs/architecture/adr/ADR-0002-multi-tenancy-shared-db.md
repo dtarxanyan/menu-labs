@@ -10,6 +10,10 @@
 > **Partner**, with Restaurant as a second scope level inside it. The text below uses the
 > current vocabulary; the original wording named the restaurant.
 
+> **Proposed amendment: [ADR-0036](ADR-0036-database-on-neon-free-plan.md)** (proposed).
+> One shared Postgres database, as below, but on Neon's free plan instead of RDS, until
+> the first partners. Until it is accepted, this text stands.
+
 ## Context
 
 The platform is a multi-tenant SaaS where every [Partner](../../product/glossary.md) is

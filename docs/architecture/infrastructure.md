@@ -1,14 +1,21 @@
 # Infrastructure & Delivery
 
-**Status:** draft v0.3 · **Owner:** devops · **Last updated:** 2026-10-25
+**Status:** draft v0.4 · **Owner:** devops · **Last updated:** 2026-12-22
 
 How the components in the [HLD](overview.md) are hosted, provisioned, and shipped.
 This document does not make decisions — it records what the HLD and the ADRs already
 settled, and lists what is still open. Anything not settled here must be decided with
 `/architecture` and recorded as an ADR before it is built.
 
-Traces to: [overview](overview.md) · [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md)
-· [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) · [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)
+Traces to: [overview](overview.md) · [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md)
+· [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md)
+· [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md)
+· [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)
+
+> **Proposed, 2026-12-22.** ADR-0035, ADR-0036 and ADR-0037 are **proposed**: until the
+> first partners sign, the lowest running cost wins. This document is written against
+> them. Until they are accepted, ADR-0003 (Fargate), ADR-0002's RDS and ADR-0031's
+> transport still stand on paper.
 
 ---
 
@@ -17,40 +24,46 @@ Traces to: [overview](overview.md) · [ADR-0003](adr/ADR-0003-backend-compute-ec
 Every row below comes from the HLD or an ADR. None of it may be changed here — change
 the ADR instead.
 
-| Concern                               | Decision                                                                                                                                                                                                                                                                                | Source                                                                                                                                                       |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Cloud                                 | AWS                                                                                                                                                                                                                                                                                     | [PRD](../product/PRD.md), [CLAUDE.md](../../CLAUDE.md)                                                                                                       |
-| Provisioning                          | Terraform, in `/infra/` at the repo root                                                                                                                                                                                                                                                | [CLAUDE.md](../../CLAUDE.md), [overview §2](overview.md)                                                                                                     |
-| CI/CD                                 | GitHub Actions, deploying to AWS                                                                                                                                                                                                                                                        | [CLAUDE.md](../../CLAUDE.md)                                                                                                                                 |
-| Build orchestration                   | Nx workspace over `code/`; the pipeline builds through it                                                                                                                                                                                                                               | [ADR-0009](adr/ADR-0009-monorepo-nx.md)                                                                                                                      |
-| Backend hosting                       | NestJS monolith on ECS Fargate behind an ALB                                                                                                                                                                                                                                            | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md)                                                                                                      |
-| Frontend hosting — admin              | React SPA static on S3 + CloudFront                                                                                                                                                                                                                                                     | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md)                                                                                                      |
-| Frontend hosting — guest menu         | Next.js SSR, container on ECS Fargate behind the ALB                                                                                                                                                                                                                                    | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)                                                                                                            |
-| Frontend hosting — restaurant sign-up | Next.js SSR, container on ECS Fargate behind the ALB                                                                                                                                                                                                                                    | [ADR-0014](adr/ADR-0014-partners-signup-app.md)                                                                                                              |
-| Addressing                            | Each partner on its own domain; restaurants at `<slug>.<partner-domain>`, optionally their own domain; the API only on the internal network, reached through a proxy at `/api` on every host. The `X-Request-Host` header every caller sends resolves the request's context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted)                                     |
-| AI runtime                            | AWS Lambda, invoked directly by the client (API Gateway or Function URL)                                                                                                                                                                                                                | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)                                                                                                           |
-| Realtime                              | No service of its own: triggers send `pg_notify`, the NestJS API holds one `LISTEN` connection per task and serves the streams over SSE through the ALB (replaces CDC → Lambda → API Gateway WebSocket + DynamoDB)                                                                     | [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)                                                                                                 |
-| Database                              | One shared managed relational database (RDS), Postgres **18** — the same major as local Compose ([local-development](../../.claude/local-development.md)); partner-owned tables keyed by `partner_id`, restaurant-owned tables by `partner_id` + `restaurant_id`                        | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md) |
-| Images                                | Cloudflare Images, behind the `images` module's driver; uploaded straight from the browser; one row per image in a restaurant-owned table; sizes cut on the fly from named presets. S3 or another service only kept possible                                                            | [ADR-0024](adr/ADR-0024-image-service.md)                                                                                                                    |
-| Secrets                               | AWS Secrets Manager, one secret per app and environment, injected by ECS as environment variables at start; nothing secret in git — `.env` ignored, `.env.example` committed                                                                                                            | [ADR-0025](adr/ADR-0025-secrets-out-of-git.md)                                                                                                               |
-| Sizing posture                        | Launch scale is modest. Favor operational simplicity over premature distribution                                                                                                                                                                                                        | [overview §1](overview.md)                                                                                                                                   |
+| Concern | Decision | Source |
+| --- | --- | --- |
+| Cloud | AWS, Region eu-north-1 (fixed by the AWS project). The database is outside AWS, on Neon | [PRD](../product/PRD.md), [CLAUDE.md](../../CLAUDE.md), [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md) |
+| Provisioning | Terraform, in `/infra/` at the repo root | [CLAUDE.md](../../CLAUDE.md), [overview §2](overview.md) |
+| CI/CD | GitHub Actions, deploying to AWS | [CLAUDE.md](../../CLAUDE.md) |
+| Build orchestration | Nx workspace over `code/`; the pipeline builds through it | [ADR-0009](adr/ADR-0009-monorepo-nx.md) |
+| Cost posture | Until the first partners: $0 a month now, $10–20 later, AI tokens aside; each part upgraded when needed, along the paths the ADRs name | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) |
+| Entry point | CloudFront, in front of every app and the API; no load balancer, no API Gateway for ordinary calls | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) |
+| Backend hosting | NestJS on AWS Lambda through the AWS Lambda Web Adapter, behind CloudFront | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) |
+| Frontend hosting — admin | React SPA static on S3, behind CloudFront | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) |
+| Frontend hosting — guest menu | Next.js SSR on Lambda through the Lambda Web Adapter (the `standalone` build); `_next/static` from S3 | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) |
+| Frontend hosting — restaurant sign-up | Same as the guest menu | [ADR-0014](adr/ADR-0014-partners-signup-app.md), [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) |
+| Network | None of our own: no VPC, no NAT gateway. The Lambdas reach the database and outside services over the internet, with TLS | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) |
+| Closing the API | Every function URL accepts only signed calls (IAM auth). CloudFront signs what it passes on (origin access control); the Next servers sign their own calls to the API. Requests with a body carry its SHA-256 in `x-amz-content-sha256`, computed by the API SDK | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md), [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) |
+| Addressing | Each partner on its own domain; restaurants at `<slug>.<partner-domain>`, optionally their own domain; `/api` on every host through CloudFront. The `X-Request-Host` header every caller sends resolves the request's context before auth | [ADR-0012](adr/ADR-0012-domains-and-context-resolution.md), [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) |
+| AI runtime | AWS Lambda, invoked directly by the client (API Gateway or Function URL) | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) |
+| Realtime | A managed WebSocket push service — API Gateway WebSocket or AppSync Events, chosen with the orders design. The API announces right after a write commits; the browser connects with a short-lived pass from the API. Not built | [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md), [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md) |
+| Database | One shared Postgres **18** database — the same major as local Compose ([local-development](../../.claude/local-development.md)) — on Neon's free plan; partner-owned tables keyed by `partner_id`, restaurant-owned tables by `partner_id` + `restaurant_id`; the application on Neon's pooled connection | [ADR-0002](adr/ADR-0002-multi-tenancy-shared-db.md), [ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md), [ADR-0010](adr/ADR-0010-partner-as-tenant.md), [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md) |
+| Images | Cloudflare Images, behind the `images` module's driver; uploaded straight from the browser; one row per image in a restaurant-owned table; sizes cut on the fly from named presets. S3 or another service only kept possible | [ADR-0024](adr/ADR-0024-image-service.md) |
+| Secrets | AWS Secrets Manager, one secret per app and environment; nothing secret in git — `.env` ignored, `.env.example` committed. How the Lambdas read them is open (§3) | [ADR-0025](adr/ADR-0025-secrets-out-of-git.md) |
 
 ## 2. What infrastructure has to provide
 
-Read straight off the HLD — these are constraints on any infrastructure design, not
-new choices.
+Read straight off the HLD and the ADRs — these are constraints on any infrastructure
+design, not new choices.
 
-- **NestJS is the only DB writer.** Only the NestJS Fargate service may reach the
-  database. The AI Lambda and the Next.js guest-menu service both call the API over
-  HTTPS; neither gets database access, credentials, or a network path to RDS
-  ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)).
-- **Realtime streams are long requests through the ALB.** The idle timeout must stay
-  above the streams' 15-second keep-alive, the answers must not be buffered or
-  compressed on the way, and the ALB serves HTTP/2 to browsers (HTTP/1.1 allows a browser
-  only 6 connections per domain) ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md)).
-- **Each API task holds one database connection with `LISTEN`**, outside its pool. A
-  transaction-pooling proxy (RDS Proxy, PgBouncer) cannot carry it; if one is put in
-  front of RDS, that connection must bypass it.
+- **NestJS is the only DB writer.** Only the API's Lambda holds the database's
+  credentials. The AI Lambda and the two Next servers call the API; none of them gets
+  database access or credentials to it
+  ([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md)). The database is on the internet
+  ([ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md)), so its credentials are the
+  only thing keeping others out of it.
+- **The API is never reached directly.** Its function URL refuses every unsigned call;
+  only CloudFront and the two Next servers may sign one
+  ([ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md)). CloudFront must pass the
+  browser's original `Host` on to the API: the SSO endpoint, which the browser reaches as
+  a whole page, reads its address from it
+  ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)).
+- **Every Lambda copy opens its own database connection.** The application uses Neon's
+  pooled connection, which carries them. Migrations need a direct one.
 - **Isolation is enforced in the application and in the database**, on **two** keys
   ([ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md),
   [ADR-0010](adr/ADR-0010-partner-as-tenant.md)). The database role the application
@@ -62,27 +75,26 @@ new choices.
   ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md)) — an unauthenticated,
   read-only path outside the partner scope on every request. Whether it is served by the
   API or resolved at the edge is undecided.
-- **The realtime stream is not a data path.** It carries only resource, id and action;
-  the client always fetches through NestJS.
-- **No secrets in the repository** ([devops agent](../../.claude/agents/devops.md)).
-- **Partner isolation also applies at the infrastructure layer** — IAM policies and
-  network boundaries must not offer a path around the application's scoping.
+- **The realtime message is not a data path.** It carries only resource, id and action;
+  the client always fetches through NestJS
+  ([ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md)).
+- **No secrets in the repository or in Terraform's state** ([devops agent](../../.claude/agents/devops.md),
+  [ADR-0025](adr/ADR-0025-secrets-out-of-git.md)).
+- **Partner isolation also applies at the infrastructure layer** — IAM policies must not
+  offer a path around the application's scoping.
 
 ## 3. Open questions (do not silently resolve)
 
 Nothing below has been decided. Each one needs `/architecture` and, where it is
 hard to reverse, an ADR — before any Terraform is written against it.
 
-**Environments and regions**
+**Environments**
 
-- Which environments exist (dev / staging / prod), and is each a separate AWS account?
-- Which AWS region, and does the Armenian launch market place any data-residency or
-  latency constraint on that choice?
-
-**Network**
-
-- VPC and subnet layout; which components sit public and which private.
-- How the Fargate service reaches the internet, and how RDS is kept off it.
+- Which environments exist (dev / stage / prod) now, and whether each is a separate AWS
+  project. One AWS project means one Region, eu-north-1.
+- Which Neon region; the nearest to eu-north-1 is likely Frankfurt, not yet checked
+  ([ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md)). Whether the Armenian launch
+  market places any data-residency constraint on it.
 
 **Terraform mechanics**
 
@@ -90,40 +102,36 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - Module structure and naming — see the Patterns section of the
   [devops agent](../../.claude/agents/devops.md), which is where the answer gets recorded.
 - How environments are separated: workspaces, directories, or something else.
+- Whether Terraform touches Neon at all, or only holds where its secret lives.
 
 **Delivery**
 
-- Which container registry holds the `backend`, `partners` and `customers` images, and
-  how images are tagged.
-- Fargate's CPU architecture — x86_64 or ARM64 (Graviton). CI must build the images on
-  the same one: the Next images carry native binaries from the build machine
+- Each Lambda as a container image (in a registry, ECR) or a zip package, and how
+  versions are tagged.
+- The Lambdas' CPU architecture — x86_64 or ARM64 (Graviton). CI must build on the same
+  one: the Next builds carry native binaries from the build machine
   ([devops agent](../../.claude/agents/devops.md), Container Images).
 - Pipeline stages, and which branch deploys to which environment. The backend's
   integration tests need **Docker** on the runner — they start Postgres with
   Testcontainers ([nest-dev](../../.claude/agents/nest-dev.md), Testing).
-- Deployment strategy for the Fargate service, and how a bad deploy is rolled back.
+- How a new version of a Lambda goes live, and how a bad deploy is rolled back.
 - How database migrations run relative to a deploy ([Prisma Migrate](adr/ADR-0007-orm-prisma.md)) —
   and what happens when a migration fails halfway.
 
 **Rendering services — guest menu and sign-up**
-([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0014](adr/ADR-0014-partners-signup-app.md))
+([ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md), [ADR-0014](adr/ADR-0014-partners-signup-app.md),
+[ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md))
 
-- Routing by host: the partner domain to the `partners` service, each
-  `*.<partner-domain>` to the `customers` service, and `/admin` to the static admin app;
-  and the proxy that passes `/api` on every host to the API over the internal network —
-  the load balancer, CloudFront in front of it, or both. The API itself is never
-  reachable from the internet ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)). The
-  proxy must pass the browser's original `Host` on to the API: the SSO endpoint, which
-  the browser reaches as a whole page, reads its address from it
-  ([ADR-0019](adr/ADR-0019-partner-sso-sign-in.md)).
-  Created when? By what, given domains are attached by hand?
-- Whether they share the ALB with the API or get their own listener and target groups.
-- Task sizing and autoscaling for it, and what its floor costs when nobody is eating.
-- Whether any page caching or ISR is used, how it is keyed per partner domain and
-  restaurant, and what invalidates it when a menu changes.
-- How the end user's credential reaches NestJS through it.
+- Routing by host in CloudFront: the partner domain to the `partners` Lambda, each
+  `*.<partner-domain>` to the `customers` Lambda, `/admin` to the static admin app, and
+  `/api` on every host to the API's Lambda. Created when? By what, given domains are
+  attached by hand?
+- Memory and timeout for each Lambda, and the real cold-start time, measured.
+- Whether any page caching is used, how it is keyed per partner domain and restaurant,
+  and what invalidates it when a menu changes.
+- How the end user's credential reaches NestJS through the Next server.
 
-**Domains and certificates** — new, and the largest addition
+**Domains and certificates** — the largest addition
 ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md))
 
 - How a partner domain and a restaurant domain are attached: DNS records, ownership
@@ -132,7 +140,7 @@ hard to reverse, an ADR — before any Terraform is written against it.
   restaurants' subdomains; automating that is done before the first deploy
   ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 - How certificates are issued and renewed per custom domain, and what the limits are on
-  how many a single distribution can carry.
+  how many a single CloudFront distribution can carry.
 - Whether the domain lookup is served by the API or resolved at the edge, and how it is
   cached and invalidated.
 - What a restaurant's subdomain serves once the restaurant adds its own domain — keep
@@ -140,8 +148,9 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Runtime**
 
-- How the Lambdas read their secrets. The Fargate tasks get theirs from AWS Secrets
-  Manager, injected at start ([ADR-0025](adr/ADR-0025-secrets-out-of-git.md)). The API needs every setting `.claude/local-development.md` lists; on AWS
+- How the Lambdas read their secrets. ADR-0025 has ECS inject them at start; there is
+  no ECS now ([ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md)). The API needs
+  every setting `.claude/local-development.md` lists; on AWS
   the `pages` module's base addresses have https and no port —
   `PARTNER_SITE_ADDRESS_TEMPLATE` `https://{partnerAddress}`,
   `RESTAURANT_SITE_ADDRESS_TEMPLATE` `https://{restaurantAddress}`,
@@ -149,27 +158,30 @@ hard to reverse, an ADR — before any Terraform is written against it.
   `API_ADDRESS_TEMPLATE` `https://{address}/api` (ML-0013), and `APP_ENV` is `dev`, `stage` or `prod` — never `local`, which turns
   cross-origin calls on (ML-0009). The `partners` app needs `API_ADDRESS_TEMPLATE`
   (`https://{pageHost}/api`) and `REQUEST_HOST_HEADER`. The `customers` app needs
-  `INTERNAL_API_ADDRESS` — the API's address on the internal network, which its server
-  calls while it renders a page (ML-0018), never handed to the browser — and
-  `API_ADDRESS_TEMPLATE` (`https://{pageHost}/api`), where the browser reaches the API:
-  a table's scan, "Table N" in the header (ML-0031) and edit mode (ML-0019), and
-  `REQUEST_HOST_HEADER`. The admin, static on S3, reads
+  `INTERNAL_API_ADDRESS` — where its server calls the API while it renders a page
+  (ML-0018), now the API's function URL, called signed
+  ([ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md)), never handed to the
+  browser — and `API_ADDRESS_TEMPLATE` (`https://{pageHost}/api`), where the browser
+  reaches the API: a table's scan, "Table N" in the header (ML-0031) and edit mode
+  (ML-0019), and `REQUEST_HOST_HEADER`. The admin, static on S3, reads
   the same two from `/admin/config.json` beside its files; the deploy writes that file
   for each environment, since one build serves them all (ML-0010). `/admin` with no
   trailing slash — where the API sends a person (SPEC-0001, FR19) — must reach the
   admin as `/admin/` does; locally a Vite plugin redirects it (ML-0010).
-- How the API's database role is created on RDS, with its password kept out of git. Its
+- How the Next servers sign their calls to the API — today they send plain requests to
+  `INTERNAL_API_ADDRESS`.
+- How the API's database role is created on Neon, with its password kept out of git. Its
   name is fixed — **`menulabs_app`** — because the migrations grant to it by name; it must
   be neither superuser nor `BYPASSRLS`
   ([local-development](../../.claude/local-development.md), Postgres).
-- Which role runs migrations and the seed on RDS. Locally it is the owner, a superuser, so
-  Row-Level Security does not stop it; on RDS a non-superuser owner is held by the forced
-  policies, and the seed could not write `partners`. ADR-0008's separate, audited role is
-  the likely answer.
-- Autoscaling rules and task sizing for the API; concurrency limits for the Lambdas.
-- The load balancer's health check. It calls the API without the `X-Request-Host` header,
-  and every route answers such a call with 404 (ML-0004) — a health route must be
-  excluded from that, or the check must send the header.
+- Which role runs migrations and the seed on Neon. Locally it is the owner, a superuser,
+  so Row-Level Security does not stop it; on a managed Postgres the owner is likely not a
+  superuser (to check on Neon), so the forced policies would hold it and the seed could
+  not write `partners`. ADR-0008's separate, audited role is the likely answer.
+- Memory, timeout and concurrency limits for the Lambdas.
+- The Lambda Web Adapter's readiness check calls the API without the `X-Request-Host`
+  header, and every route answers such a call with 404 (ML-0004) — whether the adapter
+  counts that as ready, or a health route is excluded from it.
 - Caching the domain lookup. ADR-0012 asks for it; it is not built yet (ML-0004) — one
   partner, a lookup on a unique index. Needed, and its invalidation decided, before the
   first deploy.
@@ -177,7 +189,8 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Data**
 
-- Backup schedule, retention, and what a restore actually looks like.
+- Backup schedule, retention, and what a restore actually looks like on Neon's free
+  plan.
 - Whether any disaster-recovery target (RPO/RTO) is being committed to at launch.
 
 **Observability**
@@ -185,15 +198,12 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - Logging, metrics, tracing, and alerting — still an open question in the
   [HLD §6](overview.md), including where AI metering is captured.
 
-**Carried from the HLD**
-
-- _None._ CDC is no longer planned
-  ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md), replacing ADR-0005).
-
 ## 4. What this document does not cover
 
-- Why the compute choices were made — [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md),
-  [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md), [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md).
+- Why the compute choices were made — [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md)
+  (replacing [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md)),
+  [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md), [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md),
+  [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md).
 - How to write the Terraform — the Patterns section of the
   [devops agent](../../.claude/agents/devops.md).
 - The component map and request flows — [overview](overview.md).

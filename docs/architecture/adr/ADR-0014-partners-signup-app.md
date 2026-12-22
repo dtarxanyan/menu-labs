@@ -8,6 +8,10 @@
 > on their own subdomains, so the partner domain is no longer split by path between
 > `partners` and `customers`, and the reserved names are subdomain labels, not paths.
 
+> **Proposed amendment: [ADR-0035](ADR-0035-lowest-cost-hosting-on-lambda.md)** (proposed).
+> The app runs on Lambda through the AWS Lambda Web Adapter, behind CloudFront, instead
+> of on Fargate behind the load balancer. Until it is accepted, this text stands.
+
 > **Note after [ADR-0020](ADR-0020-frontend-design-system.md)** (accepted). Shared UI
 > lives in `@menu-labs/shared/ui`, which answers part of the last open question below.
 

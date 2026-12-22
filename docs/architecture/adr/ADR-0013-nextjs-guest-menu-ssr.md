@@ -8,6 +8,10 @@
 > question of where shared UI lives is answered: `@menu-labs/shared/ui`, used by the
 > Next apps and the admin SPA alike, styled with Tailwind CSS and shadcn/ui.
 
+> **Proposed amendment: [ADR-0035](ADR-0035-lowest-cost-hosting-on-lambda.md)** (proposed).
+> Server-side rendering stays; the Next server runs on Lambda through the AWS Lambda Web
+> Adapter instead of on Fargate. Until it is accepted, this text stands.
+
 > **Amended by [ADR-0023](ADR-0023-menu-editing-on-the-guest-page.md)** (accepted). The menu
 > is edited on this app's page: the server still renders only the guest's page, and an
 > edit mode in the browser serves those whose permissions allow it. The two rules below

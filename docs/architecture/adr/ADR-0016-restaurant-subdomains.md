@@ -7,6 +7,11 @@
   caller sends, and is reached only over the internal network. Same day, with SPEC-0001:
   no proxy locally — a browser app reaches the API on its own host at the API's port.
 
+> **Proposed amendment: [ADR-0035](ADR-0035-lowest-cost-hosting-on-lambda.md)** (proposed).
+> There is no internal network: the API's Lambda address is on the internet and accepts
+> only calls signed by CloudFront or by the Next servers. Until it is accepted, this text
+> stands.
+
 ## Context
 
 [ADR-0012](ADR-0012-domains-and-context-resolution.md) put a restaurant in the **first
