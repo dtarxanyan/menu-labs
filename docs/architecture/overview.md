@@ -34,14 +34,13 @@ Driven by the [PRD](../product/PRD.md):
   sit behind an abstraction so it can be replaced ([ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)).
 - **Live where it matters** — kitchen displays and order status update in near-realtime
   ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md), carried by a push
-  service per [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md),
-  proposed).
+  service per [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md)).
 - **Launch market: Armenia** — payments via a local provider, Stripe as possible
   secondary. Launch scale is modest; favor operational simplicity over premature
   distribution. **Until the first partners sign, the lowest running cost wins** — $0 a
   month now, $10–20 later, AI tokens aside — and each part is upgraded when it is needed
   ([ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md),
-  [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md), proposed).
+  [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md)).
 
 ---
 
@@ -62,7 +61,7 @@ or, with a signed call, from the Next servers; its Lambda address refuses every 
 cannot verify as signed
 ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
 [ADR-0016](adr/ADR-0016-restaurant-subdomains.md),
-[ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md), proposed).
+[ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md)).
 
 ```
 CLIENTS  ── partners (Next.js SSR) · customers (Next.js SSR) · admin (React SPA)
@@ -88,7 +87,7 @@ WRITE / EXECUTE PATH  — everything funnels through NestJS               [ADR-0
            so partner + RBAC are enforced by NestJS for AI writes too.
 
 
-REALTIME NOTIFY PATH  — "notify-then-fetch"                    [ADR-0031, ADR-0037 proposed]
+REALTIME NOTIFY PATH  — "notify-then-fetch"                    [ADR-0031, ADR-0037]
    NestJS, right after a write commits ──event──► push service (API Gateway WebSocket
         │                                          or AppSync Events — with the orders design)
         └─ to a channel the API picked: a restaurant's staff, or one guest;
@@ -111,7 +110,7 @@ A **partner app** is the intended fourth surface, and is **deferred** — only o
 (MenuLabs) exists and it is seeded by hand, so nothing is built for it yet
 ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)).
 
-Hosting and database are as proposed in
+Hosting and database are as decided in
 [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) and
 [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md); the servers run through the AWS
 Lambda Web Adapter. Infrastructure is provisioned with Terraform in
@@ -138,12 +137,11 @@ and what is still undecided — is in [infrastructure](infrastructure.md).
 | Restaurant addresses       | Each restaurant on `<slug>.<partner-domain>`; the API never reached directly (closed by signature, ADR-0035), `/api` on every host through CloudFront; the `X-Request-Host` header every caller sends resolves the context. Amends ADR-0012 and ADR-0014                                                                                                                | [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) (accepted)          |
 | Frontend framework         | Next.js with SSR for the guest menu; React SPA for the admin. Amends ADR-0003                                                                                                                                                                                                                                                              | [ADR-0013](adr/ADR-0013-nextjs-guest-menu-ssr.md) (accepted)          |
 | Restaurant sign-up         | Its own Next.js app, `code/partners/`, on the partner domain; restaurants are on their own subdomains (ADR-0016)                                                                                                                                                                                                                           | [ADR-0014](adr/ADR-0014-partners-signup-app.md) (accepted)            |
-| Backend compute            | NestJS monolith on ECS Fargate + ALB; admin app static on S3/CloudFront — to be replaced by ADR-0035                                                                                                                                                                                                                                       | [ADR-0003](adr/ADR-0003-backend-compute-ecs-fargate.md) (accepted)    |
-| Hosting at lowest cost     | Until the first partners: API and both Next apps on Lambda through the AWS Lambda Web Adapter, admin static on S3, CloudFront the one entry point; no load balancer, private network, NAT or API Gateway; function URLs accept only signed calls (CloudFront, the Next servers), the SDK sends a body hash. Replaces ADR-0003; amends ADR-0013, ADR-0014, ADR-0016 | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) (proposed) |
-| Database provider          | Neon's free plan, Postgres 18, one shared database as ADR-0002; pooled connection; the app as `menulabs_app`; upgrade to Neon paid or RDS/Aurora when needed. Amends ADR-0002                                                                                                                                                             | [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md) (proposed)    |
+| Hosting at lowest cost     | Until the first partners: API and both Next apps on Lambda through the AWS Lambda Web Adapter, admin static on S3, CloudFront the one entry point; no load balancer, private network, NAT or API Gateway; function URLs accept only signed calls (CloudFront, the Next servers), the SDK sends a body hash. Replaces ADR-0003; amends ADR-0013, ADR-0014, ADR-0016 | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) (accepted) |
+| Database provider          | Neon's free plan, Postgres 18, one shared database as ADR-0002; pooled connection; the app as `menulabs_app`; upgrade to Neon paid or RDS/Aurora when needed. Amends ADR-0002                                                                                                                                                             | [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md) (accepted)    |
 | AI pipeline                | Serverless Lambda, called directly by the client, **executing writes through the NestJS API** (not the DB); swappable `AiProvider`                                                                                                                                                                                                         | [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md) (accepted)         |
-| Realtime updates           | Triggers send `pg_notify` on commit; every API copy listens and sends to its streams over SSE (`EventSource`), no key; a staff channel per restaurant, a channel per guest; the browser gets only resource, id, action; triggers in migrations. Replaces ADR-0005 — how events are carried to be replaced by ADR-0037 | [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md) (accepted) |
-| Realtime transport         | A managed WebSocket push service (API Gateway WebSocket or AppSync Events, chosen with orders); the API announces right after a write commits, no triggers; the browser connects with a short-lived pass from the API; channels, partner + restaurant match and notify-then-fetch kept from ADR-0031 | [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md) (proposed) |
+| Realtime updates           | Triggers send `pg_notify` on commit; every API copy listens and sends to its streams over SSE (`EventSource`), no key; a staff channel per restaurant, a channel per guest; the browser gets only resource, id, action; triggers in migrations. Replaces ADR-0005; how events are carried amended by ADR-0037 | [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md) (accepted) |
+| Realtime transport         | A managed WebSocket push service (API Gateway WebSocket or AppSync Events, chosen with orders); the API announces right after a write commits, no triggers; the browser connects with a short-lived pass from the API; channels, partner + restaurant match and notify-then-fetch kept from ADR-0031 | [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md) (accepted) |
 | Tables (spots)             | People see "table", code says `spot`; `spots` restaurant-owned, a number and a short random code; the QR link names it in `?table=<code>` on any guest page                                                                                                                                                                                   | [ADR-0032](adr/ADR-0032-spots-and-the-table-code.md) (accepted)       |
 | Guests                     | `guests` partner-owned, known by an `HttpOnly` cookie on the partner's domain (hash in the table); each guest an identity of audience `public`; every identity and every role has an audience (`public`, `staff`, later `client`, `partner`), and an identity holds only roles of its own audience; a valid `?table=` finds or makes the guest and sets their current table; no guest session. Amends ADR-0011, ADR-0017, ADR-0018 | [ADR-0033](adr/ADR-0033-guests-identity-kinds-and-role-groups.md) (accepted) |
 | Monorepo                   | Nx workspace over `code/`; `shared/` holds types, the frontends' UI components (ADR-0020) and the API SDK (ADR-0021)                                                                                                                                                                                                                       | [ADR-0009](adr/ADR-0009-monorepo-nx.md) (accepted)                    |
@@ -222,7 +220,7 @@ wrongly is a silent hole.
   does not apply to notifications ([ADR-0008](adr/ADR-0008-postgres-rls-tenant-backstop.md)),
   so this match is the API's own responsibility
   ([ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md),
-  [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md), proposed).
+  [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md)).
   Notifications are thin, and the follow-up data fetch still goes through NestJS — so the
   socket is never a data-read path.
 - Cross-partner access is impossible through normal application paths; only explicit,
@@ -239,7 +237,7 @@ This is the single most safety-critical property of the system and is called out
 
 1. React app calls the NestJS API over HTTPS with a bearer token.
 2. CloudFront passes `/api` on the app's own domain to the API's Lambda, signing the call
-   ([ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md), proposed); NestJS resolves the partner and restaurant from the `X-Request-Host` header,
+   ([ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md)); NestJS resolves the partner and restaurant from the `X-Request-Host` header,
    then authenticates and checks the account against that context
    ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
    [ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
@@ -278,7 +276,7 @@ This is the single most safety-critical property of the system and is called out
 ### 5.4 Realtime update (notify-then-fetch)
 
 [ADR-0031](adr/ADR-0031-realtime-postgres-notify-and-sse.md), carried as
-[ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md) (proposed) says. The
+[ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md) says. The
 push service, the pass and the message shape are chosen with the orders design.
 
 1. The browser asks the API for a short-lived pass. The address gives the partner and

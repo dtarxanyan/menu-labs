@@ -1,6 +1,6 @@
 # ADR-0035: Lowest-cost hosting until the first partners — every server on AWS Lambda behind CloudFront
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-22
 - **Deciders:** <owner>
 

@@ -12,10 +12,11 @@ Traces to: [overview](overview.md) · [ADR-0035](adr/ADR-0035-lowest-cost-hostin
 · [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md)
 · [ADR-0004](adr/ADR-0004-ai-pipeline-serverless.md)
 
-> **Proposed, 2026-12-22.** ADR-0035, ADR-0036 and ADR-0037 are **proposed**: until the
-> first partners sign, the lowest running cost wins. This document is written against
-> them. Until they are accepted, ADR-0003 (Fargate), ADR-0002's RDS and ADR-0031's
-> transport still stand on paper.
+> **Since 2026-12-22** ([ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md),
+> [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md),
+> [ADR-0037](adr/ADR-0037-realtime-through-a-websocket-push-service.md)): until the first
+> partners sign, the lowest running cost wins. Fargate, RDS and the SSE streams are no
+> longer the plan; they are the upgrade paths those ADRs name.
 
 ---
 

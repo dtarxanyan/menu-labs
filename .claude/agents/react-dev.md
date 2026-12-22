@@ -13,9 +13,9 @@ Consumes the backend API as defined in the architecture contracts.
 
 | App | Stack | Runs on |
 |-----|-------|---------|
-| `code/partners/` — restaurant sign-up | **Next.js**, server-side rendered | Container on ECS Fargate behind the ALB |
-| `code/customers/` — guest menu | **Next.js**, server-side rendered | Container on ECS Fargate behind the ALB |
-| `code/admin/` — staff dashboard | **React SPA** | Static on S3 + CloudFront |
+| `code/partners/` — restaurant sign-up | **Next.js**, server-side rendered | AWS Lambda through the Lambda Web Adapter, behind CloudFront ([ADR-0035](../../docs/architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)) |
+| `code/customers/` — guest menu | **Next.js**, server-side rendered | AWS Lambda through the Lambda Web Adapter, behind CloudFront |
+| `code/admin/` — staff dashboard | **React SPA** | Static on S3, behind CloudFront |
 
 `partners/` and `customers/` are **separate Next.js projects**, not one app with two
 sections ([ADR-0014](../../docs/architecture/adr/ADR-0014-partners-signup-app.md)).

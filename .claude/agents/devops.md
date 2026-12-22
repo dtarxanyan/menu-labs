@@ -100,10 +100,12 @@ Key questions to resolve:
 **Decided** (2026-11-14,
 [ADR-0025](../../docs/architecture/adr/ADR-0025-secrets-out-of-git.md), accepted):
 - **AWS Secrets Manager**, one secret per app and environment — `menu-labs/<env>/<app>`.
-- The Fargate task definition injects each secret's values as environment variables at
-  start (`secrets`); the code never calls Secrets Manager itself.
-- Settings that are not secret are plain environment variables in the task definition,
-  set through Terraform.
+- ~~The Fargate task definition injects each secret's values as environment variables at
+  start~~ — this was written for ECS, which is gone
+  ([ADR-0035](../../docs/architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)).
+  How the Lambdas get them is open (below).
+- Settings that are not secret are plain environment variables on each Lambda, set
+  through Terraform.
 - The values come from the developer's own `env.<environment>` files, never in git; the
   developer puts them into Secrets Manager. Terraform creates the secret, never its value.
 - No automatic rotation; a key is changed by hand.
@@ -125,20 +127,26 @@ Key questions to resolve:
 ---
 
 ### Networking
-_Pattern: TBD — ask the user._
-
-Key questions to resolve:
-- VPC and subnet layout; which components are public and which are private.
-- How security groups are named and scoped.
-- How the database is kept unreachable from anything but the API.
+**Decided** (2026-12-22,
+[ADR-0035](../../docs/architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md),
+[ADR-0036](../../docs/architecture/adr/ADR-0036-database-on-neon-free-plan.md), accepted):
+- **No network of our own:** no VPC, no subnets, no NAT gateway, no security groups. The
+  Lambdas run outside any VPC and reach the database and outside services over the
+  internet, with TLS.
+- **The function URLs refuse every unsigned call** (IAM auth). CloudFront signs what it
+  passes on (origin access control); the Next servers sign their own calls to the API.
+- **The database is guarded by its credentials**, which only the API's Lambda holds.
+  It is on Neon, outside AWS.
 
 ---
 
 ### Container Images
 _Pattern: decided 2026-10-25 (ML-0002)._
 
-**Which packages get an image:** `backend`, `partners`, `customers` — each its own Fargate
-service. `admin` is static files on S3 + CloudFront; `shared` is a library. Neither gets
+**Which packages get an image:** `backend`, `partners`, `customers` — each its own Lambda
+([ADR-0035](../../docs/architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)).
+Whether a Lambda is shipped as an image or a zip package is still open; this section
+holds if it is an image. `admin` is static files on S3 + CloudFront; `shared` is a library. Neither gets
 one.
 
 **Build outside the image.** Nx builds the app on the host or the CI runner; the
@@ -154,7 +162,7 @@ distroless — a shell is kept for debugging a running container.
 **User and port:** every image runs as the base image's built-in `node` user, never root,
 and listens on **3000** inside the container, set through `PORT`, with `EXPOSE 3000`.
 Each service is its own container, so the ports need not differ; port 3000 needs no root,
-and the ALB maps 443 to it. The local dev-server ports in
+and the AWS Lambda Web Adapter forwards requests to it. The local dev-server ports in
 [`local-development.md`](../local-development.md) are a separate thing and unchanged.
 
 **The final stage removes the base image's package managers** — `npm`, `npx`,
@@ -163,8 +171,12 @@ cannot use them to fetch and install code, and image scanners stop flagging the
 libraries bundled in `npm`. The files stay in the base layer, so the image is no
 smaller — they are only gone from the running container.
 
-**No `HEALTHCHECK` in a Dockerfile.** ECS ignores it. Health checks are set on the ECS
-task definition and the ALB target group, in Terraform.
+**No `HEALTHCHECK` in a Dockerfile.** Lambda ignores it. The Lambda Web Adapter checks
+the app is ready before it passes requests on; how that check is set is open
+([infrastructure](../../docs/architecture/infrastructure.md) §3, Runtime).
+
+**How the AWS Lambda Web Adapter goes into an image** — _Pattern: TBD — ask the user._
+Decided with the first Terraform story, together with image or zip.
 
 **`backend` (NestJS) — two stages:**
 1. `yarn nx build backend` on the host produces `code/backend/dist/main.js`. The build
@@ -217,12 +229,12 @@ the standalone `server.js`.
 **`next build` copies the app's `.env` — the developer's local copy — into `.next/standalone/`.**
 `.dockerignore` takes it back out (`code/*/.next/standalone/**/.env`): in the image,
 local values would quietly stand in for a setting missing on AWS. The `partners`
-and `customers` containers each need **`INTERNAL_API_ADDRESS`** (the API's address on the
-internal network), **`API_ADDRESS_TEMPLATE`** (`https://{pageHost}/api` on AWS) and
+and `customers` containers each need **`INTERNAL_API_ADDRESS`** (the API's function URL, called
+signed — ADR-0035), **`API_ADDRESS_TEMPLATE`** (`https://{pageHost}/api` on AWS) and
 **`REQUEST_HOST_HEADER`** (`x-request-host`), and exit with code 1 and "Missing required
 settings" without one (ML-0009, ML-0018, ML-0021).
 
-**Images for AWS are built on Linux, on the same CPU architecture as Fargate.** Standalone
+**Images for AWS are built on Linux, on the same CPU architecture as the Lambdas.** Standalone
 copies libraries exactly as they are installed on the build machine, including ones
 with native binaries — `sharp`, which Next uses to resize images, is one. Built on a
 Mac, the image holds the macOS `sharp` and image resizing fails in the container. A
@@ -262,7 +274,7 @@ Key questions to resolve:
 _Pattern: TBD — ask the user._
 
 Key questions to resolve:
-- How a new backend image reaches Fargate, and what the rollout strategy is.
+- How a new version of each Lambda goes live, and what the rollout strategy is.
 - How database migrations are ordered relative to the deploy.
 - How a bad deploy is rolled back, and who decides.
 
@@ -274,7 +286,8 @@ _Pattern: TBD — ask the user._
 Key questions to resolve:
 - Where logs, metrics, and traces go.
 - What is alerted on, and to whom.
-- How a request is followed across the API, the AI Lambda, and the fanout Lambda.
+- How a request is followed across CloudFront, the API, the AI Lambda, and the realtime
+  push service ([ADR-0037](../../docs/architecture/adr/ADR-0037-realtime-through-a-websocket-push-service.md)).
 
 ---
 

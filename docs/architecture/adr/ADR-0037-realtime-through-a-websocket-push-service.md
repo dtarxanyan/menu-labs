@@ -1,6 +1,6 @@
 # ADR-0037: Realtime through a managed WebSocket push service; the API announces after it saves
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-22
 - **Deciders:** <owner>
 
@@ -13,7 +13,7 @@ ADR-0031 has the database send `pg_notify` from triggers, every API copy hold on
 `LISTEN` connection, and the API serve Server-Sent Events to browsers. It is not built
 yet; it comes with orders.
 
-It cannot run on the hosting now proposed:
+It cannot run on the hosting chosen in ADR-0035 and ADR-0036:
 
 - **The API runs on Lambda** ([ADR-0035](ADR-0035-lowest-cost-hosting-on-lambda.md)). A
   Lambda copy lives for one request, so no copy stays on to hold a `LISTEN` connection.

@@ -1,6 +1,6 @@
 # ADR-0003: Backend compute — NestJS monolith on ECS Fargate; React apps static on S3/CloudFront
 
-- **Status:** accepted
+- **Status:** superseded by ADR-0035
 - **Date:** 2026-07-02
 - **Deciders:** <owner>
 
@@ -9,10 +9,10 @@
 > app with server-side rendering, running as a container on ECS Fargate behind the same
 > ALB — the compute pattern this ADR chose, applied to one more service.
 
-> **Proposed replacement: [ADR-0035](ADR-0035-lowest-cost-hosting-on-lambda.md)** (proposed).
+> **Replaced by [ADR-0035](ADR-0035-lowest-cost-hosting-on-lambda.md)** (accepted).
 > Until the first partners, the API and both Next apps run on Lambda behind CloudFront,
-> with no load balancer or private network; this ADR's Fargate shape becomes the upgrade
-> path. Until it is accepted, this text stands.
+> with no load balancer or private network; this ADR's Fargate shape is the upgrade path
+> for when traffic justifies it.
 
 ## Context
 

@@ -18,7 +18,7 @@ Read in this order — do not skip ahead:
 | Layer | Technology |
 |-------|-----------|
 | Backend | NestJS (Node.js / TypeScript) — REST API |
-| Frontend | Sign-up and guest menu: **Next.js** (SSR, containers on Fargate). Admin: **React SPA** (static) — ADR-0013, ADR-0014. All three styled with **Tailwind CSS + shadcn/ui**, components in `code/shared/` — ADR-0020 |
+| Frontend | Sign-up and guest menu: **Next.js** (SSR, on AWS Lambda behind CloudFront — ADR-0035). Admin: **React SPA** (static) — ADR-0013, ADR-0014. All three styled with **Tailwind CSS + shadcn/ui**, components in `code/shared/` — ADR-0020 |
 | Infrastructure | AWS |
 | Monorepo | Nx — one workspace for everything under `code/` (ADR-0009) |
 | Package manager | Yarn 4 (Berry), `node-modules` linker — never npm, pnpm, or Plug'n'Play |
@@ -95,6 +95,12 @@ Apply to every layer. Patterns for one layer live in its agent file, not here.
   looks wrong but is not. Reference the story or spec ID when the reason lives there.
   A wrong or outdated comment is worse than none: if the code changes, its comments
   change with it in the same step. Commented-out code is deleted, not left behind.
+
+  **No concrete details in comments.** A comment does not name the hosting platform, a
+  cloud or outside service, the database engine or a database name, a vendor, a port, an
+  address or a version. These change without the code changing, and the comment goes
+  stale. Say it in general terms: "without this the API ignores SIGTERM", not "ECS stops
+  the task with SIGTERM". When the detail matters, name the ADR or spec that holds it.
 - **Importing from `shared`:** types always `from '@menu-labs/shared'`; UI components
   one per import, `from '@menu-labs/shared/ui/components/<name>'`; the API SDK and its
   types `from '@menu-labs/shared/api'` — never a relative `../` path. Each app lists

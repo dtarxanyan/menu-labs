@@ -17,8 +17,9 @@ image service could be built before background jobs are designed.
 The project has no background job yet. Before this story is planned, `/architecture`
 decides how one works, and records it in an ADR and in `nest-dev.md` (Events & Async
 Side Effects, TBD today):
-- where it runs — the API runs as several tasks on Fargate, so a schedule inside it would
-  run in each;
+- where it runs — the API runs on Lambda, where nothing stays running between requests,
+  so a schedule cannot live inside it
+  ([ADR-0035](../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md));
 - how it reaches the rows of every restaurant past the scoping and Row-Level Security,
   which let a request see one partner and one restaurant;
 - its place in the code, and how it is tested.

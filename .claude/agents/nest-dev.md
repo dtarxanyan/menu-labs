@@ -185,9 +185,12 @@ Cloudflare Images, through a `storage` disk.
 
 ### Application Shutdown
 **Decided** (2026-10-25, ML-0002). `main.ts` calls `app.enableShutdownHooks()`, so the
-API stops cleanly on `SIGTERM` — the signal ECS sends before it replaces or removes a
-task. Without it, Node running as the container's first process ignores the signal:
-ECS waits out its stop timeout and kills the task, cutting off requests in flight.
+API stops cleanly on `SIGTERM` — the signal Lambda sends before it shuts down an
+environment. It sends it because the AWS Lambda Web Adapter runs as a Lambda extension
+([ADR-0035](../../docs/architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)).
+Without the call, Node ignores the signal and nothing is released. The time given is
+well under a second, and Lambda does not promise the signal in every failure, so cleanup
+is kept short and nothing depends on it. (Written for ECS in ML-0002; the rule stands.)
 
 Any provider holding something that must be released — a database connection, a queue
 consumer — releases it in `onApplicationShutdown`, which this call makes Nest run.
@@ -492,7 +495,7 @@ await this.transaction.run(async () => {
   page, the SSO endpoint, cannot add a header. The header wins when both are there.
   **Every other method needs the header**: it is what a form on another site cannot
   send, so it is the API's guard against forged posts (login CSRF). A server app calls
-  over the internal network, so it must send the header; its own `Host` resolves
+  the API's function URL, signed (ADR-0035), so it must send the header; its own `Host` resolves
   nothing. The rule that turns an address into a partner and a restaurant is
   `AddressScopeService.resolveScope` (`src/auth/`), over `pages` and `restaurant`
   (ADR-0027).

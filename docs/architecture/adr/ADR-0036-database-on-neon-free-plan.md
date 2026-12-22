@@ -1,6 +1,6 @@
 # ADR-0036: The database runs on Neon's free plan, Postgres 18, until the first partners
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-22
 - **Deciders:** <owner>
 

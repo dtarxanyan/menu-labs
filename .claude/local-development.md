@@ -22,7 +22,8 @@ its own reload, its own debugger — and the production images stay single-purpo
 with no development stage bolted on to make Compose work.
 
 The cost, accepted: what runs locally is not shaped like production. The apps are dev
-servers on the host, not containers behind an ALB. Anything that depends on that shape
+servers on the host, not Lambdas behind CloudFront
+([ADR-0035](../docs/architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)). Anything that depends on that shape
 is not proven until it runs on AWS.
 
 ## Addressing
@@ -67,14 +68,15 @@ curl -H 'Host: menulabs.localhost:3000' 'http://localhost:3000/api/auth/sso?rest
 ### Apps are told apart by port locally, by host and path in production
 
 In production the apps are split by host, and on a restaurant's host by path; `/api` on
-any host goes through a proxy to the API on the internal network
-([ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md)):
+any host goes through CloudFront to the API's Lambda
+([ADR-0016](../docs/architecture/adr/ADR-0016-restaurant-subdomains.md),
+[ADR-0035](../docs/architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)):
 
 ```
 menulabs.com/                → partners (sign-up and sign-in: the dialog on #signup and #signin)
 demo.menulabs.com/           → customers
 demo.menulabs.com/admin      → admin
-<any of these hosts>/api     → proxy → backend
+<any of these hosts>/api     → CloudFront → backend
 ```
 
 Locally each app is its own dev server, and two servers cannot share a port, so they are
@@ -127,9 +129,10 @@ the apps, not a second container in Compose.
 
 `compose.yaml` at the repository root runs one service, `postgres`.
 
-- **Version: Postgres 18**, pinned to the major only (`postgres:18`). It matches what RDS
-  will run; minor updates arrive the same way RDS applies them. When the platform moves
-  to a new major, Compose and RDS move together.
+- **Version: Postgres 18**, pinned to the major only (`postgres:18`). It matches what Neon
+  runs ([ADR-0036](../docs/architecture/adr/ADR-0036-database-on-neon-free-plan.md));
+  minor updates arrive the same way Neon applies them. When the platform moves to a new
+  major, Compose and Neon move together.
 - **Reachable from this machine only** — bound to `127.0.0.1:5432`, never to the network.
 - **Data lives in the named volume `postgres-data`**, so it survives a restart of the
   stack.

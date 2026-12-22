@@ -6,11 +6,11 @@
 
 Replaces [ADR-0005](ADR-0005-realtime-cdc-websocket.md).
 
-> **Proposed replacement of the transport: [ADR-0037](ADR-0037-realtime-through-a-websocket-push-service.md)**
-> (proposed). On Lambda, no copy can hold `LISTEN` or an SSE stream: a managed WebSocket
-> push service carries the events, the API announces after it saves, and the browser
-> connects with a short-lived pass. What an event holds and who hears it stay as below.
-> Until it is accepted, this text stands.
+> **Amended by [ADR-0037](ADR-0037-realtime-through-a-websocket-push-service.md)** (accepted).
+> On Lambda, no copy can hold `LISTEN` or an SSE stream: a managed WebSocket push service
+> carries the events, the API announces after it saves (no triggers, no `pg_notify`), and
+> the browser connects with a short-lived pass. What an event holds and who hears it stay
+> as below.
 
 ## Context
 
