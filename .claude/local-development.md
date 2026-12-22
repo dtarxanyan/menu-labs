@@ -303,6 +303,43 @@ host gets 403.
 
 ---
 
+## AWS tools for Claude
+
+The AWS guidance in [`CLAUDE.md`](../CLAUDE.md) relies on the AWS MCP Server and the AWS
+skills. Both come from AWS's `aws-core` plugin, which [`settings.json`](settings.json)
+turns on for this project. Nothing here is needed to run the apps — only for Claude's AWS
+work.
+
+On each machine, once:
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) — the plugin
+   starts the AWS MCP Server with `uvx`.
+2. Install Python 3 — the plugin's hook that blocks reading secret values runs on it.
+3. Install the AWS CLI v2 and sign in to the project's AWS account under the profile
+   `menu-labs`:
+
+   ```bash
+   aws login --profile menu-labs
+   ```
+
+   Set the profile's region to the project's selected Region (AWS Settings > View all
+   projects > Overview > Additional Info > Region). Sign in again when the session ends.
+4. Open the project in Claude Code and accept the offer to install `aws-core`. Then
+   `/mcp` should list the plugin's `aws-mcp` as connected.
+
+`settings.json` also sets three things:
+
+- `AWS_PROFILE=menu-labs` — every `aws` and Terraform command Claude runs uses this
+  profile, so none reaches another account through a machine's `default` profile.
+- `AWS_MCP_PROXY_PROFILES=menu-labs` — the profile the AWS MCP Server signs calls with.
+  Without that profile, documentation search and skills still work; calls to the account
+  do not.
+- `MCP_TIMEOUT=120000` — `uvx` downloads and builds the server the first time it starts,
+  which took about a minute on Windows; later starts take seconds. The default 30-second
+  limit makes that first start fail.
+
+---
+
 ## Open questions
 
 - How the admin is told its neighbours' base addresses. Until now it needed none: every
