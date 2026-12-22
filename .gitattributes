@@ -1,0 +1,15 @@
+# One line ending for everyone, whatever their OS or git settings.
+# Windows and macOS developers share this repo, and the shell scripts
+# run inside Linux containers, where a CRLF line breaks them.
+* text=auto eol=lf
+
+# Never touch binary files.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.pdf  binary
+*.woff binary
+*.woff2 binary
