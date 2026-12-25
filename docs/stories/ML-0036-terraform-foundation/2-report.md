@@ -28,8 +28,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | Check versions and sign-in | — | — |
-| 2 | Keep Terraform's local files out of git | — | — |
+| 1 | Check versions and sign-in | ✅ | ✅ |
+| 2 | Keep Terraform's local files out of git | ✅ | — |
 | 3 | Bootstrap root: the state bucket | — | — |
 | 4 | The `dev` environment root | — | — |
 | 5 | The scripts | — | — |
@@ -42,10 +42,36 @@ _Verified = developer reviewed, ran checks, and confirmed the step is done._
 ## Step notes
 
 ### Step 1 — Check versions and sign-in
-Notes:
+Notes: (2026-12-25) No files written; the step has no acceptance criterion, so no tests.
+Checked in the scratch folder with read-only configs, nothing created in AWS, scratch
+deleted afterwards.
+- **Installed:** Terraform 1.14.8, AWS CLI 2.33.29. `menu-labs` profile signs in
+  (`aws sts get-caller-identity`) to account 756917284381.
+- **AWS provider to pin: `6.75.0`** — the newest at the time; installs and runs on
+  Terraform 1.14.8.
+- **Provider reads the `aws login` session: yes.** `plan` on a config with only
+  `aws_caller_identity`, `AWS_PROFILE=menu-labs`, read the account ID.
+- **S3 backend reads the `aws login` session: no.** `init` fails with "No valid
+  credential sources found"; Terraform 1.14.8 builds in AWS SDK for Go v2 1.39.2, which
+  does not know the login session.
+- **Fallback works.** With `aws configure export-credentials --profile menu-labs
+  --format env` evaluated into the process (`AWS_PROFILE` unset), the backend signed in
+  and reached S3 ("bucket does not exist" — the expected answer before the bootstrap).
+  So the scripts use the fallback for every run: environment credentials come before a
+  profile for the provider too, so one path serves both.
+- **The exported keys last about 15 minutes** (expiry ~14 min after export), not the
+  whole 12-hour session. A run that takes longer than what is left fails part way.
 
 ### Step 2 — Keep Terraform's local files out of git
-Notes:
+Notes: (2026-12-25) `.gitignore` gains a Terraform block: `**/.terraform/`, `*.tfstate`,
+`*.tfstate.*`, `*.tfplan`, `crash.log`, `crash.*.log`, `*_override.tf`. Nothing else.
+- Check (AC7), the one the plan names, since infrastructure testing is still TBD in
+  `devops.md`: `git check-ignore` on sample paths under `infra/`. Ignored: a provider
+  file and a state file inside `.terraform/`, `terraform.tfstate` and its `.backup`, a
+  `.tfplan`, `crash.log`, a dated crash log, `backend_override.tf`. Not ignored: both
+  roots' `.terraform.lock.hcl`, a `.tf` file, `terraform.tfvars`, `bootstrap.tfvars`.
+- `*_override.tf` also keeps out the temporary file the bootstrap script will write for
+  its first local-state run (Step 5), if it is named that way.
 
 ### Step 3 — Bootstrap root: the state bucket
 Notes:

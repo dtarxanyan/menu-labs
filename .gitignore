@@ -46,3 +46,14 @@ next-env.d.ts
 
 # Prisma client — generated from code/backend/prisma/schema.prisma by `prisma generate`
 code/backend/src/generated/
+
+# Terraform — state lives in the remote backend only, and a local copy or a saved plan
+# can hold sensitive values (ML-0036). .terraform.lock.hcl is committed, so it is not
+# listed here.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+*_override.tf
