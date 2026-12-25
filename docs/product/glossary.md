@@ -42,3 +42,4 @@ Shared vocabulary for the platform. Define terms once here; link to them from sp
 - **Image preset** — a named size an image is shown at: thumbnail, card or full.
 - **Image proportion** — the shape, width to height, that a Restaurant's images of one kind (a Dish's or a Category's) are cut to. Differs from an Image preset, which is a size.
 - **Disk** — a named place files are kept, chosen in the settings, such as Cloudflare Images. Not a computer's disk.
+- **Module** — one part of the backend that holds one feature's code, such as `pages` or `images`. Not a Terraform module, which is a folder of infrastructure files in `/infra/`.

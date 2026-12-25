@@ -1,6 +1,6 @@
 # Infrastructure & Delivery
 
-**Status:** draft v0.4 · **Owner:** devops · **Last updated:** 2026-12-22
+**Status:** draft v0.4 · **Owner:** devops · **Last updated:** 2026-12-25
 
 How the components in the [HLD](overview.md) are hosted, provisioned, and shipped.
 This document does not make decisions — it records what the HLD and the ADRs already
@@ -99,10 +99,9 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Terraform mechanics**
 
-- Where remote state lives and how it is locked.
-- Module structure and naming — see the Patterns section of the
-  [devops agent](../../.claude/agents/devops.md), which is where the answer gets recorded.
-- How environments are separated: workspaces, directories, or something else.
+- ~~Where remote state lives and how it is locked; module structure and naming; how
+  environments are separated~~ — decided 2026-12-25 (ML-0036), recorded in the Patterns
+  section of the [devops agent](../../.claude/agents/devops.md).
 - Whether Terraform touches Neon at all, or only holds where its secret lives.
 
 **Delivery**

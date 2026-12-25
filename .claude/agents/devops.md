@@ -59,40 +59,96 @@ the ADRs — if that is what is missing, stop and run `/architecture` instead.
 ---
 
 ### Module Structure
-_Pattern: TBD — ask the user._
-
-Key questions to resolve:
-- One module per AWS service, per component, or per environment?
-- What lives in the root module vs. a child module?
-- Are third-party modules allowed, or only ones written here?
+**Decided** (2026-12-25, ML-0036):
+- **`/infra/` is organised by infrastructure concern, not by the code in `code/`.** Each
+  folder is named for what it is in infrastructure terms — for example `infra/lambda`,
+  `infra/cdn`, `infra/certificates`, `infra/storage`, `infra/db` — and never after an
+  app. Split as finely as the work needs; each story adds the folders it needs.
+- Each such folder is a **Terraform module**: a folder of `.tf` files that an environment
+  uses with its own values. Not a NestJS module.
+- **Only modules written here.** No modules from the public Terraform registry.
+- Beside them: `infra/envs/<env>/` uses them (Environment Separation),
+  `infra/bootstrap/` creates each environment's state bucket (State & Locking),
+  `infra/scripts/` holds the scripts (Signing in & Running Terraform).
 
 ---
 
 ### Environment Separation
-_Pattern: TBD — ask the user._
+**Decided** (2026-12-25, ML-0036):
+- **One folder per environment, `infra/envs/<env>/`, each with its own state.** Only
+  `dev` exists today.
+- **Values that differ per environment sit in that folder, one config file per infra
+  folder it sets**, named after it, all committed, never a secret in any:
+  - `terraform.tfvars` — what every folder shares: environment, Region, account ID;
+  - `<folder>.auto.tfvars` — the settings of one infra folder, e.g. `lambda.auto.tfvars`;
+  - `bootstrap.tfvars` — the state bucket's settings; the bootstrap script passes it.
+- **A setting has no default in the code.** Its value lives only in the config file, so
+  every setting of an environment is read in one place.
+- A new environment is a new folder; the existing ones are not touched.
+- **No Terraform workspaces.**
 
-Key questions to resolve:
-- Terraform workspaces, separate directories, or separate state files per environment?
-- How does a value differ per environment — `tfvars` files, or something else?
-- Is production a separate AWS account?
+Still open: whether production is a separate AWS project.
 
 ---
 
 ### State & Locking
-_Pattern: TBD — ask the user._
-
-Key questions to resolve:
-- Where does remote state live, and how is it locked?
-- Who may run `apply`, and from where — a laptop, or only the pipeline?
+**Decided** (2026-12-25, ML-0036):
+- **One S3 bucket per environment**, in eu-north-1:
+  `menu-labs-<env>-terraform-state-<account id>`. Versioning on, encryption on, all
+  public access blocked. Only the AWS project's team members can read it. Each
+  environment's state is fully apart: one can be locked down later without touching
+  another, and removing an environment removes its bucket.
+- **Locking with Terraform's built-in S3 lock file** (`use_lockfile = true`). No DynamoDB
+  table.
+- In each bucket: `terraform.tfstate` for the environment, `bootstrap/terraform.tfstate`
+  for the bucket itself.
+- **Each bucket is created by `infra/bootstrap/`**, run once per environment with
+  `infra/scripts/bootstrap.sh <env>`: it creates that environment's bucket with local
+  state, then moves its own state into that bucket. A new environment runs it first.
+- **The developer runs `apply`**, from their own machine. Claude never does. Whether the
+  pipeline ever applies is decided in the CI/CD story (ML-0041).
 
 ---
 
 ### Naming & Tagging
-_Pattern: TBD — ask the user._
+**Decided** (2026-12-25, ML-0036):
+- **Names:** `menu-labs-<env>-<purpose>`, lowercase, words joined by hyphens — for
+  example `menu-labs-dev-api`. It matches the secret names
+  (`menu-labs/<env>/<app>`, Secrets & Configuration).
+- **State buckets** add the account ID, because a bucket name must be unique across all
+  of AWS: `menu-labs-<env>-terraform-state-<account id>`.
+- **Tags on every resource:** `Project=menu-labs`, `Environment=<env>`,
+  `ManagedBy=terraform`. Set once, in the provider's default tags, so no resource can
+  miss them. Every resource belongs to exactly one environment — the state buckets too.
 
-Key questions to resolve:
-- Resource naming convention, including how the environment appears in a name.
-- Which tags are mandatory on every resource (owner, environment, cost centre)?
+---
+
+### Signing in & Running Terraform
+**Decided** (2026-12-25, ML-0036):
+- **No AWS profile in the Terraform code.** The scripts take the profile as an argument,
+  `menu-labs` by default, and check the sign-in works before anything else. CI signs in
+  its own way (ML-0041) with no code change.
+- **The provider allows only the project's own account** (`allowed_account_ids`), so a
+  wrong profile fails before anything changes.
+- **The scripts are bash** and run on macOS, Linux and Windows, using only commands all
+  three have. **On Windows, run them from Git Bash** — never `bash` typed in PowerShell:
+  that can start WSL's bash, which gets none of the Windows variables and has its own home
+  folder, without `~/.aws`. The scripts check for it and stop with a clear message.
+- The scripts need nothing inherited from the shell that starts them; what they need comes
+  as arguments.
+- **Everyday runs go through `infra/scripts/terraform.sh <env> <command>`** — for example
+  `./infra/scripts/terraform.sh dev plan`. It makes the same profile and WSL checks, then
+  runs Terraform in `infra/envs/<env>/`. The one-off bucket setup per environment goes
+  through `infra/scripts/bootstrap.sh <env>`.
+- Whether the pinned Terraform and provider versions read an `aws login` session is
+  checked in ML-0036. If not, the scripts fall back to `aws configure
+  export-credentials`.
+
+**Versions** (2026-12-25, ML-0036):
+- **Terraform `~> 1.14.0`** — any 1.14 patch release; patches fix bugs and change neither
+  the state nor the language. Set in `required_version` in each root's `versions.tf`.
+- **The AWS provider pinned to one exact version** in the same `versions.tf`, and
+  `.terraform.lock.hcl` committed. A provider changes often and in ways that matter.
 
 ---
 
