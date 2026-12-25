@@ -29,8 +29,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | Check versions and sign-in | ✅ | ✅ |
-| 2 | Keep Terraform's local files out of git | ✅ | — |
-| 3 | Bootstrap root: the state bucket | — | — |
+| 2 | Keep Terraform's local files out of git | ✅ | ✅ |
+| 3 | Bootstrap root: the state bucket | ✅ | — |
 | 4 | The `dev` environment root | — | — |
 | 5 | The scripts | — | — |
 | 6 | Developer runs it on AWS | — | — |
@@ -74,7 +74,28 @@ Notes: (2026-12-25) `.gitignore` gains a Terraform block: `**/.terraform/`, `*.t
   its first local-state run (Step 5), if it is named that way.
 
 ### Step 3 — Bootstrap root: the state bucket
-Notes:
+Notes: (2026-12-25)
+- **Files:** `infra/bootstrap/` — `versions.tf` (Terraform `~> 1.14.0`, AWS provider
+  `6.75.0`), `providers.tf` (Region and allowed account from variables, the three default
+  tags, no profile), `variables.tf` (five variables, no defaults), `backend.tf` (empty
+  `s3`), `main.tf`, `outputs.tf` (`state_bucket_name`), `.terraform.lock.hcl` (from
+  `init -backend=false`). `infra/envs/dev/terraform.tfvars` and
+  `infra/envs/dev/bootstrap.tfvars`.
+- **`main.tf`:** the bucket (`prevent_destroy`), versioning, AES256 encryption, all four
+  public access blocks, `BucketOwnerEnforced`, a policy denying `s3:*` when
+  `aws:SecureTransport` is false (applied after the public access block), one lifecycle
+  rule expiring old versions and aborting unfinished uploads (applied after versioning).
+- **Checks** (infrastructure testing is TBD in `devops.md`; these are the ones the ACs
+  name):
+  - AC4: `terraform fmt -check -recursive infra` passes; `terraform validate` passes.
+  - AC5, AC6: a read-only `plan` on a scratch copy with local state (deleted afterwards)
+    — 7 to add, 0 to change, 0 to destroy. Name
+    `menu-labs-dev-terraform-state-756917284381`; tags `Project=menu-labs`,
+    `Environment=dev`, `ManagedBy=terraform` on every taggable resource; Region
+    eu-north-1; versioning, encryption, public access block, owner enforced, the TLS
+    condition, 90 and 7 days all as designed.
+  - AC7: no secret in `infra/` — a search for secret, password, key and token patterns
+    finds only a comment.
 
 ### Step 4 — The `dev` environment root
 Notes:
