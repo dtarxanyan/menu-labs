@@ -27,7 +27,7 @@ to AWS **without long-lived keys** stored in GitHub (agreed in the split, 2026-1
 - Depends on: ML-0040 — frontends on AWS (the whole deploy done by hand first)
 - Architecture: [ADR-0035](../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md); [ADR-0009](../../architecture/adr/ADR-0009-monorepo-nx.md) — Nx
 - Architecture: [infrastructure.md](../../architecture/infrastructure.md) §3 — Delivery
-- Patterns: [`devops.md`](../../../.claude/agents/devops.md) — CI/CD Pipeline, Deployment & Rollback, Testing Infrastructure (all TBD)
+- Patterns: [`devops.md`](../../../.claude/agents/devops.md) — CI/CD Pipeline, Deployment & Rollback (both TBD), Testing Infrastructure
 - Patterns: [`nest-dev.md`](../../../.claude/agents/nest-dev.md) — Testing (Testcontainers)
 
 ## Notes
@@ -42,5 +42,5 @@ to AWS **without long-lived keys** stored in GitHub (agreed in the split, 2026-1
    one is rolled back (`devops.md`, TBD).
 5. **Migrations** — when they run relative to a deploy, from the pipeline, and what
    happens when one fails halfway.
-6. **Testing Infrastructure** — what counts as a passing infrastructure change
-   (`devops.md`, TBD).
+6. **Testing Infrastructure** — which of the four checks the pipeline runs by itself. What
+   counts as a passing change is decided (`devops.md`, Testing Infrastructure).

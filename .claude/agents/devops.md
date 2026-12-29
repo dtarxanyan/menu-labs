@@ -1,6 +1,6 @@
 ---
 name: devops
-description: Infrastructure & CI/CD Engineer. Terraform infrastructure in /infra/ and GitHub Actions pipelines to AWS. Use for infrastructure and deployment work, which sits outside the story pipeline.
+description: Infrastructure & CI/CD Engineer. Terraform infrastructure in /infra/ and GitHub Actions pipelines to AWS. Use for one-off infrastructure questions or to define a TBD pattern. Infrastructure is built through the story pipeline, as code is.
 ---
 
 # DevOps Agent
@@ -38,7 +38,8 @@ runs on GitHub Actions targeting AWS.
 
 ## Key constraints
 - **NON-NEGOTIABLE: No pattern = no infra code.** If the Terraform module structure, naming convention, or CI/CD pipeline pattern for what you are about to write is not defined in the project, stop and ask the developer to define it first. Record the decision before writing any configuration.
-- Never commit secrets, credentials, or environment-specific values to the repo
+- Never commit secrets or credentials to the repo. An environment's other values are
+  committed, in `infra/envs/<env>/` (Environment Separation)
 - All Terraform changes must be reviewed before `terraform apply` in production
 - Multi-tenancy isolation must be enforced at the infra level, not just application level
 - CI/CD pipelines must run tests before any deployment proceeds

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Creates one environment's state bucket. Run once per environment, before anything else
-# in it; safe to run again, when it changes nothing.
+# in it, and again to apply a change to infra/bootstrap/ or to its settings.
 #
 #   ./infra/scripts/bootstrap.sh <env> [--profile <name>]
 set -euo pipefail

@@ -1,6 +1,6 @@
 # Infrastructure & Delivery
 
-**Status:** draft v0.4 · **Owner:** devops · **Last updated:** 2026-12-25
+**Status:** draft v0.4 · **Owner:** devops · **Last updated:** 2026-12-29
 
 How the components in the [HLD](overview.md) are hosted, provisioned, and shipped.
 This document does not make decisions — it records what the HLD and the ADRs already
@@ -22,13 +22,16 @@ Traces to: [overview](overview.md) · [ADR-0035](adr/ADR-0035-lowest-cost-hostin
 
 ## 1. What is already decided
 
-Every row below comes from the HLD or an ADR. None of it may be changed here — change
-the ADR instead.
+Every row below comes from the HLD, an ADR or a pattern in the
+[devops agent](../../.claude/agents/devops.md). None of it may be changed here — change
+the source instead.
 
 | Concern | Decision | Source |
 | --- | --- | --- |
 | Cloud | AWS, Region eu-north-1 (fixed by the AWS project). The database is outside AWS, on Neon | [PRD](../product/PRD.md), [CLAUDE.md](../../CLAUDE.md), [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md) |
 | Provisioning | Terraform, in `/infra/` at the repo root | [CLAUDE.md](../../CLAUDE.md), [overview §2](overview.md) |
+| Environments | `dev` only for now, in `infra/envs/dev/`; built, with no application on it yet (ML-0036) | [devops agent](../../.claude/agents/devops.md), Environment Separation |
+| Terraform state | One S3 bucket per environment, locked with Terraform's own lock file; `dev`'s is built (ML-0036) | [devops agent](../../.claude/agents/devops.md), State & Locking |
 | CI/CD | GitHub Actions, deploying to AWS | [CLAUDE.md](../../CLAUDE.md) |
 | Build orchestration | Nx workspace over `code/`; the pipeline builds through it | [ADR-0009](adr/ADR-0009-monorepo-nx.md) |
 | Cost posture | Until the first partners: $0 a month now, $10–20 later, AI tokens aside; each part upgraded when needed, along the paths the ADRs name | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) |
@@ -91,8 +94,9 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Environments**
 
-- Which environments exist (dev / stage / prod) now, and whether each is a separate AWS
-  project. One AWS project means one Region, eu-north-1.
+- ~~Which environments exist now~~ — only `dev`, decided 2026-12-25 (ML-0036). Whether
+  production is a separate AWS project is still open. One AWS project means one Region,
+  eu-north-1.
 - Which Neon region; the nearest to eu-north-1 is likely Frankfurt, not yet checked
   ([ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md)). Whether the Armenian launch
   market places any data-residency constraint on it.

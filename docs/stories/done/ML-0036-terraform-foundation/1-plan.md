@@ -12,7 +12,7 @@
 
 ## Design (LLD)
 
-Follows the patterns decided on 2026-12-25 in [`devops.md`](../../../.claude/agents/devops.md):
+Follows the patterns decided on 2026-12-25 in [`devops.md`](../../../../.claude/agents/devops.md):
 Module Structure, Environment Separation, State & Locking, Naming & Tagging, Signing in &
 Running Terraform, Versions.
 
@@ -130,7 +130,7 @@ Running Terraform, Versions.
 
 ### Step 7 — How to run it, written down
 - Scope: docs
-- What: a Terraform section in [`.claude/local-development.md`](../../../.claude/local-development.md):
+- What: a Terraform section in [`.claude/local-development.md`](../../../../.claude/local-development.md):
   what to install (Terraform 1.14, AWS CLI v2, Git Bash on Windows), the two scripts,
   and the WSL warning.
 - Verify: the developer reads it and confirms it matches what they ran in Step 6.

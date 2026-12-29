@@ -16,7 +16,7 @@ module structure, remote state with locking, the **`dev`** environment, naming a
 tagging, and how Terraform signs in to AWS. No application is deployed yet.
 
 First of six stories that deploy what is already built at the lowest cost
-([ADR-0035](../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)):
+([ADR-0035](../../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)):
 ML-0036 foundation → ML-0037 domain → ML-0038 database → ML-0039 API → ML-0040
 frontends → ML-0041 CI/CD.
 
@@ -34,10 +34,10 @@ come later; the structure must allow adding one without reworking `dev`.
 
 ## References
 - Related: ML-0037, ML-0038, ML-0039, ML-0040, ML-0041 — the rest of the deploy
-- Architecture: [ADR-0035](../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md) — hosting at the lowest cost
-- Architecture: [ADR-0025](../../architecture/adr/ADR-0025-secrets-out-of-git.md) — secrets out of git
-- Architecture: [infrastructure.md](../../architecture/infrastructure.md) §3 — open questions, Terraform mechanics
-- Patterns: [`devops.md`](../../../.claude/agents/devops.md) — Module Structure, Environment Separation, State & Locking, Naming & Tagging (all TBD)
+- Architecture: [ADR-0035](../../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md) — hosting at the lowest cost
+- Architecture: [ADR-0025](../../../architecture/adr/ADR-0025-secrets-out-of-git.md) — secrets out of git
+- Architecture: [infrastructure.md](../../../architecture/infrastructure.md) §3 — open questions, Terraform mechanics
+- Patterns: [`devops.md`](../../../../.claude/agents/devops.md) — Module Structure, Environment Separation, State & Locking, Naming & Tagging (all TBD)
 
 ## Notes
 
@@ -60,4 +60,4 @@ come later; the structure must allow adding one without reworking `dev`.
 - Every Regional resource in eu-north-1; us-east-1 only where a global service requires
   it (CloudFront's certificate, ML-0037) — the AWS project's own rules.
 - Cost: whatever this story creates must cost near $0 a month at rest
-  ([ADR-0035](../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)).
+  ([ADR-0035](../../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md)).

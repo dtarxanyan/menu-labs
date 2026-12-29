@@ -20,7 +20,7 @@ last_updated: 2026-12-29
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -216,7 +216,10 @@ Notes: (2026-12-27) Docs only; no acceptance criterion, so no tests.
   - `infra/.gitkeep` removed.
   - Checked: `bash -n`, `fmt`, `validate`, `terraform.sh dev validate`; every branch of
     `bootstrap.sh` on a scratch copy with stand-in `aws` and `terraform` commands. The
-    interrupted-run path has not run against real AWS. <!-- deviations from the plan, story, or (if any) parent spec -->
+    interrupted-run path has not run against real AWS.
+- (2026-12-29, `document`) Step 5, `bootstrap.sh`: its opening comment said a second run
+  changes nothing; it applies any change to `infra/bootstrap/`. Comment only, corrected
+  with the developer's OK. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 Found by `review` (2026-12-29), all decided by the developer; none is open:
