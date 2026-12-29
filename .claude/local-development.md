@@ -1,8 +1,8 @@
 # Local Development
 
-_How a developer runs this project on their own machine. Not infrastructure — nothing
-here is deployed. Deployment and container images for AWS live with the
-[devops agent](agents/devops.md) and
+_How a developer runs this project on their own machine, and how they run Terraform
+from it ([Terraform](#terraform)). What the infrastructure is, and container images for
+AWS, live with the [devops agent](agents/devops.md) and
 [infrastructure.md](../docs/architecture/infrastructure.md)._
 
 ---
@@ -340,6 +340,65 @@ On each machine, once:
 - `MCP_TIMEOUT=120000` — `uvx` downloads and builds the server the first time it starts,
   which took about a minute on Windows; later starts take seconds. The default 30-second
   limit makes that first start fail.
+
+---
+
+## Terraform
+
+The infrastructure in [`/infra/`](../infra/) is applied from a developer's own machine,
+through two scripts. Claude writes the Terraform and may run `fmt`, `validate` and
+`plan`; **`apply` is always the developer's**. How the code is laid out:
+[devops agent](agents/devops.md), Patterns.
+
+### Install, once per machine
+
+- **Terraform 1.14** — any 1.14 patch release, not 1.15 or later: every root pins
+  `~> 1.14.0` and refuses another minor version. Ignore Terraform's "out of date"
+  notice.
+- **AWS CLI v2**, 2.32 or later (for `aws login`), signed in as in
+  [AWS tools for Claude](#aws-tools-for-claude): `aws login --profile menu-labs`.
+- **On Windows: Git Bash** (comes with Git for Windows). The scripts are bash.
+
+### Run the scripts from Git Bash — never from WSL
+
+On Windows, open a Git Bash terminal (in VS Code: the `+` dropdown → Git Bash), or call
+Git's own bash from PowerShell by its full path:
+
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" ./infra/scripts/terraform.sh dev plan
+```
+
+Do not type plain `bash` in PowerShell: it can start WSL's bash, which has its own home
+folder without `~/.aws`. The scripts notice and stop with "This is WSL's bash". Running a
+`.sh` file straight from PowerShell or Explorer only opens it in an editor.
+
+### The two scripts
+
+From the repository root:
+
+```bash
+./infra/scripts/bootstrap.sh <env>                    # once per environment: its state bucket
+./infra/scripts/terraform.sh <env> <command> [args…]  # every other run
+```
+
+For example `./infra/scripts/terraform.sh dev init`, then `… dev plan`, `… dev apply`.
+Both take `--profile <name>`; the default is `menu-labs`.
+
+Before Terraform starts, the scripts stop with a clear message if: this is WSL's bash;
+`terraform` or `aws` is missing; `infra/envs/<env>/` does not exist; or the profile cannot
+sign in, or signs in to an account other than the one in `infra/envs/<env>/terraform.tfvars`.
+They ignore any AWS profile or keys already set in the shell.
+
+**`bootstrap.sh`** creates the environment's state bucket the first time, then moves its
+own state into it. Run again, it changes nothing — `dev`'s bucket exists already, so a
+new developer skips it and starts with `terraform.sh dev init`.
+
+### Sign-in: each run gets keys for about 15 minutes
+
+Terraform's state backend cannot read an `aws login` session, so the scripts hand
+Terraform the session's short-term keys for that one run; they print when the keys
+expire. A run longer than that fails part way. When `aws login`'s own session ends, the
+scripts say the profile cannot sign in — run `aws login --profile menu-labs` again.
 
 ---
 

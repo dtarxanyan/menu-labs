@@ -1,7 +1,7 @@
 ---
 story: ML-0036
 started: 2026-12-25
-last_updated: 2026-12-25
+last_updated: 2026-12-29
 ---
 
 # Report: ML-0036 Terraform foundation — state, structure and the dev environment
@@ -17,8 +17,8 @@ last_updated: 2026-12-25
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
+| Implement | ✅ |
+| Review | ⏳ |
 | Test | — |
 | Document | — |
 
@@ -30,11 +30,11 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 |------|-------|:-----------:|:-------:|
 | 1 | Check versions and sign-in | ✅ | ✅ |
 | 2 | Keep Terraform's local files out of git | ✅ | ✅ |
-| 3 | Bootstrap root: the state bucket | ✅ | — |
-| 4 | The `dev` environment root | — | — |
-| 5 | The scripts | — | — |
-| 6 | Developer runs it on AWS | — | — |
-| 7 | How to run it, written down | — | — |
+| 3 | Bootstrap root: the state bucket | ✅ | ✅ |
+| 4 | The `dev` environment root | ✅ | ✅ |
+| 5 | The scripts | ✅ | ✅ |
+| 6 | Developer runs it on AWS | ✅ | ✅ |
+| 7 | How to run it, written down | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -98,19 +98,106 @@ Notes: (2026-12-25)
     finds only a comment.
 
 ### Step 4 — The `dev` environment root
-Notes:
+Notes: (2026-12-25)
+- **Files:** `infra/envs/dev/` — `versions.tf` and `providers.tf` the same as the
+  bootstrap's, `variables.tf` (the three shared values, no defaults), `backend.tf`
+  (bucket `menu-labs-dev-terraform-state-756917284381`, key `terraform.tfstate`,
+  eu-north-1, `use_lockfile = true`, `encrypt = true`), `.terraform.lock.hcl` (from
+  `init -backend=false`, identical to the bootstrap's). No resources.
+- **Checks:**
+  - AC4: `terraform fmt -check -recursive infra` and `terraform validate` pass.
+  - AC6: backend Region eu-north-1; provider Region from `terraform.tfvars`.
+  - A read-only `plan` on a scratch copy with local state (deleted afterwards): "No
+    changes", no prompt for a variable (so `terraform.tfvars` is read on its own), no
+    warning about undeclared variables (so `bootstrap.tfvars` is not), and the account
+    check passed.
+  - AC7: no secret pattern in the `.tf` files.
+  - AC1 (state in the bucket), AC2 (locking) and AC3 (clean plan after apply) need the
+    bucket, so they are checked in Step 6.
 
 ### Step 5 — The scripts
-Notes:
+Notes: (2026-12-25)
+- **Files:** `infra/scripts/common.sh` (sourced), `bootstrap.sh`, `terraform.sh`. Bash,
+  LF; `--profile` may come anywhere after the environment, `menu-labs` by default.
+- **`common.sh`:** the four checks in the planned order — WSL (`WSL_DISTRO_NAME` or
+  "microsoft" in `/proc/version`; Git Bash's says `MINGW64_NT`), `terraform` and `aws`
+  on PATH, `infra/envs/<env>/terraform.tfvars` exists (and the name is only lowercase
+  letters, digits and hyphens, so no path can be passed in), the profile signs in to the
+  account in that file. Then it clears any AWS profile or keys from the shell, exports
+  the profile's short-term keys, and prints the account and when the keys expire — never
+  the keys.
+- **Carriage returns:** the Windows `aws` ends its output with `\r`; without stripping it
+  the account check never matches. Stripped from every `aws` output and from `.tfvars`
+  reads.
+- **`bootstrap.sh`:** `head-bucket` decides the branch (404 → create; any other error,
+  e.g. 403 for a name another account holds, stops). Bucket there → `init -reconfigure`
+  with the backend settings, `apply`. No bucket → writes `local_state_override.tf`
+  (git-ignored by `*_override.tf`; removed on exit by a trap), `init`, `apply`, removes
+  it, `init -migrate-state -force-copy`, deletes the local state. If a run stops after
+  the bucket is created but before the move, the next run finds the bucket and a local
+  `terraform.tfstate`, and finishes the move first. `apply` asks for confirmation as
+  usual.
+- **`terraform.sh`:** checks, then `terraform -chdir=envs/<env> <args>`.
+- **Checks** (infrastructure testing is TBD in `devops.md`; run by hand, not a committed
+  test): `bash -n` on all three. Each check stopped with its own message and exit 1 — no
+  arguments (both scripts), no command, unknown argument, `--profile` with no name,
+  unknown environment `staging`, `../dev`, `WSL_DISTRO_NAME=Ubuntu`, `terraform` and
+  `aws` off PATH, profile `does-not-exist`, account mismatch (a temporary
+  `infra/envs/zz-account-mismatch/`, deleted afterwards). `terraform.sh dev validate`
+  passes, also with `AWS_PROFILE=does-not-exist` inherited and with `--profile` after
+  the command. `shellcheck` is not installed, so it was not run.
+- `bootstrap.sh` was not run: it creates the bucket — Step 6, the developer's.
+- The developer marks the three scripts executable on commit:
+  `git update-index --chmod=+x infra/scripts/*.sh`.
 
 ### Step 6 — Developer runs it on AWS
-Notes:
+Notes: (2026-12-27)
+- **The developer ran** (2026-12-27, reported "all good"): `bootstrap.sh dev`;
+  `terraform.sh dev init` and `apply`; `terraform.sh dev plan` and `bootstrap.sh dev`
+  again; the lock check.
+- **The lock check differs from the plan's wording:** an empty `plan` ends too fast to
+  overlap another, so terminal 1 held the lock with `terraform.sh dev console` (it holds
+  the state lock while open) and terminal 2 ran `terraform.sh dev plan`.
+- **Claude's read-only checks** (AWS CLI, profile `menu-labs`, 2026-12-27):
+  - AC1: the bucket holds `terraform.tfstate` (181 bytes — empty, serial 1) and
+    `bootstrap/terraform.tfstate` (serial 2; the bucket's 7 resources and the policy
+    document). No `*.tfstate*` and no `*_override.tf` under `infra/` outside
+    `.terraform/`; both `.terraform/terraform.tfstate` record the `s3` backend with no
+    keys in it. No `.tflock` left in the bucket.
+  - AC5: bucket `menu-labs-dev-terraform-state-756917284381`; tags `Project=menu-labs`,
+    `Environment=dev`, `ManagedBy=terraform`.
+  - AC6: bucket location eu-north-1.
+  - Settings as designed: versioning Enabled, AES256, all four public access blocks on,
+    `BucketOwnerEnforced`, the policy denying `s3:*` without TLS, lifecycle 90 days for
+    old versions and 7 for unfinished uploads.
+  - AC7: both state files searched for secret, password, private key, access key,
+    session token and key-ID patterns — none. The repository searched for AWS key IDs
+    and secret or session-token assignments — none.
+  - AC2 and AC3 rest on the developer's runs: Claude cannot see a lock refusal or a
+    `plan` result after the fact.
 
 ### Step 7 — How to run it, written down
-Notes:
+Notes: (2026-12-27) Docs only; no acceptance criterion, so no tests.
+- `.claude/local-development.md` gains a **Terraform** section after "AWS tools for
+  Claude": who runs what; what to install (Terraform 1.14 and not later, with the reason;
+  AWS CLI 2.32+ and `aws login`; Git Bash on Windows); running from Git Bash or Git's
+  bash by full path from PowerShell, never WSL, and that a `.sh` started from PowerShell
+  only opens in an editor (hit during Step 5); the two scripts, `--profile`, the checks
+  they make; that `dev`'s bucket exists so a new developer starts at `init`; the
+  15-minute keys.
+- Its opening line said nothing in the file is deployed; reworded to mention Terraform,
+  so the file does not contradict its new section.
 
 ## Deviations
-_None yet._ <!-- deviations from the plan, story, or (if any) parent spec -->
+- (2026-12-25, Step 5, `implement`) The plan's design says the scripts set `AWS_PROFILE`
+  after the checks. They export the profile's short-term keys instead
+  (`aws configure export-credentials`), because Step 1 found the S3 backend cannot read
+  an `aws login` session. This is the fallback the plan and `devops.md` already named;
+  the keys last about 15 minutes per run. The developer kept short-term keys over
+  long-term ones (2026-12-25).
+- (2026-12-27, Step 6, `implement`) The plan checks locking with two `plan`s at once.
+  An empty `plan` ends before a second can start, so the lock was held with
+  `terraform.sh dev console` instead, and a `plan` run against it. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
 _None yet._
