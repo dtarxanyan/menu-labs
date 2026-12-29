@@ -120,6 +120,10 @@ Still open: whether production is a separate AWS project.
 - **Tags on every resource:** `Project=menu-labs`, `Environment=<env>`,
   `ManagedBy=terraform`. Set once, in the provider's default tags, so no resource can
   miss them. Every resource belongs to exactly one environment — the state buckets too.
+- **Names inside the code** (2026-12-29, ML-0036): `snake_case` in Terraform and bash —
+  variables, resources, outputs, functions. The standard style for both, and the one the
+  provider's own names use; an exception to `camelCase` in `CLAUDE.md`. Names stay
+  descriptive.
 
 ---
 
@@ -150,6 +154,9 @@ Still open: whether production is a separate AWS project.
   the state nor the language. Set in `required_version` in each root's `versions.tf`.
 - **The AWS provider pinned to one exact version** in the same `versions.tf`, and
   `.terraform.lock.hcl` committed. A provider changes often and in ways that matter.
+- **Each lock file covers four platforms** (2026-12-29), so `init` changes it on no
+  machine. After a provider version changes, in each root:
+  `terraform providers lock -platform=windows_amd64 -platform=darwin_arm64 -platform=darwin_amd64 -platform=linux_amd64`.
 
 ---
 
@@ -174,7 +181,12 @@ Still open: how the Lambdas read their secrets.
 ---
 
 ### IAM
-_Pattern: TBD — ask the user._
+**S3 buckets — decided** (2026-12-29, ML-0036): every bucket has a policy that refuses any
+request without TLS, and blocks all public access. The state bucket in
+`infra/bootstrap/main.tf` is the example.
+
+**Roles and permissions** — _Pattern: TBD — ask the user._ Decided with the first role, in
+the API story (ML-0039).
 
 Key questions to resolve:
 - One role per component, or shared roles?
@@ -349,9 +361,14 @@ Key questions to resolve:
 ---
 
 ### Testing Infrastructure
-_Pattern: TBD — ask the user._
+**Decided** (2026-12-29, ML-0036). An infrastructure change passes when all four hold:
+1. `terraform fmt -check -recursive infra` and `terraform validate` pass.
+2. The developer has read the `plan` before the `apply`.
+3. After the `apply`, a second `plan` says "No changes".
+4. Claude has checked the real resources in AWS, read-only, against the story's acceptance
+   criteria, and written the result in the story's report.
 
-Key questions to resolve:
-- What counts as a passing infrastructure change — `validate`, `fmt`, a reviewed `plan`?
-- Is any policy-as-code check in play (tflint, checkov, conftest)?
-- How a change is verified after it is applied, given that Claude never applies.
+**No lint or policy-as-code tools** (tflint, checkov, conftest) for now.
+
+Still open: which of these the pipeline runs by itself — decided in the CI/CD story
+(ML-0041).

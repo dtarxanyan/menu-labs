@@ -18,8 +18,8 @@ last_updated: 2026-12-29
 | Phase | Status |
 |-------|--------|
 | Implement | ✅ |
-| Review | ⏳ |
-| Test | — |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -201,8 +201,8 @@ Notes: (2026-12-27) Docs only; no acceptance criterion, so no tests.
 - (2026-12-29, `review`) Changed after the steps were verified:
   - Step 3, `infra/bootstrap/main.tf`: the lifecycle rule also removes expired delete
     markers, which every run's lock file leaves behind. A read-only `plan` shows 0 to add,
-    1 to change in place, 0 to destroy. **Not applied yet** — the developer runs
-    `bootstrap.sh dev`.
+    1 to change in place, 0 to destroy. Applied by the developer the same
+    day; the next run says "No changes", and the rule is live on the bucket.
   - Step 5, `bootstrap.sh`: the first run's local state is named after its environment
     (`dev.tfstate`), and finishing an interrupted run points Terraform at that file first.
     Before, one environment's leftover state could be moved into another's bucket.
@@ -217,15 +217,21 @@ Notes: (2026-12-27) Docs only; no acceptance criterion, so no tests.
     interrupted-run path has not run against real AWS. <!-- deviations from the plan, story, or (if any) parent spec -->
 
 ## Open issues
-Found by `review` (2026-12-29); each waits for the developer's decision:
-- Naming inside Terraform and bash is not in `devops.md`: the code uses `snake_case`,
-  `CLAUDE.md` says `camelCase` unless the language forces otherwise.
-- Testing Infrastructure is TBD in `devops.md`; this story's checks were run by hand.
-- IAM is TBD in `devops.md`; the state bucket's policy (deny without TLS, grants nothing)
-  is the first policy written.
-- No roadmap item links ML-0036 to ML-0041.
-- `.terraform.lock.hcl` holds the full checksum for Windows only; which other platforms to
-  add.
+Found by `review` (2026-12-29), all decided by the developer; none is open:
+- ~~Naming inside Terraform and bash is not in `devops.md`~~ — decided 2026-12-29:
+  `snake_case`, recorded in `devops.md`, Naming & Tagging. No code changed.
+- ~~Testing Infrastructure is TBD in `devops.md`~~ — decided 2026-12-29: the four checks
+  this story used, recorded in `devops.md`, Testing Infrastructure. No code changed.
+- ~~IAM is TBD in `devops.md`; the state bucket's policy is the first policy written~~ —
+  decided 2026-12-29: the policy stays, and refusing non-TLS requests and blocking public
+  access is the rule for every bucket (`devops.md`, IAM). Roles stay open until ML-0039.
+  No code changed.
+- ~~No roadmap item links ML-0036 to ML-0041~~ — decided 2026-12-29: item 24, "Deploy to
+  `dev` on AWS", after QR codes; the AI foundation (item 13) and
+  the AI waiter (item 18) moved right after it.
+- ~~`.terraform.lock.hcl` holds the full checksum for Windows only~~ — decided 2026-12-29:
+  Windows, macOS (Apple and Intel) and Linux x86_64, added to both lock files with
+  `terraform providers lock` and recorded in `devops.md`, Versions.
 <!-- If a phase is blocked, it is marked 🚫 above and a "Blocked on: <what>" line sits
      here, so a later session resumes waiting on the human instead of re-attempting
      the work. -->
