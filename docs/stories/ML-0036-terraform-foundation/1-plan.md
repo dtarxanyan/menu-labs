@@ -2,13 +2,13 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN `/infra/` and the `dev` environment, WHEN `terraform init` runs, THEN the state is stored remotely in the AWS project, not on the developer's machine
-- [ ] AC2 — GIVEN one run holds the state, WHEN a second run starts on the same environment, THEN the second is refused until the first ends (locking)
-- [ ] AC3 — GIVEN the `dev` environment is applied, WHEN `terraform plan` runs again with no change, THEN it reports no changes
-- [ ] AC4 — GIVEN `/infra/`, WHEN `terraform fmt -check` and `terraform validate` run, THEN both pass
-- [ ] AC5 — GIVEN every resource this story creates, WHEN its name and tags are read, THEN they follow the Naming & Tagging pattern recorded in `devops.md`
-- [ ] AC6 — GIVEN every Regional resource this story creates, WHEN its Region is read, THEN it is eu-north-1
-- [ ] AC7 — GIVEN the repository and the Terraform state, WHEN they are searched, THEN no secret value is in either
+- [x] AC1 — GIVEN `/infra/` and the `dev` environment, WHEN `terraform init` runs, THEN the state is stored remotely in the AWS project, not on the developer's machine
+- [x] AC2 — GIVEN one run holds the state, WHEN a second run starts on the same environment, THEN the second is refused until the first ends (locking)
+- [x] AC3 — GIVEN the `dev` environment is applied, WHEN `terraform plan` runs again with no change, THEN it reports no changes
+- [x] AC4 — GIVEN `/infra/`, WHEN `terraform fmt -check` and `terraform validate` run, THEN both pass
+- [x] AC5 — GIVEN every resource this story creates, WHEN its name and tags are read, THEN they follow the Naming & Tagging pattern recorded in `devops.md`
+- [x] AC6 — GIVEN every Regional resource this story creates, WHEN its Region is read, THEN it is eu-north-1
+- [x] AC7 — GIVEN the repository and the Terraform state, WHEN they are searched, THEN no secret value is in either
 
 ## Design (LLD)
 

@@ -19,8 +19,8 @@ last_updated: 2026-12-29
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -174,7 +174,9 @@ Notes: (2026-12-27)
     session token and key-ID patterns — none. The repository searched for AWS key IDs
     and secret or session-token assignments — none.
   - AC2 and AC3 rest on the developer's runs: Claude cannot see a lock refusal or a
-    `plan` result after the fact.
+    `plan` result after the fact. In the test phase (2026-12-29) Claude saw both: a `plan`
+    refused with "Error acquiring the state lock" while `console` held it, and "No
+    changes" on both roots.
 
 ### Step 7 — How to run it, written down
 Notes: (2026-12-27) Docs only; no acceptance criterion, so no tests.
