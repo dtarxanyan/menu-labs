@@ -377,7 +377,7 @@ folder without `~/.aws`. The scripts notice and stop with "This is WSL's bash". 
 From the repository root:
 
 ```bash
-./infra/scripts/bootstrap.sh <env>                    # once per environment: its state bucket
+./infra/scripts/bootstrap.sh <env>                    # once per environment: state bucket, role
 ./infra/scripts/terraform.sh <env> <command> [args…]  # every other run
 ```
 
@@ -390,18 +390,46 @@ Before Terraform starts, the scripts stop with a clear message if: this is WSL's
 to an account other than the one in that file.
 They ignore any AWS profile or keys already set in the shell.
 
-**`bootstrap.sh`** creates the environment's state bucket the first time, then moves its
-own state into it. Run it again only after `infra/bootstrap/` or the environment's
+**`bootstrap.sh`** creates the environment's state bucket and Terraform role the first
+time, then moves its own state into the bucket. Run it again only after `infra/bootstrap/` or the environment's
 `bootstrap.tfvars` changes, to apply the change; otherwise it changes nothing. `dev`'s
-bucket exists already, so a new developer skips it and starts with
+bucket and role exist already, so a new developer skips it and starts with
 `terraform.sh dev init`.
 
-### Sign-in: each run gets keys for about 15 minutes
+### Sign-in: Terraform works as its own role
 
-Terraform's state backend cannot read an `aws login` session, so the scripts hand
-Terraform the session's short-term keys for that one run; they print when the keys
-expire. A run longer than that fails part way. When `aws login`'s own session ends, the
-scripts say the profile cannot sign in — run `aws login --profile menu-labs` again.
+You sign in with `aws login`; `terraform.sh` then switches to the environment's Terraform
+role, `menu-labs-<env>-terraform`, and prints "Working as role …" and when its keys expire.
+AWS refuses some work done with `aws login` keys directly, such as a certificate
+([devops agent](agents/devops.md), IAM).
+
+- **`terraform.sh`**: keys for **one hour**.
+- **`bootstrap.sh`**, which creates the role, uses your sign-in's own keys: about **15
+  minutes**.
+
+A run longer than that fails part way. When `aws login`'s own session ends, the scripts say
+the profile cannot sign in — run `aws login --profile menu-labs` again. On "Cannot switch to
+the Terraform role", read AWS's message just above it. If the environment has no role yet,
+run `bootstrap.sh <env>`.
+
+### An environment's domain
+
+The partner domain is `partner_domain` in `infra/envs/<env>/certificates.auto.tfvars`. DNS
+records are added by hand. `dev`'s are in place; for a new environment:
+
+1. `terraform.sh <env> apply` creates the certificate, then **stops with an error that names
+   the DNS record to add**. This is expected.
+2. Add that record at the domain's DNS. AWS issues the certificate, usually within minutes.
+3. `terraform.sh <env> apply` again creates the CloudFront distribution and prints its
+   address, `cdn_domain_name`.
+4. Add two `CNAME` records to that address: the partner domain and `*.<partner-domain>`.
+
+- **On Cloudflare every one of these records is "DNS only"** (grey cloud). Proxied,
+  restaurant addresses fail to open.
+- **Never delete the record from step 2.** AWS renews the certificate through it.
+- **Terraform refuses to destroy or replace the distribution** (`prevent_destroy` in
+  `infra/cdn/main.tf`). Its address would change, and the two records in step 4 would point
+  at nothing.
 
 ---
 

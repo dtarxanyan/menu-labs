@@ -69,8 +69,8 @@ the ADRs — if that is what is missing, stop and run `/architecture` instead.
   uses with its own values. Not a NestJS module.
 - **Only modules written here.** No modules from the public Terraform registry.
 - Beside them: `infra/envs/<env>/` uses them (Environment Separation),
-  `infra/bootstrap/` creates each environment's state bucket (State & Locking),
-  `infra/scripts/` holds the scripts (Signing in & Running Terraform).
+  `infra/bootstrap/` creates each environment's state bucket (State & Locking) and
+  Terraform role (IAM), `infra/scripts/` holds the scripts (Signing in & Running Terraform).
 
 ---
 
@@ -82,7 +82,8 @@ the ADRs — if that is what is missing, stop and run `/architecture` instead.
   folder it sets**, named after it, all committed, never a secret in any:
   - `terraform.tfvars` — what every folder shares: environment, Region, account ID;
   - `<folder>.auto.tfvars` — the settings of one infra folder, e.g. `lambda.auto.tfvars`;
-  - `bootstrap.tfvars` — the state bucket's settings; the bootstrap script passes it.
+  - `bootstrap.tfvars` — the settings of the state bucket and the Terraform role; the
+    bootstrap script passes it.
 - **A setting has no default in the code.** Its value lives only in the config file, so
   every setting of an environment is read in one place.
 - A new environment is a new folder; the existing ones are not touched.
@@ -102,10 +103,11 @@ Still open: whether production is a separate AWS project.
 - **Locking with Terraform's built-in S3 lock file** (`use_lockfile = true`). No DynamoDB
   table.
 - In each bucket: `terraform.tfstate` for the environment, `bootstrap/terraform.tfstate`
-  for the bucket itself.
+  for the bucket itself and the Terraform role.
 - **Each bucket is created by `infra/bootstrap/`**, run once per environment with
-  `infra/scripts/bootstrap.sh <env>`: it creates that environment's bucket with local
-  state, then moves its own state into that bucket. A new environment runs it first.
+  `infra/scripts/bootstrap.sh <env>`: it creates that environment's bucket and Terraform
+  role (IAM) with local state, then moves its own state into that bucket. A new environment
+  runs it first.
 - **The developer runs `apply`**, from their own machine. Claude never does. Whether the
   pipeline ever applies is decided in the CI/CD story (ML-0041).
 
@@ -143,12 +145,13 @@ Still open: whether production is a separate AWS project.
   as arguments.
 - **Everyday runs go through `infra/scripts/terraform.sh <env> <command>`** — for example
   `./infra/scripts/terraform.sh dev plan`. It makes the same profile and WSL checks, then
-  runs Terraform in `infra/envs/<env>/`. The one-off bucket setup per environment goes
-  through `infra/scripts/bootstrap.sh <env>`.
-- **The scripts hand Terraform the profile's short-term keys** (`aws configure
-  export-credentials`), on every run. Checked in ML-0036: the pinned AWS provider reads an
-  `aws login` session, Terraform 1.14's S3 backend does not. The keys last about 15
-  minutes, so a longer run fails part way.
+  runs Terraform in `infra/envs/<env>/`. The one-off setup of an environment's bucket and
+  Terraform role goes through `infra/scripts/bootstrap.sh <env>`.
+- **The scripts give Terraform short-term keys on every run**, never a profile. Checked in
+  ML-0036: the pinned AWS provider reads an `aws login` session, Terraform 1.14's S3
+  backend does not. `terraform.sh` uses the Terraform role's keys (IAM), valid for one hour;
+  `bootstrap.sh` the profile's own (`aws configure export-credentials`), about 15 minutes.
+  A longer run fails part way.
 
 **Versions** (2026-12-25, ML-0036):
 - **Terraform `~> 1.14.0`** — any 1.14 patch release; patches fix bugs and change neither
@@ -186,8 +189,20 @@ Still open: how the Lambdas read their secrets.
 request without TLS, and blocks all public access. The state bucket in
 `infra/bootstrap/main.tf` is the example.
 
-**Roles and permissions** — _Pattern: TBD — ask the user._ Decided with the first role, in
-the API story (ML-0039).
+**The Terraform role — decided** (2026-12-29, ML-0037):
+- **One role per environment, `menu-labs-<env>-terraform`**, created by `infra/bootstrap/`.
+  `terraform.sh` switches to it before every run; `bootstrap.sh`, which creates it, does not.
+- **Why:** with `aws login` keys AWS refuses to create a certificate, or a CloudFront
+  distribution that uses one. AWS does not document this; it was found in ML-0037.
+- **Only the project's full-access team members can use it.** The one role it trusts is a
+  setting in `bootstrap.tfvars`.
+- **Full admin rights** (`AdministratorAccess`): Terraform creates every kind of resource,
+  and the people it trusts already have the same rights.
+- Its session carries the person's sign-in ID, not their name, so AWS's log can be traced
+  to who ran Terraform. A session lasts one hour.
+
+**Other roles and permissions** — _Pattern: TBD — ask the user._ Decided with the first
+role of an app, in the API story (ML-0039).
 
 Key questions to resolve:
 - One role per component, or shared roles?
@@ -207,6 +222,21 @@ Key questions to resolve:
   passes on (origin access control); the Next servers sign their own calls to the API.
 - **The database is guarded by its credentials**, which only the API's Lambda holds.
   It is on Neon, outside AWS.
+
+---
+
+### Domains & Certificates
+**Decided** (2026-12-29, ML-0037):
+- **DNS records are added by hand**, by whoever owns the domain's DNS — never by
+  Terraform. No DNS token is needed or kept. Terraform prints the exact records to add.
+- **Records point at names, not IP addresses:** a `CNAME` to the CloudFront
+  distribution's own address, for the partner domain and for `*.<partner-domain>`. On
+  Cloudflare each record is "DNS only", never proxied.
+- **One AWS certificate per partner domain**, covering it and `*.<partner-domain>`, proven
+  by a DNS record that stays in place for good: AWS renews the certificate through it.
+- **us-east-1 only where CloudFront requires it** — its certificate. The Region is a
+  setting in the environment's config file, set on the resource itself with `region`; no
+  second provider. Everything else is in the project's Region.
 
 ---
 

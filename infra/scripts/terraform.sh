@@ -30,6 +30,7 @@ done
 [ ${#terraform_args[@]} -gt 0 ] || fail "No Terraform command given. $usage"
 
 run_checks "$environment" "$profile"
+switch_to_terraform_role "$environment"
 
 # terraform.tfvars in the environment's folder is read without being named.
 cd "$infra_dir"

@@ -30,8 +30,10 @@ the source instead.
 | --- | --- | --- |
 | Cloud | AWS, Region eu-north-1 (fixed by the AWS project). The database is outside AWS, on Neon | [PRD](../product/PRD.md), [CLAUDE.md](../../CLAUDE.md), [ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md) |
 | Provisioning | Terraform, in `/infra/` at the repo root | [CLAUDE.md](../../CLAUDE.md), [overview §2](overview.md) |
-| Environments | `dev` only for now, in `infra/envs/dev/`; built, with no application on it yet (ML-0036) | [devops agent](../../.claude/agents/devops.md), Environment Separation |
+| Environments | `dev` only for now, in `infra/envs/dev/`; its domain, certificate and CloudFront distribution are built, with no application behind them yet (ML-0036, ML-0037) | [devops agent](../../.claude/agents/devops.md), Environment Separation |
 | Terraform state | One S3 bucket per environment, locked with Terraform's own lock file; `dev`'s is built (ML-0036) | [devops agent](../../.claude/agents/devops.md), State & Locking |
+| Domain — `dev` | Partner domain `menulabs.codart.am`, restaurants at `<slug>.menulabs.codart.am`. One AWS certificate and one CloudFront distribution serve them all; DNS is on Cloudflare, its records added by hand. Built; shows CloudFront's own error page until the first app (ML-0037) | [devops agent](../../.claude/agents/devops.md), Domains & Certificates |
+| Terraform's access | One role per environment that Terraform works as; `dev`'s is built (ML-0037) | [devops agent](../../.claude/agents/devops.md), IAM |
 | CI/CD | GitHub Actions, deploying to AWS | [CLAUDE.md](../../CLAUDE.md) |
 | Build orchestration | Nx workspace over `code/`; the pipeline builds through it | [ADR-0009](adr/ADR-0009-monorepo-nx.md) |
 | Cost posture | Until the first partners: $0 a month now, $10–20 later, AI tokens aside; each part upgraded when needed, along the paths the ADRs name | [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) |
@@ -138,13 +140,16 @@ hard to reverse, an ADR — before any Terraform is written against it.
 **Domains and certificates** — the largest addition
 ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md))
 
-- How a partner domain and a restaurant domain are attached: DNS records, ownership
-  proof, and who does it (manual today — partners are seeded by hand). Each partner domain
-  needs a wildcard record `*.<partner-domain>` and a wildcard certificate for its
-  restaurants' subdomains; automating that is done before the first deploy
-  ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
-- How certificates are issued and renewed per custom domain, and what the limits are on
-  how many a single CloudFront distribution can carry.
+- ~~How a partner domain is attached, its ownership proven and its certificate issued and
+  renewed~~ — by hand, decided 2026-12-29 (ML-0037): the
+  [devops agent](../../.claude/agents/devops.md), Domains & Certificates; the steps in
+  [local-development](../../.claude/local-development.md), Terraform.
+- Automating that for more partners.
+  [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) asks for it before the first deploy.
+- How a restaurant's own domain is attached: DNS records, ownership proof, certificate,
+  and who does it.
+- How many domains a single CloudFront distribution can carry. It takes one certificate,
+  so a second partner's domain needs an answer first.
 - Whether the domain lookup is served by the API or resolved at the edge, and how it is
   cached and invalidated.
 - What a restaurant's subdomain serves once the restaurant adds its own domain — keep
@@ -189,7 +194,8 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - Caching the domain lookup. ADR-0012 asks for it; it is not built yet (ML-0004) — one
   partner, a lookup on a unique index. Needed, and its invalidation decided, before the
   first deploy.
-- Custom domains and TLS certificates for the apps and the API.
+- ~~Custom domains and TLS certificates for the apps and the API~~ — every app and the API
+  share the one distribution and its certificate (ML-0037).
 
 **Data**
 
@@ -199,6 +205,10 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Observability**
 
+- CloudFront's access logs and AWS WAF are off (ML-0037, 2026-12-29). Decide both before
+  the first partner: where logs go and how long they are kept, since they hold visitors'
+  IP addresses; and WAF, from about $5 a month, which
+  [ADR-0035](adr/ADR-0035-lowest-cost-hosting-on-lambda.md) names for rate limits.
 - Logging, metrics, tracing, and alerting — still an open question in the
   [HLD §6](overview.md), including where AI metering is captured.
 

@@ -83,6 +83,37 @@ $signed_in_account"
     "$aws_account_id" "$profile" "${AWS_CREDENTIAL_EXPIRATION:-unknown}"
 }
 
+# Replaces the sign-in keys with the Terraform role's. Some services refuse the sign-in keys
+# when they need an encryption key on the caller's behalf (devops.md, IAM). The session
+# carries the person's sign-in ID, so the audit log can still be traced to who ran Terraform.
+switch_to_terraform_role() {
+  local environment="$1"
+  local role_arn="arn:aws:iam::$aws_account_id:role/menu-labs-$environment-terraform"
+
+  local signed_in_arn
+  signed_in_arn="$(aws sts get-caller-identity --query Arn --output text | tr -d '\r')" ||
+    fail "Could not read who is signed in."
+
+  # Errors go straight to the screen: mixed into the output, a mere warning would be read as
+  # the keys.
+  local role_keys
+  role_keys="$(aws sts assume-role --role-arn "$role_arn" \
+    --role-session-name "${signed_in_arn##*/}" \
+    --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken,Expiration]' \
+    --output text | tr -d '\r')" ||
+    fail "Cannot switch to the Terraform role; the reason is above. If this environment has none yet, run: ./infra/scripts/bootstrap.sh $environment"
+
+  read -r AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN \
+    AWS_CREDENTIAL_EXPIRATION <<<"$role_keys"
+  # The last of the four is empty if any is missing.
+  [ -n "$AWS_CREDENTIAL_EXPIRATION" ] ||
+    fail "Switching to the Terraform role returned incomplete keys. Run the command again."
+  export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_CREDENTIAL_EXPIRATION
+
+  printf 'Working as role %s. Keys valid until %s.\n' \
+    "${role_arn##*/}" "$AWS_CREDENTIAL_EXPIRATION"
+}
+
 # In this order: each check needs the one before it to have passed.
 run_checks() {
   local environment="$1" profile="$2"

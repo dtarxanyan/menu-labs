@@ -25,3 +25,8 @@ variable "state_incomplete_upload_retention_days" {
   description = "Days an unfinished upload to the state bucket is kept before it is deleted."
   type        = number
 }
+
+variable "terraform_role_trusted_role" {
+  description = "The only role that may become the Terraform role: its path and name."
+  type        = string
+}

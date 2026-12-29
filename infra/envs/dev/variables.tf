@@ -1,4 +1,4 @@
-# No defaults: the values live in terraform.tfvars beside this file, so the environment's
+# No defaults: the values live in the .tfvars files beside this one, so the environment's
 # settings are read in one place.
 
 variable "environment" {
@@ -13,5 +13,30 @@ variable "aws_region" {
 
 variable "aws_account_id" {
   description = "The only account Terraform may change."
+  type        = string
+}
+
+variable "partner_domain" {
+  description = "The partner's domain; its restaurants live one level below it."
+  type        = string
+}
+
+variable "certificate_region" {
+  description = "The Region the certificate is created in, which may differ from the project's."
+  type        = string
+}
+
+variable "cdn_price_class" {
+  description = "Which of the CDN's locations serve the site; fewer cost less."
+  type        = string
+}
+
+variable "cdn_minimum_tls_version" {
+  description = "The oldest TLS policy a visitor's browser may use."
+  type        = string
+}
+
+variable "cdn_placeholder_origin_domain" {
+  description = "Where requests go before any app is behind the domain. It must never exist."
   type        = string
 }

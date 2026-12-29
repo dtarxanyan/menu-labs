@@ -112,3 +112,32 @@ resource "aws_s3_bucket_lifecycle_configuration" "terraform_state" {
   # Expiring old versions has no meaning until versioning is on.
   depends_on = [aws_s3_bucket_versioning.terraform_state]
 }
+
+# Terraform works as this role, not with the developer's own sign-in keys: some services
+# refuse those when they need an encryption key on the caller's behalf (ML-0037). Created
+# here because it has to exist before the environment's first run.
+data "aws_iam_policy_document" "terraform_role_trust" {
+  statement {
+    sid     = "AllowFullAccessTeamMembers"
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${var.aws_account_id}:role/${var.terraform_role_trusted_role}"]
+    }
+  }
+}
+
+resource "aws_iam_role" "terraform" {
+  name               = "menu-labs-${var.environment}-terraform"
+  description        = "Terraform works as this role in the ${var.environment} environment."
+  assume_role_policy = data.aws_iam_policy_document.terraform_role_trust.json
+}
+
+# Full rights, because Terraform creates every kind of resource, roles included. No more
+# than the people the role trusts already have.
+resource "aws_iam_role_policy_attachment" "terraform_administrator" {
+  role       = aws_iam_role.terraform.name
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Creates one environment's state bucket. Run once per environment, before anything else
-# in it, and again to apply a change to infra/bootstrap/ or to its settings.
+# Creates one environment's state bucket and its Terraform role. Run once per environment,
+# before anything else in it, and again to apply a change to infra/bootstrap/ or to its
+# settings.
 #
 #   ./infra/scripts/bootstrap.sh <env> [--profile <name>]
 set -euo pipefail
