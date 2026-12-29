@@ -144,10 +144,11 @@ hard to reverse, an ADR — before any Terraform is written against it.
   renewed~~ — by hand, decided 2026-12-29 (ML-0037): the
   [devops agent](../../.claude/agents/devops.md), Domains & Certificates; the steps in
   [local-development](../../.claude/local-development.md), Terraform.
-- Automating that for more partners.
-  [ADR-0016](adr/ADR-0016-restaurant-subdomains.md) asks for it before the first deploy.
+- Automating that — before the second partner joins
+  ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 - How a restaurant's own domain is attached: DNS records, ownership proof, certificate,
-  and who does it.
+  and who does it — before the first restaurant asks for one
+  ([ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 - How many domains a single CloudFront distribution can carry. It takes one certificate,
   so a second partner's domain needs an answer first.
 - Whether the domain lookup is served by the API or resolved at the edge, and how it is

@@ -10,14 +10,14 @@
 
 ## Design (LLD)
 
-Follows [`devops.md`](../../../.claude/agents/devops.md): Module Structure, Environment
+Follows [`devops.md`](../../../../.claude/agents/devops.md): Module Structure, Environment
 Separation, Naming & Tagging, Domains & Certificates, Testing Infrastructure.
 
 **Decided by the developer (2026-12-29):**
 - The three DNS records are added in Cloudflare **by hand**; Terraform prints them.
 - Before the apps exist the site shows **nothing of ours** — CloudFront's own error page.
 - CloudFront's access logs and AWS WAF stay **off**; recorded as open in
-  [infrastructure.md](../../architecture/infrastructure.md) §3.
+  [infrastructure.md](../../../architecture/infrastructure.md) §3.
 - The certificate's Region is a **setting in a `.tfvars` file**, not written in the code.
 
 **Components:**
@@ -132,10 +132,10 @@ so it could not serve `demo.menulabs.codart.am`.
 ### Step 5 — Written down
 - Scope: docs
 - What:
-  - [infrastructure.md](../../architecture/infrastructure.md): what now exists (the
+  - [infrastructure.md](../../../architecture/infrastructure.md): what now exists (the
     certificate, the distribution, the domain), and which "Domains and certificates"
     questions this answers.
-  - [`.claude/local-development.md`](../../../.claude/local-development.md), Terraform: the
+  - [`.claude/local-development.md`](../../../../.claude/local-development.md), Terraform: the
     four-step flow for a domain, and that the validation record must never be deleted; the
     Terraform role, and how long its keys last (added 2026-12-29).
 - Verify: the developer reads both.

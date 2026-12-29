@@ -156,5 +156,7 @@ from day one. Every upgrade below can be made later without touching application
 - CPU architecture (ARM64 or x86_64), container image or zip package, memory and timeout
   per Lambda.
 - Where database migrations and the seed run from, and as which role.
-- Domains and certificates per partner domain on CloudFront — carried from
-  [infrastructure](../infrastructure.md).
+- ~~Domains and certificates per partner domain on CloudFront~~ — settled for one partner on
+  2026-12-29 (ML-0037): the [devops agent](../../../.claude/agents/devops.md), Domains &
+  Certificates. How one distribution carries a second partner's domain is open in
+  [infrastructure](../infrastructure.md) §3.

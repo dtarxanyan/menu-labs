@@ -1,6 +1,6 @@
 # Architecture Overview (High-Level Design)
 
-**Status:** draft v0.3 · **Owner:** architect · **Last updated:** 2026-12-22
+**Status:** draft v0.3 · **Owner:** architect · **Last updated:** 2026-12-29
 
 This is the system-level High-Level Design (HLD) for the AI-native restaurant
 platform. It maps the components, how they talk, where partner data lives, and how
@@ -339,9 +339,10 @@ before it drives code:
   pays a platform fee, or the platform bills restaurants and pays the partner a
   commission ([ADR-0010](adr/ADR-0010-partner-as-tenant.md)). The PRD's per-restaurant
   subscription no longer matches either.
-- **Domain ownership proof and certificate issuance** per partner and per restaurant
-  domain, and automating each partner's wildcard DNS record and certificate — before the
-  first deploy ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
+- **A restaurant's own domain** — ownership proof and certificate, before the first
+  restaurant asks for one; and **automating each partner's** wildcard DNS record and
+  certificate, before the second partner joins. By hand until then (ML-0037)
+  ([ADR-0012](adr/ADR-0012-domains-and-context-resolution.md),
   [ADR-0016](adr/ADR-0016-restaurant-subdomains.md)).
 - What a restaurant's subdomain does once the restaurant adds its own domain.
 - The reserved-name list for restaurant slugs, which are subdomain labels of the

@@ -131,9 +131,10 @@ for the same reason — the guest has no token when the QR code is scanned.
   ([ADR-0004](ADR-0004-ai-pipeline-serverless.md),
   [ADR-0005](ADR-0005-realtime-cdc-websocket.md)). Unresolved, and it blocks both paths.
 - ~~Whether a partner may have more than one domain.~~ Settled in ML-0003: a partner may have several ([data model](../data-model.md)).
-- How domain ownership is proved and how certificates are issued and renewed — the whole
-  mechanism is undecided and belongs with the [infrastructure](../infrastructure.md) open
-  questions.
+- ~~How domain ownership is proved and how certificates are issued and renewed~~ — settled for a partner's domain on 2026-12-29 (ML-0037):
+  by hand, as the [devops agent](../../../.claude/agents/devops.md), Domains & Certificates,
+  describes. Still open for a restaurant's own domain
+  ([infrastructure](../infrastructure.md) §3).
 - What the partner path does after a restaurant adds its own domain: keep serving, or
   redirect permanently.
 - The reserved-name list for restaurant slugs, and where it is enforced.

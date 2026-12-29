@@ -6,6 +6,10 @@
 - **Revised:** 2026-11-01, by the developer — the API reads the address from a header every
   caller sends, and is reached only over the internal network. Same day, with SPEC-0001:
   no proxy locally — a browser app reaches the API on its own host at the API's port.
+- **Revised:** 2026-12-29, by the developer, with ML-0037 — domains stay set up by hand for
+  the first deploy, as there is one partner. Automating a partner's DNS and certificate comes
+  before the second partner joins; a restaurant's own domain, before the first restaurant
+  asks for one.
 
 > **Amended by [ADR-0035](ADR-0035-lowest-cost-hosting-on-lambda.md)** (accepted).
 > There is no internal network: the API's Lambda address is on the internet and accepts
@@ -120,8 +124,9 @@ domain and the slug, so a restaurant works on every domain its partner has.
 **DNS and certificates:** each partner domain gets one wildcard DNS record
 (`*.<partner-domain>`) and one wildcard certificate, set up by hand when the partner is
 added, like the domain itself. They cover every restaurant, present and future, so
-nothing is created per restaurant. Automating this, and the work a restaurant's own
-domain needs, is done **before the first deploy**, not now.
+nothing is created per restaurant. Automating this is done **before the second partner
+joins**; the work a restaurant's own domain needs, **before the first restaurant asks for
+one**.
 
 **Locally**, restaurants are `<slug>.menulabs.localhost`. Browsers resolve any
 `*.localhost` name on their own, which is all the addresses need: server apps reach the
@@ -215,6 +220,6 @@ Possible, but not needed: the wildcard already covers every subdomain.
   `www.`).
 - Restaurants' own domains: how the domain lookup records the owning restaurant, how the
   restaurant proves it owns the domain and points it at the platform, and how its
-  certificate is issued — before the first deploy.
-- Automating the partner's wildcard DNS record and certificate — before the first deploy
-  ([infrastructure](../infrastructure.md)).
+  certificate is issued — before the first restaurant asks for one.
+- Automating the partner's wildcard DNS record and certificate — before the second partner
+  joins ([infrastructure](../infrastructure.md)).

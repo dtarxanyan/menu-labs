@@ -17,7 +17,7 @@ every later story adds its origins to.
 - **Partner domain:** `menulabs.codart.am` — MenuLabs, the one partner today.
 - **Restaurants:** `<slug>.menulabs.codart.am` — the demo at `demo.menulabs.codart.am`,
   its admin at `demo.menulabs.codart.am/admin`
-  ([ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md)).
+  ([ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md)).
 - **DNS stays on Cloudflare**, where the developer's `codart.am` zone is (2026-12-25).
   Two records point at CloudFront: `menulabs.codart.am` and `*.menulabs.codart.am`.
 - **One AWS certificate** covers `menulabs.codart.am` and `*.menulabs.codart.am`,
@@ -38,9 +38,9 @@ tested on CloudFront's default address — that is why this story comes before t
 ## References
 - Depends on: ML-0036 — Terraform foundation
 - Related: ML-0039, ML-0040 — add their origins to this distribution
-- Architecture: [ADR-0016](../../architecture/adr/ADR-0016-restaurant-subdomains.md) — every restaurant on its own subdomain
-- Architecture: [ADR-0035](../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md) — CloudFront the one entry point
-- Architecture: [infrastructure.md](../../architecture/infrastructure.md) §3 — Domains and certificates
+- Architecture: [ADR-0016](../../../architecture/adr/ADR-0016-restaurant-subdomains.md) — every restaurant on its own subdomain
+- Architecture: [ADR-0035](../../../architecture/adr/ADR-0035-lowest-cost-hosting-on-lambda.md) — CloudFront the one entry point
+- Architecture: [infrastructure.md](../../../architecture/infrastructure.md) §3 — Domains and certificates
 
 ## Notes
 
@@ -60,4 +60,4 @@ tested on CloudFront's default address — that is why this story comes before t
 
 ### Out of scope
 - Attaching more partner domains or a restaurant's own domain, and automating it —
-  there is one partner, seeded by hand ([infrastructure.md](../../architecture/infrastructure.md) §3).
+  there is one partner, seeded by hand ([infrastructure.md](../../../architecture/infrastructure.md) §3).

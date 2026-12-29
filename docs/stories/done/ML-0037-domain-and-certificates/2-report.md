@@ -20,7 +20,7 @@ last_updated: 2026-12-29
 | Implement | ✅ |
 | Review | ✅ |
 | Test | ✅ |
-| Document | ⏳ |
+| Document | ✅ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -113,12 +113,12 @@ Notes: (2026-12-29)
 
 ### Step 5 — Written down
 Notes: (2026-12-29)
-- [infrastructure.md](../../architecture/infrastructure.md): what is built for `dev` (§1),
+- [infrastructure.md](../../../architecture/infrastructure.md): what is built for `dev` (§1),
   the answered domain questions struck through, and what stays open: automating more
   partners, a restaurant's own domain, a second partner's certificate (§3).
-- [local-development.md](../../../.claude/local-development.md), Terraform: the Terraform
+- [local-development.md](../../../../.claude/local-development.md), Terraform: the Terraform
   role and its keys, the four-step flow for a domain.
-- [devops.md](../../../.claude/agents/devops.md): `infra/bootstrap/` also creates the role.
+- [devops.md](../../../../.claude/agents/devops.md): `infra/bootstrap/` also creates the role.
 - The four-step flow has not been run from start to finish: `dev`'s certificate was
   requested before the Terraform role existed.
 
@@ -144,6 +144,9 @@ Notes: (2026-12-29)
     `distribution_id` removed; the comment on not waiting corrected.
   - Step 5, docs: `bootstrap.sh` also creates the role; the session carries a sign-in ID, not
     a name; the cause under Open issues made exact.
+- **Document phase (2026-12-29)**, agreed with the developer: ADR-0016 asked for automated
+  domains, and for restaurants' own, before the first deploy; its timing is revised. The
+  comment in `cdn.auto.tfvars` (Step 3) now names the right later story.
 
 ## Open issues
 _None open._ Solved, kept for the record:
