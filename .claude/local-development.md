@@ -385,8 +385,8 @@ For example `./infra/scripts/terraform.sh dev init`, then `… dev plan`, `… d
 Both take `--profile <name>`; the default is `menu-labs`.
 
 Before Terraform starts, the scripts stop with a clear message if: this is WSL's bash;
-`terraform` or `aws` is missing; `infra/envs/<env>/` does not exist; or the profile cannot
-sign in, or signs in to an account other than the one in `infra/envs/<env>/terraform.tfvars`.
+`terraform` or `aws` is missing; `infra/envs/<env>/` does not exist, or its
+`terraform.tfvars` names another environment; or the profile cannot sign in, or signs in to an account other than the one in `infra/envs/<env>/terraform.tfvars`.
 They ignore any AWS profile or keys already set in the shell.
 
 **`bootstrap.sh`** creates the environment's state bucket the first time, then moves its

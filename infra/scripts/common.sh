@@ -35,7 +35,9 @@ read_tfvars_value() {
     "$tfvars_file" | tr -d '\r' | head -n 1
 }
 
-# Sets environment_dir, aws_account_id and aws_region for the environment named.
+# Sets environment_dir, aws_account_id and aws_region for the environment named. The
+# bootstrap names the bucket after the folder and Terraform after the `environment` value;
+# if they differ, each would work on a different bucket.
 check_environment_exists() {
   local environment="$1"
   case "$environment" in
@@ -47,6 +49,10 @@ check_environment_exists() {
 
   aws_account_id="$(read_tfvars_value "$environment_dir/terraform.tfvars" aws_account_id)"
   aws_region="$(read_tfvars_value "$environment_dir/terraform.tfvars" aws_region)"
+  local environment_value
+  environment_value="$(read_tfvars_value "$environment_dir/terraform.tfvars" environment)"
+  [ "$environment_value" = "$environment" ] ||
+    fail "infra/envs/$environment/terraform.tfvars says environment = \"$environment_value\"; it must match the folder name."
   [ -n "$aws_account_id" ] || fail "infra/envs/$environment/terraform.tfvars has no aws_account_id."
   [ -n "$aws_region" ] || fail "infra/envs/$environment/terraform.tfvars has no aws_region."
 }
@@ -59,10 +65,12 @@ sign_in() {
   unset AWS_PROFILE AWS_DEFAULT_PROFILE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY \
     AWS_SESSION_TOKEN AWS_CREDENTIAL_EXPIRATION
 
+  # The error is shown, so an ended session and a network failure do not look the same.
   local signed_in_account
   signed_in_account="$(aws sts get-caller-identity --profile "$profile" \
-    --query Account --output text 2>/dev/null | tr -d '\r')" ||
-    fail "Profile '$profile' cannot sign in. Sign in with: aws login --profile $profile"
+    --query Account --output text 2>&1 | tr -d '\r')" ||
+    fail "Profile '$profile' cannot sign in. If the session ended, sign in with: aws login --profile $profile
+$signed_in_account"
   [ "$signed_in_account" = "$aws_account_id" ] ||
     fail "Profile '$profile' signs in to account $signed_in_account, but infra/envs/$environment/ belongs to account $aws_account_id."
 

@@ -140,9 +140,10 @@ Still open: whether production is a separate AWS project.
   `./infra/scripts/terraform.sh dev plan`. It makes the same profile and WSL checks, then
   runs Terraform in `infra/envs/<env>/`. The one-off bucket setup per environment goes
   through `infra/scripts/bootstrap.sh <env>`.
-- Whether the pinned Terraform and provider versions read an `aws login` session is
-  checked in ML-0036. If not, the scripts fall back to `aws configure
-  export-credentials`.
+- **The scripts hand Terraform the profile's short-term keys** (`aws configure
+  export-credentials`), on every run. Checked in ML-0036: the pinned AWS provider reads an
+  `aws login` session, Terraform 1.14's S3 backend does not. The keys last about 15
+  minutes, so a longer run fails part way.
 
 **Versions** (2026-12-25, ML-0036):
 - **Terraform `~> 1.14.0`** — any 1.14 patch release; patches fix bugs and change neither

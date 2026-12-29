@@ -29,6 +29,9 @@ run_checks "$environment" "$profile"
 state_bucket="menu-labs-$environment-terraform-state-$aws_account_id"
 # The name ends in _override.tf, so git ignores it if a run is cut short.
 local_state_override="local_state_override.tf"
+# Named after the environment, so a state left by one environment's unfinished run is
+# never moved into another environment's bucket.
+local_state_file="$environment.tfstate"
 var_files=(
   -var-file="../envs/$environment/terraform.tfvars"
   -var-file="../envs/$environment/bootstrap.tfvars"
@@ -53,14 +56,29 @@ state_bucket_exists() {
   esac
 }
 
+# Points Terraform at this environment's local state file. The move below copies from
+# whatever Terraform last used, so it is always set here first, never assumed.
+use_local_state() {
+  printf 'terraform {\n  backend "local" {\n    path = "%s"\n  }\n}\n' "$local_state_file" \
+    >"$local_state_override"
+  terraform init -input=false -reconfigure
+}
+
+move_local_state_into_bucket() {
+  rm -f "$local_state_override"
+  terraform init -input=false -migrate-state -force-copy "${backend_config[@]}"
+  rm -f "$local_state_file" "$local_state_file.backup"
+}
+
 cd "$infra_dir/bootstrap"
+trap 'rm -f "$local_state_override"' EXIT
 
 if state_bucket_exists; then
-  if [ -f terraform.tfstate ]; then
+  if [ -f "$local_state_file" ]; then
     # An earlier run created the bucket but stopped before moving its own state into it.
-    echo "Finishing an earlier run: moving the local state into $state_bucket."
-    terraform init -input=false -migrate-state -force-copy "${backend_config[@]}"
-    rm -f terraform.tfstate terraform.tfstate.backup
+    echo "Finishing an earlier run: moving $local_state_file into $state_bucket."
+    use_local_state
+    move_local_state_into_bucket
   else
     terraform init -input=false -reconfigure "${backend_config[@]}"
   fi
@@ -68,12 +86,8 @@ if state_bucket_exists; then
 else
   # The bucket that will hold the state does not exist yet, so this one run keeps its
   # state locally, then moves it into the bucket it has just created.
-  trap 'rm -f "$local_state_override"' EXIT
-  printf 'terraform {\n  backend "local" {}\n}\n' >"$local_state_override"
-  terraform init -input=false -reconfigure
+  use_local_state
   terraform apply "${var_files[@]}"
-  rm -f "$local_state_override"
-  terraform init -input=false -migrate-state -force-copy "${backend_config[@]}"
-  rm -f terraform.tfstate terraform.tfstate.backup
+  move_local_state_into_bucket
   echo "State bucket $state_bucket created; its own state is now in it."
 fi

@@ -98,6 +98,12 @@ resource "aws_s3_bucket_lifecycle_configuration" "terraform_state" {
       noncurrent_days = var.state_noncurrent_version_retention_days
     }
 
+    # Every run creates and deletes a lock file, and each delete leaves a marker that
+    # outlives the old version it hides.
+    expiration {
+      expired_object_delete_marker = true
+    }
+
     abort_incomplete_multipart_upload {
       days_after_initiation = var.state_incomplete_upload_retention_days
     }
