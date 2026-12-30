@@ -2,13 +2,13 @@
 
 ## Acceptance criteria
 
-- [ ] AC1 — GIVEN the Neon project, WHEN its Postgres version is read, THEN it is 18
-- [ ] AC2 — GIVEN an empty database, WHEN the migrations run, THEN every one applies without error
-- [ ] AC3 — GIVEN the database, WHEN the role `menulabs_app` is read, THEN it can log in and is neither superuser nor `BYPASSRLS`
-- [ ] AC4 — GIVEN a connection as `menulabs_app` with no partner set, WHEN a partner-owned table is read, THEN it returns no rows (Row-Level Security holds)
-- [ ] AC5 — GIVEN the seed has run, WHEN the partners and restaurants are read, THEN MenuLabs is on `menulabs.codart.am` and the demo restaurant is on `demo`
-- [ ] AC6 — GIVEN the secret for the API in `dev`, WHEN it is read, THEN it holds the application's connection string — Neon's pooled one, as `menulabs_app`
-- [ ] AC7 — GIVEN the repository and the Terraform state, WHEN they are searched, THEN no database password or connection string is in either
+- [x] AC1 — GIVEN the Neon project, WHEN its Postgres version is read, THEN it is 18
+- [x] AC2 — GIVEN an empty database, WHEN the migrations run, THEN every one applies without error
+- [x] AC3 — GIVEN the database, WHEN the role `menulabs_app` is read, THEN it can log in and is neither superuser nor `BYPASSRLS`
+- [x] AC4 — GIVEN a connection as `menulabs_app` with no partner set, WHEN a partner-owned table is read, THEN it returns no rows (Row-Level Security holds)
+- [x] AC5 — GIVEN the seed has run, WHEN the partners and restaurants are read, THEN MenuLabs is on `menulabs.codart.am` and the demo restaurant is on `demo`
+- [x] AC6 — GIVEN the secret for the API in `dev`, WHEN it is read, THEN it holds the application's connection string — Neon's pooled one, as `menulabs_app`
+- [x] AC7 — GIVEN the repository and the Terraform state, WHEN they are searched, THEN no database password or connection string is in either
 
 ## Design (LLD)
 

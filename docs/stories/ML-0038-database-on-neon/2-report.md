@@ -19,8 +19,8 @@ last_updated: 2026-12-30
 |-------|--------|
 | Implement | ✅ |
 | Review | ✅ |
-| Test | ⏳ |
-| Document | — |
+| Test | ✅ |
+| Document | ⏳ |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
 
@@ -136,6 +136,11 @@ Notes: (2026-12-30)
   this needs one `prisma migrate reset`. Files: `seed.ts`, `seed.spec.ts` (one test
   rewritten, one new), `local-development.md`. Checked: lint, typecheck, the 25 integration
   tests that use the seed, and the real seed run on a throwaway database.
+  In the test phase the developer ran it on `dev`: the same six rows with the same ids, the
+  email and password as set.
+- **Test — the integration suite ran through a temporary Jest config** against throwaway
+  `postgres:18` containers in WSL, as in step 1: 741 tests in 74 files passed, and 363 unit
+  tests. `yarn nx integration-test backend` itself was not run on this machine.
 - **Step 3 — the command runs in the Ubuntu (WSL) terminal**, not Git Bash: on this machine
   Docker is only there. One line is added before it, which removes Windows line endings from
   `env.dev`.
