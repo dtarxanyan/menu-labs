@@ -40,3 +40,8 @@ variable "cdn_placeholder_origin_domain" {
   description = "Where requests go before any app is behind the domain. It must never exist."
   type        = string
 }
+
+variable "secrets_recovery_window_days" {
+  description = "How many days a deleted secret can still be brought back."
+  type        = number
+}

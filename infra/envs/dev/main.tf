@@ -17,3 +17,10 @@ module "cdn" {
   minimum_tls_version       = var.cdn_minimum_tls_version
   placeholder_origin_domain = var.cdn_placeholder_origin_domain
 }
+
+module "secrets" {
+  source = "../../secrets"
+
+  environment          = var.environment
+  recovery_window_days = var.secrets_recovery_window_days
+}

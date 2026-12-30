@@ -28,8 +28,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
-| 1 | The seed reads its settings | ✅ | — |
-| 2 | The secret, in Terraform | — | — |
+| 1 | The seed reads its settings | ✅ | ✅ |
+| 2 | The secret, in Terraform | ✅ | — |
 | 3 | Developer creates the Neon project and `menulabs_app` | — | — |
 | 4 | Developer runs the migrations and the seed | — | — |
 | 5 | Developer creates the secret and fills it | — | — |
@@ -62,7 +62,14 @@ Notes: (2026-12-30)
 - Each developer adds the three settings to their own `code/backend/.env`.
 
 ### Step 2 — The secret, in Terraform
-Notes:
+Notes: (2026-12-30)
+- **Files:** `infra/secrets/` (new: `versions.tf`, `variables.tf`, `main.tf`); in
+  `infra/envs/dev/`: `main.tf`, `variables.tf`, `secrets.auto.tfvars` (new).
+- It creates `menu-labs/dev/backend`, empty. Terraform has no resource for the value, so
+  the value cannot reach git or the state (AC7).
+- **Checks:** `fmt -check` and `validate` pass. A read-only `plan` on `dev`: 1 to add, 0 to
+  change, 0 to destroy — the secret, in eu-north-1, with the three tags and no value.
+- Nothing is created in AWS yet; the developer applies it in step 5.
 
 ### Step 3 — Developer creates the Neon project and `menulabs_app`
 Notes:
