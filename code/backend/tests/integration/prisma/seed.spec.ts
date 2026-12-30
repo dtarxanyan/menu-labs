@@ -1,14 +1,13 @@
-import { scryptSync, timingSafeEqual } from 'node:crypto';
-import {
-  demoOwnerEmail,
-  demoOwnerPassword,
-  seedDatabase,
-} from '../../../prisma/seed';
+import { randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
+import { seedDatabase } from '../../../prisma/seed';
+import { seedSettingNames, seedSettings } from '../../../prisma/seed-settings';
+import { verifyPassword } from '../../../src/auth/password';
 import { createOwnerPrisma } from '../../support/owner-prisma';
 import { removeTestPartner } from '../../support/test-data';
 
 describe('the seed', () => {
   const owner = createOwnerPrisma();
+  const { demoOwnerEmail, demoOwnerPassword } = seedSettings();
 
   afterAll(async () => {
     const menuLabs = await owner.domain.findUnique({
@@ -315,5 +314,74 @@ describe('the seed', () => {
     await expect(
       owner.guest.findUniqueOrThrow({ where: { id: guest.id } }),
     ).resolves.toMatchObject({ currentSpotId: null });
+  });
+});
+
+describe("the seed's settings", () => {
+  const owner = createOwnerPrisma();
+  const settingsOfTheRun = seedSettingNames.map(
+    (name) => [name, process.env[name]] as const,
+  );
+
+  afterEach(() => {
+    for (const [name, value] of settingsOfTheRun) {
+      process.env[name] = value;
+    }
+  });
+
+  afterAll(async () => {
+    await owner.$disconnect();
+  });
+
+  // AC5 (ML-0038) — each environment has its own domain and its own demo owner
+  it('puts MenuLabs on the domain, and Demo in the hands of the owner, that the settings name', async () => {
+    const partnerDomain = `seed-${randomUUID()}.example`;
+    const demoOwnerEmail = `owner@${partnerDomain}`;
+    process.env.SEED_PARTNER_DOMAIN = partnerDomain;
+    process.env.SEED_DEMO_OWNER_EMAIL = demoOwnerEmail;
+    process.env.SEED_DEMO_OWNER_PASSWORD = 'another-password';
+
+    try {
+      await seedDatabase(owner);
+
+      const { partner } = await owner.domain.findUniqueOrThrow({
+        where: { hostname: partnerDomain },
+        select: {
+          partner: {
+            select: { name: true, restaurants: { select: { slug: true } } },
+          },
+        },
+      });
+      expect(partner).toEqual({
+        name: 'MenuLabs',
+        restaurants: [{ slug: 'demo' }],
+      });
+      const { passwordHash } = await owner.identity.findUniqueOrThrow({
+        where: { email: demoOwnerEmail },
+      });
+      await expect(
+        verifyPassword('another-password', passwordHash ?? ''),
+      ).resolves.toBe(true);
+    } finally {
+      const created = await owner.domain.findUnique({
+        where: { hostname: partnerDomain },
+      });
+      if (created) {
+        await removeTestPartner(owner, created.partnerId);
+      }
+    }
+  });
+
+  // AC5 (ML-0038) — an empty value counts as missing, as for the API's settings
+  it('stops by name when settings are missing, with nothing written', async () => {
+    const partnersBefore = await owner.partner.count();
+    delete process.env.SEED_PARTNER_DOMAIN;
+    process.env.SEED_DEMO_OWNER_PASSWORD = '';
+
+    await expect(seedDatabase(owner)).rejects.toThrow(
+      'Missing required settings: SEED_PARTNER_DOMAIN, SEED_DEMO_OWNER_PASSWORD',
+    );
+
+    await expect(owner.partner.count()).resolves.toBe(partnersBefore);
   });
 });

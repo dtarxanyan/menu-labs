@@ -19,12 +19,13 @@ import {
   type DemoNames,
 } from './demo-menus';
 import { demoAreas, demoSpots } from './demo-spots';
+import { seedSettings, type SeedSettings } from './seed-settings';
 
 // What must exist before any address can resolve (ML-0003): the MenuLabs partner, its
-// local domain, and Demo Restaurant in a company of its own, decided by the developer so
-// the guest menu has a restaurant before sign-up exists. Partners are created by hand
-// (ADR-0010), so this runs as the owner, never as the API's role.
-const menuLabsHostname = 'menulabs.localhost';
+// domain, and Demo Restaurant in a company of its own, decided by the developer so the
+// guest menu has a restaurant before sign-up exists. Partners are created by hand
+// (ADR-0010), so this runs as the owner, never as the API's role. The domain and Demo's
+// owner come from settings (`seed-settings.ts`).
 
 // Time for the transaction that writes Demo's menus anew: a few dozen inserts, more than
 // the default five seconds on a slow machine.
@@ -36,11 +37,6 @@ const demoPhotosFolder = join(__dirname, 'demo-photos');
 // Demo's images take fixed ids after its menus' (`demo-menus.ts`), so a run gives each the
 // same id again.
 const firstDemoImageSerial = 301;
-
-// Someone to sign in as on a developer's machine (ML-0011 planning). Known on purpose and
-// local only: the seed never runs on AWS.
-export const demoOwnerEmail = 'owner@demo.localhost';
-export const demoOwnerPassword = 'demo-owner-password';
 
 /**
  * Safe to run again: each row is looked up by a unique key before it is created — except
@@ -54,9 +50,12 @@ export async function seedDatabase(
     storageConfiguration((name) => process.env[name]),
   ),
 ): Promise<void> {
+  // First, so a missing setting stops the seed before anything is written.
+  const settings = seedSettings();
+
   // A partner has no unique column of its own; its domain is what identifies it.
   const menuLabsDomain = await prisma.domain.findUnique({
-    where: { hostname: menuLabsHostname },
+    where: { hostname: settings.partnerDomain },
     select: { partnerId: true },
   });
   const menuLabsPartnerId =
@@ -65,7 +64,7 @@ export async function seedDatabase(
       await prisma.partner.create({
         data: {
           name: 'MenuLabs',
-          domains: { create: { hostname: menuLabsHostname } },
+          domains: { create: { hostname: settings.partnerDomain } },
         },
         select: { id: true },
       })
@@ -116,6 +115,7 @@ export async function seedDatabase(
     prisma,
     menuLabsPartnerId,
     demoCompanyId,
+    settings,
   );
   await seedDemoMenus(
     prisma,
@@ -333,6 +333,7 @@ async function seedDemoOwner(
   prisma: PrismaClient,
   partnerId: string,
   companyId: string,
+  { demoOwnerEmail, demoOwnerPassword }: SeedSettings,
 ): Promise<string> {
   const identityId =
     (

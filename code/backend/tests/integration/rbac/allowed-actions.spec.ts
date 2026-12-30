@@ -2,11 +2,8 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import {
-  demoOwnerEmail,
-  demoOwnerPassword,
-  seedDatabase,
-} from '../../../prisma/seed';
+import { seedDatabase } from '../../../prisma/seed';
+import { seedSettings } from '../../../prisma/seed-settings';
 import { AppModule } from '../../../src/app/app.module';
 import { hashPassword } from '../../../src/auth/password';
 import { accessTokenCookieName } from '../../../src/auth/session-cookies';
@@ -109,6 +106,7 @@ describe('GET /api/rbac/allowed-actions, on the real application', () => {
 
   // AC3
   it("lists every action the Owner's policies allow, by Nest-derived name", async () => {
+    const { demoOwnerEmail, demoOwnerPassword } = seedSettings();
     const accessToken = await accessTokenOf(
       demoOwnerEmail,
       demoOwnerPassword,

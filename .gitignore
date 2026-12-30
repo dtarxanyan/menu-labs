@@ -43,6 +43,10 @@ next-env.d.ts
 **/.env
 **/.env.*
 !**/.env.example
+# The developer's own file per AWS environment: every secret of it (ADR-0025, ML-0038).
+**/env.dev
+**/env.stage
+**/env.prod
 
 # Prisma client — generated from code/backend/prisma/schema.prisma by `prisma generate`
 code/backend/src/generated/

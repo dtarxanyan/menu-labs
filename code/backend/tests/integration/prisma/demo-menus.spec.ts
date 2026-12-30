@@ -6,12 +6,8 @@ import {
   demoDishes,
   demoMenus,
 } from '../../../prisma/demo-menus';
-import {
-  demoOwnerEmail,
-  demoOwnerPassword,
-  demoPhotoFileId,
-  seedDatabase,
-} from '../../../prisma/seed';
+import { demoPhotoFileId, seedDatabase } from '../../../prisma/seed';
+import { seedSettings } from '../../../prisma/seed-settings';
 import { AppModule } from '../../../src/app/app.module';
 import { accessTokenCookieName } from '../../../src/auth/session-cookies';
 import { Clock } from '../../../src/common/clock';
@@ -69,6 +65,7 @@ describe("Demo's menus from the seed, read through the API", () => {
         .compile(),
     );
     await seedDatabase(owner);
+    const { demoOwnerEmail, demoOwnerPassword } = seedSettings();
     accessToken = await accessTokenAt(app, {
       partnerHost,
       restaurantAddress: demoAddress,

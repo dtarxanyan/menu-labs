@@ -6,6 +6,7 @@ import {
   PostgreSqlContainer,
   StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
+import { seedSettingNames } from '../../prisma/seed-settings';
 import { requiredSettings } from '../../src/config/configuration';
 
 const backendRoot = join(__dirname, '..', '..');
@@ -73,8 +74,9 @@ export async function startTestDatabase(): Promise<void> {
   const address = `${container.getHost()}:${container.getPort()}/${databaseName}`;
   process.env.MIGRATION_DATABASE_URL = `postgresql://${ownerUser}:${ownerPassword}@${address}`;
   process.env.DATABASE_URL = `postgresql://${appUser}:${appPassword}@${address}`;
-  // Every other API setting comes from the example file; the database's are set above.
-  for (const name of requiredSettings) {
+  // Every other setting of the API, and the seed's, comes from the example file; the
+  // database's are set above.
+  for (const name of [...requiredSettings, ...seedSettingNames]) {
     if (name !== 'DATABASE_URL') {
       process.env[name] = setting(name);
     }

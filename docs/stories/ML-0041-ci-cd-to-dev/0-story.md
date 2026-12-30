@@ -32,6 +32,10 @@ to AWS **without long-lived keys** stored in GitHub (agreed in the split, 2026-1
 
 ## Notes
 
+### Decided already
+- **The demo is skipped in production**, once that environment exists (developer,
+  2026-12-30, planning ML-0038). On `dev` the seed creates it.
+
 ### Decisions this story needs, and that nobody has made yet
 1. **CI/CD Pipeline** — stages, what blocks a deploy, which branch deploys to `dev`
    (`devops.md`, TBD).
