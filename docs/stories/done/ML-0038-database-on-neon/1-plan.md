@@ -12,7 +12,7 @@
 
 ## Design (LLD)
 
-Follows [`devops.md`](../../../.claude/agents/devops.md): Module Structure, Environment
+Follows [`devops.md`](../../../../.claude/agents/devops.md): Module Structure, Environment
 Separation, Naming & Tagging, Secrets & Configuration, Testing Infrastructure.
 
 **Decided by the developer (2026-12-30):**
@@ -47,7 +47,7 @@ stops before writing anything, with "Missing required settings: …":
 The tests read `.env.example`, so they keep today's values.
 
 **`code/backend/env.dev`** — the developer's own file, never in git
-([ADR-0025](../../architecture/adr/ADR-0025-secrets-out-of-git.md)). **Git does not ignore
+([ADR-0025](../../../architecture/adr/ADR-0025-secrets-out-of-git.md)). **Git does not ignore
 it today**: the rule covers only names starting with `.env`. Step 1 fixes that first. It
 holds:
 - `PGHOST` — Neon's direct host; `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` — the owner
@@ -150,13 +150,13 @@ Manager, empty; Terraform never sees its value.
 ### Step 6 — Written down
 - Scope: docs
 - What:
-  - [`local-development.md`](../../../.claude/local-development.md): the three seed
+  - [`local-development.md`](../../../../.claude/local-development.md): the three seed
     settings, `env.dev`, and the commands of steps 3 and 4 for a new environment; "the seed
     never runs on AWS" goes.
-  - [`devops.md`](../../../.claude/agents/devops.md), Secrets & Configuration, and
-    [infrastructure.md](../../architecture/infrastructure.md): what now exists, and the
+  - [`devops.md`](../../../../.claude/agents/devops.md), Secrets & Configuration, and
+    [infrastructure.md](../../../architecture/infrastructure.md): what now exists, and the
     open questions this answers.
-  - [ADR-0036](../../architecture/adr/ADR-0036-database-on-neon-free-plan.md): its three
+  - [ADR-0036](../../../architecture/adr/ADR-0036-database-on-neon-free-plan.md): its three
     open questions, answered.
 - Verify: the developer reads them.
 - AC: —

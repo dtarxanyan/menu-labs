@@ -155,7 +155,10 @@ from day one. Every upgrade below can be made later without touching application
   ECS injects them; there is no ECS now).
 - CPU architecture (ARM64 or x86_64), container image or zip package, memory and timeout
   per Lambda.
-- Where database migrations and the seed run from, and as which role.
+- ~~Where database migrations and the seed run from, and as which role~~ — for `dev`, from
+  the developer's machine, as the Neon project's owner (2026-12-30, ML-0038):
+  [local-development](../../../.claude/local-development.md), An AWS environment's database.
+  Running them from the pipeline is decided in the CI/CD story (ML-0041).
 - ~~Domains and certificates per partner domain on CloudFront~~ — settled for one partner on
   2026-12-29 (ML-0037): the [devops agent](../../../.claude/agents/devops.md), Domains &
   Certificates. How one distribution carries a second partner's domain is open in

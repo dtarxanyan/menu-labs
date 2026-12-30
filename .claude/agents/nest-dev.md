@@ -520,15 +520,18 @@ backstop, **not** a license to skip app-layer scoping — the request must set
 `latest` tag is Prisma 8's release candidate, which no longer reads `schema.prisma`.
 
 **Files:** `code/backend/prisma.config.ts`; `code/backend/prisma/schema.prisma`,
-`prisma/migrations/`, `prisma/seed.ts`.
+`prisma/migrations/`, `prisma/seed.ts`, `prisma/seed-settings.ts`.
 
 **The seed** (`prisma/seed.ts`) holds only what the platform needs before anything can be
 resolved — partners, their domains, and rows a developer decided on (Demo Restaurant). It
 runs as the owner, through Prisma, with **`tsx`** (`yarn workspace backend prisma db seed`):
 Node 24 runs TypeScript itself, but not the generated client, whose imports name `.js`
-files that are `.ts` on disk. It is safe to run again — every row is found by a unique
-key before it is created. **Except Demo's menus** (developer's decision, 2026-11-17,
-ML-0016): categories and dishes have no unique key, and Demo is for showing, so every
+files that are `.ts` on disk. The partner's domain and the demo owner's email and password
+come from settings (`prisma/seed-settings.ts`), never from the code. It is safe to run
+again — MenuLabs, its domain, Demo's company and restaurant, its Owner and the Owner's role
+are **upserted on fixed ids**, in one transaction, so other settings change those rows and
+add none (developer's decision, 2026-12-30, ML-0038). **Demo's menus are different**
+(developer's decision, 2026-11-17, ML-0016): Demo is for showing, so every
 run removes everything of Demo's menu — hand edits and its history included — and writes
 `prisma/demo-menus.ts` again with fixed ids, in one transaction; the rest of the database
 is left alone. Its photos (ML-0017) go on the images disk first, outside the transaction,

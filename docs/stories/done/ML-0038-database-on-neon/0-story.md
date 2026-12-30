@@ -11,13 +11,13 @@ created: 2026-12-25
 **Scope:** infra
 
 ## What to build
-The `dev` database, as [ADR-0036](../../architecture/adr/ADR-0036-database-on-neon-free-plan.md)
+The `dev` database, as [ADR-0036](../../../architecture/adr/ADR-0036-database-on-neon-free-plan.md)
 decided: a Neon project on the free plan, Postgres 18, with every migration applied,
 the application role `menulabs_app`, and the seed — MenuLabs on `menulabs.codart.am`
 and the demo restaurant — so the API in ML-0039 has data to serve.
 
 The connection strings go into AWS Secrets Manager, where the API will read them
-([ADR-0025](../../architecture/adr/ADR-0025-secrets-out-of-git.md)).
+([ADR-0025](../../../architecture/adr/ADR-0025-secrets-out-of-git.md)).
 
 ## Acceptance criteria
 - [ ] AC1 — GIVEN the Neon project, WHEN its Postgres version is read, THEN it is 18
@@ -31,11 +31,11 @@ The connection strings go into AWS Secrets Manager, where the API will read them
 ## References
 - Depends on: ML-0036 — Terraform foundation
 - Related: ML-0039 — the API that connects to it
-- Architecture: [ADR-0036](../../architecture/adr/ADR-0036-database-on-neon-free-plan.md) — Neon free plan, Postgres 18
-- Architecture: [ADR-0008](../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md) — Row-Level Security backstop
-- Architecture: [ADR-0025](../../architecture/adr/ADR-0025-secrets-out-of-git.md) — secrets out of git
-- Architecture: [infrastructure.md](../../architecture/infrastructure.md) §3 — Environments, Runtime, Data
-- Local setup: [`local-development.md`](../../../.claude/local-development.md) — Postgres, `menulabs_app`
+- Architecture: [ADR-0036](../../../architecture/adr/ADR-0036-database-on-neon-free-plan.md) — Neon free plan, Postgres 18
+- Architecture: [ADR-0008](../../../architecture/adr/ADR-0008-postgres-rls-tenant-backstop.md) — Row-Level Security backstop
+- Architecture: [ADR-0025](../../../architecture/adr/ADR-0025-secrets-out-of-git.md) — secrets out of git
+- Architecture: [infrastructure.md](../../../architecture/infrastructure.md) §3 — Environments, Runtime, Data
+- Local setup: [`local-development.md`](../../../../.claude/local-development.md) — Postgres, `menulabs_app`
 
 ## Notes
 
@@ -57,6 +57,6 @@ The connection strings go into AWS Secrets Manager, where the API will read them
 ### Rules that already apply
 - Postgres 18, the same major as local Compose.
 - The application connects only as `menulabs_app`, through the pooled connection
-  ([ADR-0036](../../architecture/adr/ADR-0036-database-on-neon-free-plan.md)).
+  ([ADR-0036](../../../architecture/adr/ADR-0036-database-on-neon-free-plan.md)).
 - Terraform never holds a secret's value; the developer puts it into Secrets Manager
-  ([`devops.md`](../../../.claude/agents/devops.md), Secrets & Configuration).
+  ([`devops.md`](../../../../.claude/agents/devops.md), Secrets & Configuration).
