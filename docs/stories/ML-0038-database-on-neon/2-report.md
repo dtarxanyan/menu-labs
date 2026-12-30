@@ -29,10 +29,10 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | Step | Title | Implemented | Verified |
 |------|-------|:-----------:|:-------:|
 | 1 | The seed reads its settings | ✅ | ✅ |
-| 2 | The secret, in Terraform | ✅ | — |
-| 3 | Developer creates the Neon project and `menulabs_app` | — | — |
-| 4 | Developer runs the migrations and the seed | — | — |
-| 5 | Developer creates the secret and fills it | — | — |
+| 2 | The secret, in Terraform | ✅ | ✅ |
+| 3 | Developer creates the Neon project and `menulabs_app` | ✅ | ✅ |
+| 4 | Developer runs the migrations and the seed | ✅ | ✅ |
+| 5 | Developer creates the secret and fills it | ✅ | — |
 | 6 | Written down | — | — |
 
 _Implemented = Claude completed code generation for this step._
@@ -72,13 +72,48 @@ Notes: (2026-12-30)
 - Nothing is created in AWS yet; the developer applies it in step 5.
 
 ### Step 3 — Developer creates the Neon project and `menulabs_app`
-Notes:
+Notes: (2026-12-30) Claude's test before the developer runs it, on a throwaway Postgres 18
+with TLS and an owner with Neon-like rights (not a superuser; `CREATEROLE`, `BYPASSRLS`):
+- The command creates `menulabs_app`: can log in, not superuser, no `BYPASSRLS`. It logs in
+  over TLS with channel binding. Run a second time, it stops with "role already exists".
+- With an env file saved with Windows line endings the command fails in WSL: it cannot find
+  the host. Git Bash is not affected.
+- **Step 4's commands too, with the same owner:** all 18 migrations apply, the seed runs,
+  and `partners` and `restaurants` return one row each to the owner and none to
+  `menulabs_app`. A second `migrate deploy` hung once until stopped after 40 seconds; three
+  more runs finished in 8–9 seconds with "No pending migrations". Cause not found.
+
+Done by the developer on Neon (2026-12-30), then checked by Claude with read-only queries:
+- Postgres 18.7, in Frankfurt (AC1).
+- `menulabs_app` signs in through the pooled address; it is not superuser, has no
+  `BYPASSRLS`, and can create neither databases nor roles (AC3).
+- The owner has `BYPASSRLS`. The database is still empty.
+- `env.dev` holds every setting. The Cloudflare token is active, the account ID and hash
+  belong together, and flexible variants are on.
 
 ### Step 4 — Developer runs the migrations and the seed
-Notes:
+Notes: (2026-12-30) Run by the developer in PowerShell, then checked by Claude with
+read-only queries:
+- All 18 migrations applied, none unfinished (AC2).
+- MenuLabs is on `menulabs.codart.am`; its restaurant is `demo`, published, with 3 menus, 9
+  categories, 30 dishes, 2 areas and 10 tables (AC5).
+- Signed in as `menulabs_app` with no partner set, `partners`, `restaurants`, `menus`,
+  `dishes` and the other scoped tables return no rows; the owner sees them all (AC4).
+- All 38 photos are served by Cloudflare Images.
+- The first seed took a few minutes: it uploads the photos one at a time.
 
 ### Step 5 — Developer creates the secret and fills it
-Notes:
+Notes: (2026-12-30) Applied and filled by the developer, then checked by Claude:
+- `menu-labs/dev/backend` exists in eu-north-1 with its three tags and holds one current
+  value. Claude did not read the value; the developer entered it as `DATABASE_URL`, the
+  pooled address as `menulabs_app` (AC6).
+- A `plan` after the `apply`, and another after the value was put in, says "No changes".
+- The Neon host is in no file of the repository and nowhere in its history, and no file
+  holds a Neon or Cloudflare credential (AC7). The Terraform state is still to be searched
+  by the developer.
+- **The `menulabs_app` password of `dev` was pasted into the Claude chat.** Claude advised
+  changing it; the developer chose to keep it, because `dev` holds only test data. It must
+  not be used in any other environment.
 
 ### Step 6 — Written down
 Notes:
@@ -87,7 +122,14 @@ Notes:
 - **Step 1 — the settings are read in a file of their own**, `prisma/seed-settings.ts`, not
   in `seed.ts`: the tests' global setup needs their names, and loading `seed.ts` there
   would load the generated database client.
+- **Step 3 — the command runs in the Ubuntu (WSL) terminal**, not Git Bash: on this machine
+  Docker is only there. One line is added before it, which removes Windows line endings from
+  `env.dev`.
+- **Step 4 — the commands ran in PowerShell**, at the developer's request, not Git Bash. The
+  same two Prisma commands; only the loading of `env.dev` differs.
+- **Step 3 — the database on `dev` is `neondb`**, Neon's default, not `menulabs`: Neon did not
+  ask for a name when the project was made, and the developer chose to keep it
+  (2026-12-30). Nothing in the code or the migrations depends on the name.
 
 ## Open issues
-- **Step 3's command needs Docker, which is not on this machine's Windows side**, only in
-  WSL. To settle before step 3 where the command is run.
+None.
