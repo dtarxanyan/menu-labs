@@ -27,6 +27,18 @@ import { seedSettings, type SeedSettings } from './seed-settings';
 // (ADR-0010), so this runs as the owner, never as the API's role. The domain and Demo's
 // owner come from settings (`seed-settings.ts`).
 
+// Fixed, so a run with other settings changes these rows and never adds a second MenuLabs
+// or a second owner of Demo (developer's decision, ML-0038). They are the ids `dev` was
+// first seeded with, so it needed no reset.
+const seededIds = {
+  partner: '01a2c704-5db3-7e51-8bb3-3ba2914b6bfa',
+  domain: '01a2c704-5dfc-7b9f-ade9-c80a6dda6acb',
+  company: '01a2c704-5f6f-76e2-9642-1d6aee9b0cd4',
+  restaurant: '01a2c704-5fb7-7915-9244-3f825fbbd7be',
+  demoOwner: '01a2c704-61f2-7a51-b4d8-e261fb4963d4',
+  demoOwnerAssignment: '01a2c704-62d0-7bec-a48c-d3291d60a410',
+} as const;
+
 // Time for the transaction that writes Demo's menus anew: a few dozen inserts, more than
 // the default five seconds on a slow machine.
 const demoMenusTransactionTimeoutMilliseconds = 30_000;
@@ -39,8 +51,8 @@ const demoPhotosFolder = join(__dirname, 'demo-photos');
 const firstDemoImageSerial = 301;
 
 /**
- * Safe to run again: each row is looked up by a unique key before it is created — except
- * Demo's menus, which are written anew on every run (below).
+ * Safe to run again: each row is written by its fixed id — except Demo's menus, which are
+ * written anew on every run (below).
  */
 export async function seedDatabase(
   prisma: PrismaClient,
@@ -53,76 +65,86 @@ export async function seedDatabase(
   // First, so a missing setting stops the seed before anything is written.
   const settings = seedSettings();
 
-  // A partner has no unique column of its own; its domain is what identifies it.
-  const menuLabsDomain = await prisma.domain.findUnique({
-    where: { hostname: settings.partnerDomain },
-    select: { partnerId: true },
-  });
-  const menuLabsPartnerId =
-    menuLabsDomain?.partnerId ??
-    (
-      await prisma.partner.create({
-        data: {
-          name: 'MenuLabs',
-          domains: { create: { hostname: settings.partnerDomain } },
-        },
-        select: { id: true },
-      })
-    ).id;
+  await seedMenuLabsAndDemo(prisma, settings);
+  await seedDemoMenus(prisma, imagesDiskOf(storage));
+}
 
-  // A company has no unique column of its own; Demo Restaurant is what identifies its
-  // company, so both are created together, the company named after it (ADR-0018).
-  const demoRestaurant = await prisma.restaurant.findUnique({
-    where: {
-      partnerId_slug: { partnerId: menuLabsPartnerId, slug: 'demo' },
-    },
-    select: { companyId: true },
-  });
-  const demoCompanyId =
-    demoRestaurant?.companyId ??
-    (
-      await prisma.company.create({
-        data: {
-          partnerId: menuLabsPartnerId,
-          name: 'Demo Restaurant',
-          // The restaurant takes its partner from the company, through their link.
-          restaurants: {
-            create: {
-              name: 'Demo Restaurant',
-              slug: 'demo',
-              timeZone: 'Asia/Yerevan',
-              currency: 'AMD',
-              language: 'hy',
-              published: true,
-            },
-          },
-        },
-        select: { id: true },
-      })
-    ).id;
-
-  // Published on every run, not only when created: the migration that added the flag
-  // left every restaurant unpublished, Demo included (SPEC-0002, FR1).
-  await prisma.restaurant.update({
-    where: {
-      partnerId_slug: { partnerId: menuLabsPartnerId, slug: 'demo' },
-    },
-    data: { published: true },
+/**
+ * MenuLabs on its domain, and Demo Restaurant in a company of its own, named after it, with
+ * its Owner at company level — the same as sign-up makes (ADR-0018). One transaction, so a
+ * setting the database refuses leaves nothing half-made.
+ */
+async function seedMenuLabsAndDemo(
+  prisma: PrismaClient,
+  { partnerDomain, demoOwnerEmail, demoOwnerPassword }: SeedSettings,
+): Promise<void> {
+  const ownedByMenuLabs = { partnerId: seededIds.partner };
+  const passwordHash = await hashPassword(demoOwnerPassword);
+  // The migrations create the roles; the seed only uses them.
+  const { id: ownerRoleId } = await prisma.role.findUniqueOrThrow({
+    where: { name: 'owner' },
+    select: { id: true },
   });
 
-  // The owner first: Demo's images are uploaded in their name.
-  const demoOwnerId = await seedDemoOwner(
-    prisma,
-    menuLabsPartnerId,
-    demoCompanyId,
-    settings,
-  );
-  await seedDemoMenus(
-    prisma,
-    menuLabsPartnerId,
-    demoOwnerId,
-    imagesDiskOf(storage),
-  );
+  await prisma.$transaction([
+    prisma.partner.upsert({
+      where: { id: seededIds.partner },
+      create: { id: seededIds.partner, name: 'MenuLabs' },
+      update: {},
+    }),
+    prisma.domain.upsert({
+      where: { id: seededIds.domain },
+      create: {
+        ...ownedByMenuLabs,
+        id: seededIds.domain,
+        hostname: partnerDomain,
+      },
+      update: { hostname: partnerDomain },
+    }),
+    prisma.company.upsert({
+      where: { id: seededIds.company },
+      create: {
+        ...ownedByMenuLabs,
+        id: seededIds.company,
+        name: 'Demo Restaurant',
+      },
+      update: {},
+    }),
+    prisma.restaurant.upsert({
+      where: { id: seededIds.restaurant },
+      create: {
+        ...ownedByMenuLabs,
+        id: seededIds.restaurant,
+        companyId: seededIds.company,
+        name: 'Demo Restaurant',
+        slug: 'demo',
+        timeZone: 'Asia/Yerevan',
+        currency: 'AMD',
+        language: 'hy',
+        published: true,
+      },
+      // Published on every run, not only when created: the migration that added the flag
+      // left every restaurant unpublished, Demo included (SPEC-0002, FR1).
+      update: { slug: 'demo', published: true },
+    }),
+    prisma.identity.upsert({
+      where: { id: seededIds.demoOwner },
+      create: { id: seededIds.demoOwner, email: demoOwnerEmail, passwordHash },
+      update: { email: demoOwnerEmail, passwordHash },
+    }),
+    prisma.roleAssignment.upsert({
+      where: { id: seededIds.demoOwnerAssignment },
+      create: {
+        ...ownedByMenuLabs,
+        id: seededIds.demoOwnerAssignment,
+        companyId: seededIds.company,
+        restaurantId: null,
+        identityId: seededIds.demoOwner,
+        roleId: ownerRoleId,
+      },
+      update: {},
+    }),
+  ]);
 }
 
 /** One translation row per language filled in. */
@@ -141,18 +163,13 @@ function translationsOf(names: DemoNames) {
  */
 async function seedDemoMenus(
   prisma: PrismaClient,
-  menuLabsPartnerId: string,
-  demoOwnerId: string,
   imagesDisk: StorageDisk,
 ): Promise<void> {
-  const demo = await prisma.restaurant.findUniqueOrThrow({
-    where: {
-      partnerId_slug: { partnerId: menuLabsPartnerId, slug: 'demo' },
-    },
-    select: { id: true },
-  });
-  const ownedByDemo = { partnerId: menuLabsPartnerId, restaurantId: demo.id };
-  const ofDemo = { where: { restaurantId: demo.id } };
+  const ownedByDemo = {
+    partnerId: seededIds.partner,
+    restaurantId: seededIds.restaurant,
+  };
+  const ofDemo = { where: { restaurantId: seededIds.restaurant } };
   const photos = [
     ...new Set(
       [...demoCategories, ...demoDishes].flatMap((record) =>
@@ -172,7 +189,7 @@ async function seedDemoMenus(
       // Rows that point at others first: tables point at areas and menus (ML-0027), and a
       // guest at its current table (ML-0028) — the guest stays, without one.
       await transaction.guest.updateMany({
-        where: { currentSpot: { restaurantId: demo.id } },
+        where: { currentSpot: { restaurantId: seededIds.restaurant } },
         data: { currentSpotId: null },
       });
       await transaction.spot.deleteMany(ofDemo);
@@ -214,7 +231,8 @@ async function seedDemoMenus(
           id: imageIdOf.get(photo) as string,
           fileId: demoPhotoFileId(photo),
           status: 'ready' as const,
-          identityId: demoOwnerId,
+          // Demo's images are uploaded in its Owner's name.
+          identityId: seededIds.demoOwner,
         })),
       });
       await transaction.category.createMany({
@@ -326,54 +344,6 @@ async function putDemoPhotos(
       fileName: `${photo}.jpg`,
     });
   }
-}
-
-/** Demo's Owner, at company level — the same as sign-up makes (ADR-0018); their id. */
-async function seedDemoOwner(
-  prisma: PrismaClient,
-  partnerId: string,
-  companyId: string,
-  { demoOwnerEmail, demoOwnerPassword }: SeedSettings,
-): Promise<string> {
-  const identityId =
-    (
-      await prisma.identity.findUnique({
-        where: { email: demoOwnerEmail },
-        select: { id: true },
-      })
-    )?.id ??
-    (
-      await prisma.identity.create({
-        data: {
-          email: demoOwnerEmail,
-          passwordHash: await hashPassword(demoOwnerPassword),
-        },
-        select: { id: true },
-      })
-    ).id;
-  // The migrations create the roles; the seed only uses them.
-  const { id: ownerRoleId } = await prisma.role.findUniqueOrThrow({
-    where: { name: 'owner' },
-    select: { id: true },
-  });
-  // An empty restaurant cannot be part of a unique lookup in Prisma, so it is looked for
-  // first; the database's unique rule refuses a repeat anyway.
-  const ownerAssignment = await prisma.roleAssignment.findFirst({
-    where: { identityId, companyId, restaurantId: null, roleId: ownerRoleId },
-    select: { id: true },
-  });
-  if (!ownerAssignment) {
-    await prisma.roleAssignment.create({
-      data: {
-        partnerId,
-        companyId,
-        restaurantId: null,
-        identityId,
-        roleId: ownerRoleId,
-      },
-    });
-  }
-  return identityId;
 }
 
 // Run by `prisma db seed`; imported by the tests, which call seedDatabase themselves.

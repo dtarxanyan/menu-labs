@@ -261,8 +261,15 @@ second run uploads nothing (ML-0017).
 The seed also makes someone to sign in as: **`owner@demo.localhost`**, password
 **`demo-owner-password`**, the Owner of Demo Restaurant's company — at company level, as
 sign-up makes one (ML-0011). These are the local values, known on purpose; `dev` has its
-own, from `env.dev` (below). The seed creates the owner once: changing the password setting
-later does not change the password of an owner that exists.
+own, from `env.dev` (below).
+
+MenuLabs, its domain, Demo Restaurant and its Owner have **fixed ids**, written in
+`seed.ts`. Run with another domain, email or password, the seed changes those same rows; it
+never adds a second MenuLabs or owner. The email must be in lower case, or the seed stops
+with nothing written. **A local database seeded before 2026-12-30 has other ids**, and the
+seed stops with "Unique constraint failed" on `domains_hostname_key`: run `yarn workspace
+backend prisma migrate reset` once — it deletes everything in the local database — then the
+seed (ML-0038).
 
 ## An AWS environment's database — `code/backend/env.<environment>`
 

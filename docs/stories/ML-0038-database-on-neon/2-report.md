@@ -17,9 +17,9 @@ last_updated: 2026-12-30
 
 | Phase | Status |
 |-------|--------|
-| Implement | ⏳ |
-| Review | — |
-| Test | — |
+| Implement | ✅ |
+| Review | ✅ |
+| Test | ⏳ |
 | Document | — |
 
 _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (see Open issues)_
@@ -33,7 +33,7 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 3 | Developer creates the Neon project and `menulabs_app` | ✅ | ✅ |
 | 4 | Developer runs the migrations and the seed | ✅ | ✅ |
 | 5 | Developer creates the secret and fills it | ✅ | ✅ |
-| 6 | Written down | ✅ | — |
+| 6 | Written down | ✅ | ✅ |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -127,6 +127,15 @@ Notes: (2026-12-30)
 - **Step 1 — the settings are read in a file of their own**, `prisma/seed-settings.ts`, not
   in `seed.ts`: the tests' global setup needs their names, and loading `seed.ts` there
   would load the generated database client.
+- **Step 1, changed in review — the seed upserts on fixed ids** (developer's decision,
+  2026-12-30). Review found that a changed domain setting left a half-made second MenuLabs,
+  a changed email added a second owner, and an email with capitals stopped the seed half
+  way. Now the partner, domain, company, restaurant, owner and the owner's role have fixed
+  ids — the ones `dev` already had, so it needs no reset — and are written in one
+  transaction. The password setting is applied on every run. A local database seeded before
+  this needs one `prisma migrate reset`. Files: `seed.ts`, `seed.spec.ts` (one test
+  rewritten, one new), `local-development.md`. Checked: lint, typecheck, the 25 integration
+  tests that use the seed, and the real seed run on a throwaway database.
 - **Step 3 — the command runs in the Ubuntu (WSL) terminal**, not Git Bash: on this machine
   Docker is only there. One line is added before it, which removes Windows line endings from
   `env.dev`.

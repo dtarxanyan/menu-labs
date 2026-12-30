@@ -333,43 +333,65 @@ describe("the seed's settings", () => {
     await owner.$disconnect();
   });
 
-  // AC5 (ML-0038) — each environment has its own domain and its own demo owner
-  it('puts MenuLabs on the domain, and Demo in the hands of the owner, that the settings name', async () => {
-    const partnerDomain = `seed-${randomUUID()}.example`;
-    const demoOwnerEmail = `owner@${partnerDomain}`;
-    process.env.SEED_PARTNER_DOMAIN = partnerDomain;
-    process.env.SEED_DEMO_OWNER_EMAIL = demoOwnerEmail;
-    process.env.SEED_DEMO_OWNER_PASSWORD = 'another-password';
+  // AC5 (ML-0038) — each environment has its own domain and its own demo owner; a run with
+  // other settings changes them and adds no second MenuLabs or owner
+  it('moves MenuLabs to the domain, and Demo to the email and password, that the settings name', async () => {
+    const firstDomain = process.env.SEED_PARTNER_DOMAIN as string;
+    const firstEmail = process.env.SEED_DEMO_OWNER_EMAIL as string;
+    await seedDatabase(owner);
+    const { partnerId } = await owner.domain.findUniqueOrThrow({
+      where: { hostname: firstDomain },
+    });
 
     try {
+      const { id: ownerId } = await owner.identity.findUniqueOrThrow({
+        where: { email: firstEmail },
+      });
+      const partnerDomain = `seed-${randomUUID()}.example`;
+      const demoOwnerEmail = `owner@${partnerDomain}`;
+      process.env.SEED_PARTNER_DOMAIN = partnerDomain;
+      process.env.SEED_DEMO_OWNER_EMAIL = demoOwnerEmail;
+      process.env.SEED_DEMO_OWNER_PASSWORD = 'another-password';
       await seedDatabase(owner);
 
-      const { partner } = await owner.domain.findUniqueOrThrow({
-        where: { hostname: partnerDomain },
-        select: {
-          partner: {
-            select: { name: true, restaurants: { select: { slug: true } } },
+      await expect(
+        owner.partner.findUniqueOrThrow({
+          where: { id: partnerId },
+          select: {
+            name: true,
+            domains: { select: { hostname: true } },
+            restaurants: { select: { slug: true } },
+            roleAssignments: { select: { identityId: true } },
           },
-        },
-      });
-      expect(partner).toEqual({
+        }),
+      ).resolves.toEqual({
         name: 'MenuLabs',
+        domains: [{ hostname: partnerDomain }],
         restaurants: [{ slug: 'demo' }],
+        roleAssignments: [{ identityId: ownerId }],
       });
-      const { passwordHash } = await owner.identity.findUniqueOrThrow({
-        where: { email: demoOwnerEmail },
+      const { email, passwordHash } = await owner.identity.findUniqueOrThrow({
+        where: { id: ownerId },
       });
+      expect(email).toBe(demoOwnerEmail);
       await expect(
         verifyPassword('another-password', passwordHash ?? ''),
       ).resolves.toBe(true);
     } finally {
-      const created = await owner.domain.findUnique({
-        where: { hostname: partnerDomain },
-      });
-      if (created) {
-        await removeTestPartner(owner, created.partnerId);
-      }
+      await removeTestPartner(owner, partnerId);
     }
+  });
+
+  // ML-0038 review — the database takes an email in lower case only
+  it('writes nothing when the database refuses a setting', async () => {
+    const partnersBefore = await owner.partner.count();
+    process.env.SEED_DEMO_OWNER_EMAIL = 'Owner@demo.localhost';
+
+    await expect(seedDatabase(owner)).rejects.toThrow(
+      'identities_email_lowercase',
+    );
+
+    await expect(owner.partner.count()).resolves.toBe(partnersBefore);
   });
 
   // AC5 (ML-0038) — an empty value counts as missing, as for the API's settings
