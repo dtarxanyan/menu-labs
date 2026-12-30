@@ -215,14 +215,20 @@ machine and never need a secret.
   the API differ by port. Not `NODE_ENV`, whose values change how libraries and Jest
   behave.
 
+**The seed reads three settings of its own**, and stops by name before writing anything if
+one is missing (ML-0038): `SEED_PARTNER_DOMAIN` (`menulabs.localhost`),
+`SEED_DEMO_OWNER_EMAIL` (`owner@demo.localhost`) and `SEED_DEMO_OWNER_PASSWORD`
+(`demo-owner-password`).
+
 The API stops at startup with "Missing required settings" if one of them, or
 `DATABASE_URL`, is missing, and with "Invalid settings" if an address template lacks its
 placeholder, a lifetime, limit or block is not a whole number above 0,
 `SECURE_COOKIES` is not `true` or `false`, or `APP_ENV` is not one of its four values.
 
-**Every `.env` and `.env.*` file is git-ignored**, `.env.example` excepted. Real values for
-an AWS environment never go into a committed file; on AWS they come from AWS Secrets
-Manager and the task definition (ADR-0025).
+**Every `.env` and `.env.*` file is git-ignored**, `.env.example` excepted, and so are
+`env.dev`, `env.stage` and `env.prod`, in any folder. Real values for an AWS environment
+never go into a committed file; on AWS the secret ones come from AWS Secrets Manager
+(ADR-0025).
 
 ```bash
 yarn workspace backend prisma migrate dev   # apply migrations to the local database
@@ -254,7 +260,74 @@ second run uploads nothing (ML-0017).
 
 The seed also makes someone to sign in as: **`owner@demo.localhost`**, password
 **`demo-owner-password`**, the Owner of Demo Restaurant's company — at company level, as
-sign-up makes one (ML-0011). Known on purpose and local only: the seed never runs on AWS.
+sign-up makes one (ML-0011). These are the local values, known on purpose; `dev` has its
+own, from `env.dev` (below). The seed creates the owner once: changing the password setting
+later does not change the password of an owner that exists.
+
+## An AWS environment's database — `code/backend/env.<environment>`
+
+`dev`'s database is on Neon, made by hand
+([ADR-0036](../docs/architecture/adr/ADR-0036-database-on-neon-free-plan.md), ML-0038).
+Migrations and the seed run from a developer's machine, with the settings in
+`code/backend/env.dev` — that developer's own file, never in git.
+
+**The file** — every value in single quotes, because an address contains `&`:
+
+| Setting | Value |
+|---|---|
+| `PGHOST` | Neon's direct host, without `-pooler` |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | the owner Neon made, and the database: `neondb` on `dev` |
+| `MIGRATION_DATABASE_URL` | the owner's address, direct |
+| `APP_DATABASE_USER`, `APP_DATABASE_PASSWORD` | `menulabs_app`, and a random password: `openssl rand -hex 32` |
+| `DATABASE_URL` | the address as `menulabs_app`, with the `-pooler` host |
+| `SEED_PARTNER_DOMAIN`, `SEED_DEMO_OWNER_EMAIL`, `SEED_DEMO_OWNER_PASSWORD` | `menulabs.codart.am` on `dev`; a login of your choice |
+| `IMAGES_DISK` and the three `CLOUDFLARE_…` | `cloudflareImages`, with a token made for this environment alone |
+
+**A setting missing from the file silently takes its local value**: Prisma reads
+`code/backend/.env` too.
+
+**For a new environment**, once, in this order:
+
+1. In Neon's console, create the project: Postgres 18, AWS Frankfurt. The region cannot be
+   changed later. **Do not add a role there**: a role made in the console bypasses
+   Row-Level Security.
+2. Fill in the file.
+3. Create `menulabs_app`, where Docker runs — on Windows that may be the WSL terminal. It
+   prints `CREATE ROLE`. If it cannot find the host, the file has Windows line endings: save
+   it with LF.
+
+   ```bash
+   ( set -a; . code/backend/env.dev; set +a
+     export PGPASSWORD="$POSTGRES_PASSWORD" PGSSLMODE=require PGCHANNELBINDING=require
+     docker run --rm -i -e PGHOST -e PGPASSWORD -e PGSSLMODE -e PGCHANNELBINDING \
+       -e POSTGRES_USER -e POSTGRES_DB -e APP_DATABASE_USER -e APP_DATABASE_PASSWORD \
+       postgres:18 sh < compose/postgres/create-app-role.sh )
+   ```
+
+4. Run the migrations and the seed. The seed uploads Demo's photos one at a time, so the
+   first run takes a few minutes.
+
+   ```bash
+   ( set -a; . code/backend/env.dev; set +a
+     yarn workspace backend prisma migrate deploy &&
+     yarn workspace backend prisma db seed )
+   ```
+
+   In PowerShell. **Close the window afterwards**: the settings stay loaded in it, and the
+   next command would work on that environment.
+
+   ```powershell
+   Get-Content code\backend\env.dev | ForEach-Object { if ($_ -match "^([A-Z_]+)='(.*)'\s*$") { Set-Item "env:$($Matches[1])" $Matches[2] } }
+   yarn workspace backend prisma migrate deploy
+   if ($LASTEXITCODE -eq 0) { yarn workspace backend prisma db seed }
+   ```
+
+5. `terraform.sh <env> apply` creates the empty secret `menu-labs/<env>/backend`
+   ([Terraform](#terraform)). In the AWS console, give it the key `DATABASE_URL` with the
+   value from the file — never the owner's address, which bypasses Row-Level Security.
+
+Later migrations: step 4's first command alone. **Every run of the seed writes Demo's menus
+and tables anew**, on `dev` too. Production will skip the demo (ML-0041).
 
 ## Configuration — `code/partners/.env`
 

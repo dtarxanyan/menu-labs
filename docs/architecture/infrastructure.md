@@ -99,16 +99,17 @@ hard to reverse, an ADR — before any Terraform is written against it.
 - ~~Which environments exist now~~ — only `dev`, decided 2026-12-25 (ML-0036). Whether
   production is a separate AWS project is still open. One AWS project means one Region,
   eu-north-1.
-- Which Neon region; the nearest to eu-north-1 is likely Frankfurt, not yet checked
-  ([ADR-0036](adr/ADR-0036-database-on-neon-free-plan.md)). Whether the Armenian launch
-  market places any data-residency constraint on it.
+- ~~Which Neon region~~ — Frankfurt, `aws-eu-central-1` (2026-12-30, ML-0038); Neon does not
+  offer Stockholm. Still open: whether the Armenian launch market places any data-residency
+  constraint on it.
 
 **Terraform mechanics**
 
 - ~~Where remote state lives and how it is locked; module structure and naming; how
   environments are separated~~ — decided 2026-12-25 (ML-0036), recorded in the Patterns
   section of the [devops agent](../../.claude/agents/devops.md).
-- Whether Terraform touches Neon at all, or only holds where its secret lives.
+- ~~Whether Terraform touches Neon at all~~ — it does not (2026-12-30, ML-0038). The project
+  is made by hand; Terraform creates only the empty secret, in `infra/secrets/`.
 
 **Delivery**
 
@@ -180,14 +181,14 @@ hard to reverse, an ADR — before any Terraform is written against it.
   admin as `/admin/` does; locally a Vite plugin redirects it (ML-0010).
 - How the Next servers sign their calls to the API — today they send plain requests to
   `INTERNAL_API_ADDRESS`.
-- How the API's database role is created on Neon, with its password kept out of git. Its
-  name is fixed — **`menulabs_app`** — because the migrations grant to it by name; it must
-  be neither superuser nor `BYPASSRLS`
-  ([local-development](../../.claude/local-development.md), Postgres).
-- Which role runs migrations and the seed on Neon. Locally it is the owner, a superuser,
-  so Row-Level Security does not stop it; on a managed Postgres the owner is likely not a
-  superuser (to check on Neon), so the forced policies would hold it and the seed could
-  not write `partners`. ADR-0008's separate, audited role is the likely answer.
+- ~~How the API's database role is created on Neon~~ — by the developer, with SQL, through
+  the script local Postgres uses (2026-12-30, ML-0038). Its name is fixed —
+  **`menulabs_app`** — because the migrations grant to it by name; it is neither superuser
+  nor `BYPASSRLS`. A role made in Neon's console would have `BYPASSRLS`. The steps:
+  [local-development](../../.claude/local-development.md), An AWS environment's database.
+- ~~Which role runs migrations and the seed on Neon~~ — the project's owner
+  (2026-12-30, ML-0038). It is not a superuser but has `BYPASSRLS`, so the forced policies do
+  not stop it. Another managed Postgres may not give its owner that: check before a move.
 - Memory, timeout and concurrency limits for the Lambdas.
 - The Lambda Web Adapter's readiness check calls the API without the `X-Request-Host`
   header, and every route answers such a call with 404 (ML-0004) — whether the adapter
@@ -200,8 +201,9 @@ hard to reverse, an ADR — before any Terraform is written against it.
 
 **Data**
 
-- Backup schedule, retention, and what a restore actually looks like on Neon's free
-  plan.
+- Backups on Neon's free plan: 6 hours of history and 1 manual snapshot. Enough for `dev`,
+  whose test data the seed writes again (2026-12-30, ML-0038). Still open: the backup
+  schedule, retention and a tried restore for an environment with real data.
 - Whether any disaster-recovery target (RPO/RTO) is being committed to at launch.
 
 **Observability**

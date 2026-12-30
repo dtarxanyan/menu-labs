@@ -686,8 +686,9 @@ developer for this module.
 
 **Roles are a table, `roles`**, global to the platform and platform-level: no partner,
 no policy, read-only to the API. Its rows come with the migrations — sign-up needs
-`owner`, and the seed never runs on AWS. Code finds a role by its unique `name`
-(`owner`, `admin`, `cook`, `accountant`), never by a stored id.
+`owner` in every environment, and the seed's demo is not for production. Code finds a
+role by its unique `name` (`owner`, `admin`, `cook`, `accountant`), never by a stored
+id.
 
 **"`owner` only at company level" is the application's rule.** The role is in another
 table, so the database could hold it only with a trigger. The only way to create an

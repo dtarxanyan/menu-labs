@@ -176,6 +176,12 @@ Still open: whether production is a separate AWS project.
   through Terraform.
 - The values come from the developer's own `env.<environment>` files, never in git; the
   developer puts them into Secrets Manager. Terraform creates the secret, never its value.
+- **`infra/secrets/` creates the secrets** (2026-12-30, ML-0038). `menu-labs/dev/backend`
+  exists and holds one key, `DATABASE_URL`: the pooled address, as `menulabs_app`. **The
+  owner's address never goes there**: the API must not hold it. The API's other secrets come
+  with ML-0039.
+- A deleted secret can be brought back for a number of days, set in
+  `secrets.auto.tfvars` — 7 on `dev`.
 - No automatic rotation; a key is changed by hand.
 - Locally: `.env` is git-ignored, `.env.example` committed with every setting's name and
   no secret value.

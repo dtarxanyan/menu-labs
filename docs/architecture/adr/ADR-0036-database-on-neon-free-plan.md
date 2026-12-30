@@ -83,8 +83,13 @@ MySQL break the Row-Level Security backstop.
 
 ## Open questions
 
-- Which Neon region. The nearest to the AWS Region (eu-north-1) is likely Frankfurt, not
-  yet checked.
-- Who creates the Neon project, the `menulabs_app` role and its password, and the role
-  that runs migrations and the seed — carried from [infrastructure](../infrastructure.md).
-- What backups and restore the free plan gives, and whether that is enough for test data.
+All three answered on 2026-12-30 (ML-0038):
+
+- ~~Which Neon region~~ — Frankfurt, `aws-eu-central-1`. Neon does not offer Stockholm, and a
+  project's region cannot be changed later.
+- ~~Who creates the Neon project, the `menulabs_app` role and its password, and the role that
+  runs migrations and the seed~~ — the developer, by hand. `menulabs_app` is made with SQL:
+  a role made in Neon's console has `BYPASSRLS`. Migrations and the seed run as the project's
+  owner, which has `BYPASSRLS`, so no other role is needed.
+- ~~What backups and restore the free plan gives, and whether that is enough for test data~~ —
+  6 hours of history and 1 manual snapshot. Enough: the seed can write the test data again.

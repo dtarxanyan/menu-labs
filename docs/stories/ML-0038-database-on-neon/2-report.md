@@ -32,8 +32,8 @@ _⏳ = current phase · ✅ = complete · — = not started · 🚫 = blocked (s
 | 2 | The secret, in Terraform | ✅ | ✅ |
 | 3 | Developer creates the Neon project and `menulabs_app` | ✅ | ✅ |
 | 4 | Developer runs the migrations and the seed | ✅ | ✅ |
-| 5 | Developer creates the secret and fills it | ✅ | — |
-| 6 | Written down | — | — |
+| 5 | Developer creates the secret and fills it | ✅ | ✅ |
+| 6 | Written down | ✅ | — |
 
 _Implemented = Claude completed code generation for this step._
 _Verified = developer reviewed, ran checks, and confirmed the step is done._
@@ -109,14 +109,19 @@ Notes: (2026-12-30) Applied and filled by the developer, then checked by Claude:
   pooled address as `menulabs_app` (AC6).
 - A `plan` after the `apply`, and another after the value was put in, says "No changes".
 - The Neon host is in no file of the repository and nowhere in its history, and no file
-  holds a Neon or Cloudflare credential (AC7). The Terraform state is still to be searched
-  by the developer.
+  holds a Neon or Cloudflare credential (AC7). The developer searched the Terraform state
+  for the host and the role's name and confirmed the result.
 - **The `menulabs_app` password of `dev` was pasted into the Claude chat.** Claude advised
   changing it; the developer chose to keep it, because `dev` holds only test data. It must
   not be used in any other environment.
 
 ### Step 6 — Written down
-Notes:
+Notes: (2026-12-30)
+- `local-development.md`: the seed's settings, the git-ignored `env.<environment>` files, and
+  a new section with the steps for a new environment's database, in bash and PowerShell.
+- `devops.md` (Secrets & Configuration), `infrastructure.md` (five open questions answered or
+  narrowed) and ADR-0036 (its three open questions answered).
+- "The seed never runs on AWS" is gone from `local-development.md` and `nest-dev.md`.
 
 ## Deviations
 - **Step 1 — the settings are read in a file of their own**, `prisma/seed-settings.ts`, not
@@ -127,6 +132,8 @@ Notes:
   `env.dev`.
 - **Step 4 — the commands ran in PowerShell**, at the developer's request, not Git Bash. The
   same two Prisma commands; only the loading of `env.dev` differs.
+- **Step 6 — `nest-dev.md` was changed too**, which the plan did not name: it also said the
+  seed never runs on AWS.
 - **Step 3 — the database on `dev` is `neondb`**, Neon's default, not `menulabs`: Neon did not
   ask for a name when the project was made, and the developer chose to keep it
   (2026-12-30). Nothing in the code or the migrations depends on the name.
